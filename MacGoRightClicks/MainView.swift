@@ -205,14 +205,14 @@ class MainView: NSView {
     @objc private func rightClickSettingClicked(_ sender: NSButton) {
         buttonBackviews[1].isHidden = true
         buttonBackviews[2].isHidden = true
-        buttonBackviews[0].isHidden = !buttonBackviews[2].isHidden
+        buttonBackviews[0].isHidden = !buttonBackviews[0].isHidden
         NotificationCenter.default.post(name: .rightClickSettingClicked, object: nil)
     }
     
     @objc private func preferencesClicked(_ sender: NSButton) {
         buttonBackviews[0].isHidden = true
         buttonBackviews[2].isHidden = true
-        buttonBackviews[1].isHidden = !buttonBackviews[2].isHidden
+        buttonBackviews[1].isHidden = !buttonBackviews[1].isHidden
         NotificationCenter.default.post(name: .preferencesClicked, object: nil)
     }
     

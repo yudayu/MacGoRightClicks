@@ -20,6 +20,9 @@ class RightClickSettingView: NSView {
         setupButtons()
     }
     
+    // 当前显示的视图控制器
+    private var currentViewController: NSViewController?
+    
     // 添加 rightClickSettingsButton
     private let rightClickSettingsButton: NSButton = {
         let button = NSButton()
@@ -245,9 +248,13 @@ class RightClickSettingView: NSView {
     }
     
     private func showContextMenuSettingsView() {
-        let contextMenuSettingsView = ContexMenuSettingsView() // 创建 ContextMenuSettingsView 实例
+        let contextMenuSettingsViewController = ContexMenuSettingsViewController() // 创建 ContexMenuSettingsViewController 实例
+        let contextMenuSettingsView = contextMenuSettingsViewController.view // 获取其视图
         contextMenuSettingsView.translatesAutoresizingMaskIntoConstraints = false
-        self.addSubview(contextMenuSettingsView) // 将其添加到当前视图
+        
+        NSApp.mainWindow?.contentViewController?.view.addSubview(contextMenuSettingsView)
+        
+        currentViewController = contextMenuSettingsViewController
         
         // 设置 ContextMenuSettingsView 的约束
         NSLayoutConstraint.activate([

@@ -12,6 +12,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var mainWindow: NSWindow! // 声明 mainWindow 属性
     private var contentViewController: CustomContentViewController! // 添加这行
 
+    // 添加全局访问 CustomContentView 的方法
+    static func getCustomContentView() -> CustomContentView? {
+        return NSApp.mainWindow?.contentViewController?.view as? CustomContentView
+    }
+
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         // 创建窗口
         let windowSize = NSSize(width: 172, height: 548) // 窗口大小与左视图一致

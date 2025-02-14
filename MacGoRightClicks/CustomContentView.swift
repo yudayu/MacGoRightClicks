@@ -56,6 +56,17 @@ class CustomContentView: NSView {
             currentVC.removeFromParent()
         }
         
+        // 更新窗口大小
+        if let window = self.window {
+            let newWidth = width == 0 ? 172.0 : 172.0 + width + 8.0
+            window.setContentSize(NSSize(width: newWidth, height: window.frame.height))
+        }
+        
+        if width == 0 {
+            currentViewController = nil
+            return
+        }
+        
         // 添加新的视图控制器
         addSubview(viewController.view)
     
@@ -69,12 +80,6 @@ class CustomContentView: NSView {
         ])
         
         currentViewController = viewController
-        
-        // 更新窗口大小
-        if let window = self.window {
-            let newWidth = width == 0 ? 172.0 : 172.0 + width + 8.0
-            window.setContentSize(NSSize(width: newWidth, height: window.frame.height))
-        }
     }
     
     private func setupNotifications() {
@@ -132,6 +137,32 @@ class CustomContentView: NSView {
         } else {
             let viewController = ActiveAppViewController()
             showViewController(viewController, width: 463)
+        }
+    }
+    
+    private func showContextMenuSettingsView() {
+        let contextMenuSettingsViewController = ContexMenuSettingsViewController() // 创建 ContexMenuSettingsViewController 实例
+        let contextMenuSettingsView = contextMenuSettingsViewController.view // 获取其视图
+        contextMenuSettingsView.translatesAutoresizingMaskIntoConstraints = false
+        
+        // 将其添加到 CustomContentView
+        if let customContentView = self.superview as? CustomContentView {
+            customContentView.addSubview(contextMenuSettingsView) // 添加到 CustomContentView
+        }
+        
+        // 设置 ContextMenuSettingsView 的约束
+        NSLayoutConstraint.activate([
+            contextMenuSettingsView.leadingAnchor.constraint(equalTo: self.trailingAnchor, constant: 8), // 右侧间距 8pt
+            contextMenuSettingsView.topAnchor.constraint(equalTo: self.topAnchor),
+            contextMenuSettingsView.bottomAnchor.constraint(equalTo: self.bottomAnchor),
+            contextMenuSettingsView.widthAnchor.constraint(equalToConstant: 252) // 设置宽度
+        ])
+        
+        // 修改窗口的 ContentSize
+        if let window = self.window {
+            let windowSize = window.frame.size
+            let newSize = NSSize(width: windowSize.width + 252 + 8, height: windowSize.height) // 计算新的 ContentSize
+            window.setContentSize(newSize) // 设置新的 ContentSize
         }
     }
     
