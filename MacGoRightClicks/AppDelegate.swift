@@ -10,6 +10,7 @@ import Cocoa
 class AppDelegate: NSObject, NSApplicationDelegate {
 
     var mainWindow: NSWindow! // 声明 mainWindow 属性
+    private var contentViewController: CustomContentViewController! // 添加这行
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         // 创建窗口
@@ -25,14 +26,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         mainWindow.titlebarAppearsTransparent = true
         mainWindow.titleVisibility = .hidden
         
+        // 初始化并设置内容视图控制器
+        contentViewController = CustomContentViewController()
+        mainWindow.contentViewController = contentViewController
+        
         // 设置窗口居中并显示
         mainWindow.center()
         mainWindow.makeKeyAndOrderFront(nil)
-        
-        // 添加自定义内容视图
-        let contentView = CustomContentView(frame: windowRect)
-        mainWindow.contentView = contentView
-    
     }
     
     func applicationWillTerminate(_ aNotification: Notification) {

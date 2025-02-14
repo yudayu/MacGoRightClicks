@@ -11,9 +11,9 @@ import Cocoa
 class CustomContentView: NSView {
 
     // 左边的视图
-    private let mainView: MainView = {
-        let view = MainView(frame: NSRect(x: 0, y: 0, width: 172, height: 548))
-        return view
+    let mainViewController: MainViewController = {
+        let viewController = MainViewController()
+        return viewController
     }()
 
     // 右侧设置视图
@@ -39,56 +39,62 @@ class CustomContentView: NSView {
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        setupViews()
-        setupLayout()
-        setupNotifications()
+        commonInit()
     }
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
-        setupViews()
-        setupLayout()
-        setupNotifications()
+        commonInit()
     }
-
-    private func setupViews() {
+    
+    private func commonInit() {
         self.wantsLayer = true
         self.layer?.backgroundColor = NSColor.clear.cgColor
         
-        addSubview(mainView)
+        // 添加 mainViewController 的 view
+        addSubview(mainViewController.view)
+        
+        // 添加其他视图
         addSubview(rightClickSettingView)
         addSubview(preferencesView)
         addSubview(tutorialView)
         addSubview(activeAppView)
-    }
-    
-    private func setupLayout() {
+        
         rightClickSettingView.translatesAutoresizingMaskIntoConstraints = false
         preferencesView.translatesAutoresizingMaskIntoConstraints = false
         tutorialView.translatesAutoresizingMaskIntoConstraints = false
         activeAppView.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            rightClickSettingView.leadingAnchor.constraint(equalTo: mainView.trailingAnchor, constant: 8),
-            rightClickSettingView.topAnchor.constraint(equalTo: mainView.topAnchor),
+            // mainViewController 的约束
+            mainViewController.view.leadingAnchor.constraint(equalTo: leadingAnchor),
+            mainViewController.view.topAnchor.constraint(equalTo: topAnchor),
+            mainViewController.view.widthAnchor.constraint(equalToConstant: 172),
+            mainViewController.view.heightAnchor.constraint(equalToConstant: 548),
+            
+            // 其他视图的约束
+            rightClickSettingView.leadingAnchor.constraint(equalTo: mainViewController.view.trailingAnchor, constant: 8),
+            rightClickSettingView.topAnchor.constraint(equalTo: mainViewController.view.topAnchor),
             rightClickSettingView.widthAnchor.constraint(equalToConstant: 116),
             rightClickSettingView.heightAnchor.constraint(equalToConstant: 548),
             
-            preferencesView.leadingAnchor.constraint(equalTo: mainView.trailingAnchor, constant: 8),
-            preferencesView.topAnchor.constraint(equalTo: mainView.topAnchor),
+            preferencesView.leadingAnchor.constraint(equalTo: mainViewController.view.trailingAnchor, constant: 8),
+            preferencesView.topAnchor.constraint(equalTo: mainViewController.view.topAnchor),
             preferencesView.widthAnchor.constraint(equalToConstant: 463),
             preferencesView.heightAnchor.constraint(equalToConstant: 548),
             
-            tutorialView.leadingAnchor.constraint(equalTo: mainView.trailingAnchor, constant: 8),
-            tutorialView.topAnchor.constraint(equalTo: mainView.topAnchor),
+            tutorialView.leadingAnchor.constraint(equalTo: mainViewController.view.trailingAnchor, constant: 8),
+            tutorialView.topAnchor.constraint(equalTo: mainViewController.view.topAnchor),
             tutorialView.widthAnchor.constraint(equalToConstant: 463),
             tutorialView.heightAnchor.constraint(equalToConstant: 548),
             
-            activeAppView.leadingAnchor.constraint(equalTo: mainView.trailingAnchor, constant: 8),
-            activeAppView.topAnchor.constraint(equalTo: mainView.topAnchor),
+            activeAppView.leadingAnchor.constraint(equalTo: mainViewController.view.trailingAnchor, constant: 8),
+            activeAppView.topAnchor.constraint(equalTo: mainViewController.view.topAnchor),
             activeAppView.widthAnchor.constraint(equalToConstant: 463),
             activeAppView.heightAnchor.constraint(equalToConstant: 548),
         ])
+        
+        setupNotifications()
     }
     
     private func setupNotifications() {
