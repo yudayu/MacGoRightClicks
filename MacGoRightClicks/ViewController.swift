@@ -1,8 +1,8 @@
 //
 //  ViewController.swift
-//  MacGoRightClicks
+//  MacGoContextMenu
 //
-//  Created by Yu Dayu on 2025/2/14.
+//  Created by Yu Dayu on 2025/2/13.
 //
 
 import Cocoa
