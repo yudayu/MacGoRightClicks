@@ -13,4 +13,4 @@ class RightClickSettingViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
     }
-} 
+}
