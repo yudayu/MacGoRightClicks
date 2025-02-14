@@ -196,6 +196,9 @@ class MainView: NSView {
     }
     
     @objc private func activeAppButtonClicked(_ sender: NSButton) {
+        buttonBackviews[1].isHidden = true
+        buttonBackviews[2].isHidden = true
+        buttonBackviews[0].isHidden = true
         NotificationCenter.default.post(name: .activeAppClicked, object: nil)
     }
     

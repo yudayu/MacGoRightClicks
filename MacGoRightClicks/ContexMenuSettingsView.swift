@@ -35,8 +35,6 @@ class ContexMenuSettingsView: NSView {
         gradientLayer.startPoint = CGPoint(x: 0.5, y: 0)
         gradientLayer.endPoint = CGPoint(x: 0.5, y: 1)
         self.layer?.addSublayer(gradientLayer)
-        
-        self.isHidden = true
     }
 }
 

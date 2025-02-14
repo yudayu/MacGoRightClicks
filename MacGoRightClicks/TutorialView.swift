@@ -190,8 +190,6 @@ class TutorialView: NSView {
         gradientLayer.endPoint = CGPoint(x: 0.5, y: 1)
         self.layer?.addSublayer(gradientLayer)
         
-        self.isHidden = true
-        
         self.addSubview(technicalsupportView)
         self.addSubview(videotutorialView)
         self.addSubview(qrcodeView)
