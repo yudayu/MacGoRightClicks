@@ -16,6 +16,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     static func getCustomContentView() -> CustomContentView? {
         return NSApp.mainWindow?.contentViewController?.view as? CustomContentView
     }
+    
+    static func getContentViewController() -> NSViewController? {
+        return NSApp.mainWindow?.contentViewController as? NSViewController
+    }
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         // 创建窗口

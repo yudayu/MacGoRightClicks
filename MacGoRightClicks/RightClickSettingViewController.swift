@@ -260,8 +260,9 @@ class RightClickSettingViewController: NSViewController {
         
         // 添加新的视图控制器
         customContentView.addSubview(viewController.view)
-        self.addChild(viewController)
-
+        if let contentViewController = AppDelegate.getContentViewController() {
+            contentViewController.addChild(viewController)
+        }
     
         viewController.view.translatesAutoresizingMaskIntoConstraints = false
         

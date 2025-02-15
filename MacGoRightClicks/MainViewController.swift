@@ -1,3 +1,10 @@
+//
+//  MainViewController.swift
+//  MacGoContextMenu
+//
+//  Created by Yu Dayu on 2025/2/14.
+//
+
 import Cocoa
 
 class MainViewController: NSViewController {
