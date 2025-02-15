@@ -7,14 +7,28 @@
 
 import Cocoa
 
+enum CellType {
+    case regular
+    case withDropdown
+}
+
+struct MenuItem {
+    var icon: NSImage
+    var title: String
+    var isEnabled: Bool
+    var selectedOption: String? // 存储用户选择
+    var type: CellType
+    var dropdownOptions: [String]? // 仅对 withDropdown 类型的 cell 适用
+}
+
 class MenuItemCell: NSTableCellView {
-    private lazy var iconImageView: NSImageView = {
+    lazy var iconImageView: NSImageView = {
         let imageView = NSImageView()
         imageView.imageScaling = .scaleProportionallyDown
         return imageView
     }()
     
-    private lazy var titleLabel: NSTextField = {
+    lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: "")
         label.font = NSFont.systemFont(ofSize: 10)
         label.textColor = .white
@@ -24,7 +38,7 @@ class MenuItemCell: NSTableCellView {
         return label
     }()
     
-    private lazy var enableSwitch: NSButton = {
+    lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleEnabled))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
@@ -72,13 +86,13 @@ class MenuItemCell: NSTableCellView {
         ])
     }
     
-    func configure(icon: NSImage, title: String, isEnabled: Bool) {
-        iconImageView.image = icon
-        titleLabel.stringValue = title
-        enableSwitch.state = isEnabled ? .on : .off
+    func configure(_ item: MenuItem) {
+        iconImageView.image = item.icon
+        titleLabel.stringValue = item.title
+        enableSwitch.state = item.isEnabled ? .on : .off
     }
     
-    @objc private func toggleEnabled(_ sender: NSButton) {
+    @objc func toggleEnabled(_ sender: NSButton) {
         // 处理开关状态变化
     }
 } 

@@ -284,4 +284,8 @@ class RightClickSettingViewController: NSViewController {
             }
         }
     }
+    
+    deinit {
+        children.forEach { $0.removeFromParent() }
+    }
 }

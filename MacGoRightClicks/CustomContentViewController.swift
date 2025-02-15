@@ -19,8 +19,6 @@ class CustomContentViewController: NSViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        addChild(mainViewController)
     }
     
     deinit {

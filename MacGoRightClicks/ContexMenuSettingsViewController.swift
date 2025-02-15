@@ -13,32 +13,35 @@ class ContexMenuSettingsViewController: NSViewController {
     private var contexMenuSettingsView: ContexMenuSettingsView {
         return view as! ContexMenuSettingsView
     }
-    
+
     // 数据源
-    private var menuItems: [(icon: NSImage, title: String, isEnabled: Bool)] = [
-        (NSImage(named: "rightclicksettings_icon_sendtodesktop")!, "发送快捷方式到桌面", true),
-        (NSImage(named: "rightclicksettings_icon_airdrop")!, "隔空投送", true),
-        (NSImage(named: "rightclicksettings_icon_fileinformation")!, "文件信息", true),
-        (NSImage(named: "rightclicksettings_icon_copyname")!, "拷贝文件（夹）名称", true),
-        (NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!, "根据文件名新建文件夹", true),
-        (NSImage(named: "rightclicksettings_icon_cut")!, "剪切", true),
-        (NSImage(named: "rightclicksettings_icon_Authorize")!, "授予选择的文件写入权限", true),
-        (NSImage(named: "rightclicksettings_icon_show")!, "取消隐藏所有文件", true),
-        (NSImage(named: "rightclicksettings_icon_hide")!, "隐藏所有文件", true),
-        (NSImage(named: "rightclicksettings_icon_enterterminal")!, "进入终端", true),
-        (NSImage(named: "heic")!, "转为jpg格式图片", true),
-        (NSImage(named: "heic")!, "转为heic格式图片", true),
-        (NSImage(named: "heic")!, "转为png格式图片", true),
-        (NSImage(named: "right_icon_convertformaticons")!, "转为icns格式", true),
-        (NSImage(named: "right_icon_macicons")!, "转为Mac的图标集", true),
-        (NSImage(named: "right_icon_macicons")!, "转为iOS的图标集", true),
-        (NSImage(named: "转为 iOS的图标集")!, "转为iOS的图标集", true),
-        (NSImage(named: "转为 iOS的图标集")!, "转为iOS的图标集", true),
-        (NSImage(named: "压缩为7z")!, "压缩为7z", true),
-        (NSImage(named: "压缩为 zip")!, "压缩为zip", true),
-        (NSImage(named: "解压到当前文件夹")!, "解压到当前文件夹", true),
-        (NSImage(named: "解压到当前文件夹")!, "解压到当前文件夹", true),
-        (NSImage(named: "right_icon_Convertqr")!, "转成二维码", true),
+    private var menuItems: [MenuItem] = [
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!, title: "发送快捷方式到桌面", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_airdrop")!, title: "隔空投送", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_fileinformation")!, title: "文件信息", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_copyname")!, title: "拷贝文件（夹）名称", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!, title: "根据文件名新建文件夹", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_cut")!, title: "剪切", isEnabled: true, selectedOption: nil, type: .withDropdown, dropdownOptions: ["selected1", "selected1"]),
+        MenuItem(icon: NSImage(named: "拷贝文件夹路径")!, title: "拷贝文件（夹）路径", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "添加到快速访问")!, title: "添加到快速访问", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_del")!, title: "彻底删除", isEnabled: true, selectedOption: nil, type: .withDropdown, dropdownOptions: ["selected1", "selected1"]),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_Authorize")!, title: "授予选择的文件写入权限", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_show")!, title: "取消隐藏所有文件", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_hide")!, title: "隐藏所有文件", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_enterterminal")!, title: "进入终端", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "heic")!, title: "转为jpg格式图片", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "heic")!, title: "转为heic格式图片", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "heic")!, title: "转为png格式图片", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "right_icon_convertformaticons")!, title: "转为icns格式", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "right_icon_macicons")!, title: "转为Mac的图标集", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "right_icon_macicons")!, title: "转为iOS的图标集", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "转为 iOS的图标集")!, title: "转为iOS的图标集", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "转为 iOS的图标集")!, title: "转为iOS的图标集", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "压缩为7z")!, title: "压缩为7z", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "压缩为 zip")!, title: "压缩为zip", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "解压到当前文件夹")!, title: "解压到当前文件夹", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "解压到当前文件夹")!, title: "解压到当前文件夹", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "right_icon_Convertqr")!, title: "转成二维码", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
     ]
     
     // MARK: - UI Elements
@@ -235,14 +238,34 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         var menuItemCell: MenuItemCell?
         
-        if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemCell"), owner: self) as? MenuItemCell {
-            menuItemCell = cell
+        let menuItem = menuItems[row]
+        
+        if menuItem.type == .regular {
+            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemCell"), owner: self) as? MenuItemCell {
+                menuItemCell = cell
+            } else {
+                menuItemCell = MenuItemCell(frame: .zero)
+            }
         } else {
-            menuItemCell = MenuItemCell(frame: .zero)
+            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemDropdownCell"), owner: self) as? MenuItemDropdownCell {
+                menuItemCell = cell
+            } else {
+                menuItemCell = MenuItemDropdownCell(frame: .zero)
+            }
         }
         
         let item = menuItems[row]
-        menuItemCell!.configure(icon: item.icon, title: item.title, isEnabled: item.isEnabled)
+        menuItemCell!.configure(item)
         return menuItemCell!
+    }
+    
+    func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
+        // 根据行索引返回不同的高度
+        let item = menuItems[row]
+        if item.type == .regular{
+            return 33
+        } else {
+            return 66
+        }
     }
 }
