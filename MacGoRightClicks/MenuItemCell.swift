@@ -16,6 +16,7 @@ class MenuItemCell: NSTableCellView {
     
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: "")
+        label.font = NSFont.systemFont(ofSize: 10)
         label.textColor = .white
         label.backgroundColor = .clear
         label.isBezeled = false
@@ -26,6 +27,9 @@ class MenuItemCell: NSTableCellView {
     private lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleEnabled))
         button.setButtonType(.switch)
+        button.image = NSImage(named: "SwitchOff")
+        button.alternateImage = NSImage(named: "SwitchOn")
+        button.state = .on
         return button
     }()
     
@@ -42,14 +46,30 @@ class MenuItemCell: NSTableCellView {
     }
     
     private func setupView() {
+        addSubview(enableSwitch)
         addSubview(iconImageView)
         addSubview(titleLabel)
-        addSubview(enableSwitch)
         
         // 设置约束
-        iconImageView.frame = NSRect(x: 16, y: 12, width: 20, height: 20)
-        titleLabel.frame = NSRect(x: 48, y: 12, width: 160, height: 20)
-        enableSwitch.frame = NSRect(x: 220, y: 12, width: 20, height: 20)
+        iconImageView.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        enableSwitch.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 18),
+            enableSwitch.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: 0),
+            enableSwitch.widthAnchor.constraint(equalToConstant: 12),
+            enableSwitch.heightAnchor.constraint(equalToConstant: 12),
+            
+            iconImageView.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 26),
+            iconImageView.centerYAnchor.constraint(equalTo: enableSwitch.centerYAnchor, constant: 0),
+            iconImageView.widthAnchor.constraint(equalToConstant: 16),
+            iconImageView.heightAnchor.constraint(equalToConstant: 16),
+            
+            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 26),
+            titleLabel.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
+            titleLabel.widthAnchor.constraint(equalToConstant: 100),
+            titleLabel.heightAnchor.constraint(equalToConstant: 14),
+        ])
     }
     
     func configure(icon: NSImage, title: String, isEnabled: Bool) {

@@ -14,7 +14,7 @@ class ContexMenuSettingsView: NSView {
         table.backgroundColor = .clear
         table.headerView = nil
         table.selectionHighlightStyle = .none
-        table.rowHeight = 44
+        table.rowHeight = 28
         
         // 添加列
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("MenuItemColumn"))
@@ -80,10 +80,10 @@ class ContexMenuSettingsView: NSView {
         button.bezelStyle = .texturedRounded
         button.isBordered = true
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0.2, green: 0.2, blue: 0.2, alpha: 1.0).cgColor
+        button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
         
-        let font = NSFont.systemFont(ofSize: 12)
+        let font = NSFont.systemFont(ofSize: 8)
         let color = NSColor.white
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
@@ -97,17 +97,15 @@ class ContexMenuSettingsView: NSView {
     
     private lazy var requestMoreButton: NSButton = {
         let button = NSButton(title: "申请其他功能", target: self, action: #selector(requestMoreButtonClicked))
-        button.bezelStyle = .texturedRounded
-        button.isBordered = true
-        button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0.2, green: 0.2, blue: 0.2, alpha: 1.0).cgColor
-        button.layer?.cornerRadius = 4
+        button.isBordered = false
         
-        let font = NSFont.systemFont(ofSize: 12)
+        let font = NSFont.systemFont(ofSize: 9)
         let color = NSColor.white
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: color
+            .foregroundColor: color,
+            .underlineStyle: NSUnderlineStyle.single.rawValue,
+            .baselineOffset: 4
         ]
         let attributedTitle = NSAttributedString(string: "申请其他功能", attributes: attributes)
         button.attributedTitle = attributedTitle
@@ -155,6 +153,16 @@ class ContexMenuSettingsView: NSView {
         addSubview(resetButton)
         addSubview(requestMoreButton)
         
+        let line = NSView(frame: NSRect(x: 0, y: 498, width: 252, height: 1))
+        line.wantsLayer = true
+        line.layer?.backgroundColor =  NSColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.2).cgColor
+        addSubview(line)
+        
+        let line2 = NSView(frame: NSRect(x: 0, y: 39, width: 252, height: 1))
+        line2.wantsLayer = true
+        line2.layer?.backgroundColor =  NSColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.2).cgColor
+        addSubview(line2)
+        
         // 设置约束
         enableSwitch.translatesAutoresizingMaskIntoConstraints = false
         showIconSwitch.translatesAutoresizingMaskIntoConstraints = false
@@ -179,21 +187,15 @@ class ContexMenuSettingsView: NSView {
             scrollView.widthAnchor.constraint(equalTo: self.widthAnchor),
             
             resetButton.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 18),
-            resetButton.bottomAnchor.constraint(equalTo: self.bottomAnchor, constant: -10),
-            resetButton.widthAnchor.constraint(equalToConstant: 50),
-            resetButton.heightAnchor.constraint(equalToConstant: 22),
+            resetButton.bottomAnchor.constraint(equalTo: self.bottomAnchor, constant: -14),
+            resetButton.widthAnchor.constraint(equalToConstant: 37),
+            resetButton.heightAnchor.constraint(equalToConstant: 14),
             
-            requestMoreButton.trailingAnchor.constraint(equalTo: self.trailingAnchor, constant: -18),
-            requestMoreButton.bottomAnchor.constraint(equalTo: self.bottomAnchor, constant: -10),
-            requestMoreButton.widthAnchor.constraint(equalToConstant: 100),
-            requestMoreButton.heightAnchor.constraint(equalToConstant: 22)
+            requestMoreButton.trailingAnchor.constraint(equalTo: self.trailingAnchor, constant: -17),
+            requestMoreButton.bottomAnchor.constraint(equalTo: self.bottomAnchor, constant: -12),
+            requestMoreButton.widthAnchor.constraint(equalToConstant: 54),
+            requestMoreButton.heightAnchor.constraint(equalToConstant: 13)
         ])
-        
-        //headerView.frame = NSRect(x: 0, y: bounds.height - 44, width: bounds.width, height: 44)
-//        enableSwitch.frame = NSRect(x: 16, y: 12, width: 100, height: 20)
-//        showIconSwitch.frame = NSRect(x: bounds.width - 116, y: 12, width: 100, height: 20)
-//        scrollView.frame = NSRect(x: 0, y: 0, width: bounds.width, height: bounds.height - 44)
-//        
     }
     
     @objc private func toggleAll(_ sender: NSButton) {
