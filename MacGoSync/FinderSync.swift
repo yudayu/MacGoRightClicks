@@ -72,7 +72,7 @@ class FinderSync: FIFinderSync {
         switch menuKind {
         case .contextualMenuForItems:
             menu.addItem(withTitle: "右键菜单项 1", action: #selector(sampleAction(_:)), keyEquivalent: "")
-            menu.addItem(NSMenuItem.separator())
+            //menu.addItem(NSMenuItem.separator())
             menu.addItem(withTitle: "右键菜单项 2", action: #selector(sampleAction(_:)), keyEquivalent: "")
         case .contextualMenuForContainer:
             menu.addItem(withTitle: "文件夹菜单项", action: #selector(sampleAction(_:)), keyEquivalent: "")
