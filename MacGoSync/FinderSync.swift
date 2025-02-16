@@ -10,15 +10,17 @@ import FinderSync
 
 class FinderSync: FIFinderSync {
 
-    var myFolderURL = URL(fileURLWithPath: "/Users/Shared/MySyncExtension Documents")
+    var myFolderURL  = FileManager.default.homeDirectoryForCurrentUser
+    //URL(fileURLWithPath: "/Users/Shared/MySyncExtension Documents")
     
     override init() {
         super.init()
         
         NSLog("FinderSync() launched from %@", Bundle.main.bundlePath as NSString)
         
-        // Set up the directory we are syncing.
-        FIFinderSyncController.default().directoryURLs = [self.myFolderURL]
+        // 设置为监控根目录，这样可以在所有位置显示右键菜单
+        let rootURL = URL(fileURLWithPath: "/")
+        FIFinderSyncController.default().directoryURLs = Set([rootURL])
         
         // Set up images for our badge identifiers. For demonstration purposes, this uses off-the-shelf images.
         FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.colorPanelName)!, label: "Status One" , forBadgeIdentifier: "One")
@@ -63,9 +65,23 @@ class FinderSync: FIFinderSync {
     }
     
     override func menu(for menuKind: FIMenuKind) -> NSMenu {
-        // Produce a menu for the extension.
+        NSLog("menu called for menuKind: \(menuKind.rawValue)")
         let menu = NSMenu(title: "")
-        menu.addItem(withTitle: "Example Menu Item", action: #selector(sampleAction(_:)), keyEquivalent: "")
+        
+        // 根据不同的菜单类型显示不同的菜单项
+        switch menuKind {
+        case .contextualMenuForItems:
+            menu.addItem(withTitle: "右键菜单项 1", action: #selector(sampleAction(_:)), keyEquivalent: "")
+            menu.addItem(NSMenuItem.separator())
+            menu.addItem(withTitle: "右键菜单项 2", action: #selector(sampleAction(_:)), keyEquivalent: "")
+        case .contextualMenuForContainer:
+            menu.addItem(withTitle: "文件夹菜单项", action: #selector(sampleAction(_:)), keyEquivalent: "")
+        case .toolbarItemMenu:
+            menu.addItem(withTitle: "工具栏菜单项", action: #selector(sampleAction(_:)), keyEquivalent: "")
+        default:
+            break
+        }
+        
         return menu
     }
     
