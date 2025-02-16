@@ -7,11 +7,6 @@
 
 import Cocoa
 
-protocol MenuItemCellDelegate: AnyObject {
-    func menuItemCell(_ cell: MenuItemCell, didChangeEnabled enabled: Bool)
-    func menuItemCell(_ cell: MenuItemCell, didChangeDropdownSelect index: Int)
-}
-
 enum CellType {
     case regular
     case withDropdown
@@ -24,14 +19,9 @@ struct MenuItem {
     var selectedOption: String? // 存储用户选择
     var type: CellType
     var dropdownOptions: [String]? // 仅对 withDropdown 类型的 cell 适用
-    var dropdownSeletedIndex: Int?
 }
 
 class MenuItemCell: NSTableCellView {
-    
-    weak var delegate: MenuItemCellDelegate?
-    var item: MenuItem?
-    
     lazy var iconImageView: NSImageView = {
         let imageView = NSImageView()
         imageView.imageScaling = .scaleProportionallyDown
@@ -69,7 +59,7 @@ class MenuItemCell: NSTableCellView {
         setupView()
     }
     
-    func setupView() {
+    private func setupView() {
         addSubview(enableSwitch)
         addSubview(iconImageView)
         addSubview(titleLabel)
@@ -96,17 +86,13 @@ class MenuItemCell: NSTableCellView {
         ])
     }
     
-    func configure(_ menuItem: MenuItem) {
-        self.item = menuItem
-        iconImageView.image = menuItem.icon
-        titleLabel.stringValue = menuItem.title
-        enableSwitch.state = menuItem.isEnabled ? .on : .off
+    func configure(_ item: MenuItem) {
+        iconImageView.image = item.icon
+        titleLabel.stringValue = item.title
+        enableSwitch.state = item.isEnabled ? .on : .off
     }
     
     @objc func toggleEnabled(_ sender: NSButton) {
-        guard var updatedItem = item else { return }
-        updatedItem.isEnabled = sender.state == .on
-        item = updatedItem
-        delegate?.menuItemCell(self, didChangeEnabled: updatedItem.isEnabled)
+        // 处理开关状态变化
     }
 } 
