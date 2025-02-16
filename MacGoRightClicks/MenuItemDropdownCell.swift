@@ -98,7 +98,6 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
         }
     }
     
-    
     @objc func comboBoxChanged(_ sender: NSComboBox) {
         let selectedItem = Int(sender.intValue)
         delegate?.menuItemCell(self, didChangeDropdownSelect: selectedItem)
@@ -110,5 +109,4 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
             delegate?.menuItemCell(self, didChangeDropdownSelect: selectedItem)
         }
     }
-
 }
