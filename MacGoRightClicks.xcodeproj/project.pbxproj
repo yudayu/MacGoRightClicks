@@ -7,16 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		698B77D82D618EA200298FA7 /* MacGoRightClicks.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 698B77D02D618EA200298FA7 /* MacGoRightClicks.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		69E004372D61C97200026DA5 /* MacGoSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 69E0042F2D61C97200026DA5 /* MacGoSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		698B77D62D618EA200298FA7 /* PBXContainerItemProxy */ = {
+		69E004352D61C97200026DA5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 698B77822D5F24A200298FA7 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 698B77CF2D618EA200298FA7;
-			remoteInfo = MacGoRightClicks;
+			remoteGlobalIDString = 69E0042E2D61C97200026DA5;
+			remoteInfo = MacGoSync;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -27,7 +27,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				698B77D82D618EA200298FA7 /* MacGoRightClicks.appex in Embed Foundation Extensions */,
+				69E004372D61C97200026DA5 /* MacGoSync.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -36,16 +36,16 @@
 
 /* Begin PBXFileReference section */
 		698B778A2D5F24A200298FA7 /* MacGo右键.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MacGo右键.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		698B77D02D618EA200298FA7 /* MacGoRightClicks.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MacGoRightClicks.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		69E0042F2D61C97200026DA5 /* MacGoSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MacGoSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		698B77D92D618EA200298FA7 /* Exceptions for "MacGoRightClicks" folder in "MacGoRightClicks" target */ = {
+		69E004382D61C97200026DA5 /* Exceptions for "MacGoSync" folder in "MacGoSync" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 698B77CF2D618EA200298FA7 /* MacGoRightClicks */;
+			target = 69E0042E2D61C97200026DA5 /* MacGoSync */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -55,12 +55,12 @@
 			path = MacGoRightClicks;
 			sourceTree = "<group>";
 		};
-		698B77D12D618EA200298FA7 /* MacGoRightClicks */ = {
+		69E004302D61C97200026DA5 /* MacGoSync */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				698B77D92D618EA200298FA7 /* Exceptions for "MacGoRightClicks" folder in "MacGoRightClicks" target */,
+				69E004382D61C97200026DA5 /* Exceptions for "MacGoSync" folder in "MacGoSync" target */,
 			);
-			path = MacGoRightClicks;
+			path = MacGoSync;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -73,7 +73,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		698B77CD2D618EA200298FA7 /* Frameworks */ = {
+		69E0042C2D61C97200026DA5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -87,7 +87,7 @@
 			isa = PBXGroup;
 			children = (
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
-				698B77D12D618EA200298FA7 /* MacGoRightClicks */,
+				69E004302D61C97200026DA5 /* MacGoSync */,
 				698B778B2D5F24A200298FA7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -96,7 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				698B778A2D5F24A200298FA7 /* MacGo右键.app */,
-				698B77D02D618EA200298FA7 /* MacGoRightClicks.appex */,
+				69E0042F2D61C97200026DA5 /* MacGoSync.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -116,7 +116,7 @@
 			buildRules = (
 			);
 			dependencies = (
-				698B77D72D618EA200298FA7 /* PBXTargetDependency */,
+				69E004362D61C97200026DA5 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
@@ -128,26 +128,26 @@
 			productReference = 698B778A2D5F24A200298FA7 /* MacGo右键.app */;
 			productType = "com.apple.product-type.application";
 		};
-		698B77CF2D618EA200298FA7 /* MacGoRightClicks */ = {
+		69E0042E2D61C97200026DA5 /* MacGoSync */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 698B77DA2D618EA200298FA7 /* Build configuration list for PBXNativeTarget "MacGoRightClicks" */;
+			buildConfigurationList = 69E004392D61C97200026DA5 /* Build configuration list for PBXNativeTarget "MacGoSync" */;
 			buildPhases = (
-				698B77CC2D618EA200298FA7 /* Sources */,
-				698B77CD2D618EA200298FA7 /* Frameworks */,
-				698B77CE2D618EA200298FA7 /* Resources */,
+				69E0042B2D61C97200026DA5 /* Sources */,
+				69E0042C2D61C97200026DA5 /* Frameworks */,
+				69E0042D2D61C97200026DA5 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				698B77D12D618EA200298FA7 /* MacGoRightClicks */,
+				69E004302D61C97200026DA5 /* MacGoSync */,
 			);
-			name = MacGoRightClicks;
+			name = MacGoSync;
 			packageProductDependencies = (
 			);
-			productName = MacGoRightClicks;
-			productReference = 698B77D02D618EA200298FA7 /* MacGoRightClicks.appex */;
+			productName = MacGoSync;
+			productReference = 69E0042F2D61C97200026DA5 /* MacGoSync.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -163,7 +163,7 @@
 					698B77892D5F24A200298FA7 = {
 						CreatedOnToolsVersion = 16.2;
 					};
-					698B77CF2D618EA200298FA7 = {
+					69E0042E2D61C97200026DA5 = {
 						CreatedOnToolsVersion = 16.2;
 					};
 				};
@@ -183,7 +183,7 @@
 			projectRoot = "";
 			targets = (
 				698B77892D5F24A200298FA7 /* MacGo右键 */,
-				698B77CF2D618EA200298FA7 /* MacGoRightClicks */,
+				69E0042E2D61C97200026DA5 /* MacGoSync */,
 			);
 		};
 /* End PBXProject section */
@@ -196,7 +196,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		698B77CE2D618EA200298FA7 /* Resources */ = {
+		69E0042D2D61C97200026DA5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -213,7 +213,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		698B77CC2D618EA200298FA7 /* Sources */ = {
+		69E0042B2D61C97200026DA5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -223,10 +223,10 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		698B77D72D618EA200298FA7 /* PBXTargetDependency */ = {
+		69E004362D61C97200026DA5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 698B77CF2D618EA200298FA7 /* MacGoRightClicks */;
-			targetProxy = 698B77D62D618EA200298FA7 /* PBXContainerItemProxy */;
+			target = 69E0042E2D61C97200026DA5 /* MacGoSync */;
+			targetProxy = 69E004352D61C97200026DA5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -369,7 +369,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.9;
 				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -397,7 +397,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.9;
 				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -405,26 +405,27 @@
 			};
 			name = Release;
 		};
-		698B77DB2D618EA200298FA7 /* Debug */ = {
+		69E0043A2D61C97200026DA5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/MacGoRightClicks.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MacGoSync/MacGoSync.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = MacGoRightClicks/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = MacGoRightClicks;
+				INFOPLIST_FILE = MacGoSync/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = MacGoSync;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MacGoRightClicks;
+				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MacGoSync;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -432,26 +433,27 @@
 			};
 			name = Debug;
 		};
-		698B77DC2D618EA200298FA7 /* Release */ = {
+		69E0043B2D61C97200026DA5 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/MacGoRightClicks.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MacGoSync/MacGoSync.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = MacGoRightClicks/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = MacGoRightClicks;
+				INFOPLIST_FILE = MacGoSync/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = MacGoSync;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MacGoRightClicks;
+				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MacGoSync;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -480,11 +482,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		698B77DA2D618EA200298FA7 /* Build configuration list for PBXNativeTarget "MacGoRightClicks" */ = {
+		69E004392D61C97200026DA5 /* Build configuration list for PBXNativeTarget "MacGoSync" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				698B77DB2D618EA200298FA7 /* Debug */,
-				698B77DC2D618EA200298FA7 /* Release */,
+				69E0043A2D61C97200026DA5 /* Debug */,
+				69E0043B2D61C97200026DA5 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
