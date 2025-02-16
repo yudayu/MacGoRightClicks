@@ -16,17 +16,17 @@ class ContexMenuSettingsViewController: NSViewController {
 
     // 数据源
     private var menuItems: [MenuItem] = [
-        MenuItem(icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!, title: "发送快捷方式到桌面", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!, title: "发送快捷方式到桌面", isEnabled: true, selectedOption: nil, type: .regular),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_airdrop")!, title: "隔空投送", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_fileinformation")!, title: "文件信息", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_copyname")!, title: "拷贝文件（夹）名称", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
-        MenuItem(icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!, title: "根据文件名新建文件夹", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
-        MenuItem(icon: NSImage(named: "rightclicksettings_icon_cut")!, title: "剪切", isEnabled: true, selectedOption: nil, type: .withDropdown, dropdownOptions: ["selected1", "selected1"]),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!, title: "根据文件名新建文件夹", isEnabled: true, selectedOption: nil, type: .regular),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_cut")!, title: "剪切", isEnabled: true, selectedOption: nil, type: .withDropdown, dropdownOptions: ["selected1", "selected2"], dropdownSeletedIndex: 0),
         MenuItem(icon: NSImage(named: "拷贝文件夹路径")!, title: "拷贝文件（夹）路径", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
         MenuItem(icon: NSImage(named: "添加到快速访问")!, title: "添加到快速访问", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
-        MenuItem(icon: NSImage(named: "rightclicksettings_icon_del")!, title: "彻底删除", isEnabled: true, selectedOption: nil, type: .withDropdown, dropdownOptions: ["selected1", "selected1"]),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_del")!, title: "彻底删除", isEnabled: true, selectedOption: nil, type: .withDropdown, dropdownOptions: ["selected1", "selected1"], dropdownSeletedIndex: 1),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_Authorize")!, title: "授予选择的文件写入权限", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
-        MenuItem(icon: NSImage(named: "rightclicksettings_icon_show")!, title: "取消隐藏所有文件", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_show")!, title: "取消隐藏所有文件", isEnabled: true, selectedOption: nil, type: .regular),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_hide")!, title: "隐藏所有文件", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_enterterminal")!, title: "进入终端", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
         MenuItem(icon: NSImage(named: "heic")!, title: "转为jpg格式图片", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
@@ -230,7 +230,7 @@ class ContexMenuSettingsViewController: NSViewController {
 }
 
 // MARK: - NSTableViewDelegate & NSTableViewDataSource
-extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewDataSource {
+extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewDataSource, MenuItemCellDelegate {
     func numberOfRows(in tableView: NSTableView) -> Int {
         return menuItems.count
     }
@@ -254,6 +254,7 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
             }
         }
         
+        menuItemCell!.delegate = self
         let item = menuItems[row]
         menuItemCell!.configure(item)
         return menuItemCell!
@@ -263,9 +264,23 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
         // 根据行索引返回不同的高度
         let item = menuItems[row]
         if item.type == .regular{
-            return 33
+            return 28
         } else {
-            return 66
+            return 56
+        }
+    }
+    
+    // MARK: - MenuItemCellDelegate
+    func menuItemCell(_ cell: MenuItemCell, didChangeEnabled enabled: Bool) {
+        let indexPath = tableView.row(for: cell)
+        menuItems[indexPath].isEnabled = enabled
+        // 这里可以添加其他需要的操作，比如保存到用户默认设置等
+    }
+    
+    func menuItemCell(_ cell: MenuItemCell, didChangeDropdownSelect index: Int) {
+        let indexPath = tableView.row(for: cell)
+        if indexPath >= 0 {
+            menuItems[indexPath].dropdownSeletedIndex = index
         }
     }
 }
