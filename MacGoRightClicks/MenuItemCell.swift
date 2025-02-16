@@ -7,6 +7,11 @@
 
 import Cocoa
 
+protocol MenuItemCellDelegate: AnyObject {
+    func menuItemCell(_ cell: MenuItemCell, didChangeEnabled enabled: Bool)
+    func menuItemCell(_ cell: MenuItemCell, didChangeDropdownSelect index: Int)
+}
+
 enum CellType {
     case regular
     case withDropdown
@@ -19,9 +24,12 @@ struct MenuItem {
     var selectedOption: String? // 存储用户选择
     var type: CellType
     var dropdownOptions: [String]? // 仅对 withDropdown 类型的 cell 适用
+    var dropdownSeletedIndex: Int?
 }
 
 class MenuItemCell: NSTableCellView {
+    weak var delegate: MenuItemCellDelegate?
+    
     lazy var iconImageView: NSImageView = {
         let imageView = NSImageView()
         imageView.imageScaling = .scaleProportionallyDown
@@ -93,6 +101,6 @@ class MenuItemCell: NSTableCellView {
     }
     
     @objc func toggleEnabled(_ sender: NSButton) {
-        // 处理开关状态变化
+        delegate?.menuItemCell(self, didChangeEnabled: sender.state == .on)
     }
-} 
+}
