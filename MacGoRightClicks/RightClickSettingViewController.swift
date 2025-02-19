@@ -15,22 +15,25 @@ class RightClickSettingViewController: NSViewController {
         button.image = NSImage(named: "navibar_icon_rightclicksettings_norma")
         button.alternateImage = NSImage(named: "navibar_icon_rightclicksettings_pressed")
         button.isBordered = false
-        button.imageScaling = .scaleAxesIndependently
+        button.imageScaling = .scaleNone
+        button.imagePosition = .imageAbove
+        button.title = "右键功能设置"
+        button.font = .systemFont(ofSize: 12)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
     
-    private let rightClickSettingsLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "右键功能设置")
-        label.font = .systemFont(ofSize: 12)
-        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
-        label.isEditable = false
-        label.isBordered = false
-        label.backgroundColor = .clear
-        label.alignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
+//    private let rightClickSettingsLabel: NSTextField = {
+//        let label = NSTextField(labelWithString: "右键功能设置")
+//        label.font = .systemFont(ofSize: 12)
+//        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
+//        label.isEditable = false
+//        label.isBordered = false
+//        label.backgroundColor = .clear
+//        label.alignment = .center
+//        label.translatesAutoresizingMaskIntoConstraints = false
+//        return label
+//    }()
     
     private let quicklyLaunchAppButton: NSButton = {
         let button = NSButton()
@@ -38,22 +41,25 @@ class RightClickSettingViewController: NSViewController {
         button.image = NSImage(named: "navibar_icon_quicklylaunchtheapp_norma")
         button.alternateImage = NSImage(named: "navibar_icon_quicklylaunchtheapp_pressed")
         button.isBordered = false
-        button.imageScaling = .scaleAxesIndependently
+        button.imageScaling = .scaleNone
+        button.imagePosition = .imageAbove
+        button.title = "快速启动应用程序设置"
+        button.font = .systemFont(ofSize: 12)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
     
-    private let quicklyLaunchAppLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "快速启动应用程序设置")
-        label.font = .systemFont(ofSize: 12)
-        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
-        label.isEditable = false
-        label.isBordered = false
-        label.backgroundColor = .clear
-        label.alignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
+//    private let quicklyLaunchAppLabel: NSTextField = {
+//        let label = NSTextField(labelWithString: "快速启动应用程序设置")
+//        label.font = .systemFont(ofSize: 12)
+//        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
+//        label.isEditable = false
+//        label.isBordered = false
+//        label.backgroundColor = .clear
+//        label.alignment = .center
+//        label.translatesAutoresizingMaskIntoConstraints = false
+//        return label
+//    }()
     
     private let quickAccessFoldersButton: NSButton = {
         let button = NSButton()
@@ -61,22 +67,25 @@ class RightClickSettingViewController: NSViewController {
         button.image = NSImage(named: "navibar_icon_quickaccesstofolders_norma")
         button.alternateImage = NSImage(named: "navibar_icon_quickaccesstofolders_pressed")
         button.isBordered = false
-        button.imageScaling = .scaleAxesIndependently
+        button.imageScaling = .scaleNone
+        button.imagePosition = .imageAbove
+        button.title = "快速访问文件夹设置"
+        button.font = .systemFont(ofSize: 12)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
     
-    private let quickAccessFoldersLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "快速访问文件夹设置")
-        label.font = .systemFont(ofSize: 12)
-        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
-        label.isEditable = false
-        label.isBordered = false
-        label.backgroundColor = .clear
-        label.alignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
+//    private let quickAccessFoldersLabel: NSTextField = {
+//        let label = NSTextField(labelWithString: "快速访问文件夹设置")
+//        label.font = .systemFont(ofSize: 12)
+//        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
+//        label.isEditable = false
+//        label.isBordered = false
+//        label.backgroundColor = .clear
+//        label.alignment = .center
+//        label.translatesAutoresizingMaskIntoConstraints = false
+//        return label
+//    }()
     
     private let copyAndMoveFilesButton: NSButton = {
         let button = NSButton()
@@ -84,22 +93,25 @@ class RightClickSettingViewController: NSViewController {
         button.image = NSImage(named: "navibar_icon_copyandmovefiles_norma")
         button.alternateImage = NSImage(named: "navibar_icon_copyandmovefiles_pressed")
         button.isBordered = false
-        button.imageScaling = .scaleAxesIndependently
+        button.imageScaling = .scaleNone
+        button.imagePosition = .imageAbove
+        button.title = "快速移动/复制设置"
+        button.font = .systemFont(ofSize: 12)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
     
-    private let copyAndMoveFilesLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "快速移动/复制设置")
-        label.font = .systemFont(ofSize: 12)
-        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
-        label.isEditable = false
-        label.isBordered = false
-        label.backgroundColor = .clear
-        label.alignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
+//    private let copyAndMoveFilesLabel: NSTextField = {
+//        let label = NSTextField(labelWithString: "快速移动/复制设置")
+//        label.font = .systemFont(ofSize: 12)
+//        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
+//        label.isEditable = false
+//        label.isBordered = false
+//        label.backgroundColor = .clear
+//        label.alignment = .center
+//        label.translatesAutoresizingMaskIntoConstraints = false
+//        return label
+//    }()
     
     private let newFileButton: NSButton = {
         let button = NSButton()
@@ -108,21 +120,25 @@ class RightClickSettingViewController: NSViewController {
         button.alternateImage = NSImage(named: "navibar_icon_newfile_pressed")
         button.isBordered = false
         button.imageScaling = .scaleAxesIndependently
+        button.imageScaling = .scaleNone
+        button.imagePosition = .imageAbove
+        button.title = "新建空白文件设置"
+        button.font = .systemFont(ofSize: 12)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
     
-    private let newFileLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "新建空白文件设置")
-        label.font = .systemFont(ofSize: 12)
-        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
-        label.isEditable = false
-        label.isBordered = false
-        label.backgroundColor = .clear
-        label.alignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
+//    private let newFileLabel: NSTextField = {
+//        let label = NSTextField(labelWithString: "新建空白文件设置")
+//        label.font = .systemFont(ofSize: 12)
+//        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
+//        label.isEditable = false
+//        label.isBordered = false
+//        label.backgroundColor = .clear
+//        label.alignment = .center
+//        label.translatesAutoresizingMaskIntoConstraints = false
+//        return label
+//    }()
     
     private var toggleButtons: [NSButton] = []
 
@@ -138,15 +154,15 @@ class RightClickSettingViewController: NSViewController {
     private func setupButtons() {
         // 将按钮和标签添加到视图
         view.addSubview(rightClickSettingsButton)
-        view.addSubview(rightClickSettingsLabel)
+//        view.addSubview(rightClickSettingsLabel)
         view.addSubview(quicklyLaunchAppButton)
-        view.addSubview(quicklyLaunchAppLabel)
+//        view.addSubview(quicklyLaunchAppLabel)
         view.addSubview(quickAccessFoldersButton)
-        view.addSubview(quickAccessFoldersLabel)
+//        view.addSubview(quickAccessFoldersLabel)
         view.addSubview(copyAndMoveFilesButton)
-        view.addSubview(copyAndMoveFilesLabel)
+//        view.addSubview(copyAndMoveFilesLabel)
         view.addSubview(newFileButton)
-        view.addSubview(newFileLabel)
+//        view.addSubview(newFileLabel)
         
         toggleButtons = [rightClickSettingsButton, quicklyLaunchAppButton, quickAccessFoldersButton, copyAndMoveFilesButton, newFileButton]
         
@@ -168,40 +184,40 @@ class RightClickSettingViewController: NSViewController {
         
         // 设置 Auto Layout 约束
         NSLayoutConstraint.activate([
-            rightClickSettingsButton.widthAnchor.constraint(equalToConstant: 30),
-            rightClickSettingsButton.heightAnchor.constraint(equalToConstant: 30),
+            rightClickSettingsButton.widthAnchor.constraint(equalToConstant: 130),
+            rightClickSettingsButton.heightAnchor.constraint(equalToConstant: 56),
             rightClickSettingsButton.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 0),
             rightClickSettingsButton.topAnchor.constraint(equalTo: view.topAnchor, constant: 62),
-            rightClickSettingsLabel.topAnchor.constraint(equalTo: rightClickSettingsButton.bottomAnchor, constant: 7),
-            rightClickSettingsLabel.centerXAnchor.constraint(equalTo: rightClickSettingsButton.centerXAnchor),
+//            rightClickSettingsLabel.topAnchor.constraint(equalTo: rightClickSettingsButton.bottomAnchor, constant: 7),
+//            rightClickSettingsLabel.centerXAnchor.constraint(equalTo: rightClickSettingsButton.centerXAnchor),
             
-            quicklyLaunchAppButton.widthAnchor.constraint(equalToConstant: 30),
-            quicklyLaunchAppButton.heightAnchor.constraint(equalToConstant: 30),
+            quicklyLaunchAppButton.widthAnchor.constraint(equalToConstant: 130),
+            quicklyLaunchAppButton.heightAnchor.constraint(equalToConstant: 56),
             quicklyLaunchAppButton.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 0),
-            quicklyLaunchAppButton.topAnchor.constraint(equalTo: rightClickSettingsButton.bottomAnchor, constant: 91),
-            quicklyLaunchAppLabel.topAnchor.constraint(equalTo: quicklyLaunchAppButton.bottomAnchor, constant: 7),
-            quicklyLaunchAppLabel.centerXAnchor.constraint(equalTo: quicklyLaunchAppButton.centerXAnchor),
+            quicklyLaunchAppButton.topAnchor.constraint(equalTo: rightClickSettingsButton.bottomAnchor, constant: 66),
+//            quicklyLaunchAppLabel.topAnchor.constraint(equalTo: quicklyLaunchAppButton.bottomAnchor, constant: 7),
+//            quicklyLaunchAppLabel.centerXAnchor.constraint(equalTo: quicklyLaunchAppButton.centerXAnchor),
             
-            quickAccessFoldersButton.widthAnchor.constraint(equalToConstant: 30),
-            quickAccessFoldersButton.heightAnchor.constraint(equalToConstant: 30),
+            quickAccessFoldersButton.widthAnchor.constraint(equalToConstant: 130),
+            quickAccessFoldersButton.heightAnchor.constraint(equalToConstant: 56),
             quickAccessFoldersButton.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 0),
-            quickAccessFoldersButton.topAnchor.constraint(equalTo: quicklyLaunchAppButton.bottomAnchor, constant: 91),
-            quickAccessFoldersLabel.topAnchor.constraint(equalTo: quickAccessFoldersButton.bottomAnchor, constant: 7),
-            quickAccessFoldersLabel.centerXAnchor.constraint(equalTo: quickAccessFoldersButton.centerXAnchor),
+            quickAccessFoldersButton.topAnchor.constraint(equalTo: quicklyLaunchAppButton.bottomAnchor, constant: 66),
+//            quickAccessFoldersLabel.topAnchor.constraint(equalTo: quickAccessFoldersButton.bottomAnchor, constant: 7),
+//            quickAccessFoldersLabel.centerXAnchor.constraint(equalTo: quickAccessFoldersButton.centerXAnchor),
             
-            copyAndMoveFilesButton.widthAnchor.constraint(equalToConstant: 30),
-            copyAndMoveFilesButton.heightAnchor.constraint(equalToConstant: 30),
+            copyAndMoveFilesButton.widthAnchor.constraint(equalToConstant: 130),
+            copyAndMoveFilesButton.heightAnchor.constraint(equalToConstant: 56),
             copyAndMoveFilesButton.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 0),
-            copyAndMoveFilesButton.topAnchor.constraint(equalTo: quickAccessFoldersButton.bottomAnchor, constant: 91),
-            copyAndMoveFilesLabel.topAnchor.constraint(equalTo: copyAndMoveFilesButton.bottomAnchor, constant: 7),
-            copyAndMoveFilesLabel.centerXAnchor.constraint(equalTo: copyAndMoveFilesButton.centerXAnchor),
+            copyAndMoveFilesButton.topAnchor.constraint(equalTo: quickAccessFoldersButton.bottomAnchor, constant: 66),
+//            copyAndMoveFilesLabel.topAnchor.constraint(equalTo: copyAndMoveFilesButton.bottomAnchor, constant: 7),
+//            copyAndMoveFilesLabel.centerXAnchor.constraint(equalTo: copyAndMoveFilesButton.centerXAnchor),
             
-            newFileButton.widthAnchor.constraint(equalToConstant: 30),
-            newFileButton.heightAnchor.constraint(equalToConstant: 30),
+            newFileButton.widthAnchor.constraint(equalToConstant: 130),
+            newFileButton.heightAnchor.constraint(equalToConstant: 56),
             newFileButton.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 0),
-            newFileButton.topAnchor.constraint(equalTo: copyAndMoveFilesButton.bottomAnchor, constant: 91),
-            newFileLabel.topAnchor.constraint(equalTo: newFileButton.bottomAnchor, constant: 7),
-            newFileLabel.centerXAnchor.constraint(equalTo: newFileButton.centerXAnchor),
+            newFileButton.topAnchor.constraint(equalTo: copyAndMoveFilesButton.bottomAnchor, constant: 66),
+//            newFileLabel.topAnchor.constraint(equalTo: newFileButton.bottomAnchor, constant: 7),
+//            newFileLabel.centerXAnchor.constraint(equalTo: newFileButton.centerXAnchor),
         ])
     }
     
