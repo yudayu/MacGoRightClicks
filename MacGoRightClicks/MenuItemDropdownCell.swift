@@ -48,7 +48,7 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
         return comboBox
     }()
     
-    private func setupView() {
+    internal override func setupView() {
         addSubview(enableSwitch)
         addSubview(iconImageView)
         addSubview(titleLabel)
@@ -59,11 +59,12 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         enableSwitch.translatesAutoresizingMaskIntoConstraints = false
         dropdownSelecter.translatesAutoresizingMaskIntoConstraints = false
+        
         NSLayoutConstraint.activate([
-            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 18),
-            enableSwitch.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: 0),
             enableSwitch.widthAnchor.constraint(equalToConstant: 12),
             enableSwitch.heightAnchor.constraint(equalToConstant: 12),
+            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 18),
+            enableSwitch.topAnchor.constraint(equalTo: self.topAnchor, constant: 8),
             
             iconImageView.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 26),
             iconImageView.centerYAnchor.constraint(equalTo: enableSwitch.centerYAnchor, constant: 0),

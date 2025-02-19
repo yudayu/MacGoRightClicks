@@ -49,9 +49,22 @@
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		69E0043F2D61EC2B00026DA5 /* Exceptions for "MacGoRightClicks" folder in "Copy Bundle Resources" phase from "MacGo右键" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = 698B77882D5F24A200298FA7 /* Resources */;
+			membershipExceptions = (
+				MacGoRightClicks.entitlements,
+			);
+		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		698B778C2D5F24A200298FA7 /* MacGoRightClicks */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				69E0043F2D61EC2B00026DA5 /* Exceptions for "MacGoRightClicks" folder in "Copy Bundle Resources" phase from "MacGo右键" target */,
+			);
 			path = MacGoRightClicks;
 			sourceTree = "<group>";
 		};

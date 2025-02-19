@@ -21,10 +21,10 @@ class ContexMenuSettingsViewController: NSViewController {
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_fileinformation")!, title: "文件信息", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_copyname")!, title: "拷贝文件（夹）名称", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!, title: "根据文件名新建文件夹", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
-        MenuItem(icon: NSImage(named: "rightclicksettings_icon_cut")!, title: "剪切", isEnabled: true, selectedOption: nil, type: .withDropdown, dropdownOptions: ["selected1", "selected2"], dropdownSeletedIndex: 1),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_cut")!, title: "剪切", isEnabled: true, selectedOption: nil, type: .withDropdown, dropdownOptions: ["剪切时不隐藏选中的文件", "剪切时隐藏选中的文件"], dropdownSeletedIndex: 1),
         MenuItem(icon: NSImage(named: "拷贝文件夹路径")!, title: "拷贝文件（夹）路径", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
         MenuItem(icon: NSImage(named: "添加到快速访问")!, title: "添加到快速访问", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
-        MenuItem(icon: NSImage(named: "rightclicksettings_icon_del")!, title: "彻底删除", isEnabled: true, selectedOption: nil, type: .withDropdown, dropdownOptions: ["selected1", "selected2"], dropdownSeletedIndex: 0),
+        MenuItem(icon: NSImage(named: "rightclicksettings_icon_del")!, title: "彻底删除", isEnabled: true, selectedOption: nil, type: .withDropdown, dropdownOptions: ["需要再次确认", "不需要再次确认"], dropdownSeletedIndex: 0),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_Authorize")!, title: "授予选择的文件写入权限", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_show")!, title: "取消隐藏所有文件", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
         MenuItem(icon: NSImage(named: "rightclicksettings_icon_hide")!, title: "隐藏所有文件", isEnabled: true, selectedOption: nil, type: .regular, dropdownOptions: nil),
@@ -264,9 +264,9 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
         // 根据行索引返回不同的高度
         let item = menuItems[row]
         if item.type == .regular{
-            return 33
+            return 28
         } else {
-            return 66
+            return 56
         }
     }
     

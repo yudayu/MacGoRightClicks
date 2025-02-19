@@ -67,7 +67,7 @@ class MenuItemCell: NSTableCellView {
         setupView()
     }
     
-    private func setupView() {
+    func setupView() {
         addSubview(enableSwitch)
         addSubview(iconImageView)
         addSubview(titleLabel)
