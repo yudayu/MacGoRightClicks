@@ -25,7 +25,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // 创建窗口
         let windowSize = NSSize(width: 206.0, height: 660.0) // 窗口大小与左视图一致
         let windowRect = NSRect(origin: .zero, size: windowSize)
-        mainWindow = NSWindow(contentRect: windowRect, styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false) // 初始化 mainWindow
+        mainWindow = NSWindow(contentRect: windowRect, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false) // 初始化 mainWindow
         
         // 设置窗口背景为透明
         mainWindow.isOpaque = false

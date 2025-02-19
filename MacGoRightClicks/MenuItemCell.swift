@@ -89,7 +89,7 @@ class MenuItemCell: NSTableCellView {
             
             titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 16),
             titleLabel.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
-            titleLabel.widthAnchor.constraint(equalToConstant: 100),
+            titleLabel.widthAnchor.constraint(equalToConstant: 140),
             titleLabel.heightAnchor.constraint(equalToConstant: 14),
         ])
     }

@@ -21,8 +21,8 @@ class RightClickSettingViewController: NSViewController {
     }()
     
     private let rightClickSettingsLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "右键功能\n设置")
-        label.font = .systemFont(ofSize: 13.2)
+        let label = NSTextField(labelWithString: "右键功能设置")
+        label.font = .systemFont(ofSize: 12)
         label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
         label.isEditable = false
         label.isBordered = false
@@ -44,8 +44,8 @@ class RightClickSettingViewController: NSViewController {
     }()
     
     private let quicklyLaunchAppLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "快速启动应用程序\n设置")
-        label.font = .systemFont(ofSize: 13.2)
+        let label = NSTextField(labelWithString: "快速启动应用程序设置")
+        label.font = .systemFont(ofSize: 12)
         label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
         label.isEditable = false
         label.isBordered = false
@@ -67,8 +67,8 @@ class RightClickSettingViewController: NSViewController {
     }()
     
     private let quickAccessFoldersLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "快速访问文件夹\n设置")
-        label.font = .systemFont(ofSize: 13.2)
+        let label = NSTextField(labelWithString: "快速访问文件夹设置")
+        label.font = .systemFont(ofSize: 12)
         label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
         label.isEditable = false
         label.isBordered = false
@@ -90,8 +90,8 @@ class RightClickSettingViewController: NSViewController {
     }()
     
     private let copyAndMoveFilesLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "快速移动/复制\n设置")
-        label.font = .systemFont(ofSize: 13.2)
+        let label = NSTextField(labelWithString: "快速移动/复制设置")
+        label.font = .systemFont(ofSize: 12)
         label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
         label.isEditable = false
         label.isBordered = false
@@ -113,8 +113,8 @@ class RightClickSettingViewController: NSViewController {
     }()
     
     private let newFileLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "新建空白文件\n设置")
-        label.font = .systemFont(ofSize: 13.2)
+        let label = NSTextField(labelWithString: "新建空白文件设置")
+        label.font = .systemFont(ofSize: 12)
         label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
         label.isEditable = false
         label.isBordered = false

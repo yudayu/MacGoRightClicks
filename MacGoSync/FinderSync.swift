@@ -71,9 +71,13 @@ class FinderSync: FIFinderSync {
         // 根据不同的菜单类型显示不同的菜单项
         switch menuKind {
         case .contextualMenuForItems:
-            menu.addItem(withTitle: "发送快捷方式到桌面", action: #selector(sampleAction(_:)), keyEquivalent: "")
-            //menu.addItem(NSMenuItem.separator())
-            menu.addItem(withTitle: "隔空投送", action: #selector(sampleAction(_:)), keyEquivalent: "")
+            let shortcutItem = NSMenuItem(title: "发送快捷方式到桌面", action: #selector(sampleAction(_:)), keyEquivalent: "")
+            //shortcutItem.image = NSImage(named: "rightclicksettings_icon_sendtodesktop")
+            menu.addItem(shortcutItem)
+                        
+            let airdropItem = NSMenuItem(title: "隔空投送", action: #selector(sampleAction(_:)), keyEquivalent: "")
+            //airdropItem.image = NSImage(named: "rightclicksettings_icon_airdrop")
+            menu.addItem(airdropItem)
         case .contextualMenuForContainer:
             menu.addItem(withTitle: "文件夹菜单项", action: #selector(sampleAction(_:)), keyEquivalent: "")
         case .toolbarItemMenu:
