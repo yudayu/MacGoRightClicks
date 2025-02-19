@@ -14,7 +14,18 @@ class FinderSync: FIFinderSync {
     //URL(fileURLWithPath: "/Users/Shared/MySyncExtension Documents")
     
     override init() {
+        NSLog("即将调用 super.init()")
         super.init()
+        NSLog("super.init() 调用完成")
+        
+        // 检查进程信息
+        NSLog("进程名称: %@", ProcessInfo.processInfo.processName)
+        NSLog("进程标识符: %d", ProcessInfo.processInfo.processIdentifier)
+        
+        // 检查 Bundle 信息
+        if let bundleIdentifier = Bundle.main.bundleIdentifier {
+            NSLog("Bundle ID: %@", bundleIdentifier)
+        }
         
         NSLog("FinderSync() launched from %@", Bundle.main.bundlePath as NSString)
         
