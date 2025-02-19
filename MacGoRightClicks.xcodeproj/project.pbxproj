@@ -7,24 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		6914A8F22D65FB7200A4A8BA /* MyFinderSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6914A8EA2D65FB7200A4A8BA /* MyFinderSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		69E004372D61C97200026DA5 /* MacGoSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 69E0042F2D61C97200026DA5 /* MacGoSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6914A91A2D66119400A4A8BA /* MacGoFinderSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		6914A8F02D65FB7200A4A8BA /* PBXContainerItemProxy */ = {
+		6914A9182D66119400A4A8BA /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 698B77822D5F24A200298FA7 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 6914A8E92D65FB7200A4A8BA;
-			remoteInfo = MyFinderSync;
-		};
-		69E004352D61C97200026DA5 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 698B77822D5F24A200298FA7 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 69E0042E2D61C97200026DA5;
-			remoteInfo = MacGoSync;
+			remoteGlobalIDString = 6914A9112D66119400A4A8BA;
+			remoteInfo = MacGoFinderSync;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -35,8 +27,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				69E004372D61C97200026DA5 /* MacGoSync.appex in Embed Foundation Extensions */,
-				6914A8F22D65FB7200A4A8BA /* MyFinderSync.appex in Embed Foundation Extensions */,
+				6914A91A2D66119400A4A8BA /* MacGoFinderSync.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -44,67 +35,38 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		6914A8EA2D65FB7200A4A8BA /* MyFinderSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MyFinderSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MacGoFinderSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		698B778A2D5F24A200298FA7 /* MacGo右键.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MacGo右键.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		69E0042F2D61C97200026DA5 /* MacGoSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MacGoSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		6914A8F32D65FB7200A4A8BA /* Exceptions for "MyFinderSync" folder in "MyFinderSync" target */ = {
+		6914A91B2D66119400A4A8BA /* Exceptions for "MacGoFinderSync" folder in "MacGoFinderSync" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 6914A8E92D65FB7200A4A8BA /* MyFinderSync */;
-		};
-		69E004382D61C97200026DA5 /* Exceptions for "MacGoSync" folder in "MacGoSync" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 69E0042E2D61C97200026DA5 /* MacGoSync */;
+			target = 6914A9112D66119400A4A8BA /* MacGoFinderSync */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
-/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
-		69E0043F2D61EC2B00026DA5 /* Exceptions for "MacGoRightClicks" folder in "Copy Bundle Resources" phase from "MacGo右键" target */ = {
-			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
-			buildPhase = 698B77882D5F24A200298FA7 /* Resources */;
-			membershipExceptions = (
-				MacGoRightClicks.entitlements,
-			);
-		};
-/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		6914A8EB2D65FB7200A4A8BA /* MyFinderSync */ = {
+		6914A9132D66119400A4A8BA /* MacGoFinderSync */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				6914A8F32D65FB7200A4A8BA /* Exceptions for "MyFinderSync" folder in "MyFinderSync" target */,
+				6914A91B2D66119400A4A8BA /* Exceptions for "MacGoFinderSync" folder in "MacGoFinderSync" target */,
 			);
-			path = MyFinderSync;
+			path = MacGoFinderSync;
 			sourceTree = "<group>";
 		};
 		698B778C2D5F24A200298FA7 /* MacGoRightClicks */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				69E0043F2D61EC2B00026DA5 /* Exceptions for "MacGoRightClicks" folder in "Copy Bundle Resources" phase from "MacGo右键" target */,
-			);
 			path = MacGoRightClicks;
-			sourceTree = "<group>";
-		};
-		69E004302D61C97200026DA5 /* MacGoSync */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				69E004382D61C97200026DA5 /* Exceptions for "MacGoSync" folder in "MacGoSync" target */,
-			);
-			path = MacGoSync;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		6914A8E72D65FB7200A4A8BA /* Frameworks */ = {
+		6914A90F2D66119400A4A8BA /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -118,13 +80,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		69E0042C2D61C97200026DA5 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -132,8 +87,7 @@
 			isa = PBXGroup;
 			children = (
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
-				69E004302D61C97200026DA5 /* MacGoSync */,
-				6914A8EB2D65FB7200A4A8BA /* MyFinderSync */,
+				6914A9132D66119400A4A8BA /* MacGoFinderSync */,
 				698B778B2D5F24A200298FA7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -142,8 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				698B778A2D5F24A200298FA7 /* MacGo右键.app */,
-				69E0042F2D61C97200026DA5 /* MacGoSync.appex */,
-				6914A8EA2D65FB7200A4A8BA /* MyFinderSync.appex */,
+				6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -151,26 +104,26 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		6914A8E92D65FB7200A4A8BA /* MyFinderSync */ = {
+		6914A9112D66119400A4A8BA /* MacGoFinderSync */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 6914A8F42D65FB7200A4A8BA /* Build configuration list for PBXNativeTarget "MyFinderSync" */;
+			buildConfigurationList = 6914A91C2D66119400A4A8BA /* Build configuration list for PBXNativeTarget "MacGoFinderSync" */;
 			buildPhases = (
-				6914A8E62D65FB7200A4A8BA /* Sources */,
-				6914A8E72D65FB7200A4A8BA /* Frameworks */,
-				6914A8E82D65FB7200A4A8BA /* Resources */,
+				6914A90E2D66119400A4A8BA /* Sources */,
+				6914A90F2D66119400A4A8BA /* Frameworks */,
+				6914A9102D66119400A4A8BA /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				6914A8EB2D65FB7200A4A8BA /* MyFinderSync */,
+				6914A9132D66119400A4A8BA /* MacGoFinderSync */,
 			);
-			name = MyFinderSync;
+			name = MacGoFinderSync;
 			packageProductDependencies = (
 			);
-			productName = MyFinderSync;
-			productReference = 6914A8EA2D65FB7200A4A8BA /* MyFinderSync.appex */;
+			productName = MacGoFinderSync;
+			productReference = 6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 		698B77892D5F24A200298FA7 /* MacGo右键 */ = {
@@ -185,8 +138,7 @@
 			buildRules = (
 			);
 			dependencies = (
-				69E004362D61C97200026DA5 /* PBXTargetDependency */,
-				6914A8F12D65FB7200A4A8BA /* PBXTargetDependency */,
+				6914A9192D66119400A4A8BA /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
@@ -198,28 +150,6 @@
 			productReference = 698B778A2D5F24A200298FA7 /* MacGo右键.app */;
 			productType = "com.apple.product-type.application";
 		};
-		69E0042E2D61C97200026DA5 /* MacGoSync */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 69E004392D61C97200026DA5 /* Build configuration list for PBXNativeTarget "MacGoSync" */;
-			buildPhases = (
-				69E0042B2D61C97200026DA5 /* Sources */,
-				69E0042C2D61C97200026DA5 /* Frameworks */,
-				69E0042D2D61C97200026DA5 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				69E004302D61C97200026DA5 /* MacGoSync */,
-			);
-			name = MacGoSync;
-			packageProductDependencies = (
-			);
-			productName = MacGoSync;
-			productReference = 69E0042F2D61C97200026DA5 /* MacGoSync.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -230,13 +160,10 @@
 				LastSwiftUpdateCheck = 1620;
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
-					6914A8E92D65FB7200A4A8BA = {
+					6914A9112D66119400A4A8BA = {
 						CreatedOnToolsVersion = 16.2;
 					};
 					698B77892D5F24A200298FA7 = {
-						CreatedOnToolsVersion = 16.2;
-					};
-					69E0042E2D61C97200026DA5 = {
 						CreatedOnToolsVersion = 16.2;
 					};
 				};
@@ -256,14 +183,13 @@
 			projectRoot = "";
 			targets = (
 				698B77892D5F24A200298FA7 /* MacGo右键 */,
-				69E0042E2D61C97200026DA5 /* MacGoSync */,
-				6914A8E92D65FB7200A4A8BA /* MyFinderSync */,
+				6914A9112D66119400A4A8BA /* MacGoFinderSync */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		6914A8E82D65FB7200A4A8BA /* Resources */ = {
+		6914A9102D66119400A4A8BA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -277,17 +203,10 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		69E0042D2D61C97200026DA5 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		6914A8E62D65FB7200A4A8BA /* Sources */ = {
+		6914A90E2D66119400A4A8BA /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -301,33 +220,21 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		69E0042B2D61C97200026DA5 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		6914A8F12D65FB7200A4A8BA /* PBXTargetDependency */ = {
+		6914A9192D66119400A4A8BA /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 6914A8E92D65FB7200A4A8BA /* MyFinderSync */;
-			targetProxy = 6914A8F02D65FB7200A4A8BA /* PBXContainerItemProxy */;
-		};
-		69E004362D61C97200026DA5 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 69E0042E2D61C97200026DA5 /* MacGoSync */;
-			targetProxy = 69E004352D61C97200026DA5 /* PBXContainerItemProxy */;
+			target = 6914A9112D66119400A4A8BA /* MacGoFinderSync */;
+			targetProxy = 6914A9182D66119400A4A8BA /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		6914A8F52D65FB7200A4A8BA /* Debug */ = {
+		6914A91D2D66119400A4A8BA /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = MyFinderSync/MyFinderSync.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MacGoFinderSync/MacGoFinderSync.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -335,8 +242,8 @@
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = MyFinderSync/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = MyFinderSync;
+				INFOPLIST_FILE = MacGoFinderSync/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = MacGoFinderSync;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -344,7 +251,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MARKETING_VERSION = 0.9;
-				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MyFinderSync;
+				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MacGoFinderSync;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -352,10 +259,10 @@
 			};
 			name = Debug;
 		};
-		6914A8F62D65FB7200A4A8BA /* Release */ = {
+		6914A91E2D66119400A4A8BA /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = MyFinderSync/MyFinderSync.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MacGoFinderSync/MacGoFinderSync.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -363,8 +270,8 @@
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = MyFinderSync/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = MyFinderSync;
+				INFOPLIST_FILE = MacGoFinderSync/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = MacGoFinderSync;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -372,7 +279,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MARKETING_VERSION = 0.9;
-				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MyFinderSync;
+				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MacGoFinderSync;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -558,70 +465,14 @@
 			};
 			name = Release;
 		};
-		69E0043A2D61C97200026DA5 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = MacGoSync/MacGoSync.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = K7J6AS72JL;
-				ENABLE_HARDENED_RUNTIME = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = MacGoSync/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = MacGoSync;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 0.9;
-				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MacGoSync;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-			};
-			name = Debug;
-		};
-		69E0043B2D61C97200026DA5 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = MacGoSync/MacGoSync.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = K7J6AS72JL;
-				ENABLE_HARDENED_RUNTIME = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = MacGoSync/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = MacGoSync;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 0.9;
-				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MacGoSync;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		6914A8F42D65FB7200A4A8BA /* Build configuration list for PBXNativeTarget "MyFinderSync" */ = {
+		6914A91C2D66119400A4A8BA /* Build configuration list for PBXNativeTarget "MacGoFinderSync" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				6914A8F52D65FB7200A4A8BA /* Debug */,
-				6914A8F62D65FB7200A4A8BA /* Release */,
+				6914A91D2D66119400A4A8BA /* Debug */,
+				6914A91E2D66119400A4A8BA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -640,15 +491,6 @@
 			buildConfigurations = (
 				698B779A2D5F24A400298FA7 /* Debug */,
 				698B779B2D5F24A400298FA7 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		69E004392D61C97200026DA5 /* Build configuration list for PBXNativeTarget "MacGoSync" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				69E0043A2D61C97200026DA5 /* Debug */,
-				69E0043B2D61C97200026DA5 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
