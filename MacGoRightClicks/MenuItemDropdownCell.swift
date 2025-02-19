@@ -35,13 +35,13 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
         //comboBox.focusRingType = .none
         comboBox.isButtonBordered = false
         comboBox.wantsLayer = true
-        comboBox.layer?.backgroundColor = NSColor(red: 1, green: 1, blue: 1, alpha: 0.2).cgColor
+        comboBox.layer?.backgroundColor = NSColor(red: 0.4, green: 0.4, blue: 0.4, alpha: 1.0).cgColor
         comboBox.layer?.cornerRadius = 4
         
         comboBox.drawsBackground = true
         comboBox.backgroundColor = NSColor(red: 1, green: 1, blue: 1, alpha: 0.0)
         comboBox.textColor = .white
-        comboBox.font = .systemFont(ofSize: 8)
+        comboBox.font = .systemFont(ofSize: 10)
         
         comboBox.isEditable = false
         
@@ -61,25 +61,25 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
         dropdownSelecter.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            enableSwitch.widthAnchor.constraint(equalToConstant: 12),
-            enableSwitch.heightAnchor.constraint(equalToConstant: 12),
-            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 18),
-            enableSwitch.topAnchor.constraint(equalTo: self.topAnchor, constant: 8),
-            
-            iconImageView.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 26),
+            enableSwitch.widthAnchor.constraint(equalToConstant: 16),
+            enableSwitch.heightAnchor.constraint(equalToConstant: 16),
+            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 2),
+            enableSwitch.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: 0),
+           
+            iconImageView.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 15),
             iconImageView.centerYAnchor.constraint(equalTo: enableSwitch.centerYAnchor, constant: 0),
-            iconImageView.widthAnchor.constraint(equalToConstant: 16),
-            iconImageView.heightAnchor.constraint(equalToConstant: 16),
+            iconImageView.widthAnchor.constraint(equalToConstant: 20),
+            iconImageView.heightAnchor.constraint(equalToConstant: 20),
             
-            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 26),
+            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 16),
             titleLabel.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
             titleLabel.widthAnchor.constraint(equalToConstant: 100),
             titleLabel.heightAnchor.constraint(equalToConstant: 14),
             
-            dropdownSelecter.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 56),
-            dropdownSelecter.topAnchor.constraint(equalTo: iconImageView.bottomAnchor, constant: 7),
-            dropdownSelecter.widthAnchor.constraint(equalToConstant: 142),
-            dropdownSelecter.heightAnchor.constraint(equalToConstant: 16),
+            dropdownSelecter.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 154),
+            dropdownSelecter.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
+            dropdownSelecter.widthAnchor.constraint(equalToConstant: 160),
+            dropdownSelecter.heightAnchor.constraint(equalToConstant: 18),
         ])
     }
     

@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "home_icon_Contact@1x.png",
+      "filename" : "connect_icon_nav_pressd@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "home_icon_Contact@2x.png",
+      "filename" : "connect_icon_nav_pressd@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },

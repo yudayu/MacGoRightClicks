@@ -32,14 +32,14 @@ class MenuItemCell: NSTableCellView {
     
     lazy var iconImageView: NSImageView = {
         let imageView = NSImageView()
-        imageView.imageScaling = .scaleProportionallyDown
+        imageView.imageScaling = .scaleProportionallyUpOrDown
         return imageView
     }()
     
     lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: "")
-        label.font = NSFont.systemFont(ofSize: 10)
-        label.textColor = .white
+        label.font = NSFont.systemFont(ofSize: 12)
+        label.textColor = .black
         label.backgroundColor = .clear
         label.isBezeled = false
         label.isEditable = false
@@ -77,17 +77,17 @@ class MenuItemCell: NSTableCellView {
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         enableSwitch.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 18),
+            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 2),
             enableSwitch.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: 0),
-            enableSwitch.widthAnchor.constraint(equalToConstant: 12),
-            enableSwitch.heightAnchor.constraint(equalToConstant: 12),
+            enableSwitch.widthAnchor.constraint(equalToConstant: 16),
+            enableSwitch.heightAnchor.constraint(equalToConstant: 16),
             
-            iconImageView.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 26),
+            iconImageView.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 15),
             iconImageView.centerYAnchor.constraint(equalTo: enableSwitch.centerYAnchor, constant: 0),
-            iconImageView.widthAnchor.constraint(equalToConstant: 16),
-            iconImageView.heightAnchor.constraint(equalToConstant: 16),
+            iconImageView.widthAnchor.constraint(equalToConstant: 20),
+            iconImageView.heightAnchor.constraint(equalToConstant: 20),
             
-            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 26),
+            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 16),
             titleLabel.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
             titleLabel.widthAnchor.constraint(equalToConstant: 100),
             titleLabel.heightAnchor.constraint(equalToConstant: 14),

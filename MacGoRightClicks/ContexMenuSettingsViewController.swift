@@ -58,6 +58,7 @@ class ContexMenuSettingsViewController: NSViewController {
         
         table.delegate = self
         table.dataSource = self
+        table.usesAlternatingRowBackgroundColors = true
         return table
     }()
     
@@ -78,8 +79,8 @@ class ContexMenuSettingsViewController: NSViewController {
         button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
         
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
+        let font = NSFont.systemFont(ofSize: 12)
+        let color = NSColor.black
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: color
@@ -98,8 +99,8 @@ class ContexMenuSettingsViewController: NSViewController {
         button.state = .on
         button.imagePosition = .imageLeft
         
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
+        let font = NSFont.systemFont(ofSize: 12)
+        let color = NSColor.black
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: color
@@ -118,7 +119,7 @@ class ContexMenuSettingsViewController: NSViewController {
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
         
-        let font = NSFont.systemFont(ofSize: 8)
+        let font = NSFont.systemFont(ofSize: 10)
         let color = NSColor.white
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
@@ -134,8 +135,8 @@ class ContexMenuSettingsViewController: NSViewController {
         let button = NSButton(title: "申请其他功能", target: self, action: #selector(requestMoreButtonClicked))
         button.isBordered = false
         
-        let font = NSFont.systemFont(ofSize: 9)
-        let color = NSColor.white
+        let font = NSFont.systemFont(ofSize: 10.8)
+        let color = NSColor.black
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: color,
@@ -150,7 +151,7 @@ class ContexMenuSettingsViewController: NSViewController {
     
     // MARK: - Lifecycle
     override func loadView() {
-        self.view = ContexMenuSettingsView(frame: NSRect(x: 0, y: 0, width: 252, height: 548))
+        self.view = ContexMenuSettingsView(frame: NSRect(x: 0, y: 0, width: 412, height: 660))
     }
     
     override func viewDidLoad() {
@@ -167,14 +168,14 @@ class ContexMenuSettingsViewController: NSViewController {
         view.addSubview(resetButton)
         view.addSubview(requestMoreButton)
         
-        let line = NSView(frame: NSRect(x: 0, y: 498, width: 252, height: 1))
+        let line = NSView(frame: NSRect(x: 7, y: 613, width: 412-14, height: 1))
         line.wantsLayer = true
-        line.layer?.backgroundColor = NSColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.2).cgColor
+        line.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor
         view.addSubview(line)
         
-        let line2 = NSView(frame: NSRect(x: 0, y: 39, width: 252, height: 1))
+        let line2 = NSView(frame: NSRect(x: 7, y: 39, width: 412-14, height: 1))
         line2.wantsLayer = true
-        line2.layer?.backgroundColor = NSColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.2).cgColor
+        line2.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor
         view.addSubview(line2)
         
         setupConstraints()
@@ -189,29 +190,29 @@ class ContexMenuSettingsViewController: NSViewController {
         
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 18),
-            enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 18),
+            enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
             enableSwitch.widthAnchor.constraint(equalToConstant: 70),
-            enableSwitch.heightAnchor.constraint(equalToConstant: 14),
+            enableSwitch.heightAnchor.constraint(equalToConstant: 16),
             
-            showIconSwitch.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            showIconSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 18),
+            showIconSwitch.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 42),
+            showIconSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
             showIconSwitch.widthAnchor.constraint(equalToConstant: 70),
-            showIconSwitch.heightAnchor.constraint(equalToConstant: 14),
+            showIconSwitch.heightAnchor.constraint(equalToConstant: 16),
             
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 0),
             scrollView.topAnchor.constraint(equalTo: view.topAnchor, constant: 50),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -39),
             scrollView.widthAnchor.constraint(equalTo: view.widthAnchor),
             
-            resetButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 18),
-            resetButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -14),
-            resetButton.widthAnchor.constraint(equalToConstant: 37),
-            resetButton.heightAnchor.constraint(equalToConstant: 14),
+            resetButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
+            resetButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -15),
+            resetButton.widthAnchor.constraint(equalToConstant: 40),
+            resetButton.heightAnchor.constraint(equalToConstant: 16),
             
-            requestMoreButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -17),
+            requestMoreButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             requestMoreButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -12),
-            requestMoreButton.widthAnchor.constraint(equalToConstant: 54),
-            requestMoreButton.heightAnchor.constraint(equalToConstant: 13)
+            requestMoreButton.widthAnchor.constraint(equalToConstant: 65),
+            requestMoreButton.heightAnchor.constraint(equalToConstant: 15)
         ])
     }
     
@@ -264,10 +265,16 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
         // 根据行索引返回不同的高度
         let item = menuItems[row]
         if item.type == .regular{
-            return 28
+            return 30
         } else {
-            return 56
+            return 30
         }
+    }
+    
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        let rowView = CustomRowView()
+        rowView.row = row 
+        return rowView
     }
     
     // MARK: - MenuItemCellDelegate
@@ -281,5 +288,19 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
         if indexPath >= 0 {
             menuItems[indexPath].dropdownSeletedIndex = index
         }
+    }
+}
+
+class CustomRowView: NSTableRowView {
+    var row: Int = 0
+    override func drawBackground(in dirtyRect: NSRect) {
+        if self.isSelected {
+            NSColor.selectedControlColor.setFill()
+        } else if self.row % 2 == 0 {
+            NSColor.systemGray.withAlphaComponent(0.1).setFill() // 设定偶数行颜色
+        } else {
+            NSColor.clear.setFill() // 设定奇数行颜色
+        }
+        dirtyRect.fill()
     }
 }

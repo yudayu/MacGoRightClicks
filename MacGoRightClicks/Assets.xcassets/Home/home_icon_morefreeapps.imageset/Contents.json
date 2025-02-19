@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "home_icon_morefreeapps@1x.png",
+      "filename" : "free_icon_nav_pressd@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "home_icon_morefreeapps@2x.png",
+      "filename" : "free_icon_nav_pressd@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },

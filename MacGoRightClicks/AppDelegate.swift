@@ -23,7 +23,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         // 创建窗口
-        let windowSize = NSSize(width: 172, height: 548) // 窗口大小与左视图一致
+        let windowSize = NSSize(width: 206.0, height: 660.0) // 窗口大小与左视图一致
         let windowRect = NSRect(origin: .zero, size: windowSize)
         mainWindow = NSWindow(contentRect: windowRect, styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false) // 初始化 mainWindow
         

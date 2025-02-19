@@ -180,7 +180,7 @@ class TutorialView: NSView {
         
         // 设置渐变背景
         let gradientLayer = CAGradientLayer()
-        gradientLayer.frame = CGRect(x: 0, y: 0, width: 463, height: 548)
+        gradientLayer.frame = CGRect(x: 0, y: 0, width: 463, height: 660)
         gradientLayer.cornerRadius = 8  // 渐变层也需要圆角
         gradientLayer.colors = [
             NSColor(red: 0.065, green: 0.065, blue: 0.065, alpha: 1).cgColor,

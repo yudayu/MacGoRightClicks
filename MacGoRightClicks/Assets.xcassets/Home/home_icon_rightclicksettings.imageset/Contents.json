@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "home_icon_rightclicksettings@1x.png",
+      "filename" : "r_icon_nav_pressed@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "home_icon_rightclicksettings@2x.png",
+      "filename" : "r_icon_nav_pressed@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },

@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "SwitchOn@1x.png",
+      "filename" : "checkbox_btn@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "SwitchOn@2x.png",
+      "filename" : "checkbox_btn@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },

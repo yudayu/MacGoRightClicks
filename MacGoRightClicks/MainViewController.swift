@@ -14,7 +14,7 @@ class MainViewController: NSViewController {
     }
     
     override func loadView() {
-        self.view = MainView(frame: NSRect(x: 0, y: 0, width: 172, height: 548))
+        self.view = MainView(frame: NSRect(x: 0, y: 0, width: 206.0, height: 660.0))
     }
     
     override func viewDidLoad() {

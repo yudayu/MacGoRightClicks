@@ -20,7 +20,7 @@ class MainView: NSView {
     // 文字标签（MacGo右键）
     let textLabel: NSTextField = {
         let label = NSTextField(labelWithString: "MacGo右键")
-        label.font = NSFont.systemFont(ofSize: 16)
+        label.font = NSFont.systemFont(ofSize: 19.2)
         label.textColor = NSColor.white
         label.isEditable = false
         label.isBezeled = false
@@ -35,7 +35,7 @@ class MainView: NSView {
         if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
             label.stringValue = "版本：\(version)"
         }
-        label.font = NSFont.systemFont(ofSize: 8)
+        label.font = NSFont.systemFont(ofSize: 9.6)
         label.textColor = NSColor.white
         label.isEditable = false
         label.isBezeled = false
@@ -54,7 +54,7 @@ class MainView: NSView {
     let activeAppButton: NSButton = {
         let button = NSButton()
         button.title = "激活软件"
-        button.font = NSFont.systemFont(ofSize: 12)
+        button.font = NSFont.systemFont(ofSize: 14.4)
         button.alignment = .center
         button.isBordered = false
         button.wantsLayer = true
@@ -95,11 +95,13 @@ class MainView: NSView {
         gradientLayer.frame = bounds
         gradientLayer.cornerRadius = 8  // 渐变层也需要圆角
         gradientLayer.colors = [
-            NSColor(red: 0.065, green: 0.065, blue: 0.065, alpha: 1).cgColor,
-            NSColor(red: 0.263, green: 0.263, blue: 0.263, alpha: 1).cgColor
+            NSColor(red: 0.577, green: 0.371, blue: 0.284, alpha: 1).cgColor,
+            NSColor(red: 0.055, green: 0.192, blue: 0.376, alpha: 1).cgColor,
+            NSColor(red: 0.071, green: 0.169, blue: 0.349, alpha: 1).cgColor,
         ]
-        gradientLayer.startPoint = CGPoint(x: 0.5, y: 0)
-        gradientLayer.endPoint = CGPoint(x: 0.5, y: 1)
+        gradientLayer.locations = [0, 0.41, 1];
+        gradientLayer.startPoint = CGPoint(x: 0.0, y: 0.0)
+        gradientLayer.endPoint = CGPoint(x: 0.86, y: 1.0)
         self.layer?.addSublayer(gradientLayer)
         
         addSubview(iconImageView)
@@ -133,50 +135,50 @@ class MainView: NSView {
         // 设置约束
         NSLayoutConstraint.activate([
             // 图标约束
-            iconImageView.widthAnchor.constraint(equalToConstant: 42),
-            iconImageView.heightAnchor.constraint(equalToConstant: 42),
-            iconImageView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 7),
-            iconImageView.topAnchor.constraint(equalTo: topAnchor, constant: 53),
+            iconImageView.widthAnchor.constraint(equalToConstant: 50.4),
+            iconImageView.heightAnchor.constraint(equalToConstant: 50.4),
+            iconImageView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            iconImageView.topAnchor.constraint(equalTo: topAnchor, constant: 63),
             
             // 文字标签约束
-            textLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 15),
-            textLabel.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor),
+            textLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 13.6),
+            textLabel.topAnchor.constraint(equalTo: iconImageView.topAnchor, constant: 6),
             
             // 版本号标签约束
             versionLabel.leadingAnchor.constraint(equalTo: textLabel.leadingAnchor),
             versionLabel.bottomAnchor.constraint(equalTo: iconImageView.bottomAnchor),
             
             // 激活按钮约束
-            activeAppButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 13),
-            activeAppButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
-            activeAppButton.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -23),
-            activeAppButton.heightAnchor.constraint(equalToConstant: 28)
+            activeAppButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 15),
+            activeAppButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -15),
+            activeAppButton.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -30),
+            activeAppButton.heightAnchor.constraint(equalToConstant: 34)
         ])
         
         // 按钮约束
         for (index, button) in buttons.enumerated() {
             let titleWidth = (button.title as NSString).size(withAttributes: [NSAttributedString.Key.font: button.font!]).width
             let iconWidth = button.image?.size.width ?? 0
-            let spacing: CGFloat = 17.0
+            let spacing: CGFloat = 20.0
             let buttonWidth = titleWidth + spacing + iconWidth
             
             let buttonBackView = buttonBackviews[index]
             
             NSLayoutConstraint.activate([
-                button.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 30),
+                button.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 35),
                 button.widthAnchor.constraint(equalToConstant: buttonWidth),
-                button.heightAnchor.constraint(equalToConstant: 20),
+                button.heightAnchor.constraint(equalToConstant: 24),
                 
-                buttonBackView.widthAnchor.constraint(equalToConstant: 162),
-                buttonBackView.heightAnchor.constraint(equalToConstant: 27),
+                buttonBackView.widthAnchor.constraint(equalToConstant: 190),
+                buttonBackView.heightAnchor.constraint(equalToConstant: 38),
                 buttonBackView.centerXAnchor.constraint(equalTo: self.centerXAnchor),
                 buttonBackView.centerYAnchor.constraint(equalTo: button.centerYAnchor),
             ])
             
             if index == 0 {
-                button.topAnchor.constraint(equalTo: iconImageView.bottomAnchor, constant: 68).isActive = true
+                button.topAnchor.constraint(equalTo: iconImageView.bottomAnchor, constant: 82.6).isActive = true
             } else {
-                button.topAnchor.constraint(equalTo: buttons[index - 1].bottomAnchor, constant: 15).isActive = true
+                button.topAnchor.constraint(equalTo: buttons[index - 1].bottomAnchor, constant: 22).isActive = true
             }
         }
     }
@@ -226,7 +228,7 @@ class MainView: NSView {
     private func createButton(iconName: String, title: String) -> NSButton {
         let button = NSButton()
         button.title = title
-        button.font = NSFont.systemFont(ofSize: 12)
+        button.font = NSFont.systemFont(ofSize: 15)
         button.alignment = .right
         button.isBordered = false
         button.wantsLayer = true
