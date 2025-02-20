@@ -9,8 +9,9 @@ import Cocoa
 
 // 添加 UserDefaults keys
 struct UserDefaultsKeys {
-    static let menuItems = "com.macgo.rightclicks.menuItems"
-}
+        static let appGroup = "group.com.macgo.rightclicks"
+        static let menuItems = "com.macgo.rightclicks.menuItems"
+    }
 
 enum CellType {
     case regular

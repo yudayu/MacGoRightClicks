@@ -13,23 +13,22 @@ class FinderSync: FIFinderSync {
     var myFolderURL  = FileManager.default.homeDirectoryForCurrentUser
     //URL(fileURLWithPath: "/Users/Shared/MySyncExtension Documents")
     
-    private struct UserDefaultsKeys {
-        static let menuItems = "com.macgo.rightclicks.menuItems"
-    }
-    
     private var menuItems: [MenuItem] = []
     
     override init() {
         super.init()
                 
         // 从共享的 UserDefaults 加载菜单项
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.menuItems),
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
            let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) {
             do {
                 menuItems = try JSONDecoder().decode([MenuItem].self, from: data)
+                NSLog("成功加载菜单项：\(menuItems.count) 个")
             } catch {
                 NSLog("Failed to load menu items: \(error)")
             }
+        } else {
+            NSLog("未找到保存的菜单项数据")
         }
         
         // 检查 Bundle 信息

@@ -298,14 +298,20 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate {
         do {
             let encoder = JSONEncoder()
             let data = try encoder.encode(menuItems)
-            UserDefaults.standard.set(data, forKey: UserDefaultsKeys.menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: "group.com.macgo.rightclicks") {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.menuItems)
+                sharedDefaults.synchronize() // 确保立即写入
+            }
         } catch {
             print("保存菜单项失败: \(error)")
         }
     }
     
     private func loadMenuItems() -> [MenuItem] {
-        guard let data = UserDefaults.standard.data(forKey: UserDefaultsKeys.menuItems) else {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: "group.com.macgo.rightclicks"),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) else {
             return defaultMenuItems()  // 返回默认菜单项
         }
         
