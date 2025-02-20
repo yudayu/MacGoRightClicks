@@ -1,3 +1,11 @@
+//
+//  TutorialViewController.swift
+//  MacGoContextMenu
+//
+//  Created by Yu Dayu on 2025/2/13.
+//
+
+
 import Cocoa
 
 class TutorialViewController: NSViewController {
@@ -7,7 +15,7 @@ class TutorialViewController: NSViewController {
     }
     
     override func loadView() {
-        self.view = TutorialView(frame: NSRect(x: 0, y: 0, width: 463, height: 660))
+        self.view = TutorialView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
     }
     
     override func viewDidLoad() {

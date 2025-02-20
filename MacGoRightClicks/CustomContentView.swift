@@ -118,7 +118,7 @@ class CustomContentView: NSView {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
             let viewController = PreferencesViewController()
-            showViewController(viewController, width: 463)
+            showViewController(viewController, width: 558)
         }
     }
     
@@ -127,7 +127,7 @@ class CustomContentView: NSView {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
             let viewController = TutorialViewController()
-            showViewController(viewController, width: 463)
+            showViewController(viewController, width: 558)
         }
     }
     
@@ -136,7 +136,7 @@ class CustomContentView: NSView {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
             let viewController = ActiveAppViewController()
-            showViewController(viewController, width: 463)
+            showViewController(viewController, width: 558)
         }
     }
     

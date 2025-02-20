@@ -235,6 +235,95 @@ class ActionManager {
                 //showNotification(title: "错误", message: "创建文件夹失败：\(error.localizedDescription)")
             }
         }
+        
+        actionHandlers[.compressToZip] = { _, urls in
+            guard !urls.isEmpty else { return }
+            
+            let fileManager = FileManager.default
+            
+            // 获取第一个文件的父目录作为压缩文件的存放位置
+            let parentDirectory = urls[0].deletingLastPathComponent()
+            
+            // 如果只有一个文件，使用其文件名；如果有多个文件，使用 "Archive"
+            let archiveName = urls.count == 1 ? 
+                urls[0].deletingPathExtension().lastPathComponent : 
+                "Archive"
+            
+            // 创建目标zip文件的URL
+            var zipFileURL = parentDirectory.appendingPathComponent(archiveName).appendingPathExtension("zip")
+            
+            // 处理文件名冲突
+            var counter = 1
+            while fileManager.fileExists(atPath: zipFileURL.path) {
+                zipFileURL = parentDirectory.appendingPathComponent("\(archiveName) (\(counter))").appendingPathExtension("zip")
+                counter += 1
+            }
+            
+            // 使用 ditto 命令进行压缩（macOS 自带的压缩工具）
+            let task = Process()
+            task.launchPath = "/usr/bin/ditto"
+            task.arguments = ["-c", "-k", "--sequesterRsrc", "--keepParent"] + urls.map { $0.path } + [zipFileURL.path]
+            
+            let pipe = Pipe()
+            task.standardError = pipe
+            
+            do {
+                try task.run()
+                task.waitUntilExit()
+                
+                if task.terminationStatus == 0 {
+                    NSLog("成功创建压缩文件：\(zipFileURL.path)")
+                    //showNotification(title: "压缩完成", message: "已创建：\(zipFileURL.lastPathComponent)")
+                } else {
+                    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                    let error = String(data: data, encoding: .utf8) ?? "未知错误"
+                    throw NSError(domain: "com.macgo.rightclicks",
+                                 code: Int(task.terminationStatus),
+                                 userInfo: [NSLocalizedDescriptionKey: error])
+                }
+            } catch {
+                NSLog("压缩失败：\(error.localizedDescription)")
+                //showNotification(title: "压缩失败", message: error.localizedDescription)
+            }
+        }
+        
+        actionHandlers[.delete] = { _, urls in
+            let fileManager = FileManager.default
+            
+            // 创建一个警告对话框
+            let alert = NSAlert()
+            alert.messageText = "确认删除"
+            alert.informativeText = "您确定要永久删除选中的\(urls.count)个项目吗？此操作不可撤销。"
+            alert.alertStyle = .warning
+            alert.addButton(withTitle: "删除")
+            alert.addButton(withTitle: "取消")
+            
+            // 在主线程显示警告
+            DispatchQueue.main.async {
+                let response = alert.runModal()
+                
+                if response == .alertFirstButtonReturn {
+                    // 用户确认删除
+                    for url in urls {
+                        do {
+                            // 使用 NSFileManager 的 trashItem 方法删除文件
+                            try fileManager.removeItem(at: url)
+                            NSLog("成功删除：\(url.path)")
+                        } catch {
+                            NSLog("删除失败：\(url.path), 错误：\(error.localizedDescription)")
+//                            showNotification(title: "删除失败", 
+//                                          message: "无法删除 \(url.lastPathComponent): \(error.localizedDescription)")
+                        }
+                    }
+                    
+                    // 显示成功通知
+                    if urls.count > 0 {
+//                        showNotification(title: "删除完成", 
+//                                       message: "已永久删除\(urls.count)个项目")
+                    }
+                }
+            }
+        }
     }
     
     func handle(actionType: MenuItemActionType, target:URL, urls: [URL]) {

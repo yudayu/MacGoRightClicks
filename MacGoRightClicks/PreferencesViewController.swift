@@ -1,3 +1,11 @@
+//
+//  PreferencesViewController.swift
+//  MacGoContextMenu
+//
+//  Created by Yu Dayu on 2025/2/13.
+//
+
+
 import Cocoa
 
 class PreferencesViewController: NSViewController {
@@ -7,7 +15,7 @@ class PreferencesViewController: NSViewController {
     }
     
     override func loadView() {
-        self.view = PreferencesView(frame: NSRect(x: 0, y: 0, width: 463, height: 660))
+        self.view = PreferencesView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
     }
     
     override func viewDidLoad() {

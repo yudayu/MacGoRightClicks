@@ -24,7 +24,7 @@ class TutorialView: NSView {
         let view = NSImageView(image: NSImage(named: "Tutorial_img_technicalsupport")!)
         
         let label = NSTextField(labelWithString: "技术支持")
-        label.font = NSFont.systemFont(ofSize: 18)
+        label.font = NSFont.systemFont(ofSize: 21, weight: .thin) //systemFont(ofSize: 21)
         label.textColor = NSColor.white
         label.isEditable = false
         label.isBezeled = false
@@ -41,15 +41,15 @@ class TutorialView: NSView {
         // 设置约束
         NSLayoutConstraint.activate([
             // 图标约束
-            label.widthAnchor.constraint(equalToConstant: 72),
-            label.heightAnchor.constraint(equalToConstant: 25),
-            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 160),
-            label.topAnchor.constraint(equalTo: view.topAnchor, constant: 40),
+            label.widthAnchor.constraint(equalToConstant: 84),
+            label.heightAnchor.constraint(equalToConstant: 29),
+            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 188),
+            label.topAnchor.constraint(equalTo: view.topAnchor, constant: 48),
             
-            toWeb.widthAnchor.constraint(equalToConstant: 16),
-            toWeb.heightAnchor.constraint(equalToConstant: 16),
-            toWeb.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 188),
-            toWeb.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 0),
+            toWeb.widthAnchor.constraint(equalToConstant: 20),
+            toWeb.heightAnchor.constraint(equalToConstant: 20),
+            toWeb.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 220),
+            toWeb.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 1),
         ])
         
         return view
@@ -63,7 +63,7 @@ class TutorialView: NSView {
         view.addSubview(bili)
         
         let label = NSTextField(labelWithString: "视频教程")
-        label.font = NSFont.systemFont(ofSize: 18)
+        label.font = NSFont.systemFont(ofSize: 21, weight: .thin)
         label.textColor = NSColor.white
         label.isEditable = false
         label.isBezeled = false
@@ -81,20 +81,20 @@ class TutorialView: NSView {
         // 设置约束
         NSLayoutConstraint.activate([
             
-            bili.widthAnchor.constraint(equalToConstant: 27),
-            bili.heightAnchor.constraint(equalToConstant: 12),
-            bili.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 182),
-            bili.topAnchor.constraint(equalTo: view.topAnchor, constant: 38),
+            bili.widthAnchor.constraint(equalToConstant: 32),
+            bili.heightAnchor.constraint(equalToConstant: 14.4),
+            bili.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 214),
+            bili.topAnchor.constraint(equalTo: view.topAnchor, constant: 39),
             
             // 图标约束
-            label.widthAnchor.constraint(equalToConstant: 72),
-            label.heightAnchor.constraint(equalToConstant: 25),
-            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 160),
-            label.topAnchor.constraint(equalTo: bili.bottomAnchor, constant: 2),
+            label.widthAnchor.constraint(equalToConstant: 84),
+            label.heightAnchor.constraint(equalToConstant: 29),
+            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 188),
+            label.topAnchor.constraint(equalTo: bili.bottomAnchor, constant: 1.6),
             
-            toWeb.widthAnchor.constraint(equalToConstant: 16),
-            toWeb.heightAnchor.constraint(equalToConstant: 16),
-            toWeb.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 188),
+            toWeb.widthAnchor.constraint(equalToConstant: 20),
+            toWeb.heightAnchor.constraint(equalToConstant: 20),
+            toWeb.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 220),
             toWeb.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 1),
         ])
         
@@ -107,19 +107,12 @@ class TutorialView: NSView {
         
         let tiktok = NSImageView(image: NSImage(named: "TikTok_qrcode")!)
         view.addSubview(tiktok)
-        
-        let biliView = NSView(frame: NSRect(x: 0, y: 0, width: 60, height: 60))
-    
-        biliView.wantsLayer = true
-        biliView.layer?.backgroundColor = NSColor.white.cgColor
-        biliView.layer?.cornerRadius = 12
-        view.addSubview(biliView)
-        
+            
         let biliQR = NSImageView(image: NSImage(named: "Bili_qrcode")!)
         view.addSubview(biliQR)
         
         let tiktokLabel = NSTextField(labelWithString: "抖音官方号")
-        tiktokLabel.font = NSFont.systemFont(ofSize: 10)
+        tiktokLabel.font = NSFont.systemFont(ofSize: 12, weight: .light)
         tiktokLabel.textColor = NSColor.white
         tiktokLabel.isEditable = false
         tiktokLabel.isBezeled = false
@@ -127,7 +120,7 @@ class TutorialView: NSView {
         view.addSubview(tiktokLabel)
         
         let biliLabel = NSTextField(labelWithString: "bilibili官方号")
-        biliLabel.font = NSFont.systemFont(ofSize: 10)
+        biliLabel.font = NSFont.systemFont(ofSize: 12, weight: .light)
         biliLabel.textColor = NSColor.white
         biliLabel.isEditable = false
         biliLabel.isBezeled = false
@@ -135,7 +128,6 @@ class TutorialView: NSView {
         view.addSubview(biliLabel)
         
         tiktok.translatesAutoresizingMaskIntoConstraints = false
-        biliView.translatesAutoresizingMaskIntoConstraints = false
         biliQR.translatesAutoresizingMaskIntoConstraints = false
         tiktokLabel.translatesAutoresizingMaskIntoConstraints = false
         biliLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -143,30 +135,25 @@ class TutorialView: NSView {
         
         
         NSLayoutConstraint.activate([
-            tiktok.widthAnchor.constraint(equalToConstant: 60),
-            tiktok.heightAnchor.constraint(equalToConstant: 60),
-            tiktok.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 116),
-            tiktok.topAnchor.constraint(equalTo: view.topAnchor, constant: 26),
+            tiktok.widthAnchor.constraint(equalToConstant: 70),
+            tiktok.heightAnchor.constraint(equalToConstant: 70),
+            tiktok.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 135),
+            tiktok.topAnchor.constraint(equalTo: view.topAnchor, constant: 25),
             
-            biliView.widthAnchor.constraint(equalToConstant: 60),
-            biliView.heightAnchor.constraint(equalToConstant: 60),
-            biliView.leadingAnchor.constraint(equalTo: tiktok.trailingAnchor, constant: 42),
-            biliView.topAnchor.constraint(equalTo: view.topAnchor, constant: 26),
+            biliQR.widthAnchor.constraint(equalToConstant: 70),
+            biliQR.heightAnchor.constraint(equalToConstant: 70),
+            biliQR.leadingAnchor.constraint(equalTo: tiktok.trailingAnchor, constant: 51),
+            biliQR.topAnchor.constraint(equalTo: view.topAnchor, constant: 25),
             
-            biliQR.widthAnchor.constraint(equalToConstant: 47),
-            biliQR.heightAnchor.constraint(equalToConstant: 47),
-            biliQR.leadingAnchor.constraint(equalTo: biliView.leadingAnchor, constant: 7),
-            biliQR.topAnchor.constraint(equalTo: biliView.topAnchor, constant: 7),
-            
-            tiktokLabel.widthAnchor.constraint(equalToConstant: 50),
-            tiktokLabel.heightAnchor.constraint(equalToConstant: 14),
+            tiktokLabel.widthAnchor.constraint(equalToConstant: 60),
+            tiktokLabel.heightAnchor.constraint(equalToConstant: 17),
             tiktokLabel.centerXAnchor.constraint(equalTo: tiktok.centerXAnchor, constant: 0),
-            tiktokLabel.topAnchor.constraint(equalTo: tiktok.bottomAnchor, constant: 5),
+            tiktokLabel.topAnchor.constraint(equalTo: tiktok.bottomAnchor, constant: 7),
             
-            biliLabel.widthAnchor.constraint(equalToConstant: 56),
-            biliLabel.heightAnchor.constraint(equalToConstant: 14),
+            biliLabel.widthAnchor.constraint(equalToConstant: 68),
+            biliLabel.heightAnchor.constraint(equalToConstant: 17),
             biliLabel.centerXAnchor.constraint(equalTo: biliQR.centerXAnchor, constant: 0),
-            biliLabel.topAnchor.constraint(equalTo: biliView.bottomAnchor, constant: 5),
+            biliLabel.topAnchor.constraint(equalTo: biliQR.bottomAnchor, constant: 7),
         ])
         
         return view
@@ -180,16 +167,16 @@ class TutorialView: NSView {
         
         // 设置渐变背景
         let gradientLayer = CAGradientLayer()
-        gradientLayer.frame = CGRect(x: 0, y: 0, width: 463, height: 660)
+        gradientLayer.frame = CGRect(x: 0, y: 0, width: 558, height: 660)
         gradientLayer.cornerRadius = 8  // 渐变层也需要圆角
         gradientLayer.colors = [
-            NSColor(red: 0.065, green: 0.065, blue: 0.065, alpha: 1).cgColor,
-            NSColor(red: 0.263, green: 0.263, blue: 0.263, alpha: 1).cgColor
+            NSColor(red: 0.858, green: 0.897, blue: 0.946, alpha: 1).cgColor,
+            NSColor(red: 0.964, green: 0.938, blue: 0.926, alpha: 1).cgColor
         ]
-        gradientLayer.startPoint = CGPoint(x: 0.5, y: 0)
-        gradientLayer.endPoint = CGPoint(x: 0.5, y: 1)
+        gradientLayer.locations = [0, 1]
+        gradientLayer.startPoint = CGPoint(x: -0.33, y: 97)
+        gradientLayer.endPoint = CGPoint(x: 1.31, y: 0)
         self.layer?.addSublayer(gradientLayer)
-        
         self.addSubview(technicalsupportView)
         self.addSubview(videotutorialView)
         self.addSubview(qrcodeView)
@@ -210,22 +197,21 @@ class TutorialView: NSView {
         // 设置约束
         NSLayoutConstraint.activate([
             // 图标约束
-            technicalsupportView.widthAnchor.constraint(equalToConstant: 392),
-            technicalsupportView.heightAnchor.constraint(equalToConstant: 121),
-            technicalsupportView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 36),
-            technicalsupportView.topAnchor.constraint(equalTo: topAnchor, constant: 74),
+            technicalsupportView.widthAnchor.constraint(equalToConstant: 460),
+            technicalsupportView.heightAnchor.constraint(equalToConstant: 144),
+            technicalsupportView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 49),
+            technicalsupportView.topAnchor.constraint(equalTo: topAnchor, constant: 60),
             
-            videotutorialView.widthAnchor.constraint(equalToConstant: 392),
-            videotutorialView.heightAnchor.constraint(equalToConstant: 121),
-            videotutorialView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 36),
-            videotutorialView.topAnchor.constraint(equalTo: technicalsupportView.bottomAnchor, constant: 19),
+            videotutorialView.widthAnchor.constraint(equalToConstant: 460),
+            videotutorialView.heightAnchor.constraint(equalToConstant: 144),
+            videotutorialView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 49),
+            videotutorialView.topAnchor.constraint(equalTo: technicalsupportView.bottomAnchor, constant: 54),
             
-            qrcodeView.widthAnchor.constraint(equalToConstant: 392),
-            qrcodeView.heightAnchor.constraint(equalToConstant: 121),
-            qrcodeView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 36),
-            qrcodeView.topAnchor.constraint(equalTo: videotutorialView.bottomAnchor, constant: 19),
+            qrcodeView.widthAnchor.constraint(equalToConstant: 460),
+            qrcodeView.heightAnchor.constraint(equalToConstant: 144),
+            qrcodeView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 49),
+            qrcodeView.topAnchor.constraint(equalTo: videotutorialView.bottomAnchor, constant: 54),
         ])
-        
     }
     
     @objc func technicalsupportClicked() {

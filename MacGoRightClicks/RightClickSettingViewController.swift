@@ -1,3 +1,12 @@
+//
+//  RightClickSettingViewController.swift
+//  MacGoContextMenu
+//
+//  Created by Yu Dayu on 2025/2/13.
+//
+
+
+
 import Cocoa
 
 class RightClickSettingViewController: NSViewController {

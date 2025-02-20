@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "bili@1x.png",
+      "filename" : "容器@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "bili@2x.png",
+      "filename" : "容器@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
