@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		6914A91A2D66119400A4A8BA /* MacGoFinderSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
+		6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,6 +38,7 @@
 
 /* Begin PBXFileReference section */
 		6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MacGoFinderSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		698B778A2D5F24A200298FA7 /* MacGo右键.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MacGo右键.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -83,9 +86,18 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		6914A9212D66AD5F00A4A8BA /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				6914A9222D66ADAF00A4A8BA /* MenuItem.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		698B77812D5F24A200298FA7 = {
 			isa = PBXGroup;
 			children = (
+				6914A9212D66AD5F00A4A8BA /* Shared */,
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
 				6914A9132D66119400A4A8BA /* MacGoFinderSync */,
 				698B778B2D5F24A200298FA7 /* Products */,
@@ -210,6 +222,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -217,6 +230,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

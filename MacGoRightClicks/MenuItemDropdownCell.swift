@@ -84,7 +84,7 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
     }
     
     override func configure(_ item: MenuItem) {
-        iconImageView.image = item.icon
+        iconImageView.image = NSImage(named: item.icon)
         titleLabel.stringValue = item.title
         enableSwitch.state = item.isEnabled ? .on : .off
         

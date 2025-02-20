@@ -13,9 +13,25 @@ class FinderSync: FIFinderSync {
     var myFolderURL  = FileManager.default.homeDirectoryForCurrentUser
     //URL(fileURLWithPath: "/Users/Shared/MySyncExtension Documents")
     
+    private struct UserDefaultsKeys {
+        static let menuItems = "com.macgo.rightclicks.menuItems"
+    }
+    
+    private var menuItems: [MenuItem] = []
+    
     override init() {
         super.init()
                 
+        // 从共享的 UserDefaults 加载菜单项
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.menuItems),
+           let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) {
+            do {
+                menuItems = try JSONDecoder().decode([MenuItem].self, from: data)
+            } catch {
+                NSLog("Failed to load menu items: \(error)")
+            }
+        }
+        
         // 检查 Bundle 信息
         if let bundleIdentifier = Bundle.main.bundleIdentifier {
             NSLog("Bundle ID: %@", bundleIdentifier)
@@ -73,16 +89,18 @@ class FinderSync: FIFinderSync {
         NSLog("menu called for menuKind: \(menuKind.rawValue)")
         let menu = NSMenu(title: "")
         
-        // 根据不同的菜单类型显示不同的菜单项
         switch menuKind {
         case .contextualMenuForItems:
-            let shortcutItem = NSMenuItem(title: "发送快捷方式到桌面", action: #selector(sampleAction(_:)), keyEquivalent: "")
-            shortcutItem.image = NSImage(named: "rightclicksettings_icon_sendtodesktop")
-            menu.addItem(shortcutItem)
-                        
-            let airdropItem = NSMenuItem(title: "隔空投送", action: #selector(sampleAction(_:)), keyEquivalent: "")
-            airdropItem.image = NSImage(named: "rightclicksettings_icon_airdrop")
-            menu.addItem(airdropItem)
+            // 只显示启用的菜单项
+            for item in menuItems where item.isEnabled {
+                let menuItem = NSMenuItem(title: item.title,
+                                        action: #selector(sampleAction(_:)),
+                                        keyEquivalent: "")
+                if let image = NSImage(named: item.icon) {
+                    menuItem.image = image
+                }
+                menu.addItem(menuItem)
+            }
         case .contextualMenuForContainer:
             menu.addItem(withTitle: "文件夹菜单项", action: #selector(sampleAction(_:)), keyEquivalent: "")
         case .toolbarItemMenu:
