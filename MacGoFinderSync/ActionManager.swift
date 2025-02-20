@@ -190,36 +190,51 @@ class ActionManager {
         actionHandlers[.openTerminal] = { target, urls in
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-            
             task.arguments = ["-a", "terminal", "\(target)"]
             
-            
             do {
-                
                 try task.run()
-                
             } catch let error as NSError {
-                
                 NSLog("Failed to open Terminal.app: %@", error.description as NSString)
             }
         }
         
-        // 注册更多处理器...
-        /*
-         
-         let task = Process()
-                 task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-                 task.arguments = ["-a", "terminal", "\(target)"]
-                 
-                 do {
-                     
-                     try task.run()
-
-                 } catch let error as NSError {
-                     
-                     NSLog("Failed to open Terminal.app: %@", error.description as NSString)
-                 }
-         */
+        actionHandlers[.createFolder] = { _, urls in
+            guard let sourceURL = urls.first else { return }
+            
+            let fileManager = FileManager.default
+            
+            // 获取源文件所在的目录路径和文件名（不含扩展名）
+            let parentDirectory = sourceURL.deletingLastPathComponent()
+            let fileName = sourceURL.deletingPathExtension().lastPathComponent
+            
+            // 创建新文件夹的完整路径
+            let newFolderURL = parentDirectory.appendingPathComponent(fileName)
+            
+            do {
+                // 检查目标文件夹是否已存在
+                var finalFolderURL = newFolderURL
+                var counter = 1
+                
+                while fileManager.fileExists(atPath: finalFolderURL.path) {
+                    // 如果文件夹已存在，添加数字后缀
+                    finalFolderURL = parentDirectory.appendingPathComponent("\(fileName) (\(counter))")
+                    counter += 1
+                }
+                
+                // 创建文件夹
+                try fileManager.createDirectory(at: finalFolderURL, 
+                                             withIntermediateDirectories: true, 
+                                             attributes: nil)
+                
+                NSLog("成功创建文件夹：\(finalFolderURL.path)")
+                //showNotification(title: "成功", message: "已创建文件夹：\(fileName)")
+                
+            } catch {
+                NSLog("创建文件夹失败：\(error.localizedDescription)")
+                //showNotification(title: "错误", message: "创建文件夹失败：\(error.localizedDescription)")
+            }
+        }
     }
     
     func handle(actionType: MenuItemActionType, target:URL, urls: [URL]) {
