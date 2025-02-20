@@ -195,26 +195,38 @@ class MainView: NSView {
         
         buttons[2].target = self
         buttons[2].action = #selector(tutorialClicked(_:))
+        
+        buttons[3].target = self
+        buttons[3].action = #selector(moreAppsClicked(_:))
+        
+        buttons[4].target = self
+        buttons[4].action = #selector(contactUsClicked(_:))
     }
     
     @objc private func activeAppButtonClicked(_ sender: NSButton) {
+        buttonBackviews[0].isHidden = true
         buttonBackviews[1].isHidden = true
         buttonBackviews[2].isHidden = true
-        buttonBackviews[0].isHidden = true
+        buttonBackviews[3].isHidden = true
+        buttonBackviews[4].isHidden = true
         NotificationCenter.default.post(name: .activeAppClicked, object: nil)
     }
     
     @objc private func rightClickSettingClicked(_ sender: NSButton) {
+        buttonBackviews[0].isHidden = !buttonBackviews[0].isHidden
         buttonBackviews[1].isHidden = true
         buttonBackviews[2].isHidden = true
-        buttonBackviews[0].isHidden = !buttonBackviews[0].isHidden
+        buttonBackviews[3].isHidden = true
+        buttonBackviews[4].isHidden = true
         NotificationCenter.default.post(name: .rightClickSettingClicked, object: nil)
     }
     
     @objc private func preferencesClicked(_ sender: NSButton) {
         buttonBackviews[0].isHidden = true
-        buttonBackviews[2].isHidden = true
         buttonBackviews[1].isHidden = !buttonBackviews[1].isHidden
+        buttonBackviews[2].isHidden = true
+        buttonBackviews[3].isHidden = true
+        buttonBackviews[4].isHidden = true
         NotificationCenter.default.post(name: .preferencesClicked, object: nil)
     }
     
@@ -222,7 +234,27 @@ class MainView: NSView {
         buttonBackviews[0].isHidden = true
         buttonBackviews[1].isHidden = true
         buttonBackviews[2].isHidden = !buttonBackviews[2].isHidden
+        buttonBackviews[3].isHidden = true
+        buttonBackviews[4].isHidden = true
         NotificationCenter.default.post(name: .tutorialClicked, object: nil)
+    }
+    
+    @objc private func moreAppsClicked(_ sender: NSButton) {
+        buttonBackviews[0].isHidden = true
+        buttonBackviews[1].isHidden = true
+        buttonBackviews[2].isHidden = true
+        buttonBackviews[3].isHidden = !buttonBackviews[3].isHidden
+        buttonBackviews[4].isHidden = true
+        NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
+    }
+    
+    @objc private func contactUsClicked(_ sender: NSButton) {
+        buttonBackviews[0].isHidden = true
+        buttonBackviews[1].isHidden = true
+        buttonBackviews[2].isHidden = true
+        buttonBackviews[3].isHidden = true
+        buttonBackviews[4].isHidden = !buttonBackviews[4].isHidden
+        NotificationCenter.default.post(name: .contactUsClicked, object: nil)
     }
     
     private func createButton(iconName: String, title: String) -> NSButton {
@@ -250,4 +282,6 @@ extension Notification.Name {
     static let preferencesClicked = Notification.Name("preferencesClicked")
     static let tutorialClicked = Notification.Name("tutorialClicked")
     static let activeAppClicked = Notification.Name("activeAppClicked")
+    static let moreAppsClicked = Notification.Name("moreAppsClicked")
+    static let contactUsClicked = Notification.Name("contactUsClicked")
 }

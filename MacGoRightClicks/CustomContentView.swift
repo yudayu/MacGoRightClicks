@@ -99,6 +99,16 @@ class CustomContentView: NSView {
                                              object: nil)
         
         NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleMoreAppsClicked),
+                                               name: .moreAppsClicked,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleContactUsClicked),
+                                               name: .contactUsClicked,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
                                              selector: #selector(handleActiveAppClicked),
                                                name: .activeAppClicked,
                                              object: nil)
@@ -122,6 +132,24 @@ class CustomContentView: NSView {
         }
     }
     
+    @objc private func handleContactUsClicked() {
+        if currentViewController is ContactUsViewController {
+            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+        } else {
+            let viewController = PreferencesViewController()
+            showViewController(viewController, width: 558)
+        }
+    }
+    
+    @objc private func handleMoreAppsClicked() {
+        if currentViewController is MoreAppsViewController {
+            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+        } else {
+            let viewController = PreferencesViewController()
+            showViewController(viewController, width: 558)
+        }
+    }
+        
     @objc private func handleTutorialClicked() {
         if currentViewController is TutorialViewController {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
