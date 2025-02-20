@@ -112,15 +112,17 @@ class FinderSync: FIFinderSync {
     }
     
     @IBAction func sampleAction(_ sender: AnyObject?) {
-        let target = FIFinderSyncController.default().targetedURL()
-        let items = FIFinderSyncController.default().selectedItemURLs()
+        guard let menuItem = sender as? NSMenuItem,
+              let target = FIFinderSyncController.default().targetedURL(),
+              let items = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
         
-        let item = sender as! NSMenuItem
-        NSLog("sampleAction: menu item: %@, target = %@, items = ", item.title as NSString, target!.path as NSString)
-        for obj in items! {
-            NSLog("    %@", obj.path as NSString)
+        // 找到对应的 MenuItem
+        if let menuItemData = menuItems.first(where: { $0.title == menuItem.title }) {
+            // 执行对应的动作
+            ActionManager.shared.handle(actionType: menuItemData.actionType, urls: items)
         }
     }
-
 }
 
