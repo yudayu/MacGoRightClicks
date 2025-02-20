@@ -20,7 +20,7 @@ class ActionManager {
     
     private func registerDefaultHandlers() {
         // 注册所有处理器
-        actionHandlers[.sendToDesktop] = { urls in
+        actionHandlers[.sendToDesktop] = { _, urls in
             let fileManager = FileManager.default
             guard let desktopURL = fileManager.urls(for: .desktopDirectory, in: .userDomainMask).first else {
                 NSLog("无法获取桌面路径")
@@ -105,74 +105,126 @@ class ActionManager {
             }
         }
         
-        actionHandlers[.airdrop] = { urls in
-            // 使用 NSWorkspace 打开 AirDrop 并选择文件
-            let workspace = NSWorkspace.shared
-            let airdropURL = URL(string: "airdrop:")!
-            
-            // 首先打开 AirDrop
-            workspace.open(airdropURL)
-            
-            // 等待一小段时间确保 AirDrop 窗口打开
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                // 然后使用 NSPasteboard 将文件拖放到 AirDrop
-                let pasteboard = NSPasteboard.general
-                pasteboard.clearContents()
-                
-                // 将文件URL添加到粘贴板
-                let success = pasteboard.writeObjects(urls as [NSURL])
-                
-                if success {
-                    // 模拟键盘快捷键 Command + V 来粘贴
-                    let source = CGEventSource(stateID: .hidSystemState)
-                    
-                    // 创建按键事件
-                    let cmdDown = CGEvent(keyboardEventSource: source, virtualKey: 0x37, keyDown: true)
-                    let vDown = CGEvent(keyboardEventSource: source, virtualKey: 0x09, keyDown: true)
-                    let vUp = CGEvent(keyboardEventSource: source, virtualKey: 0x09, keyDown: false)
-                    let cmdUp = CGEvent(keyboardEventSource: source, virtualKey: 0x37, keyDown: false)
-                    
-                    // 设置 Command 修饰键
-                    vDown?.flags = .maskCommand
-                    vUp?.flags = .maskCommand
-                    
-                    // 发送按键事件
-                    cmdDown?.post(tap: .cghidEventTap)
-                    vDown?.post(tap: .cghidEventTap)
-                    vUp?.post(tap: .cghidEventTap)
-                    cmdUp?.post(tap: .cghidEventTap)
-                    
-                    NSLog("已将文件发送到 AirDrop")
-                } else {
-                    NSLog("准备 AirDrop 传输失败")
+        actionHandlers[.airdrop] = { _, urls in
+            // 确保我们有有效的文件 URL
+            let fileURLs = urls.compactMap { url -> URL? in
+                if url.isFileURL {
+                    // 如果是符号链接，解析实际文件路径
+                    if let path = try? FileManager.default.destinationOfSymbolicLink(atPath: url.path) {
+                        return URL(fileURLWithPath: path)
+                    }
+                    return url
                 }
+                return nil
+            }
+            
+            NSLog("准备发送文件：\(fileURLs)")
+            
+            if let airdropService = NSSharingService(named: .sendViaAirDrop) {
+                // 直接使用 URL 数组作为共享项
+                if airdropService.canPerform(withItems: fileURLs) {
+                    NSLog("开始执行 AirDrop")
+                    airdropService.perform(withItems: fileURLs)
+                } else {
+                    NSLog("尝试使用 NSFilePromiseProvider")
+                    
+                    // 创建 NSFilePromiseProvider 数组
+                    let providers = fileURLs.compactMap { url -> NSFilePromiseProvider? in
+                        guard let fileType = try? url.resourceValues(forKeys: [.typeIdentifierKey]).typeIdentifier else {
+                            return nil
+                        }
+                        
+                        let provider = NSFilePromiseProvider(fileType: fileType, delegate: FilePromiseProvider(url: url))
+                        provider.userInfo = ["url": url]
+                        return provider
+                    }
+                    
+                    if airdropService.canPerform(withItems: providers) {
+                        NSLog("使用 NSFilePromiseProvider 执行 AirDrop")
+                        airdropService.perform(withItems: providers)
+                    } else {
+                        NSLog("AirDrop 服务不可用，尝试打开 AirDrop 窗口")
+                        // 打开 AirDrop 窗口
+                        if let url = URL(string: "airdrop:") {
+                            NSWorkspace.shared.open(url)
+                            
+                            // 等待窗口打开后复制文件
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                                let pasteboard = NSPasteboard.general
+                                pasteboard.clearContents()
+                                let success = pasteboard.writeObjects(fileURLs as [NSURL])
+                                
+                                if success {
+                                    NSLog("文件已复制到剪贴板")
+                                } else {
+                                    NSLog("复制文件到剪贴板失败")
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                NSLog("无法创建 AirDrop 服务")
+                //showNotification(title: "错误", message: "AirDrop 服务不可用")
             }
         }
         
-        actionHandlers[.fileInfo] = { urls in
+        actionHandlers[.fileInfo] = { _, urls in
             // 实现显示文件信息的逻辑
         }
         
-        actionHandlers[.copyName] = { urls in
+        actionHandlers[.copyName] = { _, urls in
             // 实现复制文件名的逻辑
             let names = urls.map { $0.lastPathComponent }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(names.joined(separator: "\n"), forType: .string)
         }
         
-        actionHandlers[.cut] = { [weak self] urls in
+        actionHandlers[.cut] = { [weak self] _, urls in
             guard let self = self else { return }
             // 根据下拉选项决定是否隐藏文件
             let shouldHide = self.getDropdownSelection(for: .cut) == 1
             // 实现剪切逻辑
         }
         
+        actionHandlers[.openTerminal] = { target, urls in
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            
+            task.arguments = ["-a", "terminal", "\(target)"]
+            
+            
+            do {
+                
+                try task.run()
+                
+            } catch let error as NSError {
+                
+                NSLog("Failed to open Terminal.app: %@", error.description as NSString)
+            }
+        }
+        
         // 注册更多处理器...
+        /*
+         
+         let task = Process()
+                 task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+                 task.arguments = ["-a", "terminal", "\(target)"]
+                 
+                 do {
+                     
+                     try task.run()
+
+                 } catch let error as NSError {
+                     
+                     NSLog("Failed to open Terminal.app: %@", error.description as NSString)
+                 }
+         */
     }
     
-    func handle(actionType: MenuItemActionType, urls: [URL]) {
+    func handle(actionType: MenuItemActionType, target:URL, urls: [URL]) {
         if let handler = actionHandlers[actionType] {
-            handler(urls)
+            handler(target, urls)
         }
     }
     
@@ -189,5 +241,28 @@ class ActionManager {
         notification.soundName = NSUserNotificationDefaultSoundName
         
         NSUserNotificationCenter.default.deliver(notification)
+    }
+}
+
+// 添加 FilePromiseProvider 类
+class FilePromiseProvider: NSObject, NSFilePromiseProviderDelegate {
+    let url: URL
+    
+    init(url: URL) {
+        self.url = url
+        super.init()
+    }
+    
+    func filePromiseProvider(_ filePromiseProvider: NSFilePromiseProvider, fileNameForType fileType: String) -> String {
+        return url.lastPathComponent
+    }
+    
+    func filePromiseProvider(_ filePromiseProvider: NSFilePromiseProvider, writePromiseTo url: URL, completionHandler: @escaping (Error?) -> Void) {
+        do {
+            try FileManager.default.copyItem(at: self.url, to: url)
+            completionHandler(nil)
+        } catch {
+            completionHandler(error)
+        }
     }
 }

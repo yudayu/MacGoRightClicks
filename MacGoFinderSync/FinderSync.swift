@@ -121,7 +121,7 @@ class FinderSync: FIFinderSync {
         // 找到对应的 MenuItem
         if let menuItemData = menuItems.first(where: { $0.title == menuItem.title }) {
             // 执行对应的动作
-            ActionManager.shared.handle(actionType: menuItemData.actionType, urls: items)
+            ActionManager.shared.handle(actionType: menuItemData.actionType, target:target, urls: items)
         }
     }
 }

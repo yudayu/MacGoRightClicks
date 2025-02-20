@@ -19,7 +19,7 @@ enum CellType {
 }
 
 // 定义动作处理器类型
-typealias ActionHandler = ([URL]) -> Void
+typealias ActionHandler = (URL, [URL]) -> Void
 
 enum MenuItemActionType: String, Codable {
     case sendToDesktop = "sendToDesktop"
