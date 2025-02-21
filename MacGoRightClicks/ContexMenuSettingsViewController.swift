@@ -79,12 +79,14 @@ class ContexMenuSettingsViewController: NSViewController {
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
-        
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .right
         let font = NSFont.systemFont(ofSize: 12)
         let color = NSColor.black
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: color
+            .foregroundColor: color,
+            .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
@@ -123,6 +125,7 @@ class ContexMenuSettingsViewController: NSViewController {
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
         
+        
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
         let font = NSFont.systemFont(ofSize: 10)
@@ -130,7 +133,6 @@ class ContexMenuSettingsViewController: NSViewController {
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: color,
-            .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: "重置", attributes: attributes)
         button.attributedTitle = attributedTitle
@@ -142,7 +144,7 @@ class ContexMenuSettingsViewController: NSViewController {
         let button = NSButton(title: "申请其他功能", target: self, action: #selector(requestMoreButtonClicked))
         button.isBordered = false
         
-        let font = NSFont.systemFont(ofSize: 10.8)
+        let font = NSFont.systemFont(ofSize: 10.8, weight: .light)
         let color = NSColor.black
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
@@ -218,9 +220,9 @@ class ContexMenuSettingsViewController: NSViewController {
             resetButton.heightAnchor.constraint(equalToConstant: 16),
             
             requestMoreButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
-            requestMoreButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -12),
+            requestMoreButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -8),
             requestMoreButton.widthAnchor.constraint(equalToConstant: 65),
-            requestMoreButton.heightAnchor.constraint(equalToConstant: 15)
+            requestMoreButton.heightAnchor.constraint(equalToConstant: 18)
         ])
     }
     

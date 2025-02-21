@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "navibar_icon_newfile_norma@1x.png",
+      "filename" : "newfile_icon_default@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "navibar_icon_newfile_norma@2x.png",
+      "filename" : "newfile_icon_default@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },

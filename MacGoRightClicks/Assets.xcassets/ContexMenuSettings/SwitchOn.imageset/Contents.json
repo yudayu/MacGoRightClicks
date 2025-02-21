@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "checkbox_btn@1x.png",
+      "filename" : "selected@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "checkbox_btn@2x.png",
+      "filename" : "selected@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },

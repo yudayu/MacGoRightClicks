@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "navibar_icon_quicklylaunchtheapp_norma@1x.png",
+      "filename" : "r_icon_default@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "navibar_icon_quicklylaunchtheapp_norma@2x.png",
+      "filename" : "r_icon_default@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
