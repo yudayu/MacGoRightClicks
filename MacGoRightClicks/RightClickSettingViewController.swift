@@ -31,19 +31,7 @@ class RightClickSettingViewController: NSViewController {
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
-    
-//    private let rightClickSettingsLabel: NSTextField = {
-//        let label = NSTextField(labelWithString: "右键功能设置")
-//        label.font = .systemFont(ofSize: 12)
-//        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
-//        label.isEditable = false
-//        label.isBordered = false
-//        label.backgroundColor = .clear
-//        label.alignment = .center
-//        label.translatesAutoresizingMaskIntoConstraints = false
-//        return label
-//    }()
-    
+        
     private let quicklyLaunchAppButton: NSButton = {
         let button = NSButton()
         button.setButtonType(.toggle)
@@ -57,19 +45,7 @@ class RightClickSettingViewController: NSViewController {
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
-    
-//    private let quicklyLaunchAppLabel: NSTextField = {
-//        let label = NSTextField(labelWithString: "快速启动应用程序设置")
-//        label.font = .systemFont(ofSize: 12)
-//        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
-//        label.isEditable = false
-//        label.isBordered = false
-//        label.backgroundColor = .clear
-//        label.alignment = .center
-//        label.translatesAutoresizingMaskIntoConstraints = false
-//        return label
-//    }()
-    
+        
     private let quickAccessFoldersButton: NSButton = {
         let button = NSButton()
         button.setButtonType(.toggle)
@@ -83,19 +59,7 @@ class RightClickSettingViewController: NSViewController {
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
-    
-//    private let quickAccessFoldersLabel: NSTextField = {
-//        let label = NSTextField(labelWithString: "快速访问文件夹设置")
-//        label.font = .systemFont(ofSize: 12)
-//        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
-//        label.isEditable = false
-//        label.isBordered = false
-//        label.backgroundColor = .clear
-//        label.alignment = .center
-//        label.translatesAutoresizingMaskIntoConstraints = false
-//        return label
-//    }()
-    
+        
     private let copyAndMoveFilesButton: NSButton = {
         let button = NSButton()
         button.setButtonType(.toggle)
@@ -109,19 +73,7 @@ class RightClickSettingViewController: NSViewController {
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
-    
-//    private let copyAndMoveFilesLabel: NSTextField = {
-//        let label = NSTextField(labelWithString: "快速移动/复制设置")
-//        label.font = .systemFont(ofSize: 12)
-//        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
-//        label.isEditable = false
-//        label.isBordered = false
-//        label.backgroundColor = .clear
-//        label.alignment = .center
-//        label.translatesAutoresizingMaskIntoConstraints = false
-//        return label
-//    }()
-    
+        
     private let newFileButton: NSButton = {
         let button = NSButton()
         button.setButtonType(.toggle)
@@ -137,18 +89,6 @@ class RightClickSettingViewController: NSViewController {
         return button
     }()
     
-//    private let newFileLabel: NSTextField = {
-//        let label = NSTextField(labelWithString: "新建空白文件设置")
-//        label.font = .systemFont(ofSize: 12)
-//        label.textColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0)
-//        label.isEditable = false
-//        label.isBordered = false
-//        label.backgroundColor = .clear
-//        label.alignment = .center
-//        label.translatesAutoresizingMaskIntoConstraints = false
-//        return label
-//    }()
-    
     private var toggleButtons: [NSButton] = []
 
     override func loadView() {
@@ -163,15 +103,10 @@ class RightClickSettingViewController: NSViewController {
     private func setupButtons() {
         // 将按钮和标签添加到视图
         view.addSubview(rightClickSettingsButton)
-//        view.addSubview(rightClickSettingsLabel)
         view.addSubview(quicklyLaunchAppButton)
-//        view.addSubview(quicklyLaunchAppLabel)
         view.addSubview(quickAccessFoldersButton)
-//        view.addSubview(quickAccessFoldersLabel)
         view.addSubview(copyAndMoveFilesButton)
-//        view.addSubview(copyAndMoveFilesLabel)
         view.addSubview(newFileButton)
-//        view.addSubview(newFileLabel)
         
         toggleButtons = [rightClickSettingsButton, quicklyLaunchAppButton, quickAccessFoldersButton, copyAndMoveFilesButton, newFileButton]
         

@@ -100,11 +100,14 @@ class ContexMenuSettingsViewController: NSViewController {
         button.state = .on
         button.imagePosition = .imageLeft
         
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .right
         let font = NSFont.systemFont(ofSize: 12)
         let color = NSColor.black
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: color
+            .foregroundColor: color,
+            .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
@@ -120,11 +123,14 @@ class ContexMenuSettingsViewController: NSViewController {
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
         
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .right
         let font = NSFont.systemFont(ofSize: 10)
         let color = NSColor.white
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: color
+            .foregroundColor: color,
+            .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: "重置", attributes: attributes)
         button.attributedTitle = attributedTitle

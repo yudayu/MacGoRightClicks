@@ -9,16 +9,261 @@
 import Cocoa
 
 class PreferencesViewController: NSViewController {
+    // MARK: - UI Elements
+    private lazy var topIcon: NSImageView = {
+        let image = NSImage(named: "Icon")!
+        let imageView = NSImageView(image: image)
+        return imageView
+    }()
     
-    private var preferencesView: PreferencesView {
-        return view as! PreferencesView
-    }
+    private lazy var titleLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "偏好设置")
+        label.font = .systemFont(ofSize: 14, weight: .regular)
+        return label
+    }()
     
+    private lazy var generalLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "常规")
+        label.font = .systemFont(ofSize: 16, weight: .regular)
+        return label
+    }()
+    
+    private lazy var launchAtStartupCheckbox:NSButton = {
+        let button = NSButton(checkboxWithTitle: "开机自动启动", target: self, action: #selector(checkboxClicked(_:)))
+        button.imagePosition = .imageLeft
+        let font = NSFont.systemFont(ofSize: 12)
+        let color = NSColor.black
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .right
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: color,
+            .paragraphStyle: paragraphStyle
+        ]
+        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        button.attributedTitle = attributedTitle
+        button.image = NSImage(named: "SwitchOn")
+        button.alternateImage = NSImage(named: "SwitchOff")
+        button.font = .systemFont(ofSize: 12)
+        return button
+    }()
+    
+    private lazy var showMenuBarIconCheckbox:NSButton = {
+        let button = NSButton(checkboxWithTitle: "显示菜单栏图标", target: self, action: #selector(checkboxClicked(_:)))
+        button.imagePosition = .imageLeft
+        let font = NSFont.systemFont(ofSize: 12)
+        let color = NSColor.black
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .right
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: color,
+            .paragraphStyle: paragraphStyle
+        ]
+        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        button.attributedTitle = attributedTitle
+        button.image = NSImage(named: "SwitchOn")
+        button.alternateImage = NSImage(named: "SwitchOff")
+        button.font = .systemFont(ofSize: 12)
+        return button
+    }()
+    
+    private lazy var autoCheckUpdateCheckbox:NSButton = {
+        let button = NSButton(checkboxWithTitle: "自动检查更新", target: self, action: #selector(checkboxClicked(_:)))
+        button.imagePosition = .imageLeft
+        let font = NSFont.systemFont(ofSize: 12)
+        let color = NSColor.black
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .right
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: color,
+            .paragraphStyle: paragraphStyle
+        ]
+        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        button.attributedTitle = attributedTitle
+        button.image = NSImage(named: "SwitchOn")
+        button.alternateImage = NSImage(named: "SwitchOff")
+        button.font = .systemFont(ofSize: 12)
+        return button
+    }()
+    
+    private lazy var languageLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "语言")
+        label.font = .systemFont(ofSize: 16)
+        return label
+    }()
+    
+    private lazy var languagePopup: NSPopUpButton = {
+        let popup = NSPopUpButton()
+        popup.addItems(withTitles: ["简体中文", "English"])
+        popup.font = .systemFont(ofSize: 12)
+        return popup
+    }()
+    
+    private lazy var cloudLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "在iCloud、One Drive文件夹中显示菜单")
+        label.font = .systemFont(ofSize: 16.8)
+        return label
+    }()
+    
+    private lazy var permissionLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "开启/关闭")
+        label.font = .systemFont(ofSize: 12)
+        return label
+    }()
+    
+    private lazy var accessibilityButton: NSButton = {
+        let button = NSButton(title: "已授权辅助功能权限", target: self, action: #selector(permissionButtonClicked(_:)))
+        button.font = .systemFont(ofSize: 12)
+        return button
+    }()
+    
+    private lazy var automationButton: NSButton = {
+        let button = NSButton(title: "授权自动化权限", target: self, action: #selector(permissionButtonClicked(_:)))
+        button.font = .systemFont(ofSize: 12)
+        return button
+    }()
+    
+    private lazy var howToLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "权限")
+        label.font = .systemFont(ofSize: 16)
+        return label
+    }()
+    
+    private lazy var descriptionLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "如果第一次启动用户拒绝授权，导致功能无法使用；因此可能需要手动设置权限")
+        label.font = .systemFont(ofSize: 12)
+        return label
+    }()
+    
+    private lazy var howToButton: NSButton = {
+        let button = NSButton(title: "点击查看如何设置权限", target: self, action: #selector(permissionButtonClicked(_:)))
+        button.font = .systemFont(ofSize: 12)
+        button.isBordered = false
+        let color = NSColor.red
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: button.font!,
+            .foregroundColor: color,
+            .underlineStyle: NSUnderlineStyle.single.rawValue,
+            .baselineOffset: 4
+        ]
+        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        button.attributedTitle = attributedTitle
+        
+        return button
+    }()
+    
+    // MARK: - View Lifecycle
     override func loadView() {
         self.view = PreferencesView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
     }
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        setupUI()
+    }
+    
+    // MARK: - Private Methods
+    private func setupUI() {
+        // Add subviews
+        [topIcon, titleLabel, generalLabel, launchAtStartupCheckbox, showMenuBarIconCheckbox,
+         autoCheckUpdateCheckbox, languageLabel, languagePopup, cloudLabel,
+         permissionLabel, accessibilityButton, automationButton, howToLabel, descriptionLabel, howToButton,].forEach {
+            view.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        
+        let launchTitleWidth = (launchAtStartupCheckbox.title as NSString).size(withAttributes: [NSAttributedString.Key.font: launchAtStartupCheckbox.font!]).width
+        let iconWidth = launchAtStartupCheckbox.image?.size.width ?? 0
+        let spacing: CGFloat = 6.8
+        let launchButtonWidth = launchTitleWidth + spacing + iconWidth
+        
+        let showMenuTitleWidth = (showMenuBarIconCheckbox.title as NSString).size(withAttributes: [NSAttributedString.Key.font: showMenuBarIconCheckbox.font!]).width
+        let showMenuButtonWidth = showMenuTitleWidth + spacing + iconWidth
+        
+        let autoCheckUpdateTitleWidth = (autoCheckUpdateCheckbox.title as NSString).size(withAttributes: [NSAttributedString.Key.font: autoCheckUpdateCheckbox.font!]).width
+        let autoCheckUpdateButtonWidth = autoCheckUpdateTitleWidth + spacing + iconWidth
+        
+        NSLayoutConstraint.activate([
+            // 标题
+            topIcon.widthAnchor.constraint(equalToConstant:20),
+            topIcon.heightAnchor.constraint(equalToConstant: 20),
+            topIcon.topAnchor.constraint(equalTo: view.topAnchor, constant: 18),
+            topIcon.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 21),
+            
+            titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 18),
+            titleLabel.leadingAnchor.constraint(equalTo: topIcon.trailingAnchor, constant: 8),
+            
+            // 常规设置
+            generalLabel.widthAnchor.constraint(equalToConstant:32),
+            generalLabel.heightAnchor.constraint(equalToConstant: 22),
+            generalLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 86),
+            generalLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 86),
+            
+            // 复选框组
+            launchAtStartupCheckbox.widthAnchor.constraint(equalToConstant: launchButtonWidth),
+            launchAtStartupCheckbox.topAnchor.constraint(equalTo: generalLabel.bottomAnchor, constant: 18),
+            launchAtStartupCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
+            
+            launchAtStartupCheckbox.widthAnchor.constraint(equalToConstant: showMenuButtonWidth),
+            showMenuBarIconCheckbox.topAnchor.constraint(equalTo: launchAtStartupCheckbox.bottomAnchor, constant: 17),
+            showMenuBarIconCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
+            
+            autoCheckUpdateCheckbox.widthAnchor.constraint(equalToConstant: autoCheckUpdateButtonWidth),
+            autoCheckUpdateCheckbox.topAnchor.constraint(equalTo: showMenuBarIconCheckbox.bottomAnchor, constant: 17),
+            autoCheckUpdateCheckbox.leadingAnchor.constraint(equalTo: showMenuBarIconCheckbox.leadingAnchor,constant: 0),
+            
+            // 语言设置
+            languageLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 259),
+            languageLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 86),
+            
+            languagePopup.topAnchor.constraint(equalTo: languageLabel.bottomAnchor, constant: 8.2),
+            languagePopup.leadingAnchor.constraint(equalTo: languageLabel.leadingAnchor, constant: 0),
+            languagePopup.widthAnchor.constraint(equalToConstant: 124),
+            
+            // 云存储设置
+            cloudLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 361),
+            cloudLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 86),
+            
+            // 权限设置
+            permissionLabel.topAnchor.constraint(equalTo: cloudLabel.bottomAnchor, constant: 13),
+            permissionLabel.leadingAnchor.constraint(equalTo: cloudLabel.leadingAnchor, constant: 0),
+            
+            // 权限按钮
+            accessibilityButton.topAnchor.constraint(equalTo: permissionLabel.bottomAnchor, constant: 11),
+            accessibilityButton.leadingAnchor.constraint(equalTo: permissionLabel.leadingAnchor, constant: 0),
+            accessibilityButton.widthAnchor.constraint(equalToConstant: 130),
+            accessibilityButton.heightAnchor.constraint(equalToConstant: 18),
+            
+            automationButton.topAnchor.constraint(equalTo: permissionLabel.bottomAnchor, constant: 11),
+            automationButton.leadingAnchor.constraint(equalTo: accessibilityButton.trailingAnchor, constant: 20),
+            automationButton.widthAnchor.constraint(equalToConstant: 130),
+            automationButton.heightAnchor.constraint(equalToConstant: 18),
+            
+            howToLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 498),
+            howToLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 86),
+            
+            descriptionLabel.topAnchor.constraint(equalTo: howToLabel.bottomAnchor, constant: 16),
+            descriptionLabel.leadingAnchor.constraint(equalTo: howToLabel.leadingAnchor, constant: 0),
+            
+            howToButton.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 10),
+            howToButton.leadingAnchor.constraint(equalTo: descriptionLabel.leadingAnchor, constant: 0),
+        ])
+        
+        // 设置按钮样式
+        [accessibilityButton, automationButton].forEach { button in
+            button.bezelStyle = .rounded
+            button.setButtonType(.momentaryPushIn)
+        }
+    }
+    
+    // MARK: - Actions
+    @objc private func checkboxClicked(_ sender: NSButton) {
+        // 处理复选框点击事件
+    }
+    
+    @objc private func permissionButtonClicked(_ sender: NSButton) {
+        // 处理权限按钮点击事件
     }
 } 
