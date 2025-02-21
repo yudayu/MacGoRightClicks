@@ -244,21 +244,45 @@ class RightClickSettingViewController: NSViewController {
     
     @objc func quicklyLaunchAppClicked(sender: NSButton) {
         // 处理快速启动应用程序按钮点击事件
+        if currentViewController is QuicklyLaunchAppViewController {
+            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+        } else {
+            let viewController = QuicklyLaunchAppViewController()
+            showViewController(viewController, width: 412)
+        }
         toggleButtonClicked(sender: sender)
     }
     
     @objc func quickAccessFoldersClicked(sender: NSButton) {
         // 处理快速访问文件夹按钮点击事件
+        if currentViewController is QuickAccessFoldersViewController {
+            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+        } else {
+            let viewController = QuickAccessFoldersViewController()
+            showViewController(viewController, width: 412)
+        }
         toggleButtonClicked(sender: sender)
     }
     
     @objc func copyAndMoveFilesClicked(sender: NSButton) {
         // 处理快速移动/复制按钮点击事件
+        if currentViewController is CopyAndMoveFilesViewController {
+            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+        } else {
+            let viewController = CopyAndMoveFilesViewController()
+            showViewController(viewController, width: 412)
+        }
         toggleButtonClicked(sender: sender)
     }
     
     @objc func newFileClicked(sender: NSButton) {
         // 处理新建空白文件按钮点击事件
+        if currentViewController is NewFileViewController {
+            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+        } else {
+            let viewController = NewFileViewController()
+            showViewController(viewController, width: 412)
+        }
         toggleButtonClicked(sender: sender)
     }
     

@@ -209,10 +209,11 @@ class ContexMenuSettingsViewController: NSViewController {
             showIconSwitch.widthAnchor.constraint(equalToConstant: 70),
             showIconSwitch.heightAnchor.constraint(equalToConstant: 16),
             
-            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 0),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 7),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -7),
             scrollView.topAnchor.constraint(equalTo: view.topAnchor, constant: 50),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -39),
-            scrollView.widthAnchor.constraint(equalTo: view.widthAnchor),
+            //scrollView.widthAnchor.constraint(equalTo: view.widthAnchor),
             
             resetButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
             resetButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -15),
