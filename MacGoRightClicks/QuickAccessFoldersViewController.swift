@@ -90,20 +90,21 @@ class QuickAccessFoldersViewController: NSViewController {
         let button = NSButton(title: "添加目标文件夹", target: self, action: #selector(resetButtonClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
-        button.bezelStyle = .texturedRounded
-        button.isBordered = true
+//        button.bezelStyle = .texturedRounded
+        button.isBordered = false
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
         
         
         let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
+        paragraphStyle.alignment = .center
         let font = NSFont.systemFont(ofSize: 10)
         let color = NSColor.white
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: color,
+            .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
@@ -115,12 +116,35 @@ class QuickAccessFoldersViewController: NSViewController {
         let button = NSButton(title: "添加目标网页", target: self, action: #selector(resetButtonClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
-        button.bezelStyle = .texturedRounded
-        button.isBordered = true
+//        button.bezelStyle = .texturedRounded
+        button.isBordered = false
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
         
+        
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .center
+        let font = NSFont.systemFont(ofSize: 10)
+        let color = NSColor.white
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: color,
+            .paragraphStyle: paragraphStyle
+        ]
+        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        button.attributedTitle = attributedTitle
+        
+        return button
+    }()
+    
+    private lazy var resetButton: NSButton = {
+        let button = NSButton(title: "重置", target: self, action: #selector(resetButtonClicked))
+        //button.bezelStyle = .texturedRounded
+        button.isBordered = false
+        button.wantsLayer = true
+        button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
+        button.layer?.cornerRadius = 4
         
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
@@ -131,29 +155,6 @@ class QuickAccessFoldersViewController: NSViewController {
             .foregroundColor: color,
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
-        return button
-    }()
-    
-    private lazy var resetButton: NSButton = {
-        let button = NSButton(title: "重置", target: self, action: #selector(resetButtonClicked))
-        button.bezelStyle = .texturedRounded
-        button.isBordered = true
-        button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
-        button.layer?.cornerRadius = 4
-        
-        
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
-        ]
-        let attributedTitle = NSAttributedString(string: "重置", attributes: attributes)
         button.attributedTitle = attributedTitle
         
         return button
@@ -230,7 +231,7 @@ class QuickAccessFoldersViewController: NSViewController {
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 18),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-            enableSwitch.widthAnchor.constraint(equalToConstant: 70),
+            enableSwitch.widthAnchor.constraint(equalToConstant: 16+6+72),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
             
             showIconSwitch.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 42),
@@ -250,19 +251,19 @@ class QuickAccessFoldersViewController: NSViewController {
             addFileButton.heightAnchor.constraint(equalToConstant: 16),
             
             addWebButton.leadingAnchor.constraint(equalTo: addFileButton.trailingAnchor, constant: 12),
-            addWebButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -15),
+            addWebButton.centerYAnchor.constraint(equalTo:addFileButton.centerYAnchor, constant: 0),
             addWebButton.widthAnchor.constraint(equalToConstant: 90),
             addWebButton.heightAnchor.constraint(equalToConstant: 16),
             
             resetButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -79),
-            resetButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -15),
+            resetButton.centerYAnchor.constraint(equalTo:addFileButton.centerYAnchor, constant: 0),
             resetButton.widthAnchor.constraint(equalToConstant: 40),
             resetButton.heightAnchor.constraint(equalToConstant: 16),
             
             deleteButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
-            deleteButton.centerXAnchor.constraint(equalTo: resetButton.centerYAnchor, constant: 0),
-            deleteButton.widthAnchor.constraint(equalToConstant: 41),
-            deleteButton.heightAnchor.constraint(equalToConstant: 18),
+            deleteButton.centerYAnchor.constraint(equalTo:addFileButton.centerYAnchor, constant: 0),
+            deleteButton.widthAnchor.constraint(equalToConstant: 40),
+            deleteButton.heightAnchor.constraint(equalToConstant: 16),
         ])
     }
     
