@@ -21,7 +21,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return NSApp.mainWindow?.contentViewController as? NSViewController
     }
 
-    func applicationDidFinishLaunching(_ aNotification: Notification) {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // 确保 StatusBarManager 被初始化
+        _ = StatusBarManager.shared
+        
+        // 监听打开偏好设置的通知
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(openPreferences),
+                                             name: Notification.Name("OpenPreferences"),
+                                             object: nil)
+        
         // 创建窗口
         let windowSize = NSSize(width: 206.0, height: 660.0) // 窗口大小与左视图一致
         let windowRect = NSRect(origin: .zero, size: windowSize)
@@ -42,6 +51,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // 设置窗口居中并显示
         mainWindow.center()
         mainWindow.makeKeyAndOrderFront(nil)
+    }
+    
+    @objc private func openPreferences() {
+        // 实现打开偏好设置窗口的逻辑
     }
     
     func applicationWillTerminate(_ aNotification: Notification) {

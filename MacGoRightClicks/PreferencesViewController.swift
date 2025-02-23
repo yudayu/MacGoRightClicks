@@ -49,7 +49,7 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var showMenuBarIconCheckbox:NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示菜单栏图标", target: self, action: #selector(checkboxClicked(_:)))
+        let button = NSButton(checkboxWithTitle: "显示菜单栏图标", target: self, action: #selector(showMenuBarIconClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12)
         let color = NSColor.black
@@ -165,6 +165,7 @@ class PreferencesViewController: NSViewController {
         
         // 设置复选框初始状态
         launchAtStartupCheckbox.state = LaunchAtStartupManager.shared.isEnabled ? .on : .off
+        showMenuBarIconCheckbox.state = StatusBarManager.shared.isEnabled ? .on : .off
     }
     
     // MARK: - Private Methods
@@ -266,6 +267,10 @@ class PreferencesViewController: NSViewController {
         LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: sender.state == .on)
     }
     
+    @objc private func showMenuBarIconClicked(_ sender: NSButton) {
+        StatusBarManager.shared.isEnabled = (sender.state == .on)
+    }
+
     @objc private func checkboxClicked(_ sender: NSButton) {
         // 处理复选框点击事件
     }
