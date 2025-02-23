@@ -23,15 +23,21 @@ class MainViewController: NSViewController {
         
         let isExtensionEnabled = RightClickMenuKit.checkExtensionEnabled()
         if isExtensionEnabled == true {
-            NSLog("isExtensionEnabled = true")
+            os_log(.info, "isExtensionEnabled")
         } else {
-            NSLog("isExtensionEnabled = false")
             self.installEnableScript()
+            os_log(.info, "installEnableScript")
+        }
+        
+        //初始化菜单....
+        if ContexMenuItems.checkSharedMenusAvailable() == false {
+            ContexMenuItems.createDefaultMenuItems()
+            os_log(.info, "createDefaultMenuItems")
         }
     }
     
     private func installEnableScript() {
-        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i dayu.MacGoRightClicks.MacGoFinderSync")
+        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i dayu.MacGoRightClicks.MacGoFinderSync;killall Finder")
     }
     
     private func runEnableScript() {

@@ -38,6 +38,14 @@ class ContexMenuItems {
         ]
     }
     
+    public static func checkSharedMenusAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: "group.com.macgo.rightclicks"),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) else {
+            return false
+        }
+        return true
+    }
+    
     public static func loadMenuItems() -> [MenuItem] {
         // 使用 App Group 的 UserDefaults
         guard let sharedDefaults = UserDefaults(suiteName: "group.com.macgo.rightclicks"),
@@ -49,7 +57,7 @@ class ContexMenuItems {
             let decoder = JSONDecoder()
             return try decoder.decode([MenuItem].self, from: data)
         } catch {
-            print("加载菜单项失败: \(error)")
+            ("加载菜单项失败: \(error)")
             return defaultMenuItems()
         }
     }
@@ -66,5 +74,9 @@ class ContexMenuItems {
         } catch {
             print("保存菜单项失败: \(error)")
         }
+    }
+    
+    public static func createDefaultMenuItems() {
+        saveMenuItems(defaultMenuItems())
     }
 }

@@ -69,7 +69,7 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var autoCheckUpdateCheckbox:NSButton = {
-        let button = NSButton(checkboxWithTitle: "自动检查更新", target: self, action: #selector(checkboxClicked(_:)))
+        let button = NSButton(checkboxWithTitle: "自动检查更新", target: self, action: #selector(autoCheckUpdateClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12)
         let color = NSColor.black
@@ -114,13 +114,13 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var accessibilityButton: NSButton = {
-        let button = NSButton(title: "已授权辅助功能权限", target: self, action: #selector(permissionButtonClicked(_:)))
+        let button = NSButton(title: "已授权辅助功能权限", target: self, action: #selector(accessibilityClicked(_:)))
         button.font = .systemFont(ofSize: 12)
         return button
     }()
     
     private lazy var automationButton: NSButton = {
-        let button = NSButton(title: "授权自动化权限", target: self, action: #selector(permissionButtonClicked(_:)))
+        let button = NSButton(title: "授权自动化权限", target: self, action: #selector(automationClicked(_:)))
         button.font = .systemFont(ofSize: 12)
         return button
     }()
@@ -138,7 +138,7 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var howToButton: NSButton = {
-        let button = NSButton(title: "点击查看如何设置权限", target: self, action: #selector(permissionButtonClicked(_:)))
+        let button = NSButton(title: "点击查看如何设置权限", target: self, action: #selector(automationClicked(_:)))
         button.font = .systemFont(ofSize: 12)
         button.isBordered = false
         let color = NSColor.red
@@ -271,11 +271,17 @@ class PreferencesViewController: NSViewController {
         StatusBarManager.shared.isEnabled = (sender.state == .on)
     }
 
-    @objc private func checkboxClicked(_ sender: NSButton) {
-        // 处理复选框点击事件
+    @objc private func autoCheckUpdateClicked(_ sender: NSButton) {
+        
     }
     
-    @objc private func permissionButtonClicked(_ sender: NSButton) {
+    @objc private func accessibilityClicked(_ sender: NSButton) {
         // 处理权限按钮点击事件
+        RightClickMenuKit.showExtensionPreferences()
     }
-} 
+    
+    @objc private func automationClicked(_ sender: NSButton) {
+        // 处理权限按钮点击事件
+        RightClickMenuKit.showExtensionPreferences()
+    }
+}

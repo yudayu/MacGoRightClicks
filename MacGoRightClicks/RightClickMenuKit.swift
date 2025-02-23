@@ -184,6 +184,7 @@ public enum RightClickMenuKit {
             let output = fileHandle.readDataToEndOfFile()
             if let outputString = String(data: output, encoding: .utf8) {
                 print(outputString)  // 输出命令执行结果
+                os_log(.info, "%@ output %@", command, outputString)
             }
         }
 
@@ -191,7 +192,7 @@ public enum RightClickMenuKit {
             try task.run()
             task.waitUntilExit()  // 等待命令执行完成
         } catch {
-            print("执行命令时发生错误: \(error)")
+            os_log(.info, "执行命令时发生错误: \(error)")
         }
     }
 
