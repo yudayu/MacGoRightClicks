@@ -6,6 +6,8 @@
 //
 
 import Cocoa
+import Foundation
+import UniformTypeIdentifiers
 
 // 添加 UserDefaults keys
 struct UserDefaultsKeys {
@@ -16,7 +18,9 @@ struct UserDefaultsKeys {
 enum CellType {
     case regular
     case withDropdown
+    case withButton
 }
+
 
 // 定义动作处理器类型
 typealias ActionHandler = (URL, [URL]) -> Void
@@ -48,6 +52,16 @@ enum MenuItemActionType: String, Codable {
     case none = "none"
 }
 
+enum MenuItemDisplayCondition: String, Codable {
+    case file           // 文件
+    case folder        // 文件夹
+    case image         // 图片文件
+    case archive       // 压缩文件
+    case emptySpace    // 空白处
+    case multiple      // 多选时
+    case any           // 任何情况
+}
+
 // 修改 MenuItem 结构体，添加 Codable 支持
 struct MenuItem: Codable {
     let icon: String
@@ -58,10 +72,11 @@ struct MenuItem: Codable {
     let type: MenuItemType
     let dropdownOptions: [String]?
     var dropdownSeletedIndex: Int?
+    let displayConditions: Set<MenuItemDisplayCondition>
 
     
     // 添加一个便利初始化方法，用于从 NSImage 创建
-    init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSeletedIndex: Int? = nil) {
+    init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSeletedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>) {
         self.icon = icon.name() ?? ""
         self.title = title
         self.isEnabled = isEnabled
@@ -70,10 +85,53 @@ struct MenuItem: Codable {
         self.dropdownOptions = dropdownOptions
         self.dropdownSeletedIndex = dropdownSeletedIndex
         self.actionType = actionType
+        self.displayConditions = displayConditions
     }
 }
 
 enum MenuItemType: String, Codable {
     case regular
     case withDropdown
+    case withButton
+}
+
+extension URL {
+    var isFile: Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: self.path, isDirectory: &isDirectory) && !isDirectory.boolValue
+    }
+    
+    var isDirectory: Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: self.path, isDirectory: &isDirectory) && isDirectory.boolValue
+    }
+    
+    var isImage: Bool {
+        guard let type = try? self.resourceValues(forKeys: [.contentTypeKey]).contentType else {
+            return false
+        }
+        return type.conforms(to: .image)
+    }
+    
+    var isArchive: Bool {
+        // 常见压缩文件扩展名
+        let archiveExtensions = ["zip", "7z", "rar", "tar", "gz", "bz2", "xz", "tgz"]
+        let fileExtension = self.pathExtension.lowercased()
+        
+        // 首先检查扩展名
+        if archiveExtensions.contains(fileExtension) {
+            return true
+        }
+        
+        // 然后检查UTType
+        guard let type = try? self.resourceValues(forKeys: [.contentTypeKey]).contentType else {
+            return false
+        }
+        
+        // 检查是否为压缩文件类型
+        return type.conforms(to: UTType("public.archive")!) ||
+               type.conforms(to: UTType("public.zip-archive")!) ||
+               type.conforms(to: UTType("org.7-zip.7-zip-archive")!) ||
+               type.conforms(to: UTType("com.pkware.zip-archive")!)
+    }
 }

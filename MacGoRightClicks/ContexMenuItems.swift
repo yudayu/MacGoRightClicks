@@ -7,40 +7,41 @@
 
 import Foundation
 import Cocoa
+import OSLog
 
 
 class ContexMenuItems {
     public static func defaultMenuItems() -> [MenuItem] {
         return [
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!, title: "发送快捷方式到桌面", isEnabled: true, actionType: .sendToDesktop, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_airdrop")!, title: "隔空投送", isEnabled: true, actionType: .airdrop, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_fileinformation")!, title: "文件信息", isEnabled: true, actionType: .fileInfo, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_copyname")!, title: "拷贝文件（夹）名称", isEnabled: true, actionType: .copyName, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!, title: "根据文件名新建文件夹", isEnabled: true, actionType: .createFolder, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_cut")!, title: "剪切", isEnabled: true, actionType: .cut, selectedOption: nil, type: .withDropdown, dropdownOptions: ["剪切时不隐藏选中的文件", "剪切时隐藏选中的文件"], dropdownSeletedIndex: 1),
-            MenuItem(icon: NSImage(named: "拷贝文件夹路径")!, title: "拷贝文件（夹）路径", isEnabled: true, actionType: .copyPath, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "添加到快速访问")!, title: "添加到快速访问", isEnabled: true, actionType: .addToQuickAccess, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_del")!, title: "彻底删除", isEnabled: true, actionType: .delete, selectedOption: nil, type: .withDropdown, dropdownOptions: ["需要再次确认", "不需要再次确认"], dropdownSeletedIndex: 0),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_Authorize")!, title: "授予选择的文件写入权限", isEnabled: true, actionType: .authorize, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_show")!, title: "取消隐藏所有文件", isEnabled: true, actionType: .showHiddenFiles, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_hide")!, title: "隐藏所有文件", isEnabled: true, actionType: .hideFiles, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_enterterminal")!, title: "进入终端", isEnabled: true, actionType: .openTerminal, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "heic")!, title: "转为jpg格式图片", isEnabled: true, actionType: .convertToJPG, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "heic")!, title: "转为heic格式图片", isEnabled: true, actionType: .convertToHEIC, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "heic")!, title: "转为png格式图片", isEnabled: true, actionType: .convertToPNG, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "right_icon_convertformaticons")!, title: "转为icns格式", isEnabled: true, actionType: .convertToICNS, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "right_icon_macicons")!, title: "转为Mac的图标集", isEnabled: true, actionType: .convertToMacIconSet, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "转为 iOS的图标集")!, title: "转为iOS的图标集", isEnabled: true, actionType: .convertToIOSIconSet, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "压缩为7z")!, title: "压缩为7z", isEnabled: true, actionType: .compressTo7z, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "压缩为 zip")!, title: "压缩为zip", isEnabled: true, actionType: .compressToZip, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "解压到当前文件夹")!, title: "解压到当前文件夹", isEnabled: true, actionType: .extract, selectedOption: nil, type: .regular, dropdownOptions: nil),
-            MenuItem(icon: NSImage(named: "right_icon_Convertqr")!, title: "转成二维码", isEnabled: true, actionType: .convertToQR, selectedOption: nil, type: .regular, dropdownOptions: nil)
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!, title: "发送快捷方式到桌面", isEnabled: true, actionType: .sendToDesktop, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_airdrop")!, title: "隔空投送", isEnabled: true, actionType: .airdrop, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_fileinformation")!, title: "文件信息", isEnabled: true, actionType: .fileInfo, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_copyname")!, title: "拷贝文件（夹）名称", isEnabled: true, actionType: .copyName, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!, title: "根据文件名新建文件夹", isEnabled: true, actionType: .createFolder, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_cut")!, title: "剪切", isEnabled: true, actionType: .cut, selectedOption: nil, type: .withDropdown, dropdownOptions: ["剪切时不隐藏选中的文件", "剪切时隐藏选中的文件"], dropdownSeletedIndex: 1, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "拷贝文件夹路径")!, title: "拷贝文件（夹）路径", isEnabled: true, actionType: .copyPath, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "添加到快速访问")!, title: "添加到快速访问", isEnabled: true, actionType: .addToQuickAccess, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_del")!, title: "彻底删除", isEnabled: true, actionType: .delete, selectedOption: nil, type: .withDropdown, dropdownOptions: ["需要再次确认", "不需要再次确认"], dropdownSeletedIndex: 0, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_Authorize")!, title: "授予选择的文件写入权限", isEnabled: true, actionType: .authorize, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_show")!, title: "取消隐藏所有文件", isEnabled: true, actionType: .showHiddenFiles, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_hide")!, title: "隐藏所有文件", isEnabled: true, actionType: .hideFiles, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_enterterminal")!, title: "进入终端", isEnabled: true, actionType: .openTerminal, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "heic")!, title: "转为jpg格式图片", isEnabled: true, actionType: .convertToJPG, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.image]),
+            MenuItem(icon: NSImage(named: "heic")!, title: "转为heic格式图片", isEnabled: true, actionType: .convertToHEIC, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.image]),
+            MenuItem(icon: NSImage(named: "heic")!, title: "转为png格式图片", isEnabled: true, actionType: .convertToPNG, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.image]),
+            MenuItem(icon: NSImage(named: "right_icon_convertformaticons")!, title: "转为icns格式", isEnabled: true, actionType: .convertToICNS, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.image]),
+            MenuItem(icon: NSImage(named: "right_icon_macicons")!, title: "转为Mac的图标集", isEnabled: true, actionType: .convertToMacIconSet, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.image]),
+            MenuItem(icon: NSImage(named: "转为 iOS的图标集")!, title: "转为iOS的图标集", isEnabled: true, actionType: .convertToIOSIconSet, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.image]),
+            MenuItem(icon: NSImage(named: "压缩为7z")!, title: "压缩为7z", isEnabled: true, actionType: .compressTo7z, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.archive]),
+            MenuItem(icon: NSImage(named: "压缩为 zip")!, title: "压缩为zip", isEnabled: true, actionType: .compressToZip, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.archive]),
+            MenuItem(icon: NSImage(named: "解压到当前文件夹")!, title: "解压到当前文件夹", isEnabled: true, actionType: .extract, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.archive]),
+            MenuItem(icon: NSImage(named: "right_icon_Convertqr")!, title: "转成二维码", isEnabled: true, actionType: .convertToQR, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder])
         ]
     }
     
     public static func checkSharedMenusAvailable() -> Bool {
         guard let sharedDefaults = UserDefaults(suiteName: "group.com.macgo.rightclicks"),
-              let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) else {
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) else {
             return false
         }
         return true
@@ -57,7 +58,7 @@ class ContexMenuItems {
             let decoder = JSONDecoder()
             return try decoder.decode([MenuItem].self, from: data)
         } catch {
-            ("加载菜单项失败: \(error)")
+            os_log(.info, "加载菜单项失败: \(error)")
             return defaultMenuItems()
         }
     }

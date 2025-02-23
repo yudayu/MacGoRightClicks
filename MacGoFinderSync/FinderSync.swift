@@ -41,8 +41,8 @@ class FinderSync: FIFinderSync {
         FIFinderSyncController.default().directoryURLs = Set([rootURL])
         
         // Set up images for our badge identifiers. For demonstration purposes, this uses off-the-shelf images.
-        FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.colorPanelName)!, label: "Status One" , forBadgeIdentifier: "One")
-        FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.cautionName)!, label: "Status Two", forBadgeIdentifier: "Two")
+//        FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.colorPanelName)!, label: "Status One" , forBadgeIdentifier: "One")
+//        FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.cautionName)!, label: "Status Two", forBadgeIdentifier: "Two")
     }
     
     // 将菜单项加载逻辑抽取为单独的方法
@@ -103,23 +103,70 @@ class FinderSync: FIFinderSync {
     }
     
     override func menu(for menuKind: FIMenuKind) -> NSMenu {
-        NSLog("menu called for menuKind: \(menuKind.rawValue)")
         let menu = NSMenu(title: "")
+        
+        let target = FIFinderSyncController.default().targetedURL()
+        let items = FIFinderSyncController.default().selectedItemURLs()
         
         switch menuKind {
         case .contextualMenuForItems:
+            guard let items = items else {return menu}
             // 只显示启用的菜单项
-            for item in menuItems where item.isEnabled {
+            var currentmenuItems: [MenuItem]?
+            
+            if items.count > 1 {
+                currentmenuItems = filterMenuItems(
+                    isFile: false,
+                    isFolder: false,
+                    isImage: false,
+                    isArchive: false,
+                    isEmptySpace: false,
+                    isMultipleSelection: true
+                )
+            } else {
+                if let URL = items.first {
+                    currentmenuItems = filterMenuItems(
+                        isFile: URL.isFile,
+                        isFolder: URL.isDirectory,
+                        isImage: URL.isImage,
+                        isArchive: URL.isArchive,
+                        isEmptySpace: false,
+                        isMultipleSelection: false
+                    )
+                }
+            }
+            
+            if let currentmenuItems = currentmenuItems {
+                for item in currentmenuItems where item.isEnabled {
+                    let menuItem = NSMenuItem(title: item.title,
+                                              action: #selector(sampleAction(_:)),
+                                              keyEquivalent: "")
+                    if let image = NSImage(named: item.icon) {
+                        menuItem.image = image
+                    }
+                    menu.addItem(menuItem)
+                }
+            }
+        case .contextualMenuForContainer:
+            var currentmenuItems = filterMenuItems(
+                isFile: false,
+                isFolder: false,
+                isImage: false,
+                isArchive: false,
+                isEmptySpace: true,
+                isMultipleSelection: true
+            )
+            
+            for item in currentmenuItems where item.isEnabled {
                 let menuItem = NSMenuItem(title: item.title,
-                                        action: #selector(sampleAction(_:)),
-                                        keyEquivalent: "")
+                                          action: #selector(sampleAction(_:)),
+                                          keyEquivalent: "")
                 if let image = NSImage(named: item.icon) {
                     menuItem.image = image
                 }
                 menu.addItem(menuItem)
             }
-        case .contextualMenuForContainer:
-            menu.addItem(withTitle: "文件夹菜单项", action: #selector(sampleAction(_:)), keyEquivalent: "")
+            
         case .toolbarItemMenu:
             menu.addItem(withTitle: "工具栏菜单项", action: #selector(sampleAction(_:)), keyEquivalent: "")
         default:
@@ -142,5 +189,54 @@ class FinderSync: FIFinderSync {
             ActionManager.shared.handle(actionType: menuItemData.actionType, target:target, urls: items)
         }
     }
+    
+    func filterMenuItems(isFile: Bool,
+                        isFolder: Bool,
+                        isImage: Bool,
+                        isArchive: Bool,
+                        isEmptySpace: Bool,
+                        isMultipleSelection: Bool) -> [MenuItem] {
+        
+        
+        return menuItems.filter { menuItem in
+            // 如果设置为any，则始终显示
+            if menuItem.displayConditions.contains(.any) {
+                return true
+            }
+            
+            // 根据当前条件判断是否应该显示
+            let shouldShow = menuItem.displayConditions.contains(where: { condition in
+                switch condition {
+                case .file:
+                    return isFile
+                case .folder:
+                    return isFolder
+                case .image:
+                    return isImage
+                case .archive:
+                    return isArchive
+                case .emptySpace:
+                    return isEmptySpace
+                case .multiple:
+                    return isMultipleSelection
+                case .any:
+                    return true
+                }
+            })
+            
+            return shouldShow
+        }
+    }
 }
+
+/*
+ let menuItems = ContexMenuItems.filterMenuItems(
+     isFile: url.isFile,
+     isFolder: url.isDirectory,
+     isImage: url.isImage,
+     isArchive: url.isArchive,
+     isEmptySpace: false,
+     isMultipleSelection: urls.count > 1
+ )
+ */
 
