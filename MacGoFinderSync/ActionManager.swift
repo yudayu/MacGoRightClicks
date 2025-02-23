@@ -288,40 +288,52 @@ class ActionManager {
         }
         
         actionHandlers[.delete] = { _, urls in
-            let fileManager = FileManager.default
+            // 创建与主应用的 XPC 连接
+            guard let connection = NSXPCConnection(serviceName: "com.yourapp.DeleteConfirmationService") else {
+                NSLog("无法创建 XPC 连接")
+                return
+            }
             
-            // 创建一个警告对话框
-            let alert = NSAlert()
-            alert.messageText = "确认删除"
-            alert.informativeText = "您确定要永久删除选中的\(urls.count)个项目吗？此操作不可撤销。"
-            alert.alertStyle = .warning
-            alert.addButton(withTitle: "删除")
-            alert.addButton(withTitle: "取消")
+            connection.remoteObjectInterface = NSXPCInterface(with: DeleteConfirmationProtocol.self)
+            connection.resume()
             
-            // 在主线程显示警告
-            DispatchQueue.main.async {
-                let response = alert.runModal()
-                
-                if response == .alertFirstButtonReturn {
-                    // 用户确认删除
+            guard let service = connection.remoteObjectProxy as? DeleteConfirmationProtocol else {
+                NSLog("无法获取服务代理")
+                return
+            }
+            
+            // 请求用户确认
+            service.confirmDeletion(urls: urls) { confirmed in
+                if confirmed {
+                    // 执行删除操作
                     for url in urls {
+                        let task = Process()
+                        task.executableURL = URL(fileURLWithPath: "/bin/rm")
+                        task.arguments = ["-rf", url.path]
+                        
+                        let pipe = Pipe()
+                        task.standardError = pipe
+                        
                         do {
-                            // 使用 NSFileManager 的 trashItem 方法删除文件
-                            try fileManager.removeItem(at: url)
-                            NSLog("成功删除：\(url.path)")
+                            try task.run()
+                            task.waitUntilExit()
+                            
+                            if task.terminationStatus == 0 {
+                                NSLog("成功删除文件：\(url.path)")
+                            } else {
+                                let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                                if let error = String(data: data, encoding: .utf8) {
+                                    NSLog("删除失败：\(error)")
+                                }
+                            }
                         } catch {
-                            NSLog("删除失败：\(url.path), 错误：\(error.localizedDescription)")
-//                            showNotification(title: "删除失败", 
-//                                          message: "无法删除 \(url.lastPathComponent): \(error.localizedDescription)")
+                            NSLog("删除操作失败：\(error.localizedDescription)")
                         }
                     }
-                    
-                    // 显示成功通知
-                    if urls.count > 0 {
-//                        showNotification(title: "删除完成", 
-//                                       message: "已永久删除\(urls.count)个项目")
-                    }
                 }
+                
+                // 关闭连接
+                connection.invalidate()
             }
         }
     }
@@ -370,3 +382,4 @@ class FilePromiseProvider: NSObject, NSFilePromiseProviderDelegate {
         }
     }
 }
+

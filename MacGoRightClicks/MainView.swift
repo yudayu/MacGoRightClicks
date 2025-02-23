@@ -268,7 +268,6 @@ class MainView: NSView {
         NotificationCenter.default.post(name: .contactUsClicked, object: nil)
     }
     
-    //mark
     @objc private func showRightClickSettingView(notification: Notification) {
         guard buttons[0].state == .off else {return}
         buttons[0].state = .on
@@ -280,7 +279,6 @@ class MainView: NSView {
         buttons[1].state = .on
         self.preferencesClicked(buttons[1])
     }
-    //mark
     
     private func createButton(iconName: String, title: String) -> NSButton {
         let button = NSButton()

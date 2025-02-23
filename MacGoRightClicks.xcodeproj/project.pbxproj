@@ -10,6 +10,8 @@
 		6914A91A2D66119400A4A8BA /* MacGoFinderSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
 		6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
+		69FDE08C2D6B5B8200C19EE3 /* DeleteConfirmationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08B2D6B5B8200C19EE3 /* DeleteConfirmationService.swift */; };
+		69FDE08D2D6B5EDF00C19EE3 /* DeleteConfirmationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08B2D6B5B8200C19EE3 /* DeleteConfirmationService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,6 +43,7 @@
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		698B778A2D5F24A200298FA7 /* MacGo右键.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MacGo右键.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		69FDDFE32D6AB6D000C19EE3 /* MacGo---Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "MacGo---Info.plist"; sourceTree = "<group>"; };
+		69FDE08B2D6B5B8200C19EE3 /* DeleteConfirmationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteConfirmationService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -90,6 +93,7 @@
 		6914A9212D66AD5F00A4A8BA /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				69FDE08B2D6B5B8200C19EE3 /* DeleteConfirmationService.swift */,
 				6914A9222D66ADAF00A4A8BA /* MenuItem.swift */,
 			);
 			path = Shared;
@@ -225,6 +229,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
+				69FDE08D2D6B5EDF00C19EE3 /* DeleteConfirmationService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -232,6 +237,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				69FDE08C2D6B5B8200C19EE3 /* DeleteConfirmationService.swift in Sources */,
 				6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

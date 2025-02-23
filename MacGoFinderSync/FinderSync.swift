@@ -105,7 +105,6 @@ class FinderSync: FIFinderSync {
     override func menu(for menuKind: FIMenuKind) -> NSMenu {
         let menu = NSMenu(title: "")
         
-        let target = FIFinderSyncController.default().targetedURL()
         let items = FIFinderSyncController.default().selectedItemURLs()
         
         switch menuKind {
@@ -228,15 +227,3 @@ class FinderSync: FIFinderSync {
         }
     }
 }
-
-/*
- let menuItems = ContexMenuItems.filterMenuItems(
-     isFile: url.isFile,
-     isFolder: url.isDirectory,
-     isImage: url.isImage,
-     isArchive: url.isArchive,
-     isEmptySpace: false,
-     isMultipleSelection: urls.count > 1
- )
- */
-
