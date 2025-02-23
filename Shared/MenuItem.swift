@@ -50,7 +50,7 @@ enum MenuItemActionType: String, Codable {
 
 // 修改 MenuItem 结构体，添加 Codable 支持
 struct MenuItem: Codable {
-    let icon: String  // 修改为存储图标名称而不是 NSImage
+    let icon: String
     let title: String
     var isEnabled: Bool
     let actionType: MenuItemActionType

@@ -1,0 +1,35 @@
+import Foundation
+import ServiceManagement
+
+class LaunchAtStartupManager {
+    static let shared = LaunchAtStartupManager()
+    
+    private let launcherBundleIdentifier = "dayu.MacGoRightClicks"
+    
+    var isEnabled: Bool {
+        get {
+            if #available(macOS 13.0, *) {
+                return SMAppService.mainApp.status == .enabled
+            } else {
+                return SMLoginItemSetEnabled(launcherBundleIdentifier as CFString, true)
+            }
+        }
+    }
+    
+    func setLaunchAtStartup(enabled: Bool) {
+        if #available(macOS 13.0, *) {
+            do {
+                if enabled {
+                    if SMAppService.mainApp.status == .enabled { return }
+                    try SMAppService.mainApp.register()
+                } else {
+                    try SMAppService.mainApp.unregister()
+                }
+            } catch {
+                print("Failed to \(enabled ? "enable" : "disable") launch at startup: \(error)")
+            }
+        } else {
+            SMLoginItemSetEnabled(launcherBundleIdentifier as CFString, enabled)
+        }
+    }
+} 

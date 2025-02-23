@@ -6,6 +6,7 @@
 //
 
 import Cocoa
+import OSLog
 
 class MainViewController: NSViewController {
     
@@ -19,6 +20,41 @@ class MainViewController: NSViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        let isExtensionEnabled = RightClickMenuKit.checkExtensionEnabled()
+        if isExtensionEnabled == true {
+            NSLog("isExtensionEnabled = true")
+        } else {
+            NSLog("isExtensionEnabled = false")
+            self.installEnableScript()
+        }
+    }
+    
+    private func installEnableScript() {
+        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i dayu.MacGoRightClicks.MacGoFinderSync")
+    }
+    
+    private func runEnableScript() {
+        let enableURL = SwiftyMenuScript.enableExtension.scriptURL
+
+        let arguments = [
+            "/bin/sh",
+            enableURL.path,
+            "",
+        ]
+
+        do {
+            let task = try NSUserUnixTask(url: enableURL)
+
+            task.execute(withArguments: arguments) { error in
+                error.map { os_log(.debug, "%@", $0.localizedDescription) }
+                os_log(.debug, "complete")
+                RightClickMenuKit.showDebugAlert(message: "complete")
+            }
+        } catch {
+            os_log(.debug, "%@", error.localizedDescription)
+            RightClickMenuKit.showDebugAlert(message: error.localizedDescription)
+        }
     }
     
     deinit {

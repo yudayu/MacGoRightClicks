@@ -203,7 +203,7 @@ class QuicklyLaunchAppViewController: NSViewController {
         line2.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor
         view.addSubview(line2)
         
-        let line3 = NSView(frame: NSRect(x: 7, y: 78, width: 412-14, height: 1))
+        let line3 = NSView(frame: NSRect(x: 7, y: 581, width: 412-14, height: 1))
         line3.wantsLayer = true
         line3.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor
         view.addSubview(line3)

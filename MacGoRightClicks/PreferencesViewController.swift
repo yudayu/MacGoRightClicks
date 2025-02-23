@@ -29,7 +29,7 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var launchAtStartupCheckbox:NSButton = {
-        let button = NSButton(checkboxWithTitle: "开机自动启动", target: self, action: #selector(checkboxClicked(_:)))
+        let button = NSButton(checkboxWithTitle: "开机自动启动", target: self, action: #selector(launchAtStartupClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12)
         let color = NSColor.black
@@ -42,8 +42,8 @@ class PreferencesViewController: NSViewController {
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
-        button.image = NSImage(named: "SwitchOn")
-        button.alternateImage = NSImage(named: "SwitchOff")
+        button.image = NSImage(named: "SwitchOff")
+        button.alternateImage = NSImage(named: "SwitchOn")
         button.font = .systemFont(ofSize: 12)
         return button
     }()
@@ -62,8 +62,8 @@ class PreferencesViewController: NSViewController {
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
-        button.image = NSImage(named: "SwitchOn")
-        button.alternateImage = NSImage(named: "SwitchOff")
+        button.image = NSImage(named: "SwitchOff")
+        button.alternateImage = NSImage(named: "SwitchOn")
         button.font = .systemFont(ofSize: 12)
         return button
     }()
@@ -82,8 +82,8 @@ class PreferencesViewController: NSViewController {
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
-        button.image = NSImage(named: "SwitchOn")
-        button.alternateImage = NSImage(named: "SwitchOff")
+        button.image = NSImage(named: "SwitchOff")
+        button.alternateImage = NSImage(named: "SwitchOn")
         button.font = .systemFont(ofSize: 12)
         return button
     }()
@@ -162,6 +162,9 @@ class PreferencesViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
+        
+        // 设置复选框初始状态
+        launchAtStartupCheckbox.state = LaunchAtStartupManager.shared.isEnabled ? .on : .off
     }
     
     // MARK: - Private Methods
@@ -259,6 +262,10 @@ class PreferencesViewController: NSViewController {
     }
     
     // MARK: - Actions
+    @objc private func launchAtStartupClicked(_ sender: NSButton) {
+        LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: sender.state == .on)
+    }
+    
     @objc private func checkboxClicked(_ sender: NSButton) {
         // 处理复选框点击事件
     }
