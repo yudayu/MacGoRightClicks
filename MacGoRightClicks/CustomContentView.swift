@@ -123,7 +123,7 @@ class CustomContentView: NSView {
         }
     }
     
-    @objc private func handlePreferencesClicked() {
+    @objc func handlePreferencesClicked() {
         if currentViewController is PreferencesViewController {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {

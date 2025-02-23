@@ -83,7 +83,7 @@ class StatusBarManager {
     
     @objc private func openContexMenuSetting() {
         NSApp.activate(ignoringOtherApps: true)
-        NotificationCenter.default.post(name: Notification.Name("openContexMenuSetting"), object: nil)
+        NotificationCenter.default.post(name: Notification.Name("OpenContexMenuSetting"), object: nil)
     }
     
     @objc private func checkForUpdates() {

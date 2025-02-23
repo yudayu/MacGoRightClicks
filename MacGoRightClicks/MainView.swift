@@ -121,6 +121,17 @@ class MainView: NSView {
         }
         
         addSubview(activeAppButton)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(showRightClickSettingView),
+                                             name: .showRightClickSettingView,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(showPreferencesView),
+                                               name: .showPreferencesView,
+                                             object: nil)
+        
     }
     
     private func setupLayout() {
@@ -257,6 +268,20 @@ class MainView: NSView {
         NotificationCenter.default.post(name: .contactUsClicked, object: nil)
     }
     
+    //mark
+    @objc private func showRightClickSettingView(notification: Notification) {
+        guard buttons[0].state == .off else {return}
+        buttons[0].state = .on
+        self.rightClickSettingClicked(buttons[0])
+    }
+    
+    @objc private func showPreferencesView(notification: Notification) {
+        guard buttons[1].state == .off else {return}
+        buttons[1].state = .on
+        self.preferencesClicked(buttons[1])
+    }
+    //mark
+    
     private func createButton(iconName: String, title: String) -> NSButton {
         let button = NSButton()
         button.title = title
@@ -275,6 +300,8 @@ class MainView: NSView {
         
         return button
     }
+    
+    
 }
 
 extension Notification.Name {
@@ -284,4 +311,7 @@ extension Notification.Name {
     static let activeAppClicked = Notification.Name("activeAppClicked")
     static let moreAppsClicked = Notification.Name("moreAppsClicked")
     static let contactUsClicked = Notification.Name("contactUsClicked")
+    
+    static let showRightClickSettingView = Notification.Name("showRightClickSettingView")
+    static let showPreferencesView = Notification.Name("showPreferencesView")
 }

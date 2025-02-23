@@ -7,7 +7,7 @@
 
 import Cocoa
 
-class AppDelegate: NSObject, NSApplicationDelegate {
+class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     var mainWindow: NSWindow! // 声明 mainWindow 属性
     private var contentViewController: CustomContentViewController! // 添加这行
@@ -31,6 +31,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                                              name: Notification.Name("OpenPreferences"),
                                              object: nil)
         
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(openContexMenuSetting),
+                                             name: Notification.Name("OpenContexMenuSetting"),
+                                             object: nil)
+        
         // 创建窗口
         let windowSize = NSSize(width: 206.0, height: 660.0) // 窗口大小与左视图一致
         let windowRect = NSRect(origin: .zero, size: windowSize)
@@ -51,10 +56,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // 设置窗口居中并显示
         mainWindow.center()
         mainWindow.makeKeyAndOrderFront(nil)
+        
+        mainWindow.delegate = self
+    }
+    
+    @objc private func openContexMenuSetting() {
+        mainWindow.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        
+        NotificationCenter.default.post(name: .showRightClickSettingView, object: nil)
     }
     
     @objc private func openPreferences() {
-        // 实现打开偏好设置窗口的逻辑
+        mainWindow.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        
+        NotificationCenter.default.post(name: .showPreferencesView, object: nil)
     }
     
     func applicationWillTerminate(_ aNotification: Notification) {
@@ -64,7 +81,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
         return true
     }
-
-
+    
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        guard sender == mainWindow else {return true}
+        sender.orderOut(nil) // 隐藏窗口
+        return false // 阻止实际关闭
+    }
 }
 
