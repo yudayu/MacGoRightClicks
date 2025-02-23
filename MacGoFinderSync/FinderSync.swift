@@ -18,18 +18,16 @@ class FinderSync: FIFinderSync {
     override init() {
         super.init()
                 
-        // 从共享的 UserDefaults 加载菜单项
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) {
-            do {
-                menuItems = try JSONDecoder().decode([MenuItem].self, from: data)
-                NSLog("成功加载菜单项：\(menuItems.count) 个")
-            } catch {
-                NSLog("Failed to load menu items: \(error)")
-            }
-        } else {
-            NSLog("未找到保存的菜单项数据")
-        }
+        // 初始加载菜单项
+        loadMenuItems()
+        
+        // 注册观察者以监听菜单项更新
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleMenuItemsUpdate),
+            name: NSNotification.Name("com.macgo.menuItems.updated"),
+            object: nil
+        )
         
         // 检查 Bundle 信息
         if let bundleIdentifier = Bundle.main.bundleIdentifier {
@@ -45,6 +43,26 @@ class FinderSync: FIFinderSync {
         // Set up images for our badge identifiers. For demonstration purposes, this uses off-the-shelf images.
         FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.colorPanelName)!, label: "Status One" , forBadgeIdentifier: "One")
         FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.cautionName)!, label: "Status Two", forBadgeIdentifier: "Two")
+    }
+    
+    // 将菜单项加载逻辑抽取为单独的方法
+    private func loadMenuItems() {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) {
+            do {
+                menuItems = try JSONDecoder().decode([MenuItem].self, from: data)
+                NSLog("成功加载菜单项：\(menuItems.count) 个")
+            } catch {
+                NSLog("Failed to load menu items: \(error)")
+            }
+        } else {
+            NSLog("未找到保存的菜单项数据")
+        }
+    }
+    
+    @objc private func handleMenuItemsUpdate(_ notification: Notification) {
+        NSLog("收到菜单项更新通知")
+        loadMenuItems()
     }
     
     // MARK: - Primary Finder Sync protocol methods

@@ -277,7 +277,7 @@ class PreferencesViewController: NSViewController {
     
     @objc private func accessibilityClicked(_ sender: NSButton) {
         // 处理权限按钮点击事件
-        RightClickMenuKit.showExtensionPreferences()
+        RightClickMenuKit.openAccessibilitySettings()
     }
     
     @objc private func automationClicked(_ sender: NSButton) {

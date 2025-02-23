@@ -292,6 +292,12 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate {
         let indexPath = tableView.row(for: cell)
         menuItems[indexPath].isEnabled = enabled
         ContexMenuItems.saveMenuItems(menuItems)
+        
+        // 发送通知告知FinderSync菜单项已更新
+        DistributedNotificationCenter.default().postNotificationName(
+            NSNotification.Name("com.macgo.menuItems.updated"),
+            object: nil
+        )
     }
     
     func menuItemCell(_ cell: MenuItemCell, didChangeDropdownSelect index: Int) {
@@ -299,6 +305,12 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate {
         if indexPath >= 0 {
             menuItems[indexPath].dropdownSeletedIndex = index
             ContexMenuItems.saveMenuItems(menuItems)
+            
+            // 发送通知告知FinderSync菜单项已更新
+            DistributedNotificationCenter.default().postNotificationName(
+                NSNotification.Name("com.macgo.menuItems.updated"),
+                object: nil
+            )
         }
     }
 }
