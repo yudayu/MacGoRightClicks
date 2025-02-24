@@ -288,21 +288,35 @@ class ActionManager {
         }
         
         actionHandlers[.delete] = { _, urls in
-            // 创建与主应用的 XPC 连接
-            let connection = NSXPCConnection(machServiceName: "dayu.MacGoRightClicks.DeleteConfirmationService")
+            NSLog("FinderSync: 开始删除操作")
             
-            connection.remoteObjectInterface = NSXPCInterface(with: DeleteConfirmationProtocol.self)
+            let connection = NSXPCConnection(serviceName: "dayu.MacGoRightClicks.ConfirmationService")
+            
+            // 添加错误处理
+            connection.invalidationHandler = {
+                NSLog("FinderSync: XPC 连接已失效")
+            }
+            
+            connection.interruptionHandler = {
+                NSLog("FinderSync: XPC 连接被中断")
+            }
+            
+            NSLog("FinderSync: 设置接口")
+            connection.remoteObjectInterface = NSXPCInterface(with: ConfirmationProtocol.self)
+            
+            NSLog("FinderSync: 恢复连接")
             connection.resume()
             
-            guard let service = connection.remoteObjectProxy as? DeleteConfirmationProtocol else {
-                NSLog("无法获取服务代理")
+            guard let service = connection.remoteObjectProxy as? ConfirmationProtocol else {
+                NSLog("FinderSync: ❌ 无法获取服务代理")
                 return
             }
             
-            // 请求用户确认
+            NSLog("FinderSync: 请求用户确认")
             service.confirmDeletion(urls: urls) { confirmed in
+                NSLog("FinderSync: 收到用户确认结果: \(confirmed)")
+                
                 if confirmed {
-                    // 执行删除操作
                     for url in urls {
                         let task = Process()
                         task.executableURL = URL(fileURLWithPath: "/bin/rm")
@@ -316,15 +330,15 @@ class ActionManager {
                             task.waitUntilExit()
                             
                             if task.terminationStatus == 0 {
-                                NSLog("成功删除文件：\(url.path)")
+                                NSLog("FinderSync: 成功删除文件：\(url.path)")
                             } else {
                                 let data = pipe.fileHandleForReading.readDataToEndOfFile()
                                 if let error = String(data: data, encoding: .utf8) {
-                                    NSLog("删除失败：\(error)")
+                                    NSLog("FinderSync: 删除失败：\(error)")
                                 }
                             }
                         } catch {
-                            NSLog("删除操作失败：\(error.localizedDescription)")
+                            NSLog("FinderSync: 删除操作失败：\(error.localizedDescription)")
                         }
                     }
                 }

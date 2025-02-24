@@ -99,7 +99,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 extension AppDelegate: NSXPCListenerDelegate {
     func listener(_ listener: NSXPCListener, shouldAcceptNewConnection newConnection: NSXPCConnection) -> Bool {
         // 配置连接
-        newConnection.exportedInterface = NSXPCInterface(with: DeleteConfirmationProtocol.self)
+        newConnection.exportedInterface = NSXPCInterface(with: ConfirmationProtocol.self)
         print("!!!!! !!!!!!!!!!!!!!")
         
         // 创建并设置服务实例

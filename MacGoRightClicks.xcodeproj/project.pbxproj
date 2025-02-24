@@ -10,8 +10,10 @@
 		6914A91A2D66119400A4A8BA /* MacGoFinderSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
 		6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
-		69FDE0902D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08F2D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift */; };
-		69FDE0912D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08F2D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift */; };
+		69FDE0902D6BFDA400C19EE3 /* ConfirmationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08F2D6BFDA400C19EE3 /* ConfirmationProtocol.swift */; };
+		69FDE0912D6BFDA400C19EE3 /* ConfirmationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08F2D6BFDA400C19EE3 /* ConfirmationProtocol.swift */; };
+		69FDE0A52D6C3DBA00C19EE3 /* ConfirmationService.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = 69FDE09B2D6C3DBA00C19EE3 /* ConfirmationService.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		69FDE0AF2D6C42B500C19EE3 /* ConfirmationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08F2D6BFDA400C19EE3 /* ConfirmationProtocol.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -21,6 +23,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 6914A9112D66119400A4A8BA;
 			remoteInfo = MacGoFinderSync;
+		};
+		69FDE0A32D6C3DBA00C19EE3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 698B77822D5F24A200298FA7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 69FDE09A2D6C3DBA00C19EE3;
+			remoteInfo = ConfirmationService;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -36,13 +45,26 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		69FDE0AA2D6C3DBA00C19EE3 /* Embed XPC Services */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";
+			dstSubfolderSpec = 16;
+			files = (
+				69FDE0A52D6C3DBA00C19EE3 /* ConfirmationService.xpc in Embed XPC Services */,
+			);
+			name = "Embed XPC Services";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MacGoFinderSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		698B778A2D5F24A200298FA7 /* MacGo右键.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MacGo右键.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		69FDE08F2D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteConfirmationProtocol.swift; sourceTree = "<group>"; };
+		69FDE08F2D6BFDA400C19EE3 /* ConfirmationProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmationProtocol.swift; sourceTree = "<group>"; };
+		69FDE09B2D6C3DBA00C19EE3 /* ConfirmationService.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = ConfirmationService.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
+		69FDE0B02D6C459800C19EE3 /* MacGo---Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "MacGo---Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -52,6 +74,13 @@
 				Info.plist,
 			);
 			target = 6914A9112D66119400A4A8BA /* MacGoFinderSync */;
+		};
+		69FDE0A62D6C3DBA00C19EE3 /* Exceptions for "ConfirmationService" folder in "ConfirmationService" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 69FDE09A2D6C3DBA00C19EE3 /* ConfirmationService */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -67,6 +96,14 @@
 		698B778C2D5F24A200298FA7 /* MacGoRightClicks */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = MacGoRightClicks;
+			sourceTree = "<group>";
+		};
+		69FDE09C2D6C3DBA00C19EE3 /* ConfirmationService */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				69FDE0A62D6C3DBA00C19EE3 /* Exceptions for "ConfirmationService" folder in "ConfirmationService" target */,
+			);
+			path = ConfirmationService;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -86,13 +123,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		69FDE0982D6C3DBA00C19EE3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		6914A9212D66AD5F00A4A8BA /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				69FDE08F2D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift */,
+				69FDE08F2D6BFDA400C19EE3 /* ConfirmationProtocol.swift */,
 				6914A9222D66ADAF00A4A8BA /* MenuItem.swift */,
 			);
 			path = Shared;
@@ -101,9 +145,11 @@
 		698B77812D5F24A200298FA7 = {
 			isa = PBXGroup;
 			children = (
+				69FDE0B02D6C459800C19EE3 /* MacGo---Info.plist */,
 				6914A9212D66AD5F00A4A8BA /* Shared */,
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
 				6914A9132D66119400A4A8BA /* MacGoFinderSync */,
+				69FDE09C2D6C3DBA00C19EE3 /* ConfirmationService */,
 				698B778B2D5F24A200298FA7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -113,6 +159,7 @@
 			children = (
 				698B778A2D5F24A200298FA7 /* MacGo右键.app */,
 				6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */,
+				69FDE09B2D6C3DBA00C19EE3 /* ConfirmationService.xpc */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -150,11 +197,13 @@
 				698B77872D5F24A200298FA7 /* Frameworks */,
 				698B77882D5F24A200298FA7 /* Resources */,
 				698B77DD2D618EA200298FA7 /* Embed Foundation Extensions */,
+				69FDE0AA2D6C3DBA00C19EE3 /* Embed XPC Services */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				6914A9192D66119400A4A8BA /* PBXTargetDependency */,
+				69FDE0A42D6C3DBA00C19EE3 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
@@ -165,6 +214,28 @@
 			productName = MacGoRightClicks;
 			productReference = 698B778A2D5F24A200298FA7 /* MacGo右键.app */;
 			productType = "com.apple.product-type.application";
+		};
+		69FDE09A2D6C3DBA00C19EE3 /* ConfirmationService */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 69FDE0A72D6C3DBA00C19EE3 /* Build configuration list for PBXNativeTarget "ConfirmationService" */;
+			buildPhases = (
+				69FDE0972D6C3DBA00C19EE3 /* Sources */,
+				69FDE0982D6C3DBA00C19EE3 /* Frameworks */,
+				69FDE0992D6C3DBA00C19EE3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				69FDE09C2D6C3DBA00C19EE3 /* ConfirmationService */,
+			);
+			name = ConfirmationService;
+			packageProductDependencies = (
+			);
+			productName = ConfirmationService;
+			productReference = 69FDE09B2D6C3DBA00C19EE3 /* ConfirmationService.xpc */;
+			productType = "com.apple.product-type.xpc-service";
 		};
 /* End PBXNativeTarget section */
 
@@ -185,6 +256,9 @@
 					698B77892D5F24A200298FA7 = {
 						CreatedOnToolsVersion = 16.2;
 					};
+					69FDE09A2D6C3DBA00C19EE3 = {
+						CreatedOnToolsVersion = 16.2;
+					};
 				};
 			};
 			buildConfigurationList = 698B77852D5F24A200298FA7 /* Build configuration list for PBXProject "MacGoRightClicks" */;
@@ -203,6 +277,7 @@
 			targets = (
 				698B77892D5F24A200298FA7 /* MacGo右键 */,
 				6914A9112D66119400A4A8BA /* MacGoFinderSync */,
+				69FDE09A2D6C3DBA00C19EE3 /* ConfirmationService */,
 			);
 		};
 /* End PBXProject section */
@@ -222,6 +297,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		69FDE0992D6C3DBA00C19EE3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -230,7 +312,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
-				69FDE0902D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift in Sources */,
+				69FDE0902D6BFDA400C19EE3 /* ConfirmationProtocol.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -238,8 +320,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				69FDE0912D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift in Sources */,
+				69FDE0912D6BFDA400C19EE3 /* ConfirmationProtocol.swift in Sources */,
 				6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		69FDE0972D6C3DBA00C19EE3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				69FDE0AF2D6C42B500C19EE3 /* ConfirmationProtocol.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -250,6 +340,11 @@
 			isa = PBXTargetDependency;
 			target = 6914A9112D66119400A4A8BA /* MacGoFinderSync */;
 			targetProxy = 6914A9182D66119400A4A8BA /* PBXContainerItemProxy */;
+		};
+		69FDE0A42D6C3DBA00C19EE3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 69FDE09A2D6C3DBA00C19EE3 /* ConfirmationService */;
+			targetProxy = 69FDE0A32D6C3DBA00C19EE3 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -441,6 +536,7 @@
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = YES;
@@ -473,6 +569,7 @@
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = YES;
@@ -487,6 +584,54 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		69FDE0A82D6C3DBA00C19EE3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ConfirmationService/ConfirmationService.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = K7J6AS72JL;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ConfirmationService/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ConfirmationService;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dayu.ConfirmationService;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		69FDE0A92D6C3DBA00C19EE3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ConfirmationService/ConfirmationService.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = K7J6AS72JL;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ConfirmationService/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ConfirmationService;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dayu.ConfirmationService;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -518,6 +663,15 @@
 			buildConfigurations = (
 				698B779A2D5F24A400298FA7 /* Debug */,
 				698B779B2D5F24A400298FA7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		69FDE0A72D6C3DBA00C19EE3 /* Build configuration list for PBXNativeTarget "ConfirmationService" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				69FDE0A82D6C3DBA00C19EE3 /* Debug */,
+				69FDE0A92D6C3DBA00C19EE3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

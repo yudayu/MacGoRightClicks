@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMachServices</key>
+			<dict>
+				<key>dayu.MacGoRightClicks.ConfirmationService</key>
+				<true/>
+			</dict>
+		</dict>
+	</array>
+	<key>XPCServices</key>
+	<dict>
+		<key>dayu.MacGoRightClicks.ConfirmationService</key>
+		<dict>
+			<key>XPCServiceClassName</key>
+			<string>ConfirmationService</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
