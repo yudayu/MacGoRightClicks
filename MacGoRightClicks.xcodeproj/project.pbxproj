@@ -10,8 +10,8 @@
 		6914A91A2D66119400A4A8BA /* MacGoFinderSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
 		6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
-		69FDE08C2D6B5B8200C19EE3 /* DeleteConfirmationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08B2D6B5B8200C19EE3 /* DeleteConfirmationService.swift */; };
-		69FDE08D2D6B5EDF00C19EE3 /* DeleteConfirmationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08B2D6B5B8200C19EE3 /* DeleteConfirmationService.swift */; };
+		69FDE0902D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08F2D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift */; };
+		69FDE0912D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDE08F2D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -42,8 +42,7 @@
 		6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MacGoFinderSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		698B778A2D5F24A200298FA7 /* MacGo右键.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MacGo右键.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		69FDDFE32D6AB6D000C19EE3 /* MacGo---Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "MacGo---Info.plist"; sourceTree = "<group>"; };
-		69FDE08B2D6B5B8200C19EE3 /* DeleteConfirmationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteConfirmationService.swift; sourceTree = "<group>"; };
+		69FDE08F2D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteConfirmationProtocol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -93,7 +92,7 @@
 		6914A9212D66AD5F00A4A8BA /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				69FDE08B2D6B5B8200C19EE3 /* DeleteConfirmationService.swift */,
+				69FDE08F2D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift */,
 				6914A9222D66ADAF00A4A8BA /* MenuItem.swift */,
 			);
 			path = Shared;
@@ -102,7 +101,6 @@
 		698B77812D5F24A200298FA7 = {
 			isa = PBXGroup;
 			children = (
-				69FDDFE32D6AB6D000C19EE3 /* MacGo---Info.plist */,
 				6914A9212D66AD5F00A4A8BA /* Shared */,
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
 				6914A9132D66119400A4A8BA /* MacGoFinderSync */,
@@ -175,6 +173,9 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
+				KnownAssetTags = (
+					New,
+				);
 				LastSwiftUpdateCheck = 1620;
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
@@ -229,7 +230,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
-				69FDE08D2D6B5EDF00C19EE3 /* DeleteConfirmationService.swift in Sources */,
+				69FDE0902D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -237,7 +238,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				69FDE08C2D6B5B8200C19EE3 /* DeleteConfirmationService.swift in Sources */,
+				69FDE0912D6BFDA400C19EE3 /* DeleteConfirmationProtocol.swift in Sources */,
 				6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -440,7 +441,6 @@
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = YES;
@@ -473,7 +473,6 @@
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = YES;

@@ -1,9 +1,5 @@
 import Cocoa
 
-@objc public protocol DeleteConfirmationProtocol {
-    func confirmDeletion(urls: [URL], reply: @escaping (Bool) -> Void)
-}
-
 class DeleteConfirmationService: NSObject, DeleteConfirmationProtocol {
     func confirmDeletion(urls: [URL], reply: @escaping (Bool) -> Void) {
         DispatchQueue.main.async {

@@ -289,10 +289,7 @@ class ActionManager {
         
         actionHandlers[.delete] = { _, urls in
             // 创建与主应用的 XPC 连接
-            guard let connection = NSXPCConnection(serviceName: "com.yourapp.DeleteConfirmationService") else {
-                NSLog("无法创建 XPC 连接")
-                return
-            }
+            let connection = NSXPCConnection(machServiceName: "dayu.MacGoRightClicks.DeleteConfirmationService")
             
             connection.remoteObjectInterface = NSXPCInterface(with: DeleteConfirmationProtocol.self)
             connection.resume()
