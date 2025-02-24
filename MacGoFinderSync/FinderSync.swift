@@ -14,7 +14,7 @@ class FinderSync: FIFinderSync {
     //URL(fileURLWithPath: "/Users/Shared/MySyncExtension Documents")
     
     private var menuItems: [MenuItem] = []
-    private let mainAppBundleId = "dayu.MacGoRightClicks" // 替换为你的主应用 Bundle ID
+    static let mainAppBundleId = "dayu.MacGoRightClicks" // 替换为你的主应用 Bundle ID
     
     override init() {
         super.init()
@@ -188,7 +188,7 @@ class FinderSync: FIFinderSync {
         // 找到对应的 MenuItem
         if let menuItemData = menuItems.first(where: { $0.title == menuItem.title }) {
             // 执行对应的动作
-            ActionManager.shared.handle(actionType: menuItemData.actionType, target:target, urls: items)
+            ActionManager.shared.handle(actionType: menuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
         }
     }
     
@@ -230,21 +230,40 @@ class FinderSync: FIFinderSync {
         }
     }
     
-    private func ensureMainAppRunning() {
+    public static func ensureMainAppRunning(withCommand command: MainAppCommand, url: URL) {
         // 检查主应用是否正在运行
-        let isRunning = NSWorkspace.shared.runningApplications.contains { app in
+        let runningApp = NSWorkspace.shared.runningApplications.first { app in
             return app.bundleIdentifier == mainAppBundleId
         }
         
-        if !isRunning {
-            NSLog("主应用未运行，尝试启动...")
+        if let runningApp = runningApp {
+                // 构建 URL Scheme
+                var urlComponents = URLComponents()
+                urlComponents.scheme = "macgorightclicks"
+                urlComponents.host = command.rawValue
+                urlComponents.queryItems = [
+                    URLQueryItem(name: "path", value: url.path)
+                ]
+                
+            if let url = urlComponents.url {
+                NSWorkspace.shared.open(url)
+                NSLog("已通过 URL Scheme 发送命令")
+            }
+        } else {
+            NSLog("主应用未运行，启动应用...")
             
-            // 获取主应用的路径
             if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: mainAppBundleId) {
+                let configuration: [NSWorkspace.LaunchConfigurationKey: Any] = [
+                    .arguments: [command.rawValue, url.path],
+                    .environment: ["LAUNCHED_FROM_FINDER_SYNC": "1"]
+                ]
+                
                 do {
-                    try NSWorkspace.shared.launchApplication(at: appURL,
-                                                           options: .default,
-                                                           configuration: [:])
+                    try NSWorkspace.shared.launchApplication(
+                        at: appURL,
+                        options: .default,
+                        configuration: configuration
+                    )
                     NSLog("成功启动主应用")
                 } catch {
                     NSLog("启动主应用失败: \(error.localizedDescription)")
@@ -255,3 +274,11 @@ class FinderSync: FIFinderSync {
         }
     }
 }
+
+/*
+ // 调用确认框
+ ensureMainAppRunning(withCommand: .confirmDialog, url: fileURL)
+
+ // 调用计算MD5
+ ensureMainAppRunning(withCommand: .calculateMD5, url: fileURL)
+ */

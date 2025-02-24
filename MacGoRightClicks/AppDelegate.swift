@@ -61,18 +61,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         mainWindow.delegate = self
         
-        // 设置和启动 XPC 监听器
-        //        deleteConfirmationListener = NSXPCListener(machServiceName: "dayu.MacGoRightClicks.DeleteConfirmationService")
-        //        deleteConfirmationListener?.delegate = self
-        //        deleteConfirmationListener?.resume()
-        
-//        do {
-//            if #available(macOS 14.0, *) {
-//                _ = try XPCSession(xpcService: "dayu.ConfirmationService")
-//            }
-//        } catch {
-//            print("Failed to connect to listener, error: \(error)")
-//        }
     }
     
     @objc private func openContexMenuSetting() {
@@ -103,22 +91,3 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return false // 阻止实际关闭
     }
 }
-
-// 添加 XPC 监听器代理
-//extension AppDelegate: NSXPCListenerDelegate {
-//    func listener(_ listener: NSXPCListener, shouldAcceptNewConnection newConnection: NSXPCConnection) -> Bool {
-//        // 配置连接
-//        newConnection.exportedInterface = NSXPCInterface(with: ConfirmationProtocol.self)
-//        print("!!!!! !!!!!!!!!!!!!!")
-//        
-//        // 创建并设置服务实例
-//        let deleteService = ConfirmationService()
-//        newConnection.exportedObject = deleteService
-//        
-//        // 启动连接
-//        newConnection.resume()
-//        
-//        return true
-//    }
-//}
-//

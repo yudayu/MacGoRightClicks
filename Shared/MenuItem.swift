@@ -11,9 +11,15 @@ import UniformTypeIdentifiers
 
 // 添加 UserDefaults keys
 struct UserDefaultsKeys {
-        static let appGroup = "group.com.macgo.rightclicks"
-        static let menuItems = "com.macgo.rightclicks.menuItems"
-    }
+    static let appGroup = "group.com.macgo.rightclicks"
+    static let menuItems = "com.macgo.rightclicks.menuItems"
+}
+
+enum MainAppCommand: String {
+    case confirmDialog = "confirm"
+    case calculateMD5 = "md5"
+    case airDrop = "airDrop"
+}
 
 enum CellType {
     case regular
@@ -23,7 +29,7 @@ enum CellType {
 
 
 // 定义动作处理器类型
-typealias ActionHandler = (URL, [URL]) -> Void
+typealias ActionHandler = (URL, [URL], MenuItem) -> Void
 
 enum MenuItemActionType: String, Codable {
     case sendToDesktop = "sendToDesktop"

@@ -446,7 +446,6 @@
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = YES;
@@ -479,7 +478,6 @@
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = YES;

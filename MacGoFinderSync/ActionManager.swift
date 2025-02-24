@@ -20,7 +20,7 @@ class ActionManager {
     
     private func registerDefaultHandlers() {
         // 注册所有处理器
-        actionHandlers[.sendToDesktop] = { _, urls in
+        actionHandlers[.sendToDesktop] = { _, urls, _ in
             let fileManager = FileManager.default
             guard let desktopURL = fileManager.urls(for: .desktopDirectory, in: .userDomainMask).first else {
                 NSLog("无法获取桌面路径")
@@ -105,7 +105,7 @@ class ActionManager {
             }
         }
         
-        actionHandlers[.airdrop] = { _, urls in
+        actionHandlers[.airdrop] = { _, urls, _ in
             // 确保我们有有效的文件 URL
             let fileURLs = urls.compactMap { url -> URL? in
                 if url.isFileURL {
@@ -169,25 +169,25 @@ class ActionManager {
             }
         }
         
-        actionHandlers[.fileInfo] = { _, urls in
+        actionHandlers[.fileInfo] = { _, urls, _ in
             // 实现显示文件信息的逻辑
         }
         
-        actionHandlers[.copyName] = { _, urls in
+        actionHandlers[.copyName] = { _, urls, _ in
             // 实现复制文件名的逻辑
             let names = urls.map { $0.lastPathComponent }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(names.joined(separator: "\n"), forType: .string)
         }
         
-        actionHandlers[.cut] = { [weak self] _, urls in
+        actionHandlers[.cut] = { [weak self] _, urls, _ in
             guard let self = self else { return }
             // 根据下拉选项决定是否隐藏文件
             let shouldHide = self.getDropdownSelection(for: .cut) == 1
             // 实现剪切逻辑
         }
         
-        actionHandlers[.openTerminal] = { target, urls in
+        actionHandlers[.openTerminal] = { target, urls, _ in
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
             task.arguments = ["-a", "terminal", "\(target)"]
@@ -199,7 +199,7 @@ class ActionManager {
             }
         }
         
-        actionHandlers[.createFolder] = { _, urls in
+        actionHandlers[.createFolder] = { _, urls, _ in
             guard let sourceURL = urls.first else { return }
             
             let fileManager = FileManager.default
@@ -236,7 +236,7 @@ class ActionManager {
             }
         }
         
-        actionHandlers[.compressToZip] = { _, urls in
+        actionHandlers[.compressToZip] = { _, urls, _ in
             guard !urls.isEmpty else { return }
             
             let fileManager = FileManager.default
@@ -287,71 +287,44 @@ class ActionManager {
             }
         }
         
-        actionHandlers[.delete] = { _, urls in
-            NSLog("FinderSync: 开始删除操作")
+        actionHandlers[.delete] = { _, urls, menuItem in
             
-            let connection = NSXPCConnection(serviceName: "dayu.MacGoRightClicks.ConfirmationService")
-            
-            // 添加错误处理
-            connection.invalidationHandler = {
-                NSLog("FinderSync: XPC 连接已失效")
+            if menuItem.dropdownSeletedIndex == 0 || menuItem.dropdownSeletedIndex == 1 {
+                FinderSync.ensureMainAppRunning(withCommand: .confirmDialog, url: urls.first!)
             }
             
-            connection.interruptionHandler = {
-                NSLog("FinderSync: XPC 连接被中断")
-            }
-            
-            NSLog("FinderSync: 设置接口")
-            connection.remoteObjectInterface = NSXPCInterface(with: ConfirmationProtocol.self)
-            
-            NSLog("FinderSync: 恢复连接")
-            connection.resume()
-            
-            guard let service = connection.remoteObjectProxy as? ConfirmationProtocol else {
-                NSLog("FinderSync: ❌ 无法获取服务代理")
-                return
-            }
-            
-            NSLog("FinderSync: 请求用户确认")
-            service.confirmDeletion(urls: urls) { confirmed in
-                NSLog("FinderSync: 收到用户确认结果: \(confirmed)")
-                
-                if confirmed {
-                    for url in urls {
-                        let task = Process()
-                        task.executableURL = URL(fileURLWithPath: "/bin/rm")
-                        task.arguments = ["-rf", url.path]
+            if true {
+                for url in urls {
+                    let task = Process()
+                    task.executableURL = URL(fileURLWithPath: "/bin/rm")
+                    task.arguments = ["-rf", url.path]
+                    
+                    let pipe = Pipe()
+                    task.standardError = pipe
+                    
+                    do {
+                        try task.run()
+                        task.waitUntilExit()
                         
-                        let pipe = Pipe()
-                        task.standardError = pipe
-                        
-                        do {
-                            try task.run()
-                            task.waitUntilExit()
-                            
-                            if task.terminationStatus == 0 {
-                                NSLog("FinderSync: 成功删除文件：\(url.path)")
-                            } else {
-                                let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                                if let error = String(data: data, encoding: .utf8) {
-                                    NSLog("FinderSync: 删除失败：\(error)")
-                                }
+                        if task.terminationStatus == 0 {
+                            NSLog("FinderSync: 成功删除文件：\(url.path)")
+                        } else {
+                            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                            if let error = String(data: data, encoding: .utf8) {
+                                NSLog("FinderSync: 删除失败：\(error)")
                             }
-                        } catch {
-                            NSLog("FinderSync: 删除操作失败：\(error.localizedDescription)")
                         }
+                    } catch {
+                        NSLog("FinderSync: 删除操作失败：\(error.localizedDescription)")
                     }
                 }
-                
-                // 关闭连接
-                connection.invalidate()
             }
         }
     }
     
-    func handle(actionType: MenuItemActionType, target:URL, urls: [URL]) {
+    func handle(actionType: MenuItemActionType, target:URL, urls: [URL], menuItem: MenuItem) {
         if let handler = actionHandlers[actionType] {
-            handler(target, urls)
+            handler(target, urls, menuItem)
         }
     }
     
