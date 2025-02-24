@@ -14,6 +14,7 @@ class FinderSync: FIFinderSync {
     //URL(fileURLWithPath: "/Users/Shared/MySyncExtension Documents")
     
     private var menuItems: [MenuItem] = []
+    private let mainAppBundleId = "dayu.MacGoRightClicks" // 替换为你的主应用 Bundle ID
     
     override init() {
         super.init()
@@ -39,6 +40,8 @@ class FinderSync: FIFinderSync {
         // 设置为监控根目录，这样可以在所有位置显示右键菜单
         let rootURL = URL(fileURLWithPath: "/")
         FIFinderSyncController.default().directoryURLs = Set([rootURL])
+        
+       
         
         // Set up images for our badge identifiers. For demonstration purposes, this uses off-the-shelf images.
 //        FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.colorPanelName)!, label: "Status One" , forBadgeIdentifier: "One")
@@ -224,6 +227,31 @@ class FinderSync: FIFinderSync {
             })
             
             return shouldShow
+        }
+    }
+    
+    private func ensureMainAppRunning() {
+        // 检查主应用是否正在运行
+        let isRunning = NSWorkspace.shared.runningApplications.contains { app in
+            return app.bundleIdentifier == mainAppBundleId
+        }
+        
+        if !isRunning {
+            NSLog("主应用未运行，尝试启动...")
+            
+            // 获取主应用的路径
+            if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: mainAppBundleId) {
+                do {
+                    try NSWorkspace.shared.launchApplication(at: appURL,
+                                                           options: .default,
+                                                           configuration: [:])
+                    NSLog("成功启动主应用")
+                } catch {
+                    NSLog("启动主应用失败: \(error.localizedDescription)")
+                }
+            } else {
+                NSLog("未找到主应用")
+            }
         }
     }
 }
