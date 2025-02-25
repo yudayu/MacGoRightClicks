@@ -181,6 +181,7 @@ class QuickLaunchAppViewController: NSViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        menuItems = ContexMenuItems.loadQuickLaunchItems()
         setupUI()
     }
     
@@ -315,8 +316,9 @@ class QuickLaunchAppViewController: NSViewController {
                 )
                 
                 // 3. 添加到数据源
-                ContexMenuItems.addLaunchItems(item: newItem)
-//                self.menuItems.append(newItem)
+                //ContexMenuItems.addLaunchItems(item: newItem)
+                menuItems.append(newItem)
+                ContexMenuItems.saveQuickLaunchItems(menuItems);
                 
                 // 4. 更新UI
                 DispatchQueue.main.async {
@@ -373,16 +375,70 @@ class QuickLaunchAppViewController: NSViewController {
     }
     
     @objc private func deletetButtonClicked() {
-        // 处理删除按钮点击事件
-        //删除tableView选中的Cell，需要同步保存设置，并且通知finder sync
+        // 获取选中的行
+        let selectedRow = tableView.selectedRow
+        guard selectedRow >= 0 else { return }
+        
+        // 从数据源删除
+        menuItems.remove(at: selectedRow)
+        
+        // 保存更新后的设置
+        ContexMenuItems.saveQuickLaunchItems(menuItems)
+        
+        // 刷新表格
+        tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
+        
+        // 通知 FinderSync 更新
+        DistributedNotificationCenter.default().postNotificationName(
+            NSNotification.Name("com.macgo.quickLaunchItems.updated"),
+            object: nil
+        )
     }
     
     @objc private func toggleAll(_ sender: NSButton) {
-        //表示在finder sync 中显示快速启动菜单，这是一个 app 和 finder sync 共享的配置
+        let isEnabled = sender.state == .on
+        
+        // 更新所有项目的启用状态
+        menuItems = menuItems.map { item in
+            var newItem = item
+            newItem.isEnabled = isEnabled
+            return newItem
+        }
+        
+        // 保存设置
+        ContexMenuItems.saveQuickLaunchItems(menuItems)
+        
+        // 刷新表格
+        tableView.reloadData()
+        
+        // 通知 FinderSync 更新
+        DistributedNotificationCenter.default().postNotificationName(
+            NSNotification.Name("com.macgo.quickLaunchItems.updated"),
+            object: nil
+        )
     }
     
     @objc private func toggleShowQuickLaunchIcon(_ sender: NSButton) {
-        //表示在finder sync 显示快速启动app的图标，这是一个 app 和 finder sync 共享的配置
+        let showIcon = sender.state == .on
+        
+        // 更新所有项目的图标显示状态
+        menuItems = menuItems.map { item in
+            var newItem = item
+            newItem.isShowInMainMenu = showIcon
+            return newItem
+        }
+        
+        // 保存设置
+        ContexMenuItems.saveQuickLaunchItems(menuItems)
+        
+        // 刷新表格
+        tableView.reloadData()
+        
+        // 通知 FinderSync 更新
+        DistributedNotificationCenter.default().postNotificationName(
+            NSNotification.Name("com.macgo.quickLaunchItems.updated"),
+            object: nil
+        )
     }
 }
 
@@ -413,7 +469,6 @@ extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSour
     }
     
     func numberOfRows(in tableView: NSTableView) -> Int {
-        menuItems = ContexMenuItems.QuickLaunchItems
         return menuItems.count
     }
     

@@ -16,9 +16,9 @@ class ContexMenuItems {
         return []
     }
     
-    public static func addLaunchItems(item: QuickLaunchItem) {
-        QuickLaunchItems.append(item)
-    }
+//    public static func addLaunchItems(item: QuickLaunchItem) {
+//        QuickLaunchItems.append(item)
+//    }
     
     public static var QuickLaunchItems: [QuickLaunchItem] = []
     
@@ -85,6 +85,22 @@ class ContexMenuItems {
             }
         } catch {
             print("保存菜单项失败: \(error)")
+        }
+    }
+    
+    public static func loadQuickLaunchItems() -> [QuickLaunchItem] {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickLauchItems) else {
+            return []  // 返回默认菜单项
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([QuickLaunchItem].self, from: data)
+        } catch {
+            os_log(.info, "加载菜单项失败: \(error)")
+            return []
         }
     }
     
