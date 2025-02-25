@@ -290,7 +290,7 @@ class ActionManager {
         actionHandlers[.delete] = { _, urls, menuItem in
             
             if menuItem.dropdownSeletedIndex == 0 || menuItem.dropdownSeletedIndex == 1 {
-                FinderSync.ensureMainAppRunning(withCommand: .confirmDialog, url: urls.first!)
+                FinderSync.ensureMainAppRunning(withCommand: .confirmDelete, url: urls.first!)
             }
             
             if false {
@@ -334,14 +334,14 @@ class ActionManager {
     }
     
     // 添加显示通知的辅助方法
-    private func showNotification(title: String, message: String) {
-        let notification = NSUserNotification()
-        notification.title = title
-        notification.informativeText = message
-        notification.soundName = NSUserNotificationDefaultSoundName
-        
-        NSUserNotificationCenter.default.deliver(notification)
-    }
+//    private func showNotification(title: String, message: String) {
+//        let notification = NSUserNotification()
+//        notification.title = title
+//        notification.informativeText = message
+//        notification.soundName = NSUserNotificationDefaultSoundName
+//        
+//        NSUserNotificationCenter.default.deliver(notification)
+//    }
 }
 
 // 添加 FilePromiseProvider 类

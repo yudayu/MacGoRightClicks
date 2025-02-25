@@ -16,7 +16,7 @@ struct UserDefaultsKeys {
 }
 
 enum MainAppCommand: String {
-    case confirmDialog = "confirm"
+    case confirmDelete = "confirmDelete"
     case calculateMD5 = "md5"
     case airDrop = "airDrop"
 }

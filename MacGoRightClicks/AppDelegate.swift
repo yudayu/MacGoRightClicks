@@ -112,64 +112,20 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        // ... 现有的 URL Scheme 处理代码 ...
-        //NSLog("URL Scheme...")
-        showConfirmDialog(forPath: "123123")
-    }
-    
-    private func showConfirmDialog(forPath path: String) {
-        DispatchQueue.main.async {
-            let alert = NSAlert()
-            alert.messageText = "确认删除"
-            
-            // 获取文件名
-            let fileName = (path as NSString).lastPathComponent
-            
-            // 根据是否是文件夹显示不同的提示
-            let isDirectory = (try? FileManager.default.attributesOfItem(atPath: path)[.type] as? FileAttributeType) == .typeDirectory
-            alert.informativeText = "确定要删除"
-            //isDirectory ?
-                //"确定要删除文件夹"\(fileName)"及其所有内容吗？" :
-                //"确定要删除"\(fileName)"吗？"
-            
-            alert.alertStyle = .warning
-            
-            // 自定义按钮文本
-            alert.addButton(withTitle: "删除")  // 第一个按钮
-            alert.addButton(withTitle: "取消")  // 第二个按钮
-            
-            // 激活应用并显示对话框
-            NSApp.activate(ignoringOtherApps: true)
-            
-            let response = alert.runModal()
-            
-            // 处理用户选择
-            if response == .alertFirstButtonReturn {
-                // 用户点击了"删除"
-                NSLog("用户确认删除：\(path)")
-                
-                // 保存"不再提示"的选择
-                if let suppressionButton = alert.suppressionButton, suppressionButton.state == .on {
-                    UserDefaults.standard.set(true, forKey: "DoNotShowDeleteConfirmation")
-                }
-                
-                // 执行删除操作
-                do {
-                    try FileManager.default.removeItem(atPath: path)
-                    NSLog("成功删除：\(path)")
-                } catch {
-                    // 删除失败时显示错误提示
-                    let errorAlert = NSAlert()
-                    errorAlert.messageText = "删除失败"
-                    errorAlert.informativeText = error.localizedDescription
-                    errorAlert.alertStyle = .critical
-                    errorAlert.addButton(withTitle: "确定")
-                    errorAlert.runModal()
-                }
-            } else {
-                // 用户点击了"取消"
-                NSLog("用户取消删除：\(path)")
-            }
+        guard let url = urls.first,
+              url.scheme == "macgorightclicks",
+              let host = url.host,
+              let command = MainAppCommand(rawValue: host) else {
+            return
+        }
+        
+        // 从 URL 的查询参数中获取文件路径
+        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        if let pathQuery = components?.queryItems?.first(where: { $0.name == "path" }),
+           let path = pathQuery.value {
+            // 将文件路径转换为 URL 数组
+            let fileURL = URL(fileURLWithPath: path)
+            FinderSyncHelper.handleCommand(command, forURLs: [fileURL])
         }
     }
 }
