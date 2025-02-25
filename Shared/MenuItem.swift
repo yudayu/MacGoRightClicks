@@ -95,6 +95,13 @@ struct MenuItem: Codable {
     }
 }
 
+struct QuickLaunchItem : Codable {
+    let icon: String
+    let title: String
+    var isEnabled: Bool
+    var isShowInMainMenu: Bool
+}
+
 enum MenuItemType: String, Codable {
     case regular
     case withDropdown

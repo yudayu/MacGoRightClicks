@@ -15,7 +15,6 @@ class ContexMenuSettingsViewController: NSViewController {
     }
 
     // 数据源
-    
     var menuItems: [MenuItem] = []
     
     // MARK: - UI Elements

@@ -11,6 +11,17 @@ import OSLog
 
 
 class ContexMenuItems {
+    
+    public static func defaultQuickLaunchItems() -> [QuickLaunchItem] {
+        return []
+    }
+    
+    public static func addLaunchItems(item: QuickLaunchItem) {
+        QuickLaunchItems.append(item)
+    }
+    
+    public static var QuickLaunchItems: [QuickLaunchItem] = []
+    
     public static func defaultMenuItems() -> [MenuItem] {
         return [
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!, title: "发送快捷方式到桌面", isEnabled: true, actionType: .sendToDesktop, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),

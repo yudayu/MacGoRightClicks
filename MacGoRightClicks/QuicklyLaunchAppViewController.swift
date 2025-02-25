@@ -9,10 +9,13 @@
 import Cocoa
 
 class QuicklyLaunchAppViewController: NSViewController {
-    
     private var quicklyLaunchAppView: QuicklyLaunchAppView {
         return view as! QuicklyLaunchAppView
     }
+    
+    // MARK: 数据源
+    var menuItems: [QuickLaunchItem] = []
+    
     
     // MARK: - UI Elements
     private lazy var tableView: NSTableView = {
@@ -99,7 +102,7 @@ class QuicklyLaunchAppViewController: NSViewController {
     }()
     
     private lazy var addAppButton: NSButton = {
-        let button = NSButton(title: "添加应用程序", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: "添加应用程序", target: self, action: #selector(addAppClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
 //        button.bezelStyle = .texturedRounded
@@ -270,7 +273,41 @@ class QuicklyLaunchAppViewController: NSViewController {
         ])
     }
     
-    @objc private func resetButtonClicked() {
+    @objc private func addAppClicked() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedFileTypes = ["app"]
+        panel.directoryURL = URL(fileURLWithPath: NSString(string: "~/Applications").expandingTildeInPath)
+        
+        panel.begin { [weak self] response in
+            guard response == .OK,
+                  let appURL = panel.url else { return }
+            
+            // 获取应用程序信息
+            if let bundle = Bundle(url: appURL) {
+                let appPath = appURL.path
+                let appName = bundle.localizedInfoDictionary?["CFBundleDisplayName"] as? String 
+                    ?? bundle.infoDictionary?["CFBundleDisplayName"] as? String 
+                    ?? bundle.infoDictionary?["CFBundleName"] as? String 
+                    ?? appURL.deletingPathExtension().lastPathComponent
+                
+                let appIcon = NSWorkspace.shared.icon(forFile: appPath)
+                
+                // 在这里可以使用获取到的应用信息
+                print("App Path: \(appPath)")
+                print("App Name: \(appName)")
+                print("App Icon: \(appIcon)")
+                // TODO:
+                // 1 将appIcon 20*20尺寸到保存到自己沙盒
+                // 2 生成 一个  QuickLaunchItem，并保存在 ContexMenuItems.addLaunchItems
+                // 3 更新TableView
+            }
+        }
+    }
+    
+    @objc private func resetButtonClicked() { //addAppClicked
         // 处理重置按钮点击事件
     }
     
@@ -291,46 +328,37 @@ class QuicklyLaunchAppViewController: NSViewController {
 }
 
 // MARK: - NSTableViewDelegate & NSTableViewDataSource
-extension QuicklyLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSource {
+extension QuicklyLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSource , QuickLaunchAppDelegate {
+    func cell(_ cell: QuickLaunchAppCell, didChangeEnabled enabled: Bool) {
+        
+    }
+    
+    func cell(_ cell: QuickLaunchAppCell, didChangeShowInMainMenu enabled: Bool) {
+        
+    }
+    
     func numberOfRows(in tableView: NSTableView) -> Int {
-        return 0//menuItems.count
+        return menuItems.count
     }
     
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        return nil
-//        var menuItemCell: MenuItemCell?
-//
-//        let menuItem = menuItems[row]
-//
-//        if menuItem.type == .regular {
-//            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemCell"), owner: self) as? MenuItemCell {
-//                menuItemCell = cell
-//            } else {
-//                menuItemCell = MenuItemCell(frame: .zero)
-//            }
-//        } else {
-//            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemDropdownCell"), owner: self) as? MenuItemDropdownCell {
-//                menuItemCell = cell
-//            } else {
-//                menuItemCell = MenuItemDropdownCell(frame: .zero)
-//            }
-//        }
-//
-//        menuItemCell!.delegate = self
-//        let item = menuItems[row]
-//        menuItemCell!.configure(item)
-//        return menuItemCell!
+        let identifier = NSUserInterfaceItemIdentifier("QuickLaunchItemCell")
+        
+        var quickLaunchItemCell: QuickLaunchAppCell?
+        if let cell = tableView.makeView(withIdentifier: identifier, owner: self) as? QuickLaunchAppCell {
+            quickLaunchItemCell = cell
+        } else {
+            quickLaunchItemCell = QuickLaunchAppCell(frame: NSRect.zero)
+        }
+
+//        quickLaunchItemCell.delegate = self
+//        quickLaunchItemCell.configure(menuItems[row])
+        return quickLaunchItemCell
     }
     
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
         // 根据行索引返回不同的高度
         return 30
-//        let item = menuItems[row]
-//        if item.type == .regular{
-//            return 30
-//        } else {
-//            return 30
-//        }
     }
     
     func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {

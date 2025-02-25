@@ -12,21 +12,6 @@ protocol MenuItemCellDelegate: AnyObject {
     func menuItemCell(_ cell: MenuItemCell, didChangeDropdownSelect index: Int)
 }
 
-//enum CellType {
-//    case regular
-//    case withDropdown
-//}
-
-//struct MenuItem {
-//    var icon: NSImage
-//    var title: String
-//    var isEnabled: Bool
-//    var selectedOption: String? // 存储用户选择
-//    var type: CellType
-//    var dropdownOptions: [String]? // 仅对 withDropdown 类型的 cell 适用
-//    var dropdownSeletedIndex: Int?
-//}
-
 class MenuItemCell: NSTableCellView {
     weak var delegate: MenuItemCellDelegate?
     
