@@ -244,10 +244,10 @@ class RightClickSettingViewController: NSViewController {
     
     @objc func quicklyLaunchAppClicked(sender: NSButton) {
         // 处理快速启动应用程序按钮点击事件
-        if currentViewController is QuicklyLaunchAppViewController {
+        if currentViewController is QuickLaunchAppViewController {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
-            let viewController = QuicklyLaunchAppViewController()
+            let viewController = QuickLaunchAppViewController()
             showViewController(viewController, width: 412)
         }
         toggleButtonClicked(sender: sender)

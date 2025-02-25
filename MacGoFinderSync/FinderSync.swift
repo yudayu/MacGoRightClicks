@@ -11,7 +11,6 @@ import FinderSync
 class FinderSync: FIFinderSync {
 
     var myFolderURL  = FileManager.default.homeDirectoryForCurrentUser
-    //URL(fileURLWithPath: "/Users/Shared/MySyncExtension Documents")
     
     private var menuItems: [MenuItem] = []
     static let mainAppBundleId = "dayu.MacGoRightClicks" // 替换为你的主应用 Bundle ID
@@ -27,6 +26,13 @@ class FinderSync: FIFinderSync {
             self,
             selector: #selector(handleMenuItemsUpdate),
             name: NSNotification.Name("com.macgo.menuItems.updated"),
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleQuickLaunchItemsUpdate),
+            name: NSNotification.Name("com.macgo.quickLaunchItems.updated"),
             object: nil
         )
         
@@ -63,9 +69,28 @@ class FinderSync: FIFinderSync {
         }
     }
     
+    private func loadQuickLaunchItems() {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) {
+            do {
+                menuItems = try JSONDecoder().decode([MenuItem].self, from: data)
+                NSLog("成功加载菜单项：\(menuItems.count) 个")
+            } catch {
+                NSLog("Failed to load menu items: \(error)")
+            }
+        } else {
+            NSLog("未找到保存的菜单项数据")
+        }
+    }
+    
     @objc private func handleMenuItemsUpdate(_ notification: Notification) {
         NSLog("收到菜单项更新通知")
         loadMenuItems()
+    }
+    
+    @objc private func handleQuickLaunchItemsUpdate(_ notification: Notification) {
+        NSLog("收到快速启动更新通知")
+        loadQuickLaunchItems()
     }
     
     // MARK: - Primary Finder Sync protocol methods

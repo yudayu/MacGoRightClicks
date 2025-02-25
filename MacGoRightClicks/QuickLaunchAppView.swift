@@ -1,5 +1,5 @@
 //
-//  QuicklyLaunchAppView.swift
+//  QuickLaunchAppView.swift
 //  MacGoContextMenu
 //
 //  Created by Yu Dayu on 2025/2/13.
@@ -7,7 +7,7 @@
 
 import Cocoa
 
-class QuicklyLaunchAppView: NSView {
+class QuickLaunchAppView: NSView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setupView()

@@ -79,8 +79,22 @@ class ContexMenuItems {
             let encoder = JSONEncoder()
             let data = try encoder.encode(menuItems)
             // 使用 App Group 的 UserDefaults
-            if let sharedDefaults = UserDefaults(suiteName: "group.com.macgo.rightclicks") {
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.menuItems)
+                sharedDefaults.synchronize() // 确保立即写入
+            }
+        } catch {
+            print("保存菜单项失败: \(error)")
+        }
+    }
+    
+    public static func saveQuickLaunchItems(_ menuItems :[QuickLaunchItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.quickLauchItems)
                 sharedDefaults.synchronize() // 确保立即写入
             }
         } catch {

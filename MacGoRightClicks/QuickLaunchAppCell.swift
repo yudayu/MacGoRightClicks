@@ -74,7 +74,7 @@ class QuickLaunchAppCell: NSTableCellView {
         showInMainMenuSwitch.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 20),
+            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 4),
             enableSwitch.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: 0),
             enableSwitch.widthAnchor.constraint(equalToConstant: 16),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
@@ -84,7 +84,7 @@ class QuickLaunchAppCell: NSTableCellView {
             showInMainMenuSwitch.widthAnchor.constraint(equalToConstant: 16),
             showInMainMenuSwitch.heightAnchor.constraint(equalToConstant: 16),
             
-            iconImageView.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 58),
+            iconImageView.leadingAnchor.constraint(equalTo: showInMainMenuSwitch.trailingAnchor, constant: 58),
             iconImageView.centerYAnchor.constraint(equalTo: enableSwitch.centerYAnchor, constant: 0),
             iconImageView.widthAnchor.constraint(equalToConstant: 20),
             iconImageView.heightAnchor.constraint(equalToConstant: 20),
@@ -97,7 +97,11 @@ class QuickLaunchAppCell: NSTableCellView {
     }
     
     func configure(_ item: QuickLaunchItem) {
-        iconImageView.image = NSImage(named: item.icon)
+        if let image = NSImage(named: item.icon) {
+            iconImageView.image = image
+        } else {
+            iconImageView.image = NSImage(contentsOfFile: item.icon) 
+        }
         titleLabel.stringValue = item.title
         enableSwitch.state = item.isEnabled ? .on : .off
         showInMainMenuSwitch.state = item.isShowInMainMenu ? .on : .off

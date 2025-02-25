@@ -1,5 +1,5 @@
 //
-//  QuicklyLaunchAppViewController.swift
+//  QuickLaunchAppViewController.swift
 //  MacGoContextMenu
 //
 //  Created by Yu Dayu on 2025/2/13.
@@ -8,9 +8,9 @@
 
 import Cocoa
 
-class QuicklyLaunchAppViewController: NSViewController {
-    private var quicklyLaunchAppView: QuicklyLaunchAppView {
-        return view as! QuicklyLaunchAppView
+class QuickLaunchAppViewController: NSViewController {
+    private var quickLaunchAppView: QuickLaunchAppView {
+        return view as! QuickLaunchAppView
     }
     
     // MARK: 数据源
@@ -150,7 +150,7 @@ class QuicklyLaunchAppViewController: NSViewController {
     }()
     
     private lazy var deleteButton: NSButton = {
-        let button = NSButton(title: "删除", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: "删除", target: self, action: #selector(deletetButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
         button.imagePosition = .imageRight
         //button.bezelStyle = .texturedRounded
@@ -176,7 +176,7 @@ class QuicklyLaunchAppViewController: NSViewController {
 
     
     override func loadView() {
-        self.view = QuicklyLaunchAppView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
+        self.view = QuickLaunchAppView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
     }
     
     override func viewDidLoad() {
@@ -223,9 +223,10 @@ class QuicklyLaunchAppViewController: NSViewController {
         addAppButton.translatesAutoresizingMaskIntoConstraints = false
         resetButton.translatesAutoresizingMaskIntoConstraints = false
         deleteButton.translatesAutoresizingMaskIntoConstraints = false
+        tableView.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 18),
+            enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
             enableSwitch.widthAnchor.constraint(equalToConstant: 16+6+96),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
@@ -255,6 +256,10 @@ class QuicklyLaunchAppViewController: NSViewController {
             scrollView.topAnchor.constraint(equalTo: view.topAnchor, constant: 69),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -39),
             
+            tableView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor, constant: 0),
+            tableView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor, constant: 0),
+            tableView.topAnchor.constraint(equalTo: scrollView.topAnchor, constant: 0),
+            tableView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: 0),
             
             addAppButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
             addAppButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -15),
@@ -282,7 +287,8 @@ class QuicklyLaunchAppViewController: NSViewController {
         panel.directoryURL = URL(fileURLWithPath: NSString(string: "~/Applications").expandingTildeInPath)
         
         panel.begin { [weak self] response in
-            guard response == .OK,
+            guard let self = self,
+                  response == .OK,
                   let appURL = panel.url else { return }
             
             // 获取应用程序信息
@@ -295,64 +301,134 @@ class QuicklyLaunchAppViewController: NSViewController {
                 
                 let appIcon = NSWorkspace.shared.icon(forFile: appPath)
                 
-                // 在这里可以使用获取到的应用信息
-                print("App Path: \(appPath)")
-                print("App Name: \(appName)")
-                print("App Icon: \(appIcon)")
-                // TODO:
-                // 1 将appIcon 20*20尺寸到保存到自己沙盒
-                // 2 生成 一个  QuickLaunchItem，并保存在 ContexMenuItems.addLaunchItems
-                // 3 更新TableView
+                // 1. 缩放图标并保存到沙盒
+                let resizedIcon = self.resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+                let iconPath = self.saveIconToSandbox(resizedIcon, withName: appName)
+                
+                // 2. 创建新的QuickLaunchItem
+                let newItem = QuickLaunchItem(
+                    icon: iconPath,
+                    title: appName,
+                    path: appPath,
+                    isEnabled: true,
+                    isShowInMainMenu: true
+                )
+                
+                // 3. 添加到数据源
+                ContexMenuItems.addLaunchItems(item: newItem)
+//                self.menuItems.append(newItem)
+                
+                // 4. 更新UI
+                DispatchQueue.main.async {
+                    self.tableView.reloadData()
+                }
             }
         }
     }
     
-    @objc private func resetButtonClicked() { //addAppClicked
-        // 处理重置按钮点击事件
+    // 辅助方法：缩放图标
+    private func resizeIcon(_ icon: NSImage, to size: NSSize) -> NSImage {
+        let resizedIcon = NSImage(size: size)
+        resizedIcon.lockFocus()
+        icon.draw(in: NSRect(origin: .zero, size: size),
+                  from: NSRect(origin: .zero, size: icon.size),
+                  operation: .sourceOver,
+                  fraction: 1.0)
+        resizedIcon.unlockFocus()
+        return resizedIcon
     }
     
+    // 辅助方法：保存图标到沙盒
+    private func saveIconToSandbox(_ icon: NSImage, withName name: String) -> String {
+        let fileManager = FileManager.default
+        guard let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            return ""
+        }
+        
+        // 创建应用支持目录
+        let appDirectory = appSupport.appendingPathComponent("MacGoRightClicks/Icons")
+        try? fileManager.createDirectory(at: appDirectory, withIntermediateDirectories: true)
+        
+        // 生成唯一的文件名
+        let fileName = "\(name)_\(UUID().uuidString).png"
+        let fileURL = appDirectory.appendingPathComponent(fileName)
+        
+        // 将图标保存为PNG
+        if let pngData = icon.tiffRepresentation,
+           let bitmap = NSBitmapImageRep(data: pngData),
+           let pngData = bitmap.representation(using: .png, properties: [:]) {
+            try? pngData.write(to: fileURL)
+            return fileURL.path
+        }
+        
+        return ""
+    }
+    
+    @objc private func resetButtonClicked() {
+        // 处理重置按钮点击事件
+    }
+        
     @objc private func requestMoreButtonClicked() {
         // 处理申请其他功能按钮点击事件
     }
     
+    @objc private func deletetButtonClicked() {
+        // 处理删除按钮点击事件
+        //删除tableView选中的Cell，需要同步保存设置，并且通知finder sync
+    }
+    
     @objc private func toggleAll(_ sender: NSButton) {
-//        let isEnabled = sender.state == .on
-//        menuItems = menuItems.map { item in
-//            var newItem = item
-//            newItem.isEnabled = isEnabled
-//            return newItem
-//        }
-//        saveMenuItems()
-//        tableView.reloadData()
+        //表示在finder sync 中显示快速启动菜单，这是一个 app 和 finder sync 共享的配置
+    }
+    
+    @objc private func toggleShowQuickLaunchIcon(_ sender: NSButton) {
+        //表示在finder sync 显示快速启动app的图标，这是一个 app 和 finder sync 共享的配置
     }
 }
 
 // MARK: - NSTableViewDelegate & NSTableViewDataSource
-extension QuicklyLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSource , QuickLaunchAppDelegate {
+extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSource , QuickLaunchAppDelegate {
     func cell(_ cell: QuickLaunchAppCell, didChangeEnabled enabled: Bool) {
+        let indexPath = tableView.row(for: cell)
+        menuItems[indexPath].isEnabled = enabled
+        ContexMenuItems.saveQuickLaunchItems(menuItems)
         
+        // 发送通知告知FinderSync菜单项已更新
+        DistributedNotificationCenter.default().postNotificationName(
+            NSNotification.Name("ccom.macgo.quickLaunchItems.updated"),
+            object: nil
+        )
     }
     
     func cell(_ cell: QuickLaunchAppCell, didChangeShowInMainMenu enabled: Bool) {
+        let indexPath = tableView.row(for: cell)
+        menuItems[indexPath].isShowInMainMenu = enabled
+        ContexMenuItems.saveQuickLaunchItems(menuItems)
         
+        // 发送通知告知FinderSync菜单项已更新
+        DistributedNotificationCenter.default().postNotificationName(
+            NSNotification.Name("ccom.macgo.quickLaunchItems.updated"),
+            object: nil
+        )
     }
     
     func numberOfRows(in tableView: NSTableView) -> Int {
+        menuItems = ContexMenuItems.QuickLaunchItems
         return menuItems.count
     }
     
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        let identifier = NSUserInterfaceItemIdentifier("QuickLaunchItemCell")
+        let identifier = NSUserInterfaceItemIdentifier("QuickLaunchAppCell")
         
-        var quickLaunchItemCell: QuickLaunchAppCell?
+        let quickLaunchItemCell: QuickLaunchAppCell
         if let cell = tableView.makeView(withIdentifier: identifier, owner: self) as? QuickLaunchAppCell {
             quickLaunchItemCell = cell
         } else {
             quickLaunchItemCell = QuickLaunchAppCell(frame: NSRect.zero)
         }
 
-//        quickLaunchItemCell.delegate = self
-//        quickLaunchItemCell.configure(menuItems[row])
+        quickLaunchItemCell.delegate = self
+        quickLaunchItemCell.configure(menuItems[row])
         return quickLaunchItemCell
     }
     

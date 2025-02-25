@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
 struct UserDefaultsKeys {
     static let appGroup = "group.com.macgo.rightclicks"
     static let menuItems = "com.macgo.rightclicks.menuItems"
+    static let quickLauchItems = "com.macgo.rightclicks.quickLauchItems"
 }
 
 enum MainAppCommand: String {
@@ -96,10 +97,19 @@ struct MenuItem: Codable {
 }
 
 struct QuickLaunchItem : Codable {
-    let icon: String
-    let title: String
-    var isEnabled: Bool
-    var isShowInMainMenu: Bool
+    let icon: String        // 图标路径
+    let title: String      // 应用名称
+    let path: String       // 应用路径
+    var isEnabled: Bool    // 是否启用
+    var isShowInMainMenu: Bool  // 是否在主菜单显示
+    
+    init(icon: String, title: String, path: String, isEnabled: Bool = true, isShowInMainMenu: Bool = true) {
+        self.icon = icon
+        self.title = title
+        self.path = path
+        self.isEnabled = isEnabled
+        self.isShowInMainMenu = isShowInMainMenu
+    }
 }
 
 enum MenuItemType: String, Codable {
