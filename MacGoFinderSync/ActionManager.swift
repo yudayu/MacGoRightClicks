@@ -106,67 +106,74 @@ class ActionManager {
         }
         
         actionHandlers[.airdrop] = { _, urls, _ in
-            // 确保我们有有效的文件 URL
-            let fileURLs = urls.compactMap { url -> URL? in
-                if url.isFileURL {
-                    // 如果是符号链接，解析实际文件路径
-                    if let path = try? FileManager.default.destinationOfSymbolicLink(atPath: url.path) {
-                        return URL(fileURLWithPath: path)
-                    }
-                    return url
-                }
-                return nil
-            }
             
-            NSLog("准备发送文件：\(fileURLs)")
+            /*
+             
+             let fileURLs = urls.compactMap { url -> URL? in
+                 if url.isFileURL {
+                     // 如果是符号链接，解析实际文件路径
+                     if let path = try? FileManager.default.destinationOfSymbolicLink(atPath: url.path) {
+                         return URL(fileURLWithPath: path)
+                     }
+                     return url
+                 }
+                 return nil
+             }
+             
+             NSLog("准备发送文件：\(fileURLs)")
+             
+             if let airdropService = NSSharingService(named: .sendViaAirDrop) {
+                 // 直接使用 URL 数组作为共享项
+                 if airdropService.canPerform(withItems: fileURLs) {
+                     NSLog("开始执行 AirDrop")
+                     airdropService.perform(withItems: fileURLs)
+                 } else {
+                     NSLog("尝试使用 NSFilePromiseProvider")
+                     
+                     // 创建 NSFilePromiseProvider 数组
+                     let providers = fileURLs.compactMap { url -> NSFilePromiseProvider? in
+                         guard let fileType = try? url.resourceValues(forKeys: [.typeIdentifierKey]).typeIdentifier else {
+                             return nil
+                         }
+                         
+                         let provider = NSFilePromiseProvider(fileType: fileType, delegate: FilePromiseProvider(url: url))
+                         provider.userInfo = ["url": url]
+                         return provider
+                     }
+                     
+                     if airdropService.canPerform(withItems: providers) {
+                         NSLog("使用 NSFilePromiseProvider 执行 AirDrop")
+                         airdropService.perform(withItems: providers)
+                     } else {
+                         NSLog("AirDrop 服务不可用，尝试打开 AirDrop 窗口")
+                         // 打开 AirDrop 窗口
+                         if let url = URL(string: "airdrop:") {
+                             NSWorkspace.shared.open(url)
+                             
+                             // 等待窗口打开后复制文件
+                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                                 let pasteboard = NSPasteboard.general
+                                 pasteboard.clearContents()
+                                 let success = pasteboard.writeObjects(fileURLs as [NSURL])
+                                 
+                                 if success {
+                                     NSLog("文件已复制到剪贴板")
+                                 } else {
+                                     NSLog("复制文件到剪贴板失败")
+                                 }
+                             }
+                         }
+                     }
+                 }
+             } else {
+                 NSLog("无法创建 AirDrop 服务")
+                 //showNotification(title: "错误", message: "AirDrop 服务不可用")
+             }
+
+             */
             
-            if let airdropService = NSSharingService(named: .sendViaAirDrop) {
-                // 直接使用 URL 数组作为共享项
-                if airdropService.canPerform(withItems: fileURLs) {
-                    NSLog("开始执行 AirDrop")
-                    airdropService.perform(withItems: fileURLs)
-                } else {
-                    NSLog("尝试使用 NSFilePromiseProvider")
-                    
-                    // 创建 NSFilePromiseProvider 数组
-                    let providers = fileURLs.compactMap { url -> NSFilePromiseProvider? in
-                        guard let fileType = try? url.resourceValues(forKeys: [.typeIdentifierKey]).typeIdentifier else {
-                            return nil
-                        }
-                        
-                        let provider = NSFilePromiseProvider(fileType: fileType, delegate: FilePromiseProvider(url: url))
-                        provider.userInfo = ["url": url]
-                        return provider
-                    }
-                    
-                    if airdropService.canPerform(withItems: providers) {
-                        NSLog("使用 NSFilePromiseProvider 执行 AirDrop")
-                        airdropService.perform(withItems: providers)
-                    } else {
-                        NSLog("AirDrop 服务不可用，尝试打开 AirDrop 窗口")
-                        // 打开 AirDrop 窗口
-                        if let url = URL(string: "airdrop:") {
-                            NSWorkspace.shared.open(url)
-                            
-                            // 等待窗口打开后复制文件
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                                let pasteboard = NSPasteboard.general
-                                pasteboard.clearContents()
-                                let success = pasteboard.writeObjects(fileURLs as [NSURL])
-                                
-                                if success {
-                                    NSLog("文件已复制到剪贴板")
-                                } else {
-                                    NSLog("复制文件到剪贴板失败")
-                                }
-                            }
-                        }
-                    }
-                }
-            } else {
-                NSLog("无法创建 AirDrop 服务")
-                //showNotification(title: "错误", message: "AirDrop 服务不可用")
-            }
+            // 通过 URL scheme 将 airdrop 操作传递到主app
+            FinderSync.ensureMainAppRunning(withCommand: .airDrop, url: urls[0])
         }
         
         actionHandlers[.fileInfo] = { _, urls, _ in
@@ -289,11 +296,9 @@ class ActionManager {
         
         actionHandlers[.delete] = { _, urls, menuItem in
             
-            if menuItem.dropdownSeletedIndex == 0 || menuItem.dropdownSeletedIndex == 1 {
+            if menuItem.dropdownSeletedIndex == 0 {
                 FinderSync.ensureMainAppRunning(withCommand: .confirmDelete, url: urls.first!)
-            }
-            
-            if false {
+            }  else {
                 for url in urls {
                     let task = Process()
                     task.executableURL = URL(fileURLWithPath: "/bin/rm")
@@ -332,16 +337,6 @@ class ActionManager {
         // 从 UserDefaults 获取下拉选项的选择
         return 0
     }
-    
-    // 添加显示通知的辅助方法
-//    private func showNotification(title: String, message: String) {
-//        let notification = NSUserNotification()
-//        notification.title = title
-//        notification.informativeText = message
-//        notification.soundName = NSUserNotificationDefaultSoundName
-//        
-//        NSUserNotificationCenter.default.deliver(notification)
-//    }
 }
 
 // 添加 FilePromiseProvider 类
