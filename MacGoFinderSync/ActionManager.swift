@@ -293,7 +293,7 @@ class ActionManager {
                 FinderSync.ensureMainAppRunning(withCommand: .confirmDialog, url: urls.first!)
             }
             
-            if true {
+            if false {
                 for url in urls {
                     let task = Process()
                     task.executableURL = URL(fileURLWithPath: "/bin/rm")

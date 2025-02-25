@@ -50,6 +50,7 @@
 		6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MacGoFinderSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		698B778A2D5F24A200298FA7 /* MacGo右键.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MacGo右键.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		69FDE12A2D6CA2D200C19EE3 /* MacGo---Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "MacGo---Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -107,6 +108,7 @@
 		698B77812D5F24A200298FA7 = {
 			isa = PBXGroup;
 			children = (
+				69FDE12A2D6CA2D200C19EE3 /* MacGo---Info.plist */,
 				6914A9212D66AD5F00A4A8BA /* Shared */,
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
 				6914A9132D66119400A4A8BA /* MacGoFinderSync */,
@@ -446,6 +448,7 @@
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = YES;
@@ -478,6 +481,7 @@
 				DEVELOPMENT_TEAM = K7J6AS72JL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = YES;

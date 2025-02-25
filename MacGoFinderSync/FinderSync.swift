@@ -236,7 +236,8 @@ class FinderSync: FIFinderSync {
             return app.bundleIdentifier == mainAppBundleId
         }
         
-        if let runningApp = runningApp {
+//        if let runningApp = runningApp {
+        if true {
                 // 构建 URL Scheme
                 var urlComponents = URLComponents()
                 urlComponents.scheme = "macgorightclicks"
@@ -250,27 +251,27 @@ class FinderSync: FIFinderSync {
                 NSLog("已通过 URL Scheme 发送命令")
             }
         } else {
-            NSLog("主应用未运行，启动应用...")
-            
-            if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: mainAppBundleId) {
-                let configuration: [NSWorkspace.LaunchConfigurationKey: Any] = [
-                    .arguments: [command.rawValue, url.path],
-                    .environment: ["LAUNCHED_FROM_FINDER_SYNC": "1"]
-                ]
-                
-                do {
-                    try NSWorkspace.shared.launchApplication(
-                        at: appURL,
-                        options: .default,
-                        configuration: configuration
-                    )
-                    NSLog("成功启动主应用")
-                } catch {
-                    NSLog("启动主应用失败: \(error.localizedDescription)")
-                }
-            } else {
-                NSLog("未找到主应用")
-            }
+//            NSLog("主应用未运行，启动应用...")
+//            
+//            if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: mainAppBundleId) {
+//                let configuration: [NSWorkspace.LaunchConfigurationKey: Any] = [
+//                    .arguments: [command.rawValue, url.path],
+//                    .environment: ["LAUNCHED_FROM_FINDER_SYNC": "1"]
+//                ]
+//                
+//                do {
+//                    try NSWorkspace.shared.launchApplication(
+//                        at: appURL,
+//                        options: .default,
+//                        configuration: configuration
+//                    )
+//                    NSLog("成功启动主应用")
+//                } catch {
+//                    NSLog("启动主应用失败: \(error.localizedDescription)")
+//                }
+//            } else {
+//                NSLog("未找到主应用")
+//            }
         }
     }
 }
