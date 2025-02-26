@@ -316,7 +316,12 @@ class QuickAccessFoldersViewController: NSViewController {
             // 这里可以将选择的文件夹路径、图标和名称进行处理
             print("选择的文件夹图标: \(folderIcon)")
             
-            // TODO: 在这里可以将选择的文件夹路径、图标和名称添加到数据源或进行其他处理
+            if let self = self {
+                let newItem = QuickAccessItem(icon: "", title: title!, path: folderPath, type: .folder)
+                self.menuItems.append(newItem)
+                ContexMenuItems.saveQuickAccessItems(self.menuItems)
+                self.tableView.reloadData()
+            }
         }
     }
     

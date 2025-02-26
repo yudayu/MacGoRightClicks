@@ -314,6 +314,7 @@ class CopyAndMoveFilesViewController: NSViewController {
 //                // Fallback on earlier versions
 //            }
             var localizedName: String?
+            var title: String?
             do {
                     let resourceValues = try folderURL.resourceValues(forKeys: [.localizedNameKey])
                     localizedName = resourceValues.localizedName
@@ -321,14 +322,17 @@ class CopyAndMoveFilesViewController: NSViewController {
                 print("Error: \(error)")
             }
             if let localizedName = localizedName {
-                print("localizedName: \(localizedName)")
+                title = localizedName
+            } else {
+                title = folderURL.lastPathComponent
             }
             
-            
-            // 这里可以将选择的文件夹路径、图标和名称进行处理
-            print("选择的文件夹图标: \(folderIcon)")
-            
-            // TODO: 在这里可以将选择的文件夹路径、图标和名称添加到数据源或进行其他处理
+            if let self = self {
+                let newItem = CopyAndMoveItem(icon: "", title: title!, path: folderPath)
+                self.menuItems.append(newItem)
+                ContexMenuItems.saveCopyAndMoveItems(self.menuItems)
+                self.tableView.reloadData()
+            }
         }
     }
 }
