@@ -398,47 +398,17 @@ class QuickLaunchAppViewController: NSViewController {
     @objc private func toggleAll(_ sender: NSButton) {
         let isEnabled = sender.state == .on
         
-        // 更新所有项目的启用状态
-        menuItems = menuItems.map { item in
-            var newItem = item
-            newItem.isEnabled = isEnabled
-            return newItem
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.quickLauchEnable)
         }
-        
-        // 保存设置
-        ContexMenuItems.saveQuickLaunchItems(menuItems)
-        
-        // 刷新表格
-        tableView.reloadData()
-        
-        // 通知 FinderSync 更新
-        DistributedNotificationCenter.default().postNotificationName(
-            .quickLaunchItemsUpdated,
-            object: nil
-        )
     }
     
     @objc private func toggleShowQuickLaunchIcon(_ sender: NSButton) {
-        let showIcon = sender.state == .on
+        let isEnabled = sender.state == .on
         
-        // 更新所有项目的图标显示状态
-        menuItems = menuItems.map { item in
-            var newItem = item
-            newItem.isShowInMainMenu = showIcon
-            return newItem
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.quickLauchIconEnable)
         }
-        
-        // 保存设置
-        ContexMenuItems.saveQuickLaunchItems(menuItems)
-        
-        // 刷新表格
-        tableView.reloadData()
-        
-        // 通知 FinderSync 更新
-        DistributedNotificationCenter.default().postNotificationName(
-            .quickLaunchItemsUpdated,
-            object: nil
-        )
     }
 }
 

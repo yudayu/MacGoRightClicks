@@ -23,7 +23,7 @@ struct UserDefaultsKeys {
     
     static let quickLauchItems = "com.macgo.rightclicks.quickLauchItems"
     static let quickLauchEnable = "com.macgo.rightclicks.quickLauchEnable"
-    static let quickLauchIcon = "com.macgo.rightclicks.quickLauchEnable"
+    static let quickLauchIconEnable = "com.macgo.rightclicks.quickLauchEnable"
     
     static let quickAccessItems = "com.macgo.rightclicks.quickAccessItems"
     static let quickAccessEnable = "com.macgo.rightclicks.quickAccessEnable"
