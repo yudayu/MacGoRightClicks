@@ -34,6 +34,14 @@ class MainViewController: NSViewController {
             ContexMenuItems.createDefaultMenuItems()
             os_log(.info, "createDefaultMenuItems")
         }
+        if ContexMenuItems.checkSharedQuickAccessAvailable() == false {
+            ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
+            os_log(.info, "createDefaultMenuItems")
+        }
+        if ContexMenuItems.checkSharedCopyAndMoveAvailable() == false {
+            ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
+            os_log(.info, "createDefaultMenuItems")
+        }
     }
     
     private func installEnableScript() {

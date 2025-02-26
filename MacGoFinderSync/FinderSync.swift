@@ -7,6 +7,7 @@
 
 import Cocoa
 import FinderSync
+import Darwin
 
 class FinderSync: FIFinderSync {
 
@@ -155,26 +156,26 @@ class FinderSync: FIFinderSync {
     
     // MARK: - Primary Finder Sync protocol methods
     
-    override func beginObservingDirectory(at url: URL) {
-        // The user is now seeing the container's contents.
-        // If they see it in more than one view at a time, we're only told once.
-        NSLog("beginObservingDirectoryAtURL: %@", url.path as NSString)
-    }
+//    override func beginObservingDirectory(at url: URL) {
+//        // The user is now seeing the container's contents.
+//        // If they see it in more than one view at a time, we're only told once.
+//        NSLog("beginObservingDirectoryAtURL: %@", url.path as NSString)
+//    }
+//    
+//    
+//    override func endObservingDirectory(at url: URL) {
+//        // The user is no longer seeing the container's contents.
+//        NSLog("endObservingDirectoryAtURL: %@", url.path as NSString)
+//    }
     
-    
-    override func endObservingDirectory(at url: URL) {
-        // The user is no longer seeing the container's contents.
-        NSLog("endObservingDirectoryAtURL: %@", url.path as NSString)
-    }
-    
-    override func requestBadgeIdentifier(for url: URL) {
-        NSLog("requestBadgeIdentifierForURL: %@", url.path as NSString)
-        
-        // For demonstration purposes, this picks one of our two badges, or no badge at all, based on the filename.
-        let whichBadge = abs(url.path.hash) % 3
-        let badgeIdentifier = ["", "One", "Two"][whichBadge]
-        FIFinderSyncController.default().setBadgeIdentifier(badgeIdentifier, for: url)
-    }
+//    override func requestBadgeIdentifier(for url: URL) {
+//        NSLog("requestBadgeIdentifierForURL: %@", url.path as NSString)
+//        
+//        // For demonstration purposes, this picks one of our two badges, or no badge at all, based on the filename.
+//        let whichBadge = abs(url.path.hash) % 3
+//        let badgeIdentifier = ["", "One", "Two"][whichBadge]
+//        FIFinderSyncController.default().setBadgeIdentifier(badgeIdentifier, for: url)
+//    }
     
     // MARK: - Menu and toolbar item support
     
@@ -260,6 +261,33 @@ class FinderSync: FIFinderSync {
             break
         }
         
+        //加上 Quick Access Items
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            let isEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessEnable)
+            let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessIconEnable)
+            if isEnable == true {
+                let quickAccessMenu = NSMenuItem(title: "快速访问", action: nil, keyEquivalent: "")
+                let submenu = NSMenu()
+                for item in quickAccessItems {
+                    let menuItem = NSMenuItem(title: item.title,
+                                              action: #selector(quickAccess(_:)),
+                                              keyEquivalent: "")
+                    if isIconEnable {
+                        if let image = NSImage(contentsOfFile: item.icon) {
+                            menuItem.image = image
+                        }
+                    }
+                    
+                    submenu.addItem(menuItem)
+                }
+                
+                if submenu.items.count > 0 {
+                    quickAccessMenu.submenu = submenu
+                    menu.addItem(quickAccessMenu)
+                }
+            }
+        }
+        
         //加上 Quick Lauch Items
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             let isEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchEnable)
@@ -307,15 +335,69 @@ class FinderSync: FIFinderSync {
     
     @IBAction func quickLauch(_ sender: AnyObject?) {
         guard let menuItem = sender as? NSMenuItem,
-              let target = FIFinderSyncController.default().targetedURL(),
-              let items = FIFinderSyncController.default().selectedItemURLs() else {
+              let _ = FIFinderSyncController.default().targetedURL(),
+              let _ = FIFinderSyncController.default().selectedItemURLs() else {
             return
         }
         if let menuItemData = quickLaunchItems.first(where: { $0.title == menuItem.title }) {
             let appPath = menuItemData.path
+            
+            // 确保路径是绝对路径
+            let appURL = URL(fileURLWithPath: appPath)
+            
+            // 打印路径以调试
+            print("App Path: \(appURL.path)")
+            
+            // 使用 NSWorkspace 尝试打开应用
             let workspace = NSWorkspace.shared
-            if let appURL = URL(string: appPath) {
-                workspace.open(appURL)
+            do {
+                try workspace.open(appURL)
+            } catch {
+                print("Failed to open app: \(error)")
+            }
+        }
+    }
+    
+    @IBAction func quickAccess(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let _ = FIFinderSyncController.default().targetedURL(),
+              let _ = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        if let menuItemData = quickAccessItems.first(where: { $0.title == menuItem.title }) {
+            if menuItemData.type == .folder {
+                let fileManager = FileManager.default
+                let folderURL: URL
+                
+                if menuItemData.path.hasPrefix("~/") {
+                    // 使用 getpwuid 获取真实的用户主目录
+                    if let pw = getpwuid(getuid()) {
+                        let homeDir = String(cString: pw.pointee.pw_dir)
+                        let relativePath = String(menuItemData.path.dropFirst(2)) // 移除 "~/"
+                        folderURL = URL(fileURLWithPath: homeDir).appendingPathComponent(relativePath)
+                    } else {
+                        print("无法获取用户主目录")
+                        return
+                    }
+                } else {
+                    // 否则直接使用原始路径
+                    folderURL = URL(fileURLWithPath: menuItemData.path)
+                }
+                
+                // 确保指定的路径是一个文件夹
+                if fileManager.fileExists(atPath: folderURL.path, isDirectory: nil) {
+                    let workspace = NSWorkspace.shared
+                    workspace.open(folderURL)
+                } else {
+                    print("指定的路径不是有效的文件夹: \(folderURL.path)")
+                }
+            } else {
+                if let url = URL(string: menuItemData.path) {
+                    let workspace = NSWorkspace.shared
+                    workspace.open(url)
+                } else {
+                    print("无效的 URL: \(menuItemData.path)")
+                }
             }
         }
     }
@@ -326,8 +408,6 @@ class FinderSync: FIFinderSync {
                         isArchive: Bool,
                         isEmptySpace: Bool,
                         isMultipleSelection: Bool) -> [MenuItem] {
-        
-        
         return menuItems.filter { menuItem in
             // 如果设置为any，则始终显示
             if menuItem.displayConditions.contains(.any) {

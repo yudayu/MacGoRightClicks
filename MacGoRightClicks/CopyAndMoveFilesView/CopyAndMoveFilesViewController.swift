@@ -298,7 +298,7 @@ class CopyAndMoveFilesViewController: NSViewController {
             print("选择的文件夹路径: \(folderPath)")
             
             // 获取文件夹图标
-            let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
+            let _ = NSWorkspace.shared.icon(forFile: folderPath)
             
             // 获取文件夹的本地化名称
             let folderName = folderURL.lastPathComponent

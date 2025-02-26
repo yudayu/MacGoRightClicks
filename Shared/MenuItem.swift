@@ -138,7 +138,7 @@ enum QuickAccessType: String, Codable {
 
 struct QuickAccessItem : Codable {
     let icon: String
-    let title: String
+    var title: String
     let path: String
     let type: QuickAccessType
     
@@ -147,6 +147,33 @@ struct QuickAccessItem : Codable {
         self.title = title
         self.path = path
         self.type = type
+    }
+    
+    init(path: String) {
+        self.path = path
+        self.type = .folder
+        
+        let url = URL(fileURLWithPath: NSString(string: path).expandingTildeInPath)
+        let folderPath = url.path
+        
+        var localizedName: String?
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+            localizedName = resourceValues.localizedName
+        } catch {
+            print("Error: \(error)")
+        }
+        if let localizedName = localizedName {
+            title = localizedName
+        } else {
+            title = url.lastPathComponent
+        }
+        
+        // 获取文件夹图标
+        let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
+        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+        let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: title)
+        self.icon = iconPath
     }
 }
 
@@ -202,3 +229,5 @@ extension URL {
                type.conforms(to: UTType("com.pkware.zip-archive")!)
     }
 }
+
+

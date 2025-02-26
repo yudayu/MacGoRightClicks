@@ -57,14 +57,14 @@ class ContexMenuItems {
     // MARK: QuickAccessItems
     public static func defaultQuickAccessItems() -> [QuickAccessItem] {
             return [
-                QuickAccessItem(icon: "", title: "", path: "~/Downloads", type: .folder),
-                QuickAccessItem(icon: "", title: "", path: "~/Pictures", type: .folder),
-                QuickAccessItem(icon: "", title: "", path: "~/Music", type: .folder),
-                QuickAccessItem(icon: "", title: "", path: "~/Movies", type: .folder),
-                QuickAccessItem(icon: "", title: "", path: "~/Documents", type: .folder),
-                QuickAccessItem(icon: "", title: "", path: "~/Desktop", type: .folder),
-                QuickAccessItem(icon: "", title: "", path: "/Applications", type: .folder),
-                QuickAccessItem(icon: "", title: "Google", path: "https://google.com", type: .webLink)
+                QuickAccessItem(path: "~/Downloads"),
+                QuickAccessItem(path: "~/Pictures"),
+                QuickAccessItem(path: "~/Music"),
+                QuickAccessItem(path: "~/Movies"),
+                QuickAccessItem(path: "~/Documents"),
+                QuickAccessItem(path: "~/Desktop"),
+                QuickAccessItem(path: "/Applications"),
+                QuickAccessItem(icon: "", title: "Google", path: "https://google.com", type: .webLink),
             ]
         }
     
@@ -131,6 +131,30 @@ class ContexMenuItems {
     public static func checkSharedMenusAvailable() -> Bool {
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
               let _ = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) else {
+            return false
+        }
+        return true
+    }
+    
+    public static func checkSharedQuickAccessAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.quickAccessItems) else {
+            return false
+        }
+        return true
+    }
+    
+    public static func checkSharedQuickLaunchAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.quickLauchItems) else {
+            return false
+        }
+        return true
+    }
+    
+    public static func checkSharedCopyAndMoveAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.copyAndMoveItems) else {
             return false
         }
         return true
@@ -207,5 +231,44 @@ class ContexMenuItems {
         saveMenuItems(defaultMenuItems())
         saveQuickAccessItems(defaultQuickAccessItems())
         saveCopyAndMoveItems(defaultCopyAndMoveItems())
+        saveCopyAndMoveItems(defaultCopyAndMoveItems())
+        
+    }
+    
+    public static func resizeIcon(_ icon: NSImage, to size: NSSize) -> NSImage {
+        let resizedIcon = NSImage(size: size)
+        resizedIcon.lockFocus()
+        icon.draw(in: NSRect(origin: .zero, size: size),
+                  from: NSRect(origin: .zero, size: icon.size),
+                  operation: .sourceOver,
+                  fraction: 1.0)
+        resizedIcon.unlockFocus()
+        return resizedIcon
+    }
+    
+    // 辅助方法：保存图标到沙盒
+    public static func saveIconToSandbox(_ icon: NSImage, withName name: String) -> String {
+        let fileManager = FileManager.default
+        guard let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            return ""
+        }
+        
+        // 创建应用支持目录
+        let appDirectory = appSupport.appendingPathComponent("MacGoRightClicks/Icons")
+        try? fileManager.createDirectory(at: appDirectory, withIntermediateDirectories: true)
+        
+        // 生成唯一的文件名
+        let fileName = "\(name)_\(UUID().uuidString).png"
+        let fileURL = appDirectory.appendingPathComponent(fileName)
+        
+        // 将图标保存为PNG
+        if let pngData = icon.tiffRepresentation,
+           let bitmap = NSBitmapImageRep(data: pngData),
+           let pngData = bitmap.representation(using: .png, properties: [:]) {
+            try? pngData.write(to: fileURL)
+            return fileURL.path
+        }
+        
+        return ""
     }
 }

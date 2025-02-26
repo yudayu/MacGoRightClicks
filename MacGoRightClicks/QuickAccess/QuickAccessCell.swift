@@ -92,8 +92,8 @@ class QuickAccessCell: NSTableCellView {
             
             var localizedName: String?
             do {
-                    let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
-                    localizedName = resourceValues.localizedName
+                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                localizedName = resourceValues.localizedName
             } catch {
                 print("Error: \(error)")
             }

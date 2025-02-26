@@ -285,7 +285,7 @@ class QuickLaunchAppViewController: NSViewController {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.allowedFileTypes = ["app"]
-        panel.directoryURL = URL(fileURLWithPath: NSString(string: "~/Applications").expandingTildeInPath)
+        panel.directoryURL = URL(fileURLWithPath: NSString(string: "/Applications").expandingTildeInPath)
         
         panel.begin { [weak self] response in
             guard let self = self,

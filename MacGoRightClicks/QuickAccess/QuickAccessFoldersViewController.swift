@@ -317,7 +317,7 @@ class QuickAccessFoldersViewController: NSViewController {
             print("选择的文件夹图标: \(folderIcon)")
             
             if let self = self {
-                let newItem = QuickAccessItem(icon: "", title: title!, path: folderPath, type: .folder)
+                let newItem = QuickAccessItem(path: folderPath)
                 self.menuItems.append(newItem)
                 ContexMenuItems.saveQuickAccessItems(self.menuItems)
                 self.tableView.reloadData()
@@ -381,8 +381,6 @@ extension QuickAccessFoldersViewController: NSTableViewDelegate, NSTableViewData
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         
         var menuItemCell: QuickAccessCell?
-        
-        let menuItem = menuItems[row]
         
         if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("QuickAccessCell"), owner: self) as? QuickAccessCell {
             menuItemCell = cell
