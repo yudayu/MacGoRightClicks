@@ -14,6 +14,7 @@ struct UserDefaultsKeys {
     static let appGroup = "group.com.macgo.rightclicks"
     static let menuItems = "com.macgo.rightclicks.menuItems"
     static let quickLauchItems = "com.macgo.rightclicks.quickLauchItems"
+    static let quickAccessItems = "com.macgo.rightclicks.quickAccessItems"
 }
 
 enum MainAppCommand: String {
@@ -109,6 +110,25 @@ struct QuickLaunchItem : Codable {
         self.path = path
         self.isEnabled = isEnabled
         self.isShowInMainMenu = isShowInMainMenu
+    }
+}
+
+enum QuickAccessType: String, Codable {
+    case folder
+    case webLink
+}
+
+struct QuickAccessItem : Codable {
+    let icon: String
+    let title: String
+    let path: String
+    let type: QuickAccessType
+    
+    init(icon: String, title: String, path: String, type: QuickAccessType) {
+        self.icon = icon
+        self.title = title
+        self.path = path
+        self.type = type
     }
 }
 

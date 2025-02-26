@@ -11,16 +11,53 @@ import OSLog
 
 
 class ContexMenuItems {
+
+    // // MARK: QuickAccessItems
     
-    public static func defaultQuickLaunchItems() -> [QuickLaunchItem] {
-        return []
+    public static func defaultQuickAccessItems() -> [QuickAccessItem] {
+            return [
+                QuickAccessItem(icon: "", title: "下载", path: "~/Downloads", type: .folder),
+                QuickAccessItem(icon: "", title: "图片", path: "~/Pictures", type: .folder),
+                QuickAccessItem(icon: "", title: "音乐", path: "~/Music", type: .folder),
+                QuickAccessItem(icon: "", title: "电影", path: "~/Movies", type: .folder),
+                QuickAccessItem(icon: "", title: "文档", path: "~/Documents", type: .folder),
+                QuickAccessItem(icon: "", title: "桌面", path: "~/Desktop", type: .folder),
+                QuickAccessItem(icon: "", title: "应用程序", path: "~/Applications", type: .folder),
+                QuickAccessItem(icon: "", title: "Google", path: "https://google.com", type: .webLink)
+            ]
+        }
+    
+    public static func loadQuickAccesstems() -> [QuickAccessItem] {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickAccessItems) else {
+            return defaultQuickAccessItems()  // 返回默认菜单项
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([QuickAccessItem].self, from: data)
+        } catch {
+            os_log(.info, "加载菜单项失败: \(error)")
+            return defaultQuickAccessItems()
+        }
     }
     
-//    public static func addLaunchItems(item: QuickLaunchItem) {
-//        QuickLaunchItems.append(item)
-//    }
+    public static func saveQuickAccessItems(_ menuItems :[QuickAccessItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.quickAccessItems)
+                sharedDefaults.synchronize() // 确保立即写入
+            }
+        } catch {
+            print("保存菜单项失败: \(error)")
+        }
+    }
     
-    public static var QuickLaunchItems: [QuickLaunchItem] = []
+    // MARK: ContexMenuItems
     
     public static func defaultMenuItems() -> [MenuItem] {
         return [
@@ -51,7 +88,7 @@ class ContexMenuItems {
     }
     
     public static func checkSharedMenusAvailable() -> Bool {
-        guard let sharedDefaults = UserDefaults(suiteName: "group.com.macgo.rightclicks"),
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
               let _ = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) else {
             return false
         }
@@ -60,7 +97,7 @@ class ContexMenuItems {
     
     public static func loadMenuItems() -> [MenuItem] {
         // 使用 App Group 的 UserDefaults
-        guard let sharedDefaults = UserDefaults(suiteName: "group.com.macgo.rightclicks"),
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
               let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) else {
             return defaultMenuItems()  // 返回默认菜单项
         }
@@ -86,6 +123,13 @@ class ContexMenuItems {
         } catch {
             print("保存菜单项失败: \(error)")
         }
+    }
+    
+    // MARK: QuickLaunch
+    public static var QuickLaunchItems: [QuickLaunchItem] = []
+    
+    public static func defaultQuickLaunchItems() -> [QuickLaunchItem] {
+        return []
     }
     
     public static func loadQuickLaunchItems() -> [QuickLaunchItem] {
@@ -120,5 +164,6 @@ class ContexMenuItems {
     
     public static func createDefaultMenuItems() {
         saveMenuItems(defaultMenuItems())
+        saveQuickAccessItems(defaultQuickAccessItems())
     }
 }
