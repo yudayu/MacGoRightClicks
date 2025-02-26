@@ -14,6 +14,9 @@ class CopyAndMoveFilesViewController: NSViewController {
         return view as! CopyAndMoveFilesView
     }
     
+    // MARK: 数据源
+    var menuItems: [CopyAndMoveItem] = []
+    
     // MARK: - UI Elements
     private lazy var tableView: NSTableView = {
         let table = NSTableView()
@@ -64,7 +67,7 @@ class CopyAndMoveFilesViewController: NSViewController {
     }()
     
     private lazy var showIconSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleShowMenuIcon))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -87,7 +90,7 @@ class CopyAndMoveFilesViewController: NSViewController {
     }()
     
     private lazy var addFileButton: NSButton = {
-        let button = NSButton(title: "添加目标文件夹", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: "添加目标文件夹", target: self, action: #selector(addFolderButtonClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
         button.isBordered = false
@@ -165,6 +168,7 @@ class CopyAndMoveFilesViewController: NSViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        menuItems = ContexMenuItems.loadCopyAndMoveItems()
         setupUI()
     }
     
@@ -233,8 +237,30 @@ class CopyAndMoveFilesViewController: NSViewController {
         ])
     }
     
+    @objc private func deleteButtonClicked() {
+        let selectedRow = tableView.selectedRow
+        guard selectedRow >= 0 else { return }
+        
+        // 从数据源删除
+        menuItems.remove(at: selectedRow)
+        
+        // 保存更新后的设置
+        ContexMenuItems.saveCopyAndMoveItems(menuItems)
+        
+        // 刷新表格
+        tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
+        
+        // 通知 FinderSync 更新
+        DistributedNotificationCenter.default().postNotificationName(
+            .copyAndMoveItemsUpdated,
+            object: nil
+        )
+    }
+    
     @objc private func resetButtonClicked() {
-        // 处理重置按钮点击事件
+        menuItems =  ContexMenuItems.defaultCopyAndMoveItems()
+        ContexMenuItems.saveCopyAndMoveItems(menuItems)
+        tableView.reloadData()
     }
     
     @objc private func requestMoreButtonClicked() {
@@ -242,58 +268,94 @@ class CopyAndMoveFilesViewController: NSViewController {
     }
     
     @objc private func toggleAll(_ sender: NSButton) {
-//        let isEnabled = sender.state == .on
-//        menuItems = menuItems.map { item in
-//            var newItem = item
-//            newItem.isEnabled = isEnabled
-//            return newItem
-//        }
-//        saveMenuItems()
-//        tableView.reloadData()
+        let isEnabled = sender.state == .on
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.copyAndMoveEnable)
+        }
+    }
+    
+    @objc private func toggleShowMenuIcon(_ sender: NSButton) { 
+        let isEnabled = sender.state == .on
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+        }
+    }
+    
+    @objc private func addFolderButtonClicked() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser // 默认路径为当前用户的home目录
+        
+        panel.begin { [weak self] response in
+            guard response == .OK, let folderURL = panel.url else { return }
+            
+            // 获取选择的文件夹路径
+            let folderPath = folderURL.path
+            print("选择的文件夹路径: \(folderPath)")
+            
+            // 获取文件夹图标
+            let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
+            
+            // 获取文件夹的本地化名称
+            let folderName = folderURL.lastPathComponent
+            print("选择的文件夹名称: \(folderName)")
+
+//            if #available(macOS 13.0, *) {
+//                if let localizedName = FileManager.default.displayName(atPath: folderURL.path) {
+//                    print("本地化名称：\(localizedName)")
+//                } else {
+//                    print("未找到本地化名称")
+//                }
+//            } else {
+//                // Fallback on earlier versions
+//            }
+            var localizedName: String?
+            do {
+                    let resourceValues = try folderURL.resourceValues(forKeys: [.localizedNameKey])
+                    localizedName = resourceValues.localizedName
+            } catch {
+                print("Error: \(error)")
+            }
+            if let localizedName = localizedName {
+                print("localizedName: \(localizedName)")
+            }
+            
+            
+            // 这里可以将选择的文件夹路径、图标和名称进行处理
+            print("选择的文件夹图标: \(folderIcon)")
+            
+            // TODO: 在这里可以将选择的文件夹路径、图标和名称添加到数据源或进行其他处理
+        }
     }
 }
 
 // MARK: - NSTableViewDelegate & NSTableViewDataSource
 extension CopyAndMoveFilesViewController: NSTableViewDelegate, NSTableViewDataSource {
     func numberOfRows(in tableView: NSTableView) -> Int {
-        return 0//menuItems.count
+        return menuItems.count
     }
     
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        return nil
-//        var menuItemCell: MenuItemCell?
-//
-//        let menuItem = menuItems[row]
-//
-//        if menuItem.type == .regular {
-//            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemCell"), owner: self) as? MenuItemCell {
-//                menuItemCell = cell
-//            } else {
-//                menuItemCell = MenuItemCell(frame: .zero)
-//            }
-//        } else {
-//            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemDropdownCell"), owner: self) as? MenuItemDropdownCell {
-//                menuItemCell = cell
-//            } else {
-//                menuItemCell = MenuItemDropdownCell(frame: .zero)
-//            }
-//        }
-//
-//        menuItemCell!.delegate = self
-//        let item = menuItems[row]
-//        menuItemCell!.configure(item)
-//        return menuItemCell!
+        var menuItemCell: CopyAndMoveCell?
+        
+        if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("CopyAndMoveCell"), owner: self) as? CopyAndMoveCell {
+            menuItemCell = cell
+        } else {
+            menuItemCell = CopyAndMoveCell(frame: .zero)
+        }
+        
+        let item = menuItems[row]
+        menuItemCell!.configure(item)
+        return menuItemCell!
     }
     
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
         // 根据行索引返回不同的高度
         return 30
-//        let item = menuItems[row]
-//        if item.type == .regular{
-//            return 30
-//        } else {
-//            return 30
-//        }
     }
     
     func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {

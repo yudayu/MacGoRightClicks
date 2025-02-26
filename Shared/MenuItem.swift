@@ -9,12 +9,29 @@ import Cocoa
 import Foundation
 import UniformTypeIdentifiers
 
+extension Notification.Name {
+    static let quickLaunchItemsUpdated = Notification.Name("quickLaunchItemsUpdated")
+    static let quickAccessItemsUpdated = Notification.Name("quickAccessItemsUpdated")
+    static let copyAndMoveItemsUpdated = Notification.Name("copyAndMoveItemsUpdated")
+}
+
 // 添加 UserDefaults keys
 struct UserDefaultsKeys {
     static let appGroup = "group.com.macgo.rightclicks"
+    
     static let menuItems = "com.macgo.rightclicks.menuItems"
+    
     static let quickLauchItems = "com.macgo.rightclicks.quickLauchItems"
+    static let quickLauchEnable = "com.macgo.rightclicks.quickLauchEnable"
+    static let quickLauchIcon = "com.macgo.rightclicks.quickLauchEnable"
+    
     static let quickAccessItems = "com.macgo.rightclicks.quickAccessItems"
+    static let quickAccessEnable = "com.macgo.rightclicks.quickAccessEnable"
+    static let quickAccessIconEnable = "com.macgo.rightclicks.quickAccessIconEnable"
+    
+    static let copyAndMoveItems = "com.macgo.rightclicks.copyAndMoveItems"
+    static let copyAndMoveEnable = "com.macgo.rightclicks.copyAndMoveEnable"
+    static let copyAndMoveIconEnable = "com.macgo.rightclicks.copyAndMoveIconEnable"
 }
 
 enum MainAppCommand: String {
@@ -23,7 +40,7 @@ enum MainAppCommand: String {
     case airDrop = "airDrop"
 }
 
-enum CellType {
+enum MenuItemType: String, Codable {
     case regular
     case withDropdown
     case withButton
@@ -132,10 +149,16 @@ struct QuickAccessItem : Codable {
     }
 }
 
-enum MenuItemType: String, Codable {
-    case regular
-    case withDropdown
-    case withButton
+struct CopyAndMoveItem : Codable {
+    let icon: String
+    let title: String
+    let path: String
+    
+    init(icon: String, title: String, path: String) {
+        self.icon = icon
+        self.title = title
+        self.path = path
+    }
 }
 
 extension URL {

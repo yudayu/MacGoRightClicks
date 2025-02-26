@@ -81,8 +81,32 @@ class QuickAccessCell: NSTableCellView {
     }
     
     func configure(_ item: QuickAccessItem) {
-        iconImageView.image = NSImage(named: "AppIcon")
-        titleLabel.stringValue = item.title
+        
+        if item.type == .folder {
+            let url = URL(fileURLWithPath: NSString(string: item.path).expandingTildeInPath)
+            let folderPath = url.path
+            
+            // 获取文件夹图标
+            let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
+            iconImageView.image = folderIcon
+            
+            var localizedName: String?
+            do {
+                    let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                    localizedName = resourceValues.localizedName
+            } catch {
+                print("Error: \(error)")
+            }
+            if let localizedName = localizedName {
+                titleLabel.stringValue = localizedName
+            } else {
+                titleLabel.stringValue = item.title
+            }
+            
+        } else {
+            iconImageView.image = NSImage(named: "WebLink")
+            titleLabel.stringValue = item.title
+        }
         pathLabel.stringValue = item.path
     }
 }

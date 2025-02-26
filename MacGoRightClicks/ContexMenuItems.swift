@@ -12,22 +12,63 @@ import OSLog
 
 class ContexMenuItems {
 
-    // // MARK: QuickAccessItems
+    // MARK: CopyAndMoveItems
+    public static func defaultCopyAndMoveItems() -> [CopyAndMoveItem] {
+            return [
+                CopyAndMoveItem(icon: "", title: "", path: "~/Downloads"),
+                CopyAndMoveItem(icon: "", title: "", path: "~/Pictures"),
+                CopyAndMoveItem(icon: "", title: "", path: "~/Music"),
+                CopyAndMoveItem(icon: "", title: "", path: "~/Movies"),
+                CopyAndMoveItem(icon: "", title: "", path: "~/Documents"),
+                CopyAndMoveItem(icon: "", title: "", path: "~/Desktop"),
+            ]
+        }
     
+    public static func loadCopyAndMoveItems() -> [CopyAndMoveItem] {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.copyAndMoveItems) else {
+            return defaultCopyAndMoveItems()  // 返回默认菜单项
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([CopyAndMoveItem].self, from: data)
+        } catch {
+            os_log(.info, "加载菜单项失败: \(error)")
+            return defaultCopyAndMoveItems()
+        }
+    }
+    
+    public static func saveCopyAndMoveItems(_ menuItems :[CopyAndMoveItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.copyAndMoveItems)
+                sharedDefaults.synchronize() // 确保立即写入
+            }
+        } catch {
+            print("保存菜单项失败: \(error)")
+        }
+    }
+    
+    // MARK: QuickAccessItems
     public static func defaultQuickAccessItems() -> [QuickAccessItem] {
             return [
-                QuickAccessItem(icon: "", title: "下载", path: "~/Downloads", type: .folder),
-                QuickAccessItem(icon: "", title: "图片", path: "~/Pictures", type: .folder),
-                QuickAccessItem(icon: "", title: "音乐", path: "~/Music", type: .folder),
-                QuickAccessItem(icon: "", title: "电影", path: "~/Movies", type: .folder),
-                QuickAccessItem(icon: "", title: "文档", path: "~/Documents", type: .folder),
-                QuickAccessItem(icon: "", title: "桌面", path: "~/Desktop", type: .folder),
-                QuickAccessItem(icon: "", title: "应用程序", path: "~/Applications", type: .folder),
+                QuickAccessItem(icon: "", title: "", path: "~/Downloads", type: .folder),
+                QuickAccessItem(icon: "", title: "", path: "~/Pictures", type: .folder),
+                QuickAccessItem(icon: "", title: "", path: "~/Music", type: .folder),
+                QuickAccessItem(icon: "", title: "", path: "~/Movies", type: .folder),
+                QuickAccessItem(icon: "", title: "", path: "~/Documents", type: .folder),
+                QuickAccessItem(icon: "", title: "", path: "~/Desktop", type: .folder),
+                QuickAccessItem(icon: "", title: "", path: "/Applications", type: .folder),
                 QuickAccessItem(icon: "", title: "Google", path: "https://google.com", type: .webLink)
             ]
         }
     
-    public static func loadQuickAccesstems() -> [QuickAccessItem] {
+    public static func loadQuickAccessItems() -> [QuickAccessItem] {
         // 使用 App Group 的 UserDefaults
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
               let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickAccessItems) else {
@@ -165,5 +206,6 @@ class ContexMenuItems {
     public static func createDefaultMenuItems() {
         saveMenuItems(defaultMenuItems())
         saveQuickAccessItems(defaultQuickAccessItems())
+        saveCopyAndMoveItems(defaultCopyAndMoveItems())
     }
 }

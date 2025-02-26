@@ -67,7 +67,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var showIconSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleIcon))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -116,7 +116,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var addWebButton: NSButton = {
-        let button = NSButton(title: "添加目标网页", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: "添加目标网页", target: self, action: #selector(addWebButtonClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
 //        button.bezelStyle = .texturedRounded
@@ -164,7 +164,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var deleteButton: NSButton = {
-        let button = NSButton(title: "删除", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: "删除", target: self, action: #selector(deleteButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
         button.imagePosition = .imageRight
         //button.bezelStyle = .texturedRounded
@@ -195,7 +195,7 @@ class QuickAccessFoldersViewController: NSViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        menuItems = ContexMenuItems.loadQuickAccesstems()
+        menuItems = ContexMenuItems.loadQuickAccessItems()
         setupUI()
     }
     
@@ -271,10 +271,6 @@ class QuickAccessFoldersViewController: NSViewController {
         ])
     }
     
-    @objc private func resetButtonClicked() {
-        // 处理重置按钮点击事件
-    }
-    
     @objc private func addFolderClicked() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = false
@@ -324,12 +320,50 @@ class QuickAccessFoldersViewController: NSViewController {
         }
     }
     
-    @objc private func requestMoreButtonClicked() {
+    @objc private func toggleAll(_ sender: NSButton) {
+        let isEnabled = sender.state == .on
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.quickAccessEnable)
+        }
+    }
+    
+    @objc private func toggleIcon(_ sender: NSButton) {
+        let isEnabled = sender.state == .on
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.quickAccessIconEnable)
+        }
+    }
+    
+    @objc private func addWebButtonClicked() {
         // 处理申请其他功能按钮点击事件
     }
     
-    @objc private func toggleAll(_ sender: NSButton) {
-
+    @objc private func deleteButtonClicked() {
+        let selectedRow = tableView.selectedRow
+        guard selectedRow >= 0 else { return }
+        
+        // 从数据源删除
+        menuItems.remove(at: selectedRow)
+        
+        // 保存更新后的设置
+        ContexMenuItems.saveQuickAccessItems(menuItems)
+        
+        // 刷新表格
+        tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
+        
+        // 通知 FinderSync 更新
+        DistributedNotificationCenter.default().postNotificationName(
+            .quickLaunchItemsUpdated,
+            object: nil
+        )
+    }
+    
+    @objc private func resetButtonClicked() {
+        menuItems =  ContexMenuItems.defaultQuickAccessItems()
+        ContexMenuItems.saveQuickAccessItems(menuItems)
+        tableView.reloadData()
     }
 }
 

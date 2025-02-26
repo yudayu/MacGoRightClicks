@@ -32,7 +32,7 @@ class FinderSync: FIFinderSync {
         DistributedNotificationCenter.default().addObserver(
             self,
             selector: #selector(handleQuickLaunchItemsUpdate),
-            name: NSNotification.Name("com.macgo.quickLaunchItems.updated"),
+            name: .quickLaunchItemsUpdated,
             object: nil
         )
         

@@ -390,7 +390,7 @@ class QuickLaunchAppViewController: NSViewController {
         
         // 通知 FinderSync 更新
         DistributedNotificationCenter.default().postNotificationName(
-            NSNotification.Name("com.macgo.quickLaunchItems.updated"),
+            .quickLaunchItemsUpdated,
             object: nil
         )
     }
@@ -413,7 +413,7 @@ class QuickLaunchAppViewController: NSViewController {
         
         // 通知 FinderSync 更新
         DistributedNotificationCenter.default().postNotificationName(
-            NSNotification.Name("com.macgo.quickLaunchItems.updated"),
+            .quickLaunchItemsUpdated,
             object: nil
         )
     }
@@ -436,7 +436,7 @@ class QuickLaunchAppViewController: NSViewController {
         
         // 通知 FinderSync 更新
         DistributedNotificationCenter.default().postNotificationName(
-            NSNotification.Name("com.macgo.quickLaunchItems.updated"),
+            .quickLaunchItemsUpdated,
             object: nil
         )
     }
@@ -451,7 +451,7 @@ extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSour
         
         // 发送通知告知FinderSync菜单项已更新
         DistributedNotificationCenter.default().postNotificationName(
-            NSNotification.Name("ccom.macgo.quickLaunchItems.updated"),
+            .quickLaunchItemsUpdated,
             object: nil
         )
     }
@@ -463,7 +463,7 @@ extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSour
         
         // 发送通知告知FinderSync菜单项已更新
         DistributedNotificationCenter.default().postNotificationName(
-            NSNotification.Name("ccom.macgo.quickLaunchItems.updated"),
+            .quickLaunchItemsUpdated,
             object: nil
         )
     }
