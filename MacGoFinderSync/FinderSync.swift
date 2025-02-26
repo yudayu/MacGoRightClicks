@@ -13,13 +13,20 @@ class FinderSync: FIFinderSync {
     var myFolderURL  = FileManager.default.homeDirectoryForCurrentUser
     
     private var menuItems: [MenuItem] = []
-    static let mainAppBundleId = "dayu.MacGoRightClicks" // 替换为你的主应用 Bundle ID
+    private var quickAccessItems: [QuickAccessItem] = []
+    private var quickLaunchItems: [QuickLaunchItem] = []
+    private var copyAndMoveItems: [CopyAndMoveItem] = []
+    
+    static let mainAppBundleId = "dayu.MacGoRightClicks" // 主应用 Bundle ID
     
     override init() {
         super.init()
                 
         // 初始加载菜单项
         loadMenuItems()
+        loadQuickAccessItems()
+        loadQuickLaunchItems()
+        loadCopyAndMoveItems()
         
         // 注册观察者以监听菜单项更新
         DistributedNotificationCenter.default().addObserver(
@@ -33,6 +40,20 @@ class FinderSync: FIFinderSync {
             self,
             selector: #selector(handleQuickLaunchItemsUpdate),
             name: .quickLaunchItemsUpdated,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleQuickAccessItemsUpdate),
+            name: .quickAccessItemsUpdated,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleCopyAndMoveItemsUpdate),
+            name: .copyAndMoveItemsUpdated,
             object: nil
         )
         
@@ -71,9 +92,37 @@ class FinderSync: FIFinderSync {
     
     private func loadQuickLaunchItems() {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) {
+           let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickLauchItems) {
             do {
-                menuItems = try JSONDecoder().decode([MenuItem].self, from: data)
+                quickLaunchItems = try JSONDecoder().decode([QuickLaunchItem].self, from: data)
+                NSLog("成功加载菜单项：\(menuItems.count) 个")
+            } catch {
+                NSLog("Failed to load menu items: \(error)")
+            }
+        } else {
+            NSLog("未找到保存的菜单项数据")
+        }
+    }
+    
+    private func loadQuickAccessItems() {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickAccessItems) {
+            do {
+                quickAccessItems = try JSONDecoder().decode([QuickAccessItem].self, from: data)
+                NSLog("成功加载菜单项：\(menuItems.count) 个")
+            } catch {
+                NSLog("Failed to load menu items: \(error)")
+            }
+        } else {
+            NSLog("未找到保存的菜单项数据")
+        }
+    }
+    
+    private func loadCopyAndMoveItems() {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let data = sharedDefaults.data(forKey: UserDefaultsKeys.copyAndMoveItems) {
+            do {
+                copyAndMoveItems = try JSONDecoder().decode([CopyAndMoveItem].self, from: data)
                 NSLog("成功加载菜单项：\(menuItems.count) 个")
             } catch {
                 NSLog("Failed to load menu items: \(error)")
@@ -92,6 +141,17 @@ class FinderSync: FIFinderSync {
         NSLog("收到快速启动更新通知")
         loadQuickLaunchItems()
     }
+    
+    @objc private func handleQuickAccessItemsUpdate(_ notification: Notification) {
+        NSLog("收到快速启动更新通知")
+        loadQuickAccessItems()
+    }
+    
+    @objc private func handleCopyAndMoveItemsUpdate(_ notification: Notification) {
+        NSLog("收到快速启动更新通知")
+        loadCopyAndMoveItems()
+    }
+    
     
     // MARK: - Primary Finder Sync protocol methods
     
@@ -200,6 +260,34 @@ class FinderSync: FIFinderSync {
             break
         }
         
+        //加上 Quick Lauch Items
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            let isEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchEnable)
+            let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)
+            if isEnable == true {
+                let quickLaunchMenu = NSMenuItem(title: "快速启动", action: nil, keyEquivalent: "")
+                let submenu = NSMenu()
+                for item in quickLaunchItems where item.isEnabled {
+                    let menuItem = NSMenuItem(title: item.title,
+                                              action: #selector(quickLauch(_:)),
+                                              keyEquivalent: "")
+                    
+                    if let image = NSImage(contentsOfFile: item.icon) {
+                        menuItem.image = image
+                    }
+                    if item.isShowInMainMenu {
+                        menu.addItem(menuItem)
+                    }
+                    submenu.addItem(menuItem.copy() as! NSMenuItem)
+                }
+                
+                if submenu.items.count > 0 {
+                    quickLaunchMenu.submenu = submenu
+                    menu.addItem(quickLaunchMenu)
+                }
+            }
+        }
+    
         return menu
     }
     
@@ -214,6 +302,21 @@ class FinderSync: FIFinderSync {
         if let menuItemData = menuItems.first(where: { $0.title == menuItem.title }) {
             // 执行对应的动作
             ActionManager.shared.handle(actionType: menuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
+        }
+    }
+    
+    @IBAction func quickLauch(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let target = FIFinderSyncController.default().targetedURL(),
+              let items = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        if let menuItemData = quickLaunchItems.first(where: { $0.title == menuItem.title }) {
+            let appPath = menuItemData.path
+            let workspace = NSWorkspace.shared
+            if let appURL = URL(string: appPath) {
+                workspace.open(appURL)
+            }
         }
     }
     

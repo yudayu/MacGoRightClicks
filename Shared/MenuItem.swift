@@ -10,6 +10,7 @@ import Foundation
 import UniformTypeIdentifiers
 
 extension Notification.Name {
+    static let menuItemsUpdated = Notification.Name("menuItemsUpdated")
     static let quickLaunchItemsUpdated = Notification.Name("quickLaunchItemsUpdated")
     static let quickAccessItemsUpdated = Notification.Name("quickAccessItemsUpdated")
     static let copyAndMoveItemsUpdated = Notification.Name("copyAndMoveItemsUpdated")
