@@ -115,6 +115,22 @@ class ActionManager {
             // 实现显示文件信息的逻辑
         }
         
+        actionHandlers[.md5Hash] = { _, urls, _ in
+            // 实现显示文件信息的逻辑
+        }
+        
+        actionHandlers[.sha1Hash] = { _, urls, _ in
+            // 实现显示文件信息的逻辑
+        }
+        
+        actionHandlers[.sha256Hash] = { _, urls, _ in
+            // 实现显示文件信息的逻辑
+        }
+        
+        actionHandlers[.sha512Hash] = { _, urls, _ in
+            // 实现显示文件信息的逻辑
+        }
+        
         actionHandlers[.copyName] = { _, urls, _ in
             // 实现复制文件名的逻辑
             let names = urls.map { $0.lastPathComponent }

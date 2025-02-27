@@ -25,8 +25,6 @@ class FileSelectionPanel: NSPanel {
     private var completion: ((NSApplication.ModalResponse, String, String) -> Void)?
     
     public convenience init() {
-        // 计算屏幕中心位置
-        let screenFrame = NSScreen.main?.frame ?? .zero
         let panelSize = NSSize(width: 515, height: 236)
         let panelOrigin = NSPoint(
             x: 0,

@@ -226,9 +226,26 @@ class FinderSync: FIFinderSync {
             
             if let currentmenuItems = currentmenuItems {
                 for item in currentmenuItems where item.isEnabled {
-                    let menuItem = NSMenuItem(title: item.title,
-                                              action: #selector(sampleAction(_:)),
-                                              keyEquivalent: "")
+                    var menuItem: NSMenuItem
+                    if item.type != .withSubMenu {
+                        menuItem = NSMenuItem(title: item.title,
+                                                  action: #selector(sampleAction(_:)),
+                                                  keyEquivalent: "")
+                    } else {
+                        //item.type = .withSubMenu
+                        menuItem = NSMenuItem(title: item.title, action: nil, keyEquivalent: "")
+                        if let subMenuItems = item.subMenuItems {
+                            let subMenu = NSMenu()
+                            for subMenuItems in subMenuItems {
+                                let menuItem = NSMenuItem(title: subMenuItems.title,
+                                                          action: #selector(fileInfo(_:)), //fileInfo
+                                                          keyEquivalent: "")
+                                subMenu.addItem(menuItem)
+                            }
+                            menuItem.submenu = subMenu
+                        }
+                        
+                    }
                     if let image = NSImage(named: item.icon) {
                         menuItem.image = image
                     }
@@ -330,6 +347,30 @@ class FinderSync: FIFinderSync {
         if let menuItemData = menuItems.first(where: { $0.title == menuItem.title }) {
             // 执行对应的动作
             ActionManager.shared.handle(actionType: menuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
+        }
+    }
+    
+    @IBAction func fileInfo(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let _ = FIFinderSyncController.default().targetedURL(),
+              let URLs = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        if menuItem.title == "MD5" {
+            FinderSync.ensureMainAppRunning(withCommand:.MD5 , url: URLs.first!)
+            return
+        }
+        if menuItem.title == "SHA1" {
+            FinderSync.ensureMainAppRunning(withCommand:.SHA1 , url: URLs.first!)
+            return
+        }
+        if menuItem.title == "SHA256" {
+            FinderSync.ensureMainAppRunning(withCommand:.SHA256 , url: URLs.first!)
+            return
+        }
+        if menuItem.title == "SHA512" {
+            FinderSync.ensureMainAppRunning(withCommand:.SHA512 , url: URLs.first!)
+            return
         }
     }
     

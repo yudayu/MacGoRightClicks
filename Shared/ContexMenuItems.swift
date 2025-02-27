@@ -101,9 +101,14 @@ class ContexMenuItems {
     // MARK: ContexMenuItems
     
     public static func defaultMenuItems() -> [MenuItem] {
+        let subMenuItem1 = SubMenuItem(title: "MD5", actionType: .md5Hash, isEnabled: true)
+        let subMenuItem2 = SubMenuItem(title: "SHA1", actionType: .sha1Hash, isEnabled: true)
+        let subMenuItem3 = SubMenuItem(title: "SHA256", actionType: .sha256Hash, isEnabled: true)
+        let subMenuItem4 = SubMenuItem(title: "SHA512", actionType: .sha512Hash, isEnabled: true)
+        
         return [
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!, title: "发送快捷方式到桌面", isEnabled: true, actionType: .sendToDesktop, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_fileinformation")!, title: "文件信息", isEnabled: true, actionType: .fileInfo, selectedOption: nil, type: .withSubMenu, dropdownOptions: nil, displayConditions: [.file]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_fileinformation")!, title: "文件信息", isEnabled: true, actionType: .fileInfo, selectedOption: nil, type: .withSubMenu, dropdownOptions: nil, displayConditions: [.file], subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4]),
             MenuItem(icon: NSImage(named: "screencapture")!, title: "录屏截屏", isEnabled: true, actionType: .screencapture, selectedOption: nil, type: .withButton, dropdownOptions: nil, displayConditions: [.file]),
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_airdrop")!, title: "隔空投送", isEnabled: true, actionType: .airdrop, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_copyname")!, title: "拷贝文件（夹）名称", isEnabled: true, actionType: .copyName, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),

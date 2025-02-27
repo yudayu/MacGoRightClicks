@@ -7,6 +7,7 @@
 
 import Foundation
 import Cocoa
+import CommonCrypto
 
 class FinderSyncHelper {
     
@@ -14,22 +15,148 @@ class FinderSyncHelper {
         .confirmDelete: { urls in
             confirmDelete(forURLs: urls)
         },
-        .calculateMD5: { urls in
-            NSLog("MD5计算功能：\(urls)")
-            // TODO: 实现MD5计算功能
+        .MD5: { urls in
+            md5(ofFile: urls.first!)
+        },
+        .SHA1: {  urls in
+            sha1(ofFile: urls.first!)
+        },
+        .SHA256: {  urls in
+            sha256(ofFile: urls.first!)
+        },
+        .SHA512: {  urls in
+            sha512(ofFile: urls.first!)
         },
         .airDrop: { urls in
             airDrop(forURLs: urls)
-        }
+        },
     ]
+    
+    static func md5(ofFile filePath: URL){
+        let fileURL = filePath
+        
+        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+            print("无法读取文件")
+            return
+        }
+        
+        var context = CC_MD5_CTX()
+        CC_MD5_Init(&context)
+        
+        while let data = try? fileHandle.read(upToCount: 4096), !data.isEmpty {
+            data.withUnsafeBytes {
+                _ = CC_MD5_Update(&context, $0.baseAddress, CC_LONG(data.count))
+            }
+        }
+        
+        var hash = Data(count: Int(CC_MD5_DIGEST_LENGTH))
+        hash.withUnsafeMutableBytes {
+            _ = CC_MD5_Final($0.baseAddress, &context)
+        }
+        
+        showCopyableAlert(
+            messageText: "MD5",
+            informativeText: hash.map { String(format: "%02x", $0) }.joined()
+        )
+        
+        //return hash.map { String(format: "%02x", $0) }.joined()
+    }
+    
+    static func sha1(ofFile fileURL: URL){
+        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+            print("无法读取文件")
+            return
+        }
+        
+        var context = CC_SHA1_CTX()
+        CC_SHA1_Init(&context)
+        
+        // 逐块读取文件并更新哈希上下文
+        while let data = try? fileHandle.read(upToCount: 4096), !data.isEmpty {
+            data.withUnsafeBytes {
+                _ = CC_SHA1_Update(&context, $0.baseAddress, CC_LONG(data.count))
+            }
+        }
+        
+        // 获取最终的哈希值
+        var hash = Data(count: Int(CC_SHA1_DIGEST_LENGTH))
+        hash.withUnsafeMutableBytes {
+            _ = CC_SHA1_Final($0.baseAddress, &context)
+        }
+        
+        // 将哈希值转换为十六进制字符串
+        //return hash.map { String(format: "%02x", $0) }.joined()
+        showCopyableAlert(
+            messageText: "SHA1",
+            informativeText: hash.map { String(format: "%02x", $0) }.joined()
+        )
+    }
+    
+    static func sha256(ofFile fileURL: URL) {
+        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+            print("无法读取文件")
+            return
+        }
+        
+        var context = CC_SHA256_CTX()
+        CC_SHA256_Init(&context)
+        
+        // 逐块读取文件并更新哈希上下文
+        while let data = try? fileHandle.read(upToCount: 4096), !data.isEmpty {
+            data.withUnsafeBytes {
+                _ = CC_SHA256_Update(&context, $0.baseAddress, CC_LONG(data.count))
+            }
+        }
+        
+        // 获取最终的哈希值
+        var hash = Data(count: Int(CC_SHA256_DIGEST_LENGTH))
+        hash.withUnsafeMutableBytes {
+            _ = CC_SHA256_Final($0.baseAddress, &context)
+        }
+        
+        // 将哈希值转换为十六进制字符串
+        //return hash.map { String(format: "%02x", $0) }.joined()
+        showCopyableAlert(
+            messageText: "SHA256",
+            informativeText: hash.map { String(format: "%02x", $0) }.joined()
+        )
+    }
+    
+    static func sha512(ofFile fileURL: URL) {
+        guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
+            print("无法读取文件")
+            return
+        }
+        
+        var context = CC_SHA512_CTX()
+        CC_SHA512_Init(&context)
+        
+        // 逐块读取文件并更新哈希上下文
+        while let data = try? fileHandle.read(upToCount: 4096), !data.isEmpty {
+            data.withUnsafeBytes {
+                _ = CC_SHA512_Update(&context, $0.baseAddress, CC_LONG(data.count))
+            }
+        }
+        
+        // 获取最终的哈希值
+        var hash = Data(count: Int(CC_SHA512_DIGEST_LENGTH))
+        hash.withUnsafeMutableBytes {
+            _ = CC_SHA512_Final($0.baseAddress, &context)
+        }
+        
+        // 将哈希值转换为十六进制字符串
+        //return hash.map { String(format: "%02x", $0) }.joined()
+        showCopyableAlert(
+            messageText: "SHA512",
+            informativeText: hash.map { String(format: "%02x", $0) }.joined()
+        )
+    }
     
     static func handleCommand(_ command: MainAppCommand, forURLs urls: [URL]) {
         commandHandlers[command]?(urls)
     }
     
     private static func airDrop(forURLs urls: [URL]) {
-        
-        
         DispatchQueue.main.async {
             // 获取 AirDrop 分享服务
             guard let airDropService = NSSharingService(named: .sendViaAirDrop) else {
@@ -125,4 +252,41 @@ class FinderSyncHelper {
         }
     }
     
+    static func showCopyableAlert(messageText: String, informativeText: String) {
+        DispatchQueue.main.async {
+            let alert = NSAlert()
+            alert.messageText = messageText
+            alert.informativeText = informativeText
+            alert.alertStyle = .informational
+            alert.addButton(withTitle: "复制")
+            alert.addButton(withTitle: "取消")
+        
+            // 获取主屏幕尺寸并居中显示
+            if let screen = NSScreen.main {
+                let screenFrame = screen.frame
+                let alertFrame = alert.window.frame
+                let x = screenFrame.midX - alertFrame.width / 2
+                let y = screenFrame.midY - alertFrame.height / 2
+                alert.window.setFrameOrigin(NSPoint(x: x, y: y))
+            }
+        
+            NSApp.activate(ignoringOtherApps: true)
+            if let window = NSApp.windows.first {
+                alert.beginSheetModal(for: window) { response in
+                    if response == .alertFirstButtonReturn {  // 点击"复制"按钮
+                        let pasteboard = NSPasteboard.general
+                        pasteboard.clearContents()
+                        pasteboard.setString(informativeText, forType: .string)
+                    }
+                }
+            } else {
+                let response = alert.runModal()
+                if response == .alertFirstButtonReturn {  // 点击"复制"按钮
+                    let pasteboard = NSPasteboard.general
+                    pasteboard.clearContents()
+                    pasteboard.setString(informativeText, forType: .string)
+                }
+            }
+        }
+    }
 }
