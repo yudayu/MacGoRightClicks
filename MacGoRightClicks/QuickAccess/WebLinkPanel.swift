@@ -27,23 +27,40 @@ class WebLinkPanel: NSPanel {
         
     }
     
-    override var canBecomeKey: Bool {
-        return true
-    }
-    
     override init(contentRect: NSRect, 
                  styleMask style: NSWindow.StyleMask, 
                  backing backingStoreType: NSWindow.BackingStoreType, 
                  defer flag: Bool) {
         super.init(contentRect: contentRect, 
-                  styleMask: [.titled, .closable, .miniaturizable],
+                  styleMask: [.borderless],  // 移除标题栏
                   backing: .buffered,
                   defer: false)
-        self.title = "添加网页链接"
-        self.contentView = NSView(frame: contentRect)
-        self.isReleasedWhenClosed = false
-        self.level = .modalPanel  // 设置窗口级别为模态面板
+        
         self.isMovableByWindowBackground = true
+        self.backgroundColor = .clear  // 清除背景色以便应用渐变
+        self.hasShadow = true
+        self.level = .modalPanel
+        
+        // 设置圆角和背景渐变
+        self.contentView?.wantsLayer = true
+        if let layer = self.contentView?.layer {
+            layer.cornerRadius = 8
+            
+            // 创建渐变
+            let gradient = CAGradientLayer()
+            gradient.frame = contentRect
+            gradient.cornerRadius = 8
+            
+            // 设置渐变色
+            gradient.colors = [
+                NSColor(white: 1.0, alpha: 0.95).cgColor,
+                NSColor(white: 0.98, alpha: 0.95).cgColor
+            ]
+            gradient.locations = [0.0, 1.0]
+            
+            layer.addSublayer(gradient)
+        }
+        
         setupUI()
     }
     
@@ -75,6 +92,51 @@ class WebLinkPanel: NSPanel {
         contentView.addSubview(nameField)
         contentView.addSubview(confirmButton)
         contentView.addSubview(cancelButton)
+        
+        // 配置文本框样式
+        urlField.wantsLayer = true
+        urlField.layer?.cornerRadius = 4
+        urlField.layer?.backgroundColor = NSColor.white.cgColor
+        urlField.layer?.borderWidth = 1
+        urlField.layer?.borderColor = NSColor.gray.withAlphaComponent(0.2).cgColor
+        urlField.focusRingType = .none
+        
+        nameField.wantsLayer = true
+        nameField.layer?.cornerRadius = 4
+        nameField.layer?.backgroundColor = NSColor.white.cgColor
+        nameField.layer?.borderWidth = 1
+        nameField.layer?.borderColor = NSColor.gray.withAlphaComponent(0.2).cgColor
+        nameField.focusRingType = .none
+        
+        // 配置按钮样式
+        confirmButton.wantsLayer = true
+        confirmButton.layer?.cornerRadius = 4
+        confirmButton.bezelStyle = .regularSquare
+        confirmButton.isBordered = false
+        confirmButton.layer?.backgroundColor = NSColor.systemBlue.cgColor
+        
+        cancelButton.wantsLayer = true
+        cancelButton.layer?.cornerRadius = 4
+        cancelButton.bezelStyle = .regularSquare
+        cancelButton.isBordered = false
+        cancelButton.layer?.backgroundColor = NSColor.gray.withAlphaComponent(0.1).cgColor
+        
+        // 设置按钮文字颜色
+        let confirmAttributes: [NSAttributedString.Key: Any] = [
+            .foregroundColor: NSColor.white,
+            .font: NSFont.systemFont(ofSize: 13)
+        ]
+        confirmButton.attributedTitle = NSAttributedString(string: "确定", attributes: confirmAttributes)
+        
+        let cancelAttributes: [NSAttributedString.Key: Any] = [
+            .foregroundColor: NSColor.black,
+            .font: NSFont.systemFont(ofSize: 13)
+        ]
+        cancelButton.attributedTitle = NSAttributedString(string: "取消", attributes: cancelAttributes)
+        
+        // 调整文本框的内边距
+        urlField.cell?.setAccessibilityFrame(NSRect(x: 8, y: 0, width: 0, height: 0))
+        nameField.cell?.setAccessibilityFrame(NSRect(x: 8, y: 0, width: 0, height: 0))
         
         // 设置按钮动作
         confirmButton.target = self
@@ -152,5 +214,9 @@ class WebLinkPanel: NSPanel {
         completion?(.cancel, "", "")
         NSApp.stopModal()
         close()
+    }
+    
+    override var canBecomeKey: Bool {
+        return true
     }
 } 
