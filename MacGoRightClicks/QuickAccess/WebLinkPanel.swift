@@ -21,10 +21,14 @@ class WebLinkPanel: NSPanel {
     
     public convenience init() {
         self.init(contentRect: NSRect(x: 0, y: 0, width: 515, height: 236),
-                                styleMask: .titled,
+                                styleMask: [.titled, .closable, .miniaturizable],
                                 backing: .buffered,
                                 defer: false)
         
+    }
+    
+    override var canBecomeKey: Bool {
+        return true
     }
     
     override init(contentRect: NSRect, 
@@ -32,12 +36,14 @@ class WebLinkPanel: NSPanel {
                  backing backingStoreType: NSWindow.BackingStoreType, 
                  defer flag: Bool) {
         super.init(contentRect: contentRect, 
-                  styleMask: [.titled, .closable],
+                  styleMask: [.titled, .closable, .miniaturizable],
                   backing: .buffered,
                   defer: false)
-        
         self.title = "添加网页链接"
         self.contentView = NSView(frame: contentRect)
+        self.isReleasedWhenClosed = false
+        self.level = .modalPanel  // 设置窗口级别为模态面板
+        self.isMovableByWindowBackground = true
         setupUI()
     }
     
@@ -111,6 +117,17 @@ class WebLinkPanel: NSPanel {
             cancelButton.widthAnchor.constraint(equalToConstant: 103),
             cancelButton.heightAnchor.constraint(equalToConstant: 16),
         ])
+        
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleBecomeKey),
+            name: NSWindow.didBecomeKeyNotification,
+            object: self
+        )
+    }
+    
+    @objc private func handleBecomeKey() {
+        self.makeFirstResponder(urlField)
     }
     
     func begin(completion: @escaping (NSApplication.ModalResponse, String, String) -> Void) {
@@ -119,9 +136,10 @@ class WebLinkPanel: NSPanel {
         // 设置为面板的关键窗口并成为第一响应者
         NSApp.activate(ignoringOtherApps: true)
         self.makeKeyAndOrderFront(nil)
+        self.makeFirstResponder(urlField)  // 直接设置 urlField 为第一响应者
         
-        // 让文本框成为第一响应者
-        urlField.becomeFirstResponder()
+        // 开始模态会话
+        NSApp.runModal(for: self)
     }
     
     @objc private func confirmButtonClicked() {

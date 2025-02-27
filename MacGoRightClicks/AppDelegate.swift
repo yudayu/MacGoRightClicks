@@ -60,6 +60,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         mainWindow.delegate = self
         
+        // 确保应用程序激活并成为前台应用
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+        
+        // 如果有主窗口，确保它成为 key window
+//        if let window = NSApp.windows.first {
+//            window.makeKeyAndOrderFront(nil)
+//        }
+        
         // 检查是否通过 FinderSync 启动
 //        if ProcessInfo.processInfo.environment["LAUNCHED_FROM_FINDER_SYNC"] == "1" {
 //            // 获取启动参数

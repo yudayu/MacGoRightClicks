@@ -349,7 +349,8 @@ class QuickAccessFoldersViewController: NSViewController {
         panel.begin { [weak self] response, url, name in
             if response == .OK {
                 let newItem = QuickAccessItem(
-                    icon: "", title: name,
+                    icon: "",
+                    title: name,
                     path: url,
                     type: .webLink
                 )
