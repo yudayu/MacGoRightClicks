@@ -339,6 +339,7 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
 extension ContexMenuSettingsViewController: MenuItemButtonCellDelegate {
     func menuItemButtonCellButtonClicked(_ cell: MenuItemCell) {
         let panel = FileSelectionPanel()
+        panel.center()
         panel.begin { [weak self] (response: NSApplication.ModalResponse, recordPath: String, screenPath: String) in
             if response == .OK {
                 // 处理选择的文件路径

@@ -25,10 +25,18 @@ class FileSelectionPanel: NSPanel {
     private var completion: ((NSApplication.ModalResponse, String, String) -> Void)?
     
     public convenience init() {
-        self.init(contentRect: NSRect(x: 0, y: 0, width: 515, height: 236),
-                 styleMask: [.titled, .closable, .miniaturizable],
-                 backing: .buffered,
-                 defer: false)
+        // 计算屏幕中心位置
+        let screenFrame = NSScreen.main?.frame ?? .zero
+        let panelSize = NSSize(width: 515, height: 236)
+        let panelOrigin = NSPoint(
+            x: 0,
+            y: 0
+        )
+        
+        self.init(contentRect: NSRect(origin: panelOrigin, size: panelSize),
+                  styleMask: [.titled, .closable, .miniaturizable],
+                  backing: .buffered,
+                  defer: false)
     }
     
     override init(contentRect: NSRect, 
@@ -93,12 +101,13 @@ class FileSelectionPanel: NSPanel {
         [recordField, screenField].forEach { field in
             field.isEditable = true
             field.isSelectable = true
+            field.isBordered = false
             field.font = .systemFont(ofSize: 12)
             field.wantsLayer = true
             field.layer?.cornerRadius = 4
             field.layer?.backgroundColor = NSColor.white.cgColor
             field.layer?.borderWidth = 1
-            field.layer?.borderColor = NSColor.gray.withAlphaComponent(0.2).cgColor
+            field.layer?.borderColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 1.0).cgColor
             field.focusRingType = .none
             field.cell?.setAccessibilityFrame(NSRect(x: 8, y: 0, width: 0, height: 0))
         }
@@ -111,13 +120,11 @@ class FileSelectionPanel: NSPanel {
         // 配置选择按钮样式
         [recordButton, screenButton].forEach { button in
             button.bezelStyle = .texturedRounded
-            button.isBordered = true
+            button.isBordered = false
             button.wantsLayer = true
-            button.layer?.backgroundColor = NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
+            button.layer?.backgroundColor =  NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
             button.layer?.cornerRadius = 4
             button.font = .systemFont(ofSize: 10)
-            
-            button.layer?.backgroundColor = NSColor.gray.withAlphaComponent(0.1).cgColor
             
             let attributes: [NSAttributedString.Key: Any] = [
                 .foregroundColor: NSColor.white,
@@ -272,10 +279,16 @@ class FileSelectionPanel: NSPanel {
         openPanel.prompt = "选择"
         openPanel.message = "请选择保存目录"
         
-        openPanel.begin { response in
+        // 将 FileSelectionPanel 设置为非 key window
+        self.resignKey()
+        
+        // 以 sheet 的形式显示 NSOpenPanel
+        openPanel.beginSheetModal(for: self) { response in
             if response == .OK, let url = openPanel.url {
                 completion(url.path)
             }
+            // 操作完成后重新让 FileSelectionPanel 成为 key window
+            self.makeKey()
         }
     }
     
