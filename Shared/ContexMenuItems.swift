@@ -118,7 +118,7 @@ class ContexMenuItems {
             
             MenuItem(icon: NSImage(named: "添加到快速访问")!, title: "添加到快速访问", isEnabled: true, actionType: .addToQuickAccess, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
             
-            MenuItem(icon: NSImage(named: "rightclicksettings_icon_del")!, title: "彻底删除", isEnabled: true, actionType: .delete, selectedOption: nil, type: .withDropdown, dropdownOptions: ["需要再次确认", "不需要再次确认"], dropdownSeletedIndex: 0, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_del")!, title: "彻底删除", isEnabled: true, actionType: .delete, selectedOption: nil, type: .withDropdown, dropdownOptions: ["需要再次确认", "不需要再次确认"], dropdownSeletedIndex: 0, displayConditions: [.file, .folder, .multiple]),
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_Authorize")!, title: "授予选择的文件写入权限", isEnabled: true, actionType: .authorize, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
             
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_show")!, title: "取消隐藏所有文件", isEnabled: true, actionType: .showHiddenFiles, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),

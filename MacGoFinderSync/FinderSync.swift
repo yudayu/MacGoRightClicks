@@ -202,7 +202,9 @@ class FinderSync: FIFinderSync {
             // 只显示启用的菜单项
             var currentmenuItems: [MenuItem]?
             
-            if items.count > 1 {
+            buildCopyAndMoveMenuIfNeede(menu)
+            if items.count > 1 {//支持多选的菜单项目
+                //TODO: 要处理同时包含多种类型的情况，比如同时有文件和目录
                 currentmenuItems = filterMenuItems(
                     isFile: false,
                     isFolder: false,
@@ -252,15 +254,20 @@ class FinderSync: FIFinderSync {
                     menu.addItem(menuItem)
                 }
             }
-        case .contextualMenuForContainer:
-            var currentmenuItems = filterMenuItems(
+        case .contextualMenuForContainer://点击了空白处
+            let currentmenuItems = filterMenuItems(
                 isFile: false,
                 isFolder: false,
                 isImage: false,
                 isArchive: false,
                 isEmptySpace: true,
-                isMultipleSelection: true
+                isMultipleSelection: false
             )
+            
+            //加上 Quick Access Items
+            buildQuickAccessIfNeede(menu)
+            //加上 Quick Lauch Items
+            buildQuickLaunchMenuIfNeede(menu)
             
             for item in currentmenuItems where item.isEnabled {
                 let menuItem = NSMenuItem(title: item.title,
@@ -276,61 +283,6 @@ class FinderSync: FIFinderSync {
             menu.addItem(withTitle: "工具栏菜单项", action: #selector(sampleAction(_:)), keyEquivalent: "")
         default:
             break
-        }
-        
-        //加上 Quick Access Items
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-            let isEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessEnable)
-            let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessIconEnable)
-            if isEnable == true {
-                let quickAccessMenu = NSMenuItem(title: "快速访问", action: nil, keyEquivalent: "")
-                let submenu = NSMenu()
-                for item in quickAccessItems {
-                    let menuItem = NSMenuItem(title: item.title,
-                                              action: #selector(quickAccess(_:)),
-                                              keyEquivalent: "")
-                    if isIconEnable {
-                        if let image = NSImage(contentsOfFile: item.icon) {
-                            menuItem.image = image
-                        }
-                    }
-                    
-                    submenu.addItem(menuItem)
-                }
-                
-                if submenu.items.count > 0 {
-                    quickAccessMenu.submenu = submenu
-                    menu.addItem(quickAccessMenu)
-                }
-            }
-        }
-        
-        //加上 Quick Lauch Items
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-            let isEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchEnable)
-            let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)
-            if isEnable == true {
-                let quickLaunchMenu = NSMenuItem(title: "快速启动", action: nil, keyEquivalent: "")
-                let submenu = NSMenu()
-                for item in quickLaunchItems where item.isEnabled {
-                    let menuItem = NSMenuItem(title: item.title,
-                                              action: #selector(quickLauch(_:)),
-                                              keyEquivalent: "")
-                    
-                    if let image = NSImage(contentsOfFile: item.icon) {
-                        menuItem.image = image
-                    }
-                    if item.isShowInMainMenu {
-                        menu.addItem(menuItem)
-                    }
-                    submenu.addItem(menuItem.copy() as! NSMenuItem)
-                }
-                
-                if submenu.items.count > 0 {
-                    quickLaunchMenu.submenu = submenu
-                    menu.addItem(quickLaunchMenu)
-                }
-            }
         }
     
         return menu
@@ -443,6 +395,13 @@ class FinderSync: FIFinderSync {
         }
     }
     
+    @IBAction func copyTo(_ sender: AnyObject?) {
+    }
+    
+    @IBAction func moveTo(_ sender: AnyObject?) {
+    }
+    
+    
     func filterMenuItems(isFile: Bool,
                         isFolder: Bool,
                         isImage: Bool,
@@ -481,7 +440,7 @@ class FinderSync: FIFinderSync {
     
     public static func ensureMainAppRunning(withCommand command: MainAppCommand, url: URL) {
         // 检查主应用是否正在运行
-        let runningApp = NSWorkspace.shared.runningApplications.first { app in
+        let _ = NSWorkspace.shared.runningApplications.first { app in
             return app.bundleIdentifier == mainAppBundleId
         }
         
@@ -500,27 +459,99 @@ class FinderSync: FIFinderSync {
                 NSLog("已通过 URL Scheme 发送命令")
             }
         } else {
-//            NSLog("主应用未运行，启动应用...")
-//            
-//            if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: mainAppBundleId) {
-//                let configuration: [NSWorkspace.LaunchConfigurationKey: Any] = [
-//                    .arguments: [command.rawValue, url.path],
-//                    .environment: ["LAUNCHED_FROM_FINDER_SYNC": "1"]
-//                ]
-//                
-//                do {
-//                    try NSWorkspace.shared.launchApplication(
-//                        at: appURL,
-//                        options: .default,
-//                        configuration: configuration
-//                    )
-//                    NSLog("成功启动主应用")
-//                } catch {
-//                    NSLog("启动主应用失败: \(error.localizedDescription)")
-//                }
-//            } else {
-//                NSLog("未找到主应用")
-//            }
+
+        }
+    }
+    
+    // MARK: helper
+    private func buildCopyAndMoveMenuIfNeede(_ menu: NSMenu) {
+        guard let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
+                ,sharedDefaults.bool(forKey: UserDefaultsKeys.copyAndMoveEnable)
+        else {
+            return
+        }
+        
+        let isIconEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+        let copyMenu = NSMenuItem(title: "复制文件到...", action: nil, keyEquivalent: "")
+        let moveMenu = NSMenuItem(title: "移动文件到...", action: nil, keyEquivalent: "")
+        let copySubmenu = NSMenu()
+        let moveSubmenu = NSMenu()
+        for item in copyAndMoveItems {
+            let copyMenuItem = NSMenuItem(title: item.path,
+                                      action: #selector(copyTo(_:)),
+                                      keyEquivalent: "")
+            let moveMenuItem = NSMenuItem(title: item.path,
+                                      action: #selector(moveTo(_:)),
+                                      keyEquivalent: "")
+            if isIconEnable {
+                if let image = NSImage(contentsOfFile: item.icon) {
+                    copyMenuItem.image = image
+                    moveMenuItem.image = image
+                }
+            }
+            copySubmenu.addItem(copyMenuItem)
+            moveSubmenu.addItem(moveMenuItem)
+        }
+        copyMenu.submenu = copySubmenu
+        moveMenu.submenu = moveSubmenu
+        menu.addItem(copyMenu)
+        menu.addItem(moveMenu)
+    }
+    
+    private func buildQuickLaunchMenuIfNeede(_ menu: NSMenu) {
+        guard let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
+                ,sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchEnable)
+        else {
+            return
+        }
+        
+        let isIconEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)
+        let quickLaunchMenu = NSMenuItem(title: "快速启动", action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        for item in quickLaunchItems where item.isEnabled {
+            let menuItem = NSMenuItem(title: item.title,
+                                      action: #selector(quickLauch(_:)),
+                                      keyEquivalent: "")
+            
+            if let image = NSImage(contentsOfFile: item.icon) {
+                menuItem.image = image
+            }
+            if item.isShowInMainMenu {
+                menu.addItem(menuItem)
+            }
+            submenu.addItem(menuItem.copy() as! NSMenuItem)
+        }
+        
+        if submenu.items.count > 0 {
+            quickLaunchMenu.submenu = submenu
+            menu.addItem(quickLaunchMenu)
+        }
+    }
+    
+    private func buildQuickAccessIfNeede(_ menu: NSMenu){
+        guard let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
+                ,sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessEnable)
+        else {
+            return
+        }
+        
+        let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessIconEnable)
+        let quickAccessMenu = NSMenuItem(title: "快速访问", action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        for item in quickAccessItems {
+            let menuItem = NSMenuItem(title: item.title,
+                                      action: #selector(quickAccess(_:)),
+                                      keyEquivalent: "")
+            
+            if let image = NSImage(contentsOfFile: item.icon) {
+                menuItem.image = image
+            }
+            submenu.addItem(menuItem.copy() as! NSMenuItem)
+        }
+        
+        if submenu.items.count > 0 {
+            quickAccessMenu.submenu = submenu
+            menu.addItem(quickAccessMenu)
         }
     }
 }

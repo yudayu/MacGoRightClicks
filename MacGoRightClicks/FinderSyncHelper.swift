@@ -261,31 +261,12 @@ class FinderSyncHelper {
             alert.addButton(withTitle: "复制")
             alert.addButton(withTitle: "取消")
         
-            // 获取主屏幕尺寸并居中显示
-            if let screen = NSScreen.main {
-                let screenFrame = screen.frame
-                let alertFrame = alert.window.frame
-                let x = screenFrame.midX - alertFrame.width / 2
-                let y = screenFrame.midY - alertFrame.height / 2
-                alert.window.setFrameOrigin(NSPoint(x: x, y: y))
-            }
-        
             NSApp.activate(ignoringOtherApps: true)
-            if let window = NSApp.windows.first {
-                alert.beginSheetModal(for: window) { response in
-                    if response == .alertFirstButtonReturn {  // 点击"复制"按钮
-                        let pasteboard = NSPasteboard.general
-                        pasteboard.clearContents()
-                        pasteboard.setString(informativeText, forType: .string)
-                    }
-                }
-            } else {
-                let response = alert.runModal()
-                if response == .alertFirstButtonReturn {  // 点击"复制"按钮
-                    let pasteboard = NSPasteboard.general
-                    pasteboard.clearContents()
-                    pasteboard.setString(informativeText, forType: .string)
-                }
+            let response = alert.runModal()
+            if response == .alertFirstButtonReturn {  // 点击"复制"按钮
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                pasteboard.setString(informativeText, forType: .string)
             }
         }
     }
