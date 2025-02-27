@@ -33,7 +33,7 @@ class FinderSync: FIFinderSync {
         DistributedNotificationCenter.default().addObserver(
             self,
             selector: #selector(handleMenuItemsUpdate),
-            name: NSNotification.Name("com.macgo.menuItems.updated"),
+            name: .menuItemsUpdated,
             object: nil
         )
         

@@ -45,6 +45,7 @@ enum MenuItemType: String, Codable {
     case regular
     case withDropdown
     case withButton
+    case withSubMenu
 }
 
 
@@ -55,6 +56,7 @@ enum MenuItemActionType: String, Codable {
     case sendToDesktop = "sendToDesktop"
     case airdrop = "airdrop"
     case fileInfo = "fileInfo"
+    case screencapture = "screencapture"
     case copyName = "copyName"
     case createFolder = "createFolder"
     case cut = "cut"
@@ -75,6 +77,10 @@ enum MenuItemActionType: String, Codable {
     case compressToZip = "compressToZip"
     case extract = "extract"
     case convertToQR = "convertToQR"
+    case md5Hash = "md5Hash"
+    case sha1Hash = "sha1Hash"
+    case sha256Hash = "sha256Hash"
+    case sha512Hash = "sha512Hash"
     case none = "none"
 }
 
@@ -99,10 +105,9 @@ struct MenuItem: Codable {
     let dropdownOptions: [String]?
     var dropdownSeletedIndex: Int?
     let displayConditions: Set<MenuItemDisplayCondition>
-
+    let subMenuItems: [SubMenuItem]?
     
-    // 添加一个便利初始化方法，用于从 NSImage 创建
-    init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSeletedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>) {
+    init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSeletedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>, subMenuItems: [SubMenuItem]? = nil) {
         self.icon = icon.name() ?? ""
         self.title = title
         self.isEnabled = isEnabled
@@ -112,7 +117,15 @@ struct MenuItem: Codable {
         self.dropdownSeletedIndex = dropdownSeletedIndex
         self.actionType = actionType
         self.displayConditions = displayConditions
+        self.subMenuItems = subMenuItems
     }
+}
+
+// 新增子菜单项结构体
+struct SubMenuItem: Codable {
+    let title: String
+    let actionType: MenuItemActionType
+    var isEnabled: Bool
 }
 
 struct QuickLaunchItem : Codable {

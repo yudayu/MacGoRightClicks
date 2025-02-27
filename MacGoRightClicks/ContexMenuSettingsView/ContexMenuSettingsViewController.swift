@@ -200,7 +200,9 @@ class ContexMenuSettingsViewController: NSViewController {
     }
     
     @objc private func resetButtonClicked() {
-        // 处理重置按钮点击事件
+        ContexMenuItems.createDefaultMenuItems()
+        menuItems = ContexMenuItems.loadMenuItems()
+        tableView.reloadData()
     }
     
     @objc private func requestMoreButtonClicked() {
@@ -219,11 +221,20 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
         
         let menuItem = menuItems[row]
         
-        if menuItem.type == .regular {
+        if menuItem.type == .regular || menuItem.type == .withSubMenu {
             if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemCell"), owner: self) as? MenuItemCell {
                 menuItemCell = cell
             } else {
                 menuItemCell = MenuItemCell(frame: .zero)
+            }
+        } else if menuItem.type == .withButton {
+            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemButtonCell"), owner: self) as? MenuItemButtonCell {
+                cell.delegate_ = self
+                menuItemCell = cell
+            } else {
+                let cell  = MenuItemButtonCell(frame: .zero)
+                cell.delegate_ = self
+                menuItemCell = cell
             }
         } else {
             if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemDropdownCell"), owner: self) as? MenuItemDropdownCell {
@@ -232,6 +243,7 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
                 menuItemCell = MenuItemDropdownCell(frame: .zero)
             }
         }
+        
         
         menuItemCell!.delegate = self
         let item = menuItems[row]
@@ -271,7 +283,7 @@ class CustomRowView: NSTableRowView {
 }
 
 // 在 ContexMenuSettingsViewController 中添加持久化相关方法
-extension ContexMenuSettingsViewController: MenuItemCellDelegate {
+extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemButtonCellDelegate
 
     
     // 修改现有的 toggleAll 方法
@@ -294,9 +306,19 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate {
         
         // 发送通知告知FinderSync菜单项已更新
         DistributedNotificationCenter.default().postNotificationName(
-            NSNotification.Name("com.macgo.menuItems.updated"),
+            .menuItemsUpdated,
             object: nil
         )
+        
+        // 更新"全部启用"按钮状态
+        if !enabled {
+            // 如果有任何一项被禁用，"全部启用"按钮就设置为off
+            enableSwitch.state = .off
+        } else {
+            // 检查是否所有项目都已启用
+            let allEnabled = menuItems.allSatisfy { $0.isEnabled }
+            enableSwitch.state = allEnabled ? .on : .off
+        }
     }
     
     func menuItemCell(_ cell: MenuItemCell, didChangeDropdownSelect index: Int) {
@@ -307,9 +329,21 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate {
             
             // 发送通知告知FinderSync菜单项已更新
             DistributedNotificationCenter.default().postNotificationName(
-                NSNotification.Name("com.macgo.menuItems.updated"),
+                .menuItemsUpdated,
                 object: nil
             )
+        }
+    }
+}
+
+extension ContexMenuSettingsViewController: MenuItemButtonCellDelegate {
+    func menuItemButtonCellButtonClicked(_ cell: MenuItemCell) {
+        let panel = FileSelectionPanel()
+        panel.begin { [weak self] (response: NSApplication.ModalResponse, recordPath: String, screenPath: String) in
+            if response == .OK {
+                // 处理选择的文件路径
+                // 可以更新UI或保存设置等
+            }
         }
     }
 }
