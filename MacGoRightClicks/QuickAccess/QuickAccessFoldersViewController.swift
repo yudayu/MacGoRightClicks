@@ -342,7 +342,25 @@ class QuickAccessFoldersViewController: NSViewController {
     }
     
     @objc private func addWebButtonClicked() {
-        // 处理申请其他功能按钮点击事件
+        let panel = WebLinkPanel()
+    
+        panel.center() // 居中显示
+        
+        panel.begin { [weak self] response, url, name in
+            if response == .OK {
+                let newItem = QuickAccessItem(
+                    icon: "", title: name,
+                    path: url,
+                    type: .webLink
+                )
+                if let self = self {
+                    self.menuItems.append(newItem)
+                    ContexMenuItems.saveQuickAccessItems(menuItems)
+                    self.tableView.reloadData()
+                }
+            }
+            NSApp.stopModal()
+        }
     }
     
     @objc private func deleteButtonClicked() {
