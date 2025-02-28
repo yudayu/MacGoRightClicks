@@ -56,6 +56,16 @@ class MainViewController: NSViewController {
         if compareVersions(savedVersion, currentVersion) == .orderedAscending {
             // 版本升级，强制初始化所有菜单
             os_log(.info, "Upgrading from version %@ to %@", savedVersion, currentVersion)
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup){
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
+                
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
+                
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+            }
             
             ContexMenuItems.createDefaultMenuItems()
             ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())

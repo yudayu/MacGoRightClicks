@@ -281,6 +281,18 @@ class ContexMenuItems {
     }
     
     public static func createDefaultMenuItems() {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
+            
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
+            
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+            
+        }
+            
         saveMenuItems(defaultMenuItems())
         saveQuickAccessItems(defaultQuickAccessItems())
         saveCopyAndMoveItems(defaultCopyAndMoveItems())

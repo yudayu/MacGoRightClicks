@@ -31,7 +31,7 @@ class CopyAndMoveFilesViewController: NSViewController {
         
         table.delegate = self
         table.dataSource = self
-        table.usesAlternatingRowBackgroundColors = true
+        table.usesAlternatingRowBackgroundColors = false
         return table
     }()
     

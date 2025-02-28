@@ -22,7 +22,8 @@ class QuickAccessFoldersViewController: NSViewController {
         let table = NSTableView()
         table.backgroundColor = .clear
         table.headerView = nil
-        table.rowHeight = 28
+        table.selectionHighlightStyle = .none
+        table.rowHeight = 30
         
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("MenuItemColumn"))
         column.width = 252
@@ -30,7 +31,7 @@ class QuickAccessFoldersViewController: NSViewController {
         
         table.delegate = self
         table.dataSource = self
-        table.usesAlternatingRowBackgroundColors = true
+        table.usesAlternatingRowBackgroundColors = false
         
         // 启用拖拽功能
         table.registerForDraggedTypes([.string])
@@ -463,5 +464,16 @@ extension QuickAccessFoldersViewController: NSTableViewDelegate, NSTableViewData
         
         return true
     }
+    
+//    func tableViewSelectionDidChange(_ notification: Notification) {
+//        guard let tableView = notification.object as? NSTableView else { return }
+//            
+//        tableView.enumerateAvailableRowViews { rowView, row in
+//            if let cell = rowView.view(atColumn: 0) as? QuickAccessCell {
+//                let isSelected = tableView.selectedRowIndexes.contains(row)
+//                cell.configure(menuItems[row], isSelected: isSelected)
+//            }
+//        }
+//    }
 }
 

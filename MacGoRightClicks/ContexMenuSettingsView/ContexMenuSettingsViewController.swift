@@ -23,7 +23,7 @@ class ContexMenuSettingsViewController: NSViewController {
         table.backgroundColor = .clear
         table.headerView = nil
         table.selectionHighlightStyle = .none
-        table.rowHeight = 28
+        table.rowHeight = 30
         
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("MenuItemColumn"))
         column.width = 252
@@ -31,7 +31,7 @@ class ContexMenuSettingsViewController: NSViewController {
         
         table.delegate = self
         table.dataSource = self
-        table.usesAlternatingRowBackgroundColors = true
+        table.usesAlternatingRowBackgroundColors = false
         return table
     }()
     
@@ -270,6 +270,13 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
 
 class CustomRowView: NSTableRowView {
     var row: Int = 0
+    
+    override var isSelected: Bool {
+        didSet {
+            self.needsDisplay = true // 触发重绘
+        }
+    }
+    
     override func drawBackground(in dirtyRect: NSRect) {
         if self.isSelected {
             NSColor.selectedControlColor.setFill()
