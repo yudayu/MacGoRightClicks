@@ -69,8 +69,6 @@ class FinderSync: FIFinderSync {
         let rootURL = URL(fileURLWithPath: "/")
         FIFinderSyncController.default().directoryURLs = Set([rootURL])
         
-       
-        
         // Set up images for our badge identifiers. For demonstration purposes, this uses off-the-shelf images.
 //        FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.colorPanelName)!, label: "Status One" , forBadgeIdentifier: "One")
 //        FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.cautionName)!, label: "Status Two", forBadgeIdentifier: "Two")
@@ -206,10 +204,10 @@ class FinderSync: FIFinderSync {
             if items.count > 1 {//支持多选的菜单项目
                 //TODO: 要处理同时包含多种类型的情况，比如同时有文件和目录
                 currentmenuItems = filterMenuItems(
-                    isFile: false,
-                    isFolder: false,
-                    isImage: false,
-                    isArchive: false,
+                    isFile: true,
+                    isFolder: true,
+                    isImage: true,
+                    isArchive: true,
                     isEmptySpace: false,
                     isMultipleSelection: true
                 )
@@ -309,19 +307,19 @@ class FinderSync: FIFinderSync {
             return
         }
         if menuItem.title == "MD5" {
-            FinderSync.ensureMainAppRunning(withCommand:.MD5 , url: URLs.first!)
+            FinderSync.ensureMainAppRunning(withCommand:.MD5 , urls: URLs)
             return
         }
         if menuItem.title == "SHA1" {
-            FinderSync.ensureMainAppRunning(withCommand:.SHA1 , url: URLs.first!)
+            FinderSync.ensureMainAppRunning(withCommand:.SHA1 , urls: URLs)
             return
         }
         if menuItem.title == "SHA256" {
-            FinderSync.ensureMainAppRunning(withCommand:.SHA256 , url: URLs.first!)
+            FinderSync.ensureMainAppRunning(withCommand:.SHA256 , urls: URLs)
             return
         }
         if menuItem.title == "SHA512" {
-            FinderSync.ensureMainAppRunning(withCommand:.SHA512 , url: URLs.first!)
+            FinderSync.ensureMainAppRunning(withCommand:.SHA512 , urls: URLs)
             return
         }
     }
@@ -396,11 +394,102 @@ class FinderSync: FIFinderSync {
     }
     
     @IBAction func copyTo(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let _ = FIFinderSyncController.default().targetedURL(),
+              let URLs = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        
+        if let menuItemData = copyAndMoveItems.first(where: { $0.path == menuItem.title }) {
+            let destPath = menuItemData.path
+            
+            // 将相对路径转换为绝对路径
+            let absolutePath: String
+            if destPath.hasPrefix("~/") {
+                if let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relativePath = String(destPath.dropFirst(2)) // 移除 "~/"
+                    absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                } else {
+                    NSLog("无法获取用户主目录")
+                    return
+                }
+            } else {
+                absolutePath = destPath
+            }
+            
+            let fileManager = FileManager.default
+            
+            // 确保目标目录存在
+            var isDirectory: ObjCBool = false
+            if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
+                NSLog("目标路径不存在或不是目录：\(absolutePath)")
+                return
+            }
+            
+            // 复制所有选中的文件
+            for sourceURL in URLs {
+                let fileName = sourceURL.lastPathComponent
+                let destinationURL = URL(fileURLWithPath: absolutePath).appendingPathComponent(fileName)
+                
+                do {
+                    try fileManager.copyItem(at: sourceURL, to: destinationURL)
+                    NSLog("成功复制文件：\(sourceURL.path) 到 \(destinationURL.path)")
+                } catch {
+                    NSLog("复制文件失败：\(error.localizedDescription)")
+                }
+            }
+        }
     }
     
     @IBAction func moveTo(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let _ = FIFinderSyncController.default().targetedURL(),
+              let URLs = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        
+        if let menuItemData = copyAndMoveItems.first(where: { $0.path == menuItem.title }) {
+            let destPath = menuItemData.path
+            
+            // 将相对路径转换为绝对路径
+            let absolutePath: String
+            if destPath.hasPrefix("~/") {
+                if let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relativePath = String(destPath.dropFirst(2)) // 移除 "~/"
+                    absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                } else {
+                    NSLog("无法获取用户主目录")
+                    return
+                }
+            } else {
+                absolutePath = destPath
+            }
+            
+            let fileManager = FileManager.default
+            
+            // 确保目标目录存在
+            var isDirectory: ObjCBool = false
+            if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
+                NSLog("目标路径不存在或不是目录：\(absolutePath)")
+                return
+            }
+            
+            // 移动所有选中的文件
+            for sourceURL in URLs {
+                let fileName = sourceURL.lastPathComponent
+                let destinationURL = URL(fileURLWithPath: absolutePath).appendingPathComponent(fileName)
+                
+                do {
+                    try fileManager.moveItem(at: sourceURL, to: destinationURL)
+                    NSLog("成功移动文件：\(sourceURL.path) 到 \(destinationURL.path)")
+                } catch {
+                    NSLog("移动文件失败：\(error.localizedDescription)")
+                }
+            }
+        }
     }
-    
     
     func filterMenuItems(isFile: Bool,
                         isFolder: Bool,
@@ -438,28 +527,25 @@ class FinderSync: FIFinderSync {
         }
     }
     
-    public static func ensureMainAppRunning(withCommand command: MainAppCommand, url: URL) {
+    public static func ensureMainAppRunning(withCommand command: MainAppCommand, urls: [URL]) {
         // 检查主应用是否正在运行
         let _ = NSWorkspace.shared.runningApplications.first { app in
             return app.bundleIdentifier == mainAppBundleId
         }
         
-//        if let runningApp = runningApp {
-        if true {
-                // 构建 URL Scheme
-                var urlComponents = URLComponents()
-                urlComponents.scheme = "macgorightclicks"
-                urlComponents.host = command.rawValue
-                urlComponents.queryItems = [
-                    URLQueryItem(name: "path", value: url.path)
-                ]
-                
-            if let url = urlComponents.url {
-                NSWorkspace.shared.open(url)
-                NSLog("已通过 URL Scheme 发送命令")
-            }
-        } else {
-
+        // 构建 URL Scheme
+        var urlComponents = URLComponents()
+        urlComponents.scheme = "macgorightclicks"
+        urlComponents.host = command.rawValue
+        
+        // 将所有文件路径编码为查询参数
+        urlComponents.queryItems = urls.enumerated().map { index, url in
+            URLQueryItem(name: "path\(index)", value: url.path)
+        }
+        
+        if let url = urlComponents.url {
+            NSWorkspace.shared.open(url)
+            NSLog("已通过 URL Scheme 发送命令：\(command.rawValue) 处理 \(urls.count) 个文件")
         }
     }
     

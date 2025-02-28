@@ -128,13 +128,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
         
-        // 从 URL 的查询参数中获取文件路径
+        // 从 URL 的查询参数中获取所有文件路径
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        if let pathQuery = components?.queryItems?.first(where: { $0.name == "path" }),
-           let path = pathQuery.value {
-            // 将文件路径转换为 URL 数组
-            let fileURL = URL(fileURLWithPath: path)
-            FinderSyncHelper.handleCommand(command, forURLs: [fileURL])
+        if let queryItems = components?.queryItems {
+            // 收集所有 path 开头的参数值
+            let fileURLs = queryItems.compactMap { item -> URL? in
+                guard item.name.hasPrefix("path"),
+                      let path = item.value else {
+                    return nil
+                }
+                return URL(fileURLWithPath: path)
+            }
+            
+            if !fileURLs.isEmpty {
+                FinderSyncHelper.handleCommand(command, forURLs: fileURLs)
+            }
         }
     }
 }

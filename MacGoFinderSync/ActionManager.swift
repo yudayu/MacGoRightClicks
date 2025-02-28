@@ -108,7 +108,7 @@ class ActionManager {
         actionHandlers[.airdrop] = { _, urls, _ in
             
                         // 通过 URL scheme 将 airdrop 操作传递到主app
-            FinderSync.ensureMainAppRunning(withCommand: .airDrop, url: urls[0])
+            FinderSync.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
         }
         
         actionHandlers[.fileInfo] = { _, urls, _ in
@@ -255,7 +255,7 @@ class ActionManager {
             // 根据下拉选项决定是否显示确认删除对话框
             if menuItem.dropdownSeletedIndex == 0 {
                 //在主App中删除文件
-                FinderSync.ensureMainAppRunning(withCommand: .confirmDelete, url: urls.first!)
+                FinderSync.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
             }  else {
                 // 在FinderSync中删除文件
                 for url in urls {
