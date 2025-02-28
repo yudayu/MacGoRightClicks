@@ -498,32 +498,50 @@ class FinderSync: FIFinderSync {
                         isEmptySpace: Bool,
                         isMultipleSelection: Bool) -> [MenuItem] {
         return menuItems.filter { menuItem in
-            // 如果设置为any，则始终显示
             if menuItem.displayConditions.contains(.any) {
                 return true
             }
             
-            // 根据当前条件判断是否应该显示
-            let shouldShow = menuItem.displayConditions.contains(where: { condition in
-                switch condition {
-                case .file:
-                    return isFile
-                case .folder:
-                    return isFolder
-                case .image:
-                    return isImage
-                case .archive:
-                    return isArchive
-                case .emptySpace:
-                    return isEmptySpace
-                case .multiple:
-                    return isMultipleSelection
-                case .any:
-                    return true
-                }
+            return menuItem.displayConditions.contains(where: { condition in
+                evaluateCondition(condition,
+                                isFile: isFile,
+                                isFolder: isFolder,
+                                isImage: isImage,
+                                isArchive: isArchive,
+                                isEmptySpace: isEmptySpace,
+                                isMultipleSelection: isMultipleSelection)
             })
-            
-            return shouldShow
+        }
+    }
+    
+    private func evaluateCondition(_ condition: MenuItemDisplayCondition,
+                                 isFile: Bool,
+                                 isFolder: Bool,
+                                 isImage: Bool,
+                                 isArchive: Bool,
+                                 isEmptySpace: Bool,
+                                 isMultipleSelection: Bool) -> Bool {
+        switch condition {
+        case .file:
+            return isFile
+        case .folder:
+            return isFolder
+        case .image:
+            return isImage
+        case .archive:
+            return isArchive
+        case .emptySpace:
+            return isEmptySpace
+        case .multiple:
+            return isMultipleSelection
+        case .single:
+            return !isMultipleSelection
+        case .any:
+            return true
+        case .and(let conditions):
+            return conditions.allSatisfy { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection) }
+        case .or(let conditions):
+            return conditions.contains { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection) }
         }
     }
     

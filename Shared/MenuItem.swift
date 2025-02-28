@@ -87,15 +87,47 @@ enum MenuItemActionType: String, Codable {
     case none = "none"
 }
 
-enum MenuItemDisplayCondition: String, Codable {
-    case file           // 文件
-    case folder        // 文件夹
-    case image         // 图片文件
-    case archive       // 压缩文件
-    case emptySpace    // 空白处
-    case multiple      // 多选时
-    case any           // 任何情况
+enum MenuItemDisplayCondition: Codable, Hashable {
+    case file
+    case folder
+    case image
+    case archive
+    case emptySpace
+    case multiple
+    case single
+    case any
+    case and([MenuItemDisplayCondition])
+    case or([MenuItemDisplayCondition])
+    
+    // 实现 Hashable 协议
+    func hash(into hasher: inout Hasher) {
+        switch self {
+        case .file:
+            hasher.combine(0)
+        case .folder:
+            hasher.combine(1)
+        case .image:
+            hasher.combine(2)
+        case .archive:
+            hasher.combine(3)
+        case .emptySpace:
+            hasher.combine(4)
+        case .multiple:
+            hasher.combine(5)
+        case .single:
+            hasher.combine(6)
+        case .any:
+            hasher.combine(7)
+        case .and(let conditions):
+            hasher.combine(8)
+            hasher.combine(conditions)
+        case .or(let conditions):
+            hasher.combine(9)
+            hasher.combine(conditions)
+        }
+    }
 }
+
 
 // 修改 MenuItem 结构体，添加 Codable 支持
 struct MenuItem: Codable {
