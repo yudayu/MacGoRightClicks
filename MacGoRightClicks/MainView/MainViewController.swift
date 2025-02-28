@@ -21,6 +21,9 @@ class MainViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        // 检查并初始化菜单
+        checkAndInitializeMenus()
+        
         let isExtensionEnabled = RightClickMenuKit.checkExtensionEnabled()
         if isExtensionEnabled == true {
             os_log(.info, "isExtensionEnabled")
@@ -28,20 +31,60 @@ class MainViewController: NSViewController {
             self.installEnableScript()
             os_log(.info, "installEnableScript")
         }
+    }
+    
+    private func checkAndInitializeMenus() {
+        let defaults = UserDefaults.standard
+        let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        let savedVersion = defaults.string(forKey: "LastInitializedVersion") ?? "0.0.0"
         
-        //初始化菜单....
+        // 初始化新安装
         if ContexMenuItems.checkSharedMenusAvailable() == false {
             ContexMenuItems.createDefaultMenuItems()
             os_log(.info, "createDefaultMenuItems")
         }
         if ContexMenuItems.checkSharedQuickAccessAvailable() == false {
             ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
-            os_log(.info, "createDefaultMenuItems")
+            os_log(.info, "createDefaultQuickAccessItems")
         }
         if ContexMenuItems.checkSharedCopyAndMoveAvailable() == false {
             ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
-            os_log(.info, "createDefaultMenuItems")
+            os_log(.info, "createDefaultCopyAndMoveItems")
         }
+        
+        // 版本升级检查
+        if compareVersions(savedVersion, currentVersion) == .orderedAscending {
+            // 版本升级，强制初始化所有菜单
+            os_log(.info, "Upgrading from version %@ to %@", savedVersion, currentVersion)
+            
+            ContexMenuItems.createDefaultMenuItems()
+            ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
+            ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
+            
+            // 保存新版本号
+            defaults.set(currentVersion, forKey: "LastInitializedVersion")
+            os_log(.info, "Menu initialization completed for version %@", currentVersion)
+        }
+    }
+    
+    private func compareVersions(_ version1: String, _ version2: String) -> ComparisonResult {
+        let components1 = version1.split(separator: ".").compactMap { Int($0) }
+        let components2 = version2.split(separator: ".").compactMap { Int($0) }
+        
+        let length = max(components1.count, components2.count)
+        
+        for i in 0..<length {
+            let num1 = i < components1.count ? components1[i] : 0
+            let num2 = i < components2.count ? components2[i] : 0
+            
+            if num1 < num2 {
+                return .orderedAscending
+            } else if num1 > num2 {
+                return .orderedDescending
+            }
+        }
+        
+        return .orderedSame
     }
     
     private func installEnableScript() {

@@ -94,7 +94,7 @@ enum ImageFormat {
     // 可以根据需要添加其他格式
 }
 
-enum MenuItemDisplayCondition: Codable, Hashable {
+indirect enum MenuItemDisplayCondition: Codable, Hashable {
     case file
     case folder
     case image

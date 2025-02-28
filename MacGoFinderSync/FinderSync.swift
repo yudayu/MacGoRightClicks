@@ -202,7 +202,6 @@ class FinderSync: FIFinderSync {
             
             buildCopyAndMoveMenuIfNeede(menu)
             if items.count > 1 {//支持多选的菜单项目
-                //TODO: 要处理同时包含多种类型的情况，比如同时有文件和目录
                 currentmenuItems = filterMenuItems(
                     isFile: true,
                     isFolder: true,
@@ -211,7 +210,7 @@ class FinderSync: FIFinderSync {
                     isEmptySpace: false,
                     isMultipleSelection: true
                 )
-            } else {
+            } else {//这里选择一个文件
                 if let URL = items.first {
                     currentmenuItems = filterMenuItems(
                         isFile: URL.isFile,
@@ -219,7 +218,8 @@ class FinderSync: FIFinderSync {
                         isImage: URL.isImage,
                         isArchive: URL.isArchive,
                         isEmptySpace: false,
-                        isMultipleSelection: false
+                        isMultipleSelection: false,
+                        selectedURL: URL
                     )
                 }
             }
@@ -496,7 +496,8 @@ class FinderSync: FIFinderSync {
                         isImage: Bool,
                         isArchive: Bool,
                         isEmptySpace: Bool,
-                        isMultipleSelection: Bool) -> [MenuItem] {
+                        isMultipleSelection: Bool,
+                        selectedURL: URL? = nil) -> [MenuItem] {
         return menuItems.filter { menuItem in
             if menuItem.displayConditions.contains(.any) {
                 return true
@@ -509,7 +510,8 @@ class FinderSync: FIFinderSync {
                                 isImage: isImage,
                                 isArchive: isArchive,
                                 isEmptySpace: isEmptySpace,
-                                isMultipleSelection: isMultipleSelection)
+                                isMultipleSelection: isMultipleSelection,
+                                selectedURL: selectedURL)
             })
         }
     }
@@ -520,7 +522,8 @@ class FinderSync: FIFinderSync {
                                  isImage: Bool,
                                  isArchive: Bool,
                                  isEmptySpace: Bool,
-                                 isMultipleSelection: Bool) -> Bool {
+                                 isMultipleSelection: Bool,
+                                 selectedURL: URL? = nil) -> Bool {
         switch condition {
         case .file:
             return isFile
@@ -539,9 +542,17 @@ class FinderSync: FIFinderSync {
         case .any:
             return true
         case .and(let conditions):
-            return conditions.allSatisfy { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection) }
+            return conditions.allSatisfy { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL) }
         case .or(let conditions):
-            return conditions.contains { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection) }
+            return conditions.contains { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL) }
+        case .not(let condition):
+            return !evaluateCondition(condition, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL)
+        case .imageFormat(let format):
+            guard let url = selectedURL, isImage else {
+                return false
+            }
+            let fileExtension = url.pathExtension.lowercased()
+            return fileExtension == format.lowercased()
         }
     }
     
@@ -617,7 +628,7 @@ class FinderSync: FIFinderSync {
                                       action: #selector(quickLauch(_:)),
                                       keyEquivalent: "")
             
-            if let image = NSImage(contentsOfFile: item.icon) {
+            if isIconEnable, let image = NSImage(contentsOfFile: item.icon) {
                 menuItem.image = image
             }
             if item.isShowInMainMenu {

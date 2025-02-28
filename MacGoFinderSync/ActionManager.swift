@@ -7,6 +7,8 @@
 
 import Cocoa
 import FinderSync
+import ImageIO
+import UniformTypeIdentifiers
 
 
 class ActionManager {
@@ -174,9 +176,14 @@ class ActionManager {
         }
         
         actionHandlers[.copyPath] = { _, urls, _ in
-            let path = urls.first!
+            guard let path = urls.first?.path else { return }
+            
+            // 清空剪贴板内容
             NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(path.path(), forType: .string)
+            
+            // 将路径作为字符串设置到剪贴板
+            let encodedPath = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
+            NSPasteboard.general.setString(encodedPath, forType: .string)
         }
         
         actionHandlers[.cut] = { [weak self] _, urls, _ in
@@ -317,6 +324,156 @@ class ActionManager {
                         NSLog("FinderSync: 删除操作失败：\(error.localizedDescription)")
                     }
                 }
+            }
+        }
+        
+        actionHandlers[.convertToJPG] = { _, urls, menuItem in
+            guard let picURL = urls.first else { return }
+            
+            // 获取文件路径
+            let picPath = picURL.path
+            
+            // 获取文件扩展名，确认是图片文件
+            let fileExtension = picURL.pathExtension.lowercased()
+            
+            // 只有图片文件才进行转换
+            guard ["png", "jpeg", "jpg", "heic", "gif"].contains(fileExtension) else {
+                print("不支持的文件类型：\(fileExtension)")
+                return
+            }
+            
+            // 创建一个 NSImage 对象
+            if let image = NSImage(contentsOf: picURL) {
+                // 确保我们有有效的图像
+                guard let tiffData = image.tiffRepresentation,
+                      let bitmapRep = NSBitmapImageRep(data: tiffData) else {
+                    print("无法从图片创建位图表示")
+                    return
+                }
+                
+                // 转换为 JPEG 数据
+                let jpgData = bitmapRep.representation(using: .jpeg, properties: [:])
+                
+                // 确保转换成功
+                guard let jpegData = jpgData else {
+                    print("无法转换为 JPEG 格式")
+                    return
+                }
+                
+                // 获取目标文件路径
+                let directory = picURL.deletingLastPathComponent()
+                let fileName = picURL.deletingPathExtension().lastPathComponent
+                let jpgURL = directory.appendingPathComponent("\(fileName).jpg")
+                
+                // 将 JPEG 数据写入文件
+                do {
+                    try jpegData.write(to: jpgURL)
+                    print("图片已成功转换为 JPEG 格式并保存到：\(jpgURL.path)")
+                } catch {
+                    print("保存 JPEG 文件失败：\(error)")
+                }
+            } else {
+                print("无法加载图片：\(picURL.path)")
+            }
+        }
+        
+        actionHandlers[.convertToPNG] = { _, urls, menuItem in
+            guard let picURL = urls.first else { return }
+            
+            // 获取文件路径
+            let picPath = picURL.path
+            
+            // 获取文件扩展名，确认是图片文件
+            let fileExtension = picURL.pathExtension.lowercased()
+            
+            // 只有图片文件才进行转换
+            guard ["png", "jpeg", "jpg", "heic", "gif"].contains(fileExtension) else {
+                print("不支持的文件类型：\(fileExtension)")
+                return
+            }
+            
+            // 创建一个 NSImage 对象
+            if let image = NSImage(contentsOf: picURL) {
+                // 确保我们有有效的图像
+                guard let tiffData = image.tiffRepresentation,
+                      let bitmapRep = NSBitmapImageRep(data: tiffData) else {
+                    print("无法从图片创建位图表示")
+                    return
+                }
+                
+                // 转换为 PNG 数据
+                let pngData = bitmapRep.representation(using: .png, properties: [:])
+                
+                // 确保转换成功
+                guard let pngData = pngData else {
+                    print("无法转换为 PNG 格式")
+                    return
+                }
+                
+                // 获取目标文件路径
+                let directory = picURL.deletingLastPathComponent()
+                let fileName = picURL.deletingPathExtension().lastPathComponent
+                let pngURL = directory.appendingPathComponent("\(fileName).png")
+                
+                // 将 PNG 数据写入文件
+                do {
+                    try pngData.write(to: pngURL)
+                    print("图片已成功转换为 PNG 格式并保存到：\(pngURL.path)")
+                } catch {
+                    print("保存 PNG 文件失败：\(error)")
+                }
+            } else {
+                print("无法加载图片：\(picURL.path)")
+            }
+        }
+        
+        actionHandlers[.convertToHEIC] = { _, urls, menuItem in
+            guard let picURL = urls.first else { return }
+            
+            // 获取文件路径
+            let picPath = picURL.path
+            
+            // 获取文件扩展名，确认是图片文件
+            let fileExtension = picURL.pathExtension.lowercased()
+            
+            // 只有支持的图片格式才进行转换
+            guard ["png", "jpeg", "jpg", "gif"].contains(fileExtension) else {
+                print("不支持的文件类型：\(fileExtension)")
+                return
+            }
+            
+            // 创建一个 NSImage 对象
+            if let image = NSImage(contentsOf: picURL) {
+                // 确保我们有有效的图像
+                guard let tiffData = image.tiffRepresentation,
+                      let bitmapRep = NSBitmapImageRep(data: tiffData),
+                      let cgImage = bitmapRep.cgImage else {
+                    print("无法从图片创建位图表示")
+                    return
+                }
+                
+                // 获取目标文件路径
+                let directory = picURL.deletingLastPathComponent()
+                let fileName = picURL.deletingPathExtension().lastPathComponent
+                let heicURL = directory.appendingPathComponent("\(fileName).heic")
+                
+                // 创建 HEIC 格式的图像
+                guard let destination = CGImageDestinationCreateWithURL(heicURL as CFURL, UTType.heic.identifier as CFString, 1, nil) else {
+                    print("无法创建 HEIC 图像目标")
+                    return
+                }
+                
+                // 添加图像到目标
+                CGImageDestinationAddImage(destination, cgImage, nil)
+                
+                // 写入 HEIC 格式文件
+                if CGImageDestinationFinalize(destination) {
+                    print("图片已成功转换为 HEIC 格式并保存到：\(heicURL.path)")
+                } else {
+                    print("保存 HEIC 文件失败")
+                }
+            } else {
+                print("无法加载图片：\(picURL.path)")
             }
         }
     }
