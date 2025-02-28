@@ -67,7 +67,7 @@ class ActionManager {
                     
                     do {
                         let destinationURL = desktopURL.appendingPathComponent(url.lastPathComponent)
-                        var finalDestinationURL = destinationURL
+                        let finalDestinationURL = destinationURL
                         // 尝试使用命令行方式创建符号链接
                         let task = Process()
                         task.launchPath = "/bin/ln"
@@ -111,25 +111,60 @@ class ActionManager {
             FinderSync.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
         }
         
-        actionHandlers[.fileInfo] = { _, urls, _ in
-            // 实现显示文件信息的逻辑
+        actionHandlers[.showHiddenFiles] = { _, urls, _ in
+            guard let directoryURL = urls.first else { return }
+            
+            let process = Process()
+            process.launchPath = "/bin/bash"
+            // 将路径中的空格转换为反斜杠加空格
+            let escapedPath = directoryURL.path.replacingOccurrences(of: " ", with: "\\ ")
+            process.arguments = ["-c", "chflags nohidden " + escapedPath + "/*"]
+            
+            do {
+                try process.launch()
+                process.waitUntilExit()
+                
+                if process.terminationStatus == 0 {
+                    print("目录下的所有隐藏文件已显示")
+                } else {
+                    print("显示隐藏文件失败")
+                }
+            } catch {
+                print("执行命令失败: \(error.localizedDescription)")
+            }
         }
         
-        actionHandlers[.md5Hash] = { _, urls, _ in
-            // 实现显示文件信息的逻辑
+        actionHandlers[.hideFiles] = { _, urls, _ in
+            guard let directoryURL = urls.first else { return }
+            
+            let process = Process()
+            process.launchPath = "/bin/bash"
+            // 将路径中的空格转换为反斜杠加空格
+            let escapedPath = directoryURL.path.replacingOccurrences(of: " ", with: "\\ ")
+            let hideCommand = "chflags hidden \(escapedPath)" + "/*"
+            process.arguments = ["-c", hideCommand]
+            
+            process.launch()
+            process.waitUntilExit()
+            
+            if process.terminationStatus == 0 {
+                print("目录下的所有文件已隐藏")
+            } else {
+                print("隐藏文件失败")
+            }
         }
         
-        actionHandlers[.sha1Hash] = { _, urls, _ in
-            // 实现显示文件信息的逻辑
-        }
-        
-        actionHandlers[.sha256Hash] = { _, urls, _ in
-            // 实现显示文件信息的逻辑
-        }
-        
-        actionHandlers[.sha512Hash] = { _, urls, _ in
-            // 实现显示文件信息的逻辑
-        }
+//        actionHandlers[.sha1Hash] = { _, urls, _ in
+//            // 实现显示文件信息的逻辑
+//        }
+//        
+//        actionHandlers[.sha256Hash] = { _, urls, _ in
+//            // 实现显示文件信息的逻辑
+//        }
+//        
+//        actionHandlers[.sha512Hash] = { _, urls, _ in
+//            // 实现显示文件信息的逻辑
+//        }
         
         actionHandlers[.copyName] = { _, urls, _ in
             // 实现复制文件名的逻辑
@@ -318,6 +353,19 @@ class FilePromiseProvider: NSObject, NSFilePromiseProviderDelegate {
         } catch {
             completionHandler(error)
         }
+    }
+}
+
+extension String {
+    func escaped() -> String {
+        return self.replacingOccurrences(of: " ", with: "\\ ")
+            .replacingOccurrences(of: "(", with: "\\(")
+            .replacingOccurrences(of: ")", with: "\\)")
+            .replacingOccurrences(of: "$", with: "\\$")
+            .replacingOccurrences(of: "&", with: "\\&")
+            .replacingOccurrences(of: "|", with: "\\|")
+            .replacingOccurrences(of: "\"", with: "\\\"")  // 处理引号
+            .replacingOccurrences(of: "\'", with: "\\\'")  // 处理单引号
     }
 }
 

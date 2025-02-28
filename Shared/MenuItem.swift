@@ -235,6 +235,32 @@ struct CopyAndMoveItem : Codable {
         self.title = title
         self.path = path
     }
+    
+    init(path: String) {
+        self.path = path
+        
+        let url = URL(fileURLWithPath: NSString(string: path).expandingTildeInPath)
+        let folderPath = url.path
+        
+        var localizedName: String?
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+            localizedName = resourceValues.localizedName
+        } catch {
+            print("Error: \(error)")
+        }
+        if let localizedName = localizedName {
+            title = localizedName
+        } else {
+            title = url.lastPathComponent
+        }
+        
+        // 获取文件夹图标
+        let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
+        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+        let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: title)
+        self.icon = iconPath
+    }
 }
 
 extension URL {
