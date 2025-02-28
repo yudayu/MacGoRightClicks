@@ -22,7 +22,6 @@ class QuickAccessFoldersViewController: NSViewController {
         let table = NSTableView()
         table.backgroundColor = .clear
         table.headerView = nil
-        table.selectionHighlightStyle = .none
         table.rowHeight = 28
         
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("MenuItemColumn"))
@@ -32,6 +31,11 @@ class QuickAccessFoldersViewController: NSViewController {
         table.delegate = self
         table.dataSource = self
         table.usesAlternatingRowBackgroundColors = true
+        
+        // 启用拖拽功能
+        table.registerForDraggedTypes([.string])
+        table.draggingDestinationFeedbackStyle = .gap
+        
         return table
     }()
     
@@ -422,6 +426,42 @@ extension QuickAccessFoldersViewController: NSTableViewDelegate, NSTableViewData
         let rowView = CustomRowView()
         rowView.row = row
         return rowView
+    }
+    
+    // 处理拖拽源
+    func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
+        let item = String(row)
+        let pasteboardItem = NSPasteboardItem()
+        pasteboardItem.setString(item, forType: .string)
+        return pasteboardItem
+    }
+    
+    // 验证拖拽操作
+    func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int, proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
+        tableView.setDropRow(row, dropOperation: .above)
+        return .move
+    }
+    
+    // 处理拖拽结果
+    func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int, dropOperation: NSTableView.DropOperation) -> Bool {
+        guard let item = info.draggingPasteboard.string(forType: .string),
+              let sourceRow = Int(item) else { return false }
+        
+        let targetRow = row > sourceRow ? row - 1 : row
+        
+        // 更新数据源
+        let movedItem = menuItems.remove(at: sourceRow)
+        menuItems.insert(movedItem, at: targetRow)
+        
+        // 更新表格视图
+        tableView.beginUpdates()
+        tableView.moveRow(at: sourceRow, to: targetRow)
+        tableView.endUpdates()
+        
+        // 保存更新后的顺序
+        ContexMenuItems.saveQuickAccessItems(menuItems)
+        
+        return true
     }
 }
 
