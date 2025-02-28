@@ -87,6 +87,13 @@ enum MenuItemActionType: String, Codable {
     case none = "none"
 }
 
+enum ImageFormat {
+    case jpg
+    case png
+    case heic
+    // 可以根据需要添加其他格式
+}
+
 enum MenuItemDisplayCondition: Codable, Hashable {
     case file
     case folder
@@ -98,6 +105,8 @@ enum MenuItemDisplayCondition: Codable, Hashable {
     case any
     case and([MenuItemDisplayCondition])
     case or([MenuItemDisplayCondition])
+    case not(MenuItemDisplayCondition)
+    case imageFormat(String)
     
     // 实现 Hashable 协议
     func hash(into hasher: inout Hasher) {
@@ -124,6 +133,12 @@ enum MenuItemDisplayCondition: Codable, Hashable {
         case .or(let conditions):
             hasher.combine(9)
             hasher.combine(conditions)
+        case .not(let condition):
+            hasher.combine(10)
+            hasher.combine(condition)
+        case .imageFormat(let format):
+            hasher.combine(11)
+            hasher.combine(format)
         }
     }
 }
