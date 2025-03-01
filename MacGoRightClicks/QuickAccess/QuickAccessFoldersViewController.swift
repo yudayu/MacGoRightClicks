@@ -303,20 +303,20 @@ class QuickAccessFoldersViewController: NSViewController {
             // 获取文件夹的本地化名称
             let folderName = folderURL.lastPathComponent
             print("选择的文件夹名称: \(folderName)")
-
-//            if #available(macOS 13.0, *) {
-//                if let localizedName = FileManager.default.displayName(atPath: folderURL.path) {
-//                    print("本地化名称：\(localizedName)")
-//                } else {
-//                    print("未找到本地化名称")
-//                }
-//            } else {
-//                // Fallback on earlier versions
-//            }
+            
+            //            if #available(macOS 13.0, *) {
+            //                if let localizedName = FileManager.default.displayName(atPath: folderURL.path) {
+            //                    print("本地化名称：\(localizedName)")
+            //                } else {
+            //                    print("未找到本地化名称")
+            //                }
+            //            } else {
+            //                // Fallback on earlier versions
+            //            }
             var localizedName: String?
             do {
-                    let resourceValues = try folderURL.resourceValues(forKeys: [.localizedNameKey])
-                    localizedName = resourceValues.localizedName
+                let resourceValues = try folderURL.resourceValues(forKeys: [.localizedNameKey])
+                localizedName = resourceValues.localizedName
             } catch {
                 print("Error: \(error)")
             }
@@ -330,7 +330,16 @@ class QuickAccessFoldersViewController: NSViewController {
             
             if let self = self {
                 let newItem = QuickAccessItem(path: folderPath)
-                self.menuItems.append(newItem)
+                
+                // 找到第一个类型为 .webLink 的项的索引
+                if let webLinkIndex = self.menuItems.firstIndex(where: { $0.type == .webLink }) {
+                    // 在该索引之前插入 newItem
+                    self.menuItems.insert(newItem, at: webLinkIndex)
+                } else {
+                    // 如果没有找到 .webLink 类型的项，则直接添加到末尾
+                    self.menuItems.append(newItem)
+                }
+                
                 ContexMenuItems.saveQuickAccessItems(self.menuItems)
                 self.tableView.reloadData()
             }
@@ -380,20 +389,10 @@ class QuickAccessFoldersViewController: NSViewController {
         let selectedRow = tableView.selectedRow
         guard selectedRow >= 0 else { return }
         
-        // 从数据源删除
         menuItems.remove(at: selectedRow)
-        
-        // 保存更新后的设置
         ContexMenuItems.saveQuickAccessItems(menuItems)
         
-        // 刷新表格
         tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
-        
-        // 通知 FinderSync 更新
-        DistributedNotificationCenter.default().postNotificationName(
-            .quickLaunchItemsUpdated,
-            object: nil
-        )
     }
     
     @objc private func resetButtonClicked() {

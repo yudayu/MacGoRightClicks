@@ -186,6 +186,50 @@ class ActionManager {
             NSPasteboard.general.setString(encodedPath, forType: .string)
         }
         
+        actionHandlers[.addToQuickAccess] = { [weak self] _, urls, _ in
+            guard let self = self else { return }
+            guard let url = urls.first else { return }
+            
+            //判断 url 是一个目录
+            
+            let quickAccessItem = QuickAccessItem(path: url.path)
+            var items = ContexMenuItems.loadQuickAccessItems()
+            items.append(quickAccessItem)
+            ContexMenuItems.saveQuickAccessItems(items)
+        }
+        
+        actionHandlers[.authorize] = { [weak self] _, urls, _ in
+            guard let self = self else { return }
+            guard let fileURL = urls.first else { return }
+            
+            let filePath = fileURL.path //.replacingOccurrences(of: " ", with: "\\ ")
+            
+            let fileManager = FileManager.default
+                
+                // 检查文件是否存在
+            if fileManager.fileExists(atPath: fileURL.path) {
+                    do {
+                        // 获取当前文件的权限
+                        let currentAttributes = try fileManager.attributesOfItem(atPath: filePath)
+                        var currentPermissions = currentAttributes[.posixPermissions] as? Int ?? 0
+                        
+                        // 添加写入权限（对于所有用户）
+                        currentPermissions |= 0o200  // 0o200 是文件的写入权限（对应于文件所有者）
+                        currentPermissions |= 0o020  // 0o020 是文件的写入权限（对应于用户组）
+                        currentPermissions |= 0o002  // 0o002 是文件的写入权限（对应于其他用户）
+                        
+                        // 设置新的权限
+                        try fileManager.setAttributes([.posixPermissions: currentPermissions], ofItemAtPath: filePath)
+                        
+                        print("已成功为文件添加写入权限: \(filePath)")
+                    } catch {
+                        print("无法为文件设置权限: \(error)")
+                    }
+                } else {
+                    print("文件不存在: \(filePath)")
+                }
+        }
+        
         actionHandlers[.cut] = { [weak self] _, urls, _ in
             guard let self = self else { return }
             // 根据下拉选项决定是否隐藏文件

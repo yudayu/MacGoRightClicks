@@ -322,13 +322,7 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
         let indexPath = tableView.row(for: cell)
         menuItems[indexPath].isEnabled = enabled
         ContexMenuItems.saveMenuItems(menuItems)
-        
-        // 发送通知告知FinderSync菜单项已更新
-        DistributedNotificationCenter.default().postNotificationName(
-            .menuItemsUpdated,
-            object: nil
-        )
-        
+    
         // 更新"全部启用"按钮状态
         if !enabled {
             // 如果有任何一项被禁用，"全部启用"按钮就设置为off
@@ -345,12 +339,6 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
         if indexPath >= 0 {
             menuItems[indexPath].dropdownSeletedIndex = index
             ContexMenuItems.saveMenuItems(menuItems)
-            
-            // 发送通知告知FinderSync菜单项已更新
-            DistributedNotificationCenter.default().postNotificationName(
-                .menuItemsUpdated,
-                object: nil
-            )
         }
     }
 }

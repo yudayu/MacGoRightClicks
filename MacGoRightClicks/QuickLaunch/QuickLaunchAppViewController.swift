@@ -327,6 +327,8 @@ class QuickLaunchAppViewController: NSViewController {
                 menuItems.append(newItem)
                 ContexMenuItems.saveQuickLaunchItems(menuItems);
                 
+                
+                
                 // 4. 更新UI
                 DispatchQueue.main.async {
                     self.tableView.reloadData()
@@ -394,12 +396,6 @@ class QuickLaunchAppViewController: NSViewController {
         
         // 刷新表格
         tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
-        
-        // 通知 FinderSync 更新
-        DistributedNotificationCenter.default().postNotificationName(
-            .quickLaunchItemsUpdated,
-            object: nil
-        )
     }
     
     @objc private func toggleAll(_ sender: NSButton) {
@@ -425,24 +421,12 @@ extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSour
         let indexPath = tableView.row(for: cell)
         menuItems[indexPath].isEnabled = enabled
         ContexMenuItems.saveQuickLaunchItems(menuItems)
-        
-        // 发送通知告知FinderSync菜单项已更新
-        DistributedNotificationCenter.default().postNotificationName(
-            .quickLaunchItemsUpdated,
-            object: nil
-        )
     }
     
     func cell(_ cell: QuickLaunchAppCell, didChangeShowInMainMenu enabled: Bool) {
         let indexPath = tableView.row(for: cell)
         menuItems[indexPath].isShowInMainMenu = enabled
         ContexMenuItems.saveQuickLaunchItems(menuItems)
-        
-        // 发送通知告知FinderSync菜单项已更新
-        DistributedNotificationCenter.default().postNotificationName(
-            .quickLaunchItemsUpdated,
-            object: nil
-        )
     }
     
     func numberOfRows(in tableView: NSTableView) -> Int {

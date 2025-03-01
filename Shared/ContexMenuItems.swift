@@ -47,6 +47,11 @@ class ContexMenuItems {
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.copyAndMoveItems)
                 sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .copyAndMoveItemsUpdated,
+                    object: nil
+                )
             }
         } catch {
             print("保存菜单项失败: \(error)")
@@ -91,6 +96,11 @@ class ContexMenuItems {
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.quickAccessItems)
                 sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .quickAccessItemsUpdated,
+                    object: nil
+                )
             }
         } catch {
             print("保存菜单项失败: \(error)")
@@ -106,16 +116,16 @@ class ContexMenuItems {
         let subMenuItem4 = SubMenuItem(title: "SHA512", actionType: .sha512Hash, isEnabled: true)
         
         return [
-//            MenuItem(
-//                icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!,
-//                title: "发送快捷方式到桌面",
-//                isEnabled: true,
-//                actionType: .sendToDesktop,
-//                selectedOption: nil,
-//                type: .regular,
-//                dropdownOptions: nil,
-//                displayConditions: [.and([.single, .or([.file, .folder])])]  // (file OR folder) AND single
-//            ),
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!,
+                title: "发送快捷方式到桌面",
+                isEnabled: true,
+                actionType: .sendToDesktop,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder])])]  // (file OR folder) AND single
+            ),
             MenuItem(
                 icon: NSImage(named: "rightclicksettings_icon_fileinformation")!,
                 title: "文件信息",
@@ -154,7 +164,7 @@ class ContexMenuItems {
                     selectedOption: nil, 
                     type: .regular, 
                     dropdownOptions: nil, 
-                    displayConditions: [.and([.image, .not(.imageFormat("jpg"))])]),
+                    displayConditions: [.and([.single, .image, .not(.imageFormat("jpg"))])]),
          MenuItem(icon: NSImage(named: "heic")!, 
                  title: "转为heic格式图片", 
                  isEnabled: true, 
@@ -162,21 +172,21 @@ class ContexMenuItems {
                  selectedOption: nil, 
                  type: .regular, 
                  dropdownOptions: nil, 
-                 displayConditions: [.and([.image, .not(.imageFormat("heic"))])]),
-            MenuItem(icon: NSImage(named: "heic")!, 
+                 displayConditions: [.and([.single, .image, .not(.imageFormat("heic"))])]),
+            MenuItem(icon: NSImage(named: "heic")!,
                     title: "转为png格式图片", 
                     isEnabled: true, 
                     actionType: .convertToPNG, 
                     selectedOption: nil, 
                     type: .regular, 
                     dropdownOptions: nil, 
-                    displayConditions: [.and([.image, .not(.imageFormat("png"))])]),
+                    displayConditions: [.and([.single, .image, .not(.imageFormat("png"))])]),
             MenuItem(icon: NSImage(named: "right_icon_convertformaticons")!, title: "转为icns格式", isEnabled: true, actionType: .convertToICNS, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.image]),
             MenuItem(icon: NSImage(named: "right_icon_macicons")!, title: "转为Mac的图标集", isEnabled: true, actionType: .convertToMacIconSet, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.image]),
             MenuItem(icon: NSImage(named: "转为 iOS的图标集")!, title: "转为iOS的图标集", isEnabled: true, actionType: .convertToIOSIconSet, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.image]),
 // 不需要            MenuItem(icon: NSImage(named: "压缩为7z")!, title: "压缩为7z", isEnabled: true, actionType: .compressTo7z, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
             MenuItem(icon: NSImage(named: "压缩为 zip")!, title: "压缩为zip", isEnabled: true, actionType: .compressToZip, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
-            MenuItem(icon: NSImage(named: "解压到当前文件夹")!, title: "解压到当前文件夹", isEnabled: true, actionType: .extract, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.folder]),
+            MenuItem(icon: NSImage(named: "解压到当前文件夹")!, title: "解压到当前文件夹", isEnabled: true, actionType: .extract, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.archive, .single]),
 // 不需要           MenuItem(icon: NSImage(named: "right_icon_Convertqr")!, title: "转成二维码", isEnabled: true, actionType: .convertToQR, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder])
         ]
     }
@@ -237,6 +247,11 @@ class ContexMenuItems {
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.menuItems)
                 sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .menuItemsUpdated,
+                    object: nil
+                )
             }
         } catch {
             print("保存菜单项失败: \(error)")
@@ -274,6 +289,13 @@ class ContexMenuItems {
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.quickLauchItems)
                 sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .quickLaunchItemsUpdated,
+                    object: nil
+                )
+
+                
             }
         } catch {
             print("保存菜单项失败: \(error)")

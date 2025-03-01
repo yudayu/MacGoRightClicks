@@ -256,12 +256,6 @@ class CopyAndMoveFilesViewController: NSViewController {
         
         // 刷新表格
         tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
-        
-        // 通知 FinderSync 更新
-        DistributedNotificationCenter.default().postNotificationName(
-            .copyAndMoveItemsUpdated,
-            object: nil
-        )
     }
     
     @objc private func resetButtonClicked() {
