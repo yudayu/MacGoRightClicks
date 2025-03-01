@@ -197,6 +197,13 @@ class QuickLaunchAppViewController: NSViewController {
         view.addSubview(resetButton)
         view.addSubview(deleteButton)
         
+        enableSwitch.state = .off
+        showIconSwitch.state = .off
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            enableSwitch.state = (sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchEnable)) == true ? .on : .off
+            showIconSwitch.state = (sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)) == true ? .on : .off
+        }
+        
         let line = NSView(frame: NSRect(x: 7, y: 613, width: 412-14, height: 1))
         line.wantsLayer = true
         line.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor

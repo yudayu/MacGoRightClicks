@@ -50,7 +50,7 @@ class ContexMenuSettingsViewController: NSViewController {
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
-        button.state = .on
+        button.state = .off
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
         let font = NSFont.systemFont(ofSize: 12)
@@ -67,11 +67,11 @@ class ContexMenuSettingsViewController: NSViewController {
     }()
     
     private lazy var showIconSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(showIcon))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
-        button.state = .on
+        button.state = .off
         button.imagePosition = .imageLeft
         
         let paragraphStyle = NSMutableParagraphStyle()
@@ -149,6 +149,11 @@ class ContexMenuSettingsViewController: NSViewController {
         view.addSubview(scrollView)
         view.addSubview(resetButton)
         view.addSubview(requestMoreButton)
+        
+        showIconSwitch.state = .off
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            showIconSwitch.state =  (sharedDefaults.bool(forKey: UserDefaultsKeys.menuItemIconEnable)) == true ? .on : .off
+        }
         
         let line = NSView(frame: NSRect(x: 7, y: 613, width: 412-14, height: 1))
         line.wantsLayer = true
@@ -293,7 +298,7 @@ class CustomRowView: NSTableRowView {
 extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemButtonCellDelegate
 
     
-    // 修改现有的 toggleAll 方法
+    
     @objc private func toggleAll(_ sender: NSButton) {
         let isEnabled = sender.state == .on
         menuItems = menuItems.map { item in
@@ -305,7 +310,14 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
         tableView.reloadData()
     }
     
-    // 修改 MenuItemCellDelegate 方法
+    @objc private func showIcon(_ sender: NSButton) {
+        let isEnabled = sender.state == .on
+        if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.quickLauchEnable)
+        }
+    }
+    
+    
     func menuItemCell(_ cell: MenuItemCell, didChangeEnabled enabled: Bool) {
         let indexPath = tableView.row(for: cell)
         menuItems[indexPath].isEnabled = enabled

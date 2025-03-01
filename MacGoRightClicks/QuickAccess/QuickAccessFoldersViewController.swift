@@ -55,7 +55,7 @@ class QuickAccessFoldersViewController: NSViewController {
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
-        button.state = .on
+        button.state = .off
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
         let font = NSFont.systemFont(ofSize: 12)
@@ -76,7 +76,7 @@ class QuickAccessFoldersViewController: NSViewController {
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
-        button.state = .on
+        button.state = .off
         button.imagePosition = .imageLeft
         
         let paragraphStyle = NSMutableParagraphStyle()
@@ -214,6 +214,13 @@ class QuickAccessFoldersViewController: NSViewController {
         view.addSubview(addWebButton)
         view.addSubview(resetButton)
         view.addSubview(deleteButton)
+        
+        enableSwitch.state = .off
+        showIconSwitch.state = .off
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            enableSwitch.state = (sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessEnable)) == true ? .on : .off
+            showIconSwitch.state = (sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessIconEnable)) == true ? .on : .off
+        }
         
         let line = NSView(frame: NSRect(x: 7, y: 613, width: 412-14, height: 1))
         line.wantsLayer = true

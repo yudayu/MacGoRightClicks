@@ -21,6 +21,7 @@ struct UserDefaultsKeys {
     static let appGroup = "group.com.macgo.rightclicks"
     
     static let menuItems = "com.macgo.rightclicks.menuItems"
+    static let menuItemIconEnable = "com.macgo.rightclicks.menuItemIconEnable"
     
     static let quickLauchItems = "com.macgo.rightclicks.quickLauchItems"
     static let quickLauchEnable = "com.macgo.rightclicks.quickLauchEnable"
