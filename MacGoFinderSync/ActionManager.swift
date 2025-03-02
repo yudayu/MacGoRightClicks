@@ -288,42 +288,54 @@ class ActionManager {
         
         actionHandlers[.compressToZip] = { _, urls, _ in
             guard !urls.isEmpty else { return }
-            
+
             let fileManager = FileManager.default
-            
-            // 获取第一个文件的父目录作为压缩文件的存放位置
             let parentDirectory = urls[0].deletingLastPathComponent()
             
-            // 如果只有一个文件，使用其文件名；如果有多个文件，使用 "Archive"
-            let archiveName = urls.count == 1 ? 
-                urls[0].deletingPathExtension().lastPathComponent : 
+            let archiveName = urls.count == 1 ?
+                urls[0].deletingPathExtension().lastPathComponent :
                 "Archive"
             
-            // 创建目标zip文件的URL
             var zipFileURL = parentDirectory.appendingPathComponent(archiveName).appendingPathExtension("zip")
-            
-            // 处理文件名冲突
+
             var counter = 1
             while fileManager.fileExists(atPath: zipFileURL.path) {
                 zipFileURL = parentDirectory.appendingPathComponent("\(archiveName) (\(counter))").appendingPathExtension("zip")
                 counter += 1
             }
-            
-            // 使用 ditto 命令进行压缩（macOS 自带的压缩工具）
+
             let task = Process()
             task.launchPath = "/usr/bin/ditto"
-            task.arguments = ["-c", "-k", "--sequesterRsrc", "--keepParent"] + urls.map { $0.path } + [zipFileURL.path]
             
             let pipe = Pipe()
             task.standardError = pipe
-            
+
             do {
+                if urls.count == 1 {
+                    // 仅压缩单个文件，避免额外文件夹
+                    task.arguments = ["-c", "-k", "--sequesterRsrc"] + [urls[0].path, zipFileURL.path]
+                } else {
+                    // 多文件压缩：需要创建临时目录
+                    let tempDirURL = parentDirectory.appendingPathComponent("TempZip_\(UUID().uuidString)")
+                    try fileManager.createDirectory(at: tempDirURL, withIntermediateDirectories: true)
+                    
+                    for fileURL in urls {
+                        let destinationURL = tempDirURL.appendingPathComponent(fileURL.lastPathComponent)
+                        try fileManager.copyItem(at: fileURL, to: destinationURL)
+                    }
+
+                    // 压缩整个临时目录
+                    task.arguments = ["-c", "-k", "--sequesterRsrc", "--keepParent", tempDirURL.path, zipFileURL.path]
+
+                    // 删除临时目录
+                    defer { try? fileManager.removeItem(at: tempDirURL) }
+                }
+                
                 try task.run()
                 task.waitUntilExit()
-                
+
                 if task.terminationStatus == 0 {
                     NSLog("成功创建压缩文件：\(zipFileURL.path)")
-                    //showNotification(title: "压缩完成", message: "已创建：\(zipFileURL.lastPathComponent)")
                 } else {
                     let data = pipe.fileHandleForReading.readDataToEndOfFile()
                     let error = String(data: data, encoding: .utf8) ?? "未知错误"
@@ -333,7 +345,6 @@ class ActionManager {
                 }
             } catch {
                 NSLog("压缩失败：\(error.localizedDescription)")
-                //showNotification(title: "压缩失败", message: error.localizedDescription)
             }
         }
         

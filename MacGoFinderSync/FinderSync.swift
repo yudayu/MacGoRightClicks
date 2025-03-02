@@ -525,7 +525,7 @@ class FinderSync: FIFinderSync {
                 }
             let targetFolder = URLs.first!
             let targetFilename = "NewDocument." + templateFileExtension
-            let targetURL = targetFolder.appendingPathComponent(targetFilename)
+            var targetURL = targetFolder.appendingPathComponent(targetFilename)
             
             do {
                 let fileManager = FileManager.default
