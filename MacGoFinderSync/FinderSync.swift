@@ -278,10 +278,11 @@ class FinderSync: FIFinderSync {
                 isMultipleSelection: false
             )
             
-            //加上 Quick Access Items
-            buildQuickAccessIfNeede(menu)
+            buildNewFileMenuIfNeede(menu)
             //加上 Quick Lauch Items
             buildQuickLaunchMenuIfNeede(menu)
+            //加上 Quick Access Items
+            buildQuickAccessIfNeede(menu)
             
             for item in currentmenuItems where item.isEnabled {
                 let menuItem = NSMenuItem(title: item.title,
@@ -457,6 +458,104 @@ class FinderSync: FIFinderSync {
             }
         }
     }
+    
+    //newFile
+    @IBAction func newFile(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let _ = FIFinderSyncController.default().targetedURL(),
+              let URLs = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        
+        if let menuItemData = newFileItems.first(where: { $0.title == menuItem.title }) {
+            var templateFileExtension = "txt"
+            switch menuItemData.fileType {
+            case .newFile:
+                break
+            case .TXT:
+                templateFileExtension =  "txt"
+                break
+            case .RTF:
+                templateFileExtension =  "rtf"
+                break
+            case .Word:
+                templateFileExtension =  "EmptyTemplate.docx"
+                break
+            case .Excel:
+                templateFileExtension =  "EmptyTemplate.docx"
+                break
+            case .PPT:
+                templateFileExtension =  "EmptyTemplate.ppt"
+                break
+            case .WPS_Word:
+                templateFileExtension =  "wps"
+                break
+            case .WPS_Excel:
+                templateFileExtension =  "wps"
+                break
+            case .WPS_PPT:
+                templateFileExtension =  "wps"
+                break
+            case .Pages:
+                templateFileExtension =  "pages"
+                break
+            case .Numbers:
+                templateFileExtension =  "numbers"
+                break
+            case .Keynote:
+                templateFileExtension =  "key"
+                break
+            case .AI:
+                templateFileExtension =  "key"
+                break
+            case .PSD:
+                templateFileExtension =  "key"
+                break
+            case .XML:
+                templateFileExtension =  "xml"
+                break
+            case .Custom:
+                templateFileExtension =  "key"
+                break
+            }
+            
+            guard let templateURL = Bundle.main.url(forResource: "EmptyTemplate", withExtension: templateFileExtension) else {
+                    print("未找到 Pages 模板文件")
+                    return
+                }
+            let targetFolder = URLs.first!
+            let targetFilename = "NewDocument." + templateFileExtension
+            let targetURL = targetFolder.appendingPathComponent(targetFilename)
+            
+            do {
+                let fileManager = FileManager.default
+                // 复制文件到桌面
+                if fileManager.fileExists(atPath: targetURL.path) {
+                    var newFileName = "NewDocument"
+                    var fileExtension = templateFileExtension
+                    var counter = 1
+                    
+                    // 生成新的文件名，直到找到一个不重复的文件名
+                    repeat {
+                        let newFilePath = targetFolder.appendingPathComponent("\(newFileName) (\(counter)).\(fileExtension)")
+                        if !fileManager.fileExists(atPath: newFilePath.path) {
+                            targetURL = newFilePath // 更新目标 URL
+                            break
+                        }
+                        counter += 1
+                    } while true
+                }
+                try fileManager.copyItem(at: templateURL, to: targetURL)
+                print("Pages 文件已成功复制到桌面: \(targetURL.path)")
+            } catch {
+                print("复制 Pages 文件失败: \(error)")
+            }
+            
+            
+            
+        }
+    }
+    
     
     @IBAction func moveTo(_ sender: AnyObject?) {
         guard let menuItem = sender as? NSMenuItem,
@@ -683,6 +782,33 @@ class FinderSync: FIFinderSync {
         if submenu.items.count > 0 {
             quickAccessMenu.submenu = submenu
             menu.addItem(quickAccessMenu)
+        }
+    }
+    
+    private func buildNewFileMenuIfNeede(_ menu: NSMenu){
+        guard let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
+                ,sharedDefaults.bool(forKey: UserDefaultsKeys.newFileEnable)
+        else {
+            return
+        }
+        
+        let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.newFileIconEnable)
+        let newFileMenu = NSMenuItem(title: "新建文件", action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        for item in newFileItems {
+            let menuItem = NSMenuItem(title: item.title,
+                                      action: #selector(newFile(_:)),
+                                      keyEquivalent: "")
+            
+            if let image = NSImage(named: item.icon) {
+                menuItem.image = image
+            }
+            submenu.addItem(menuItem.copy() as! NSMenuItem)
+        }
+        
+        if submenu.items.count > 0 {
+            newFileMenu.submenu = submenu
+            menu.addItem(newFileMenu)
         }
     }
 }

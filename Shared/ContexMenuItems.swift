@@ -377,12 +377,15 @@ class ContexMenuItems {
             sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
             sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
             
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
+            
         }
             
         saveMenuItems(defaultMenuItems())
         saveQuickAccessItems(defaultQuickAccessItems())
         saveCopyAndMoveItems(defaultCopyAndMoveItems())
-        saveCopyAndMoveItems(defaultCopyAndMoveItems())
+        saveNewFileItems(defaultNewFileItems())
         
     }
     
