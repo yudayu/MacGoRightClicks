@@ -83,7 +83,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         appMenuItem.submenu = appMenu
         
         // "关于"菜单项
-        let aboutItem = NSMenuItem(title: "关于MacGo右键", action: #selector(about), keyEquivalent: "")
+        let aboutItem = NSMenuItem(title: "关于MacGO右键", action: #selector(about), keyEquivalent: "")
         aboutItem.target = self
         appMenu.addItem(aboutItem)
         
@@ -127,23 +127,38 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     @objc private func about() {
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 460),
-            styleMask: [.borderless],  // 无标题栏
+        // 创建自定义窗口类
+        class CustomWindow: NSWindow {
+            override var canBecomeKey: Bool {
+                return true
+            }
+        }
+        
+        // 使用 weak 变量来存储窗口引用
+        weak var aboutWindow: CustomWindow?
+        
+        let window = CustomWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 440),
+            styleMask: [.borderless],
             backing: .buffered,
             defer: false
         )
         
+        aboutWindow = window
+        
         window.isOpaque = false
         window.backgroundColor = .clear
         window.hasShadow = true
+        window.acceptsMouseMovedEvents = true
         
         // 创建自定义视图作为内容视图
         class ContentView: NSView {
+            weak var parentWindow: CustomWindow?
+            
             override func draw(_ dirtyRect: NSRect) {
                 let gradient = NSGradient(colors: [
-                    NSColor(red: 0.95, green: 0.95, blue: 1.0, alpha: 1.0),  // 浅紫色
-                    NSColor(red: 1.0, green: 0.95, blue: 0.95, alpha: 1.0)   // 浅粉色
+                    NSColor(red: 0.95, green: 0.95, blue: 1.0, alpha: 1.0),
+                    NSColor(red: 1.0, green: 0.95, blue: 0.95, alpha: 1.0)
                 ])
                 
                 let path = NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10)
@@ -151,16 +166,24 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
             
             override func mouseDown(with event: NSEvent) {
-                window?.close()
+                if let window = self.window {
+                    window.orderOut(nil)
+                    // 让系统自动处理窗口的释放
+                    DispatchQueue.main.async {
+                        self.parentWindow = nil
+                    }
+                }
             }
         }
         
         let contentView = ContentView()
+        contentView.parentWindow = window
         window.contentView = contentView
         
         // 图标
         let imageView = NSImageView(frame: NSRect(x: 160, y: 287, width: 80, height: 80))
         imageView.image = NSImage(named: "AppIcon")
+        imageView.imageScaling = .scaleProportionallyUpOrDown
         contentView.addSubview(imageView)
         
         // 应用名称
@@ -183,11 +206,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         contentView.addSubview(versionLabel)
         
         // 网站链接
-        let x = (400.0-133.0)/2.0
-        let linkButton = NSButton(frame: NSRect(x: x, y: 133, width: 100, height: 20))
-        linkButton.title = "macgo.cn"
+        let x = (400.0-65.0)/2.0
+        let linkButton = NSButton(frame: NSRect(x: x, y: 133, width: 65, height: 20))
+        let attributedTitle = NSAttributedString(
+            string: "macgo.cn",
+            attributes: [
+                .foregroundColor: NSColor.linkColor,
+                .underlineStyle: NSUnderlineStyle.single.rawValue,
+                .font: NSFont.systemFont(ofSize: 14)
+            ]
+        )
+        linkButton.attributedTitle = attributedTitle
         linkButton.bezelStyle = .inline
-    
         linkButton.isBordered = false
         linkButton.target = self
         linkButton.action = #selector(openWebsite)
@@ -203,8 +233,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         contentView.addSubview(copyrightLabel)
         
         window.level = .floating
+        window.center()  // 确保窗口居中
         
+        // 激活窗口并显示在最前面
         window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
     
     @objc private func openWebsite() {
@@ -238,6 +271,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
               let command = MainAppCommand(rawValue: host) else {
             return
         }
+        
+        mainWindow?.orderOut(nil)
         
         // 从 URL 的查询参数中获取所有文件路径
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
