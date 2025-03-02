@@ -36,9 +36,9 @@ class StatusBarManager {
         statusBarMenu.addItem(NSMenuItem.separator())
         
         // 添加试用时间菜单项（禁用点击）
-        trialMenuItem = NSMenuItem(title: "正在计算试用时间...", action: nil, keyEquivalent: "")
+        trialMenuItem = NSMenuItem(title: "正在计算试用时间...", action: #selector(checkForUpdates), keyEquivalent: "")
         trialMenuItem?.image = NSImage(named: "Clock")
-        trialMenuItem?.isEnabled = false
+        trialMenuItem?.isEnabled = true
         statusBarMenu.addItem(trialMenuItem!)
         
         statusBarMenu.addItem(NSMenuItem(title: "购买MacGo右键", action: #selector(checkForUpdates), keyEquivalent: ""))
@@ -108,16 +108,38 @@ class StatusBarManager {
         // 这里替换为你的实际试用时间计算逻辑
         let remainingTime = calculateRemainingTrialTime()
         DispatchQueue.main.async { [weak self] in
-            self?.trialMenuItem?.title = "试用时长还剩 \(remainingTime)"
+            let attributes: [NSAttributedString.Key: Any] = [
+                .foregroundColor: NSColor.red
+            ]
+            self?.trialMenuItem?.title = remainingTime
+//            self?.trialMenuItem?.attributedTitle = NSAttributedString(string: remainingTime, attributes: attributes)
+            //self?.trialMenuItem?.isAlternate = true
         }
     }
     
     private func calculateRemainingTrialTime() -> String {
-        // 这里添加你的试用时间计算逻辑
-        // 示例代码：
-        let remainingDays = 6
-        let remainingHours = 12
-        return "\(remainingDays) 天 \(remainingHours) 小时"
+        let trialPeriod: TimeInterval = 7 * 24 * 60 * 60 // 7 天（秒）
+        
+        guard let firstLaunchDate = TrialManager.getFirstLaunchDate() else {
+            return "无法获取试用开始时间"
+        }
+        
+        let now = Date()
+        let trialEndDate = firstLaunchDate.addingTimeInterval(trialPeriod)
+        
+        if now >= trialEndDate {
+            return "已过期"
+        }
+        
+        let remainingTime = trialEndDate.timeIntervalSince(now)
+        let remainingDays = Int(remainingTime / (24 * 60 * 60))
+        let remainingHours = Int((remainingTime.truncatingRemainder(dividingBy: 24 * 60 * 60)) / (60 * 60))
+        
+        if remainingHours == 0 {
+            return "试用时长还剩 \(remainingDays) 天"
+        } else {
+            return "试用时长还剩 \(remainingDays) 天 \(remainingHours) 小时"
+        }
     }
     
     deinit {

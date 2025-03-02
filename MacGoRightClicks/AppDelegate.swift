@@ -67,6 +67,45 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 确保应用程序激活并成为前台应用
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        
+        //处理试用期时间：
+        TrialManager.recordFirstLaunch()
+        
+        // 创建主菜单
+        let mainMenu = NSMenu()
+        NSApp.mainMenu = mainMenu
+        
+        // 添加应用菜单
+        let appMenuItem = NSMenuItem()
+        mainMenu.addItem(appMenuItem)
+        
+        let appMenu = NSMenu(title: "App")
+        appMenuItem.submenu = appMenu
+        
+        // "关于"菜单项
+        let aboutItem = NSMenuItem(title: "关于MacGo右键", action: #selector(about), keyEquivalent: "")
+        aboutItem.target = self
+        appMenu.addItem(aboutItem)
+        
+        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
+        
+        let openPreferencesItem = NSMenuItem(title: "偏好设置", action: #selector(openPreferences), keyEquivalent: "")
+        aboutItem.target = self
+        appMenu.addItem(openPreferencesItem)
+        
+        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
+        
+        //隐藏MacGO右键
+        let hidingItem = NSMenuItem(title: "隐藏MacGO右键", action: #selector(hiding), keyEquivalent: "")
+        aboutItem.target = self
+        appMenu.addItem(hidingItem)
+        
+        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
+        
+        // "退出"菜单项
+        let quitItem = NSMenuItem(title: "退出", action: #selector(quit), keyEquivalent: "q")
+        quitItem.target = self
+        appMenu.addItem(quitItem)
     }
     
     @objc private func openContexMenuSetting() {
@@ -81,6 +120,101 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
         
         NotificationCenter.default.post(name: .showPreferencesView, object: nil)
+    }
+    
+    @objc private func hiding() {
+        mainWindow.orderOut(nil)
+    }
+    
+    @objc private func about() {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 460),
+            styleMask: [.borderless],  // 无标题栏
+            backing: .buffered,
+            defer: false
+        )
+        
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.hasShadow = true
+        
+        // 创建自定义视图作为内容视图
+        class ContentView: NSView {
+            override func draw(_ dirtyRect: NSRect) {
+                let gradient = NSGradient(colors: [
+                    NSColor(red: 0.95, green: 0.95, blue: 1.0, alpha: 1.0),  // 浅紫色
+                    NSColor(red: 1.0, green: 0.95, blue: 0.95, alpha: 1.0)   // 浅粉色
+                ])
+                
+                let path = NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10)
+                gradient?.draw(in: path, angle: 45)
+            }
+            
+            override func mouseDown(with event: NSEvent) {
+                window?.close()
+            }
+        }
+        
+        let contentView = ContentView()
+        window.contentView = contentView
+        
+        // 图标
+        let imageView = NSImageView(frame: NSRect(x: 160, y: 287, width: 80, height: 80))
+        imageView.image = NSImage(named: "AppIcon")
+        contentView.addSubview(imageView)
+        
+        // 应用名称
+        let titleLabel = NSTextField(labelWithString: "MacGO右键")
+        titleLabel.font = .systemFont(ofSize: 26, weight: .medium)
+        titleLabel.frame = NSRect(x: 0, y: 214, width: 400, height: 36)
+        titleLabel.alignment = .center
+        contentView.addSubview(titleLabel)
+        
+        // 版本号
+        var version = "版本：1.0.0 (20250213)"
+        if let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+            version = "版本：\(ver)"
+        }
+        let versionLabel = NSTextField(labelWithString: version)
+        versionLabel.font = .systemFont(ofSize: 14)
+        versionLabel.textColor = .secondaryLabelColor
+        versionLabel.frame = NSRect(x: 0, y: 184, width: 400, height: 20)
+        versionLabel.alignment = .center
+        contentView.addSubview(versionLabel)
+        
+        // 网站链接
+        let x = (400.0-133.0)/2.0
+        let linkButton = NSButton(frame: NSRect(x: x, y: 133, width: 100, height: 20))
+        linkButton.title = "macgo.cn"
+        linkButton.bezelStyle = .inline
+    
+        linkButton.isBordered = false
+        linkButton.target = self
+        linkButton.action = #selector(openWebsite)
+        contentView.addSubview(linkButton)
+        
+        // 版权信息
+        let copyrightLabel = NSTextField(labelWithString: "©2021-2025 Guangzhou Huamai Digital Technology\nCo., Ltd. All Rights Reserved")
+        copyrightLabel.font = .systemFont(ofSize: 12)
+        copyrightLabel.textColor = .secondaryLabelColor
+        copyrightLabel.frame = NSRect(x: 20, y: 47, width: 380, height: 40)
+        copyrightLabel.alignment = .center
+        copyrightLabel.isSelectable = false
+        contentView.addSubview(copyrightLabel)
+        
+        window.level = .floating
+        
+        window.makeKeyAndOrderFront(nil)
+    }
+    
+    @objc private func openWebsite() {
+        if let url = URL(string: "https://macgo.cn") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+    
+    @objc private func quit() {
+        NSApp.terminate(nil)
     }
     
     func applicationWillTerminate(_ aNotification: Notification) {
