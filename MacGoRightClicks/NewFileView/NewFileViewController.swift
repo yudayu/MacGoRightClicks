@@ -31,6 +31,10 @@ class NewFileViewController: NSViewController {
         table.delegate = self
         table.dataSource = self
         table.usesAlternatingRowBackgroundColors = false
+        
+        table.registerForDraggedTypes([.string])
+        table.draggingDestinationFeedbackStyle = .gap
+        
         return table
     }()
     
@@ -66,7 +70,7 @@ class NewFileViewController: NSViewController {
     }()
     
     private lazy var showIconSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleIcon))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -89,7 +93,7 @@ class NewFileViewController: NSViewController {
     }()
     
     private lazy var autoOpenSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "新建文件后自动打开", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: "新建文件后自动打开", target: self, action: #selector(toggleAutoOpen))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -160,7 +164,7 @@ class NewFileViewController: NSViewController {
     }()
     
     private lazy var deleteButton: NSButton = {
-        let button = NSButton(title: "移除", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: "移除", target: self, action: #selector(deleteButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
         button.imagePosition = .imageRight
         button.isBordered = false
@@ -266,23 +270,51 @@ class NewFileViewController: NSViewController {
     }
     
     @objc private func resetButtonClicked() {
-        // 处理重置按钮点击事件
+        menuItems = ContexMenuItems.defaultNewFileItems()
+        ContexMenuItems.saveNewFileItems(menuItems)
     }
     
-    @objc private func requestMoreButtonClicked() {
-        // 处理申请其他功能按钮点击事件
+    @objc private func toggleIcon(_ sender: NSButton) {
+        let isEnabled = sender.state == .on
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.newFileIconEnable)
+        }
+    }
+    
+    @objc private func toggleAutoOpen(_ sender: NSButton) {
+        let isEnabled = sender.state == .on
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.newFileAutoOpenEnable)
+        }
     }
     
     @objc private func toggleAll(_ sender: NSButton) {
-//        let isEnabled = sender.state == .on
-//        menuItems = menuItems.map { item in
-//            var newItem = item
-//            newItem.isEnabled = isEnabled
-//            return newItem
-//        }
-//        saveMenuItems()
-//        tableView.reloadData()
+        let isEnabled = sender.state == .on
+        menuItems = menuItems.map { item in
+            var newItem = item
+            newItem.isEnabled = isEnabled
+            return newItem
+        }
+        ContexMenuItems.saveNewFileItems(menuItems)
+        tableView.reloadData()
     }
+    
+    @objc private func deleteButtonClicked(_ sender: NSButton) {
+        let selectedRow = tableView.selectedRow
+        guard selectedRow >= 0 else { return }
+        
+        // 从数据源删除
+        menuItems.remove(at: selectedRow)
+        
+        // 保存更新后的设置
+        ContexMenuItems.saveNewFileItems(menuItems)
+        
+        // 刷新表格
+        tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
+    }
+    
 }
 
 // MARK: - NSTableViewDelegate & NSTableViewDataSource
@@ -294,7 +326,7 @@ extension NewFileViewController: NSTableViewDelegate, NSTableViewDataSource {
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         var menuItemCell: NewFileCell?
         
-        let menuItem = menuItems[row]
+        let _ = menuItems[row]
         
         if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("NewFileCell"), owner: self) as? NewFileCell {
             menuItemCell = cell
@@ -318,12 +350,61 @@ extension NewFileViewController: NSTableViewDelegate, NSTableViewDataSource {
         rowView.row = row
         return rowView
     }
+    
+    // 处理拖拽源
+    func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
+        let item = String(row)
+        let pasteboardItem = NSPasteboardItem()
+        pasteboardItem.setString(item, forType: .string)
+        return pasteboardItem
+    }
+    
+    // 验证拖拽操作
+    func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int, proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
+        tableView.setDropRow(row, dropOperation: .above)
+        return .move
+    }
+    
+    // 处理拖拽结果
+    func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int, dropOperation: NSTableView.DropOperation) -> Bool {
+        guard let item = info.draggingPasteboard.string(forType: .string),
+              let sourceRow = Int(item) else { return false }
+        
+        let targetRow = row > sourceRow ? row - 1 : row
+        
+        // 更新数据源
+        let movedItem = menuItems.remove(at: sourceRow)
+        menuItems.insert(movedItem, at: targetRow)
+        
+        // 更新表格视图
+        tableView.beginUpdates()
+        tableView.moveRow(at: sourceRow, to: targetRow)
+        tableView.endUpdates()
+        
+        // 保存更新后的顺序
+        ContexMenuItems.saveNewFileItems(menuItems)
+        
+        return true
+    }
+
 }
 
 //NewFileCellDelegate
 extension NewFileViewController: NewFileCellDelegate {
     func newFileCell(_ cell: NewFileCell, didChangeEnabled enabled: Bool) {
-        //TODO: 
+        let indexPath = tableView.row(for: cell)
+        menuItems[indexPath].isEnabled = enabled
+        ContexMenuItems.saveNewFileItems(menuItems)
+    
+        // 更新"全部启用"按钮状态
+        if !enabled {
+            // 如果有任何一项被禁用，"全部启用"按钮就设置为off
+            enableSwitch.state = .off
+        } else {
+            // 检查是否所有项目都已启用
+            let allEnabled = menuItems.allSatisfy { $0.isEnabled }
+            enableSwitch.state = allEnabled ? .on : .off
+        }
     }
 
     

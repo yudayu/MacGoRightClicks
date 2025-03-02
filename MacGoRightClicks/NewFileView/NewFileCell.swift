@@ -81,7 +81,7 @@ class NewFileCell: NSTableCellView {
     func configure(_ item: NewFileItem) {
         iconImageView.image = NSImage(named: item.icon)
         titleLabel.stringValue = item.title
-        enableSwitch.state = item.isEnable ? .on : .off
+        enableSwitch.state = item.isEnabled ? .on : .off
     }
     
     @objc func toggleEnabled(_ sender: NSButton) {

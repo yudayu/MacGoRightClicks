@@ -39,6 +39,7 @@ struct UserDefaultsKeys {
     static let newFileItems = "com.macgo.rightclicks.newFileItems"
     static let newFileEnable = "com.macgo.rightclicks.newFileEnable"
     static let newFileIconEnable = "com.macgo.rightclicks.newFileIconEnable"
+    static let newFileAutoOpenEnable = "com.macgo.rightclicks.newFileAutoOpenEnable"
 }
 
 enum MainAppCommand: String {
@@ -304,14 +305,14 @@ enum NewFileType: String, Codable {
 }
 
 struct NewFileItem : Codable {
-    var isEnable: Bool
+    var isEnabled: Bool
     let icon: String
     let title: String
     let fileType: NewFileType
     
     init(fileType: NewFileType, title: String = "") {
         self.fileType = fileType
-        self.isEnable = true
+        self.isEnabled = true
         switch fileType {
         case .newFile:
             self.icon = "icon_newviawindow"
