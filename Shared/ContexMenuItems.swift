@@ -10,7 +10,63 @@ import Cocoa
 import OSLog
 
 class ContexMenuItems {
-
+    
+    // MARK: NewFile
+    public static func defaultNewFileItems() -> [NewFileItem] {
+        return [
+            NewFileItem(fileType: .newFile),
+            NewFileItem(fileType: .TXT),
+            NewFileItem(fileType: .RTF),
+            NewFileItem(fileType: .Word),
+            NewFileItem(fileType: .Excel),
+            NewFileItem(fileType: .PPT),
+            NewFileItem(fileType: .WPS_Word),
+            NewFileItem(fileType: .WPS_Excel),
+            NewFileItem(fileType: .WPS_PPT),
+            NewFileItem(fileType: .Pages),
+            NewFileItem(fileType: .Numbers),
+            NewFileItem(fileType: .Keynote),
+            NewFileItem(fileType: .AI),
+            NewFileItem(fileType: .PSD),
+            NewFileItem(fileType: .XML),
+        ]
+    }
+    
+    public static func loadNewFileItems() -> [NewFileItem] {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.newFileItems) else {
+            return defaultNewFileItems()  // 返回默认菜单项
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([NewFileItem].self, from: data)
+        } catch {
+            os_log(.info, "加载菜单项失败: \(error)")
+            return defaultNewFileItems()
+        }
+    }
+    
+    public static func saveNewFileItems(_ menuItems :[NewFileItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.newFileItems)
+                sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .newFileItemsUpdated,
+                    object: nil
+                )
+            }
+        } catch {
+            print("保存菜单项失败: \(error)")
+        }
+    }
+    
     // MARK: CopyAndMoveItems
     public static func defaultCopyAndMoveItems() -> [CopyAndMoveItem] {
             return [
@@ -218,6 +274,14 @@ class ContexMenuItems {
     public static func checkSharedCopyAndMoveAvailable() -> Bool {
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
               let _ = sharedDefaults.data(forKey: UserDefaultsKeys.copyAndMoveItems) else {
+            return false
+        }
+        return true
+    }
+    
+    public static func checkSharedNewFileAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.newFileItems) else {
             return false
         }
         return true

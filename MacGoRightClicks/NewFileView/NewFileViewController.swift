@@ -9,10 +9,12 @@
 import Cocoa
 
 class NewFileViewController: NSViewController {
-    
     private var newFileView: NewFileView {
         return view as! NewFileView
     }
+    
+    // MARK: 数据源
+    var menuItems: [NewFileItem] = []
     
     // MARK: - UI Elements
     private lazy var tableView: NSTableView = {
@@ -20,7 +22,7 @@ class NewFileViewController: NSViewController {
         table.backgroundColor = .clear
         table.headerView = nil
         table.selectionHighlightStyle = .none
-        table.rowHeight = 28
+        table.rowHeight = 30
         
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("MenuItemColumn"))
         column.width = 252
@@ -188,6 +190,7 @@ class NewFileViewController: NSViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        menuItems = ContexMenuItems.loadNewFileItems()
         setupUI()
     }
     
@@ -285,44 +288,29 @@ class NewFileViewController: NSViewController {
 // MARK: - NSTableViewDelegate & NSTableViewDataSource
 extension NewFileViewController: NSTableViewDelegate, NSTableViewDataSource {
     func numberOfRows(in tableView: NSTableView) -> Int {
-        return 0//menuItems.count
+        return menuItems.count
     }
     
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        return nil
-//        var menuItemCell: MenuItemCell?
-//
-//        let menuItem = menuItems[row]
-//
-//        if menuItem.type == .regular {
-//            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemCell"), owner: self) as? MenuItemCell {
-//                menuItemCell = cell
-//            } else {
-//                menuItemCell = MenuItemCell(frame: .zero)
-//            }
-//        } else {
-//            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemDropdownCell"), owner: self) as? MenuItemDropdownCell {
-//                menuItemCell = cell
-//            } else {
-//                menuItemCell = MenuItemDropdownCell(frame: .zero)
-//            }
-//        }
-//
-//        menuItemCell!.delegate = self
-//        let item = menuItems[row]
-//        menuItemCell!.configure(item)
-//        return menuItemCell!
+        var menuItemCell: NewFileCell?
+        
+        let menuItem = menuItems[row]
+        
+        if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("NewFileCell"), owner: self) as? NewFileCell {
+            menuItemCell = cell
+        } else {
+            menuItemCell = NewFileCell(frame: .zero)
+        }
+        
+        menuItemCell!.delegate = self
+        let item = menuItems[row]
+        menuItemCell!.configure(item)
+        return menuItemCell!
     }
     
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
         // 根据行索引返回不同的高度
         return 30
-//        let item = menuItems[row]
-//        if item.type == .regular{
-//            return 30
-//        } else {
-//            return 30
-//        }
     }
     
     func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
@@ -331,4 +319,14 @@ extension NewFileViewController: NSTableViewDelegate, NSTableViewDataSource {
         return rowView
     }
 }
+
+//NewFileCellDelegate
+extension NewFileViewController: NewFileCellDelegate {
+    func newFileCell(_ cell: NewFileCell, didChangeEnabled enabled: Bool) {
+        //TODO: 
+    }
+
+    
+}
+
 

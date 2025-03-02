@@ -51,6 +51,10 @@ class MainViewController: NSViewController {
             ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
             os_log(.info, "createDefaultCopyAndMoveItems")
         }
+        if ContexMenuItems.checkSharedNewFileAvailable() == false {
+            ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
+            os_log(.info, "createNewFileItems")
+        }
         
         // 版本升级检查
         if compareVersions(savedVersion, currentVersion) == .orderedAscending {
@@ -65,11 +69,15 @@ class MainViewController: NSViewController {
                 
                 sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
                 sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+                
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
             }
             
             ContexMenuItems.createDefaultMenuItems()
             ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
             ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
+            ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
             
             // 保存新版本号
             defaults.set(currentVersion, forKey: "LastInitializedVersion")

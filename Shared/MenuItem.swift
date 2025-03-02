@@ -14,6 +14,7 @@ extension Notification.Name {
     static let quickLaunchItemsUpdated = Notification.Name("quickLaunchItemsUpdated")
     static let quickAccessItemsUpdated = Notification.Name("quickAccessItemsUpdated")
     static let copyAndMoveItemsUpdated = Notification.Name("copyAndMoveItemsUpdated")
+    static let newFileItemsUpdated = Notification.Name("newFileItemsUpdated")
 }
 
 // 添加 UserDefaults keys
@@ -34,6 +35,10 @@ struct UserDefaultsKeys {
     static let copyAndMoveItems = "com.macgo.rightclicks.copyAndMoveItems"
     static let copyAndMoveEnable = "com.macgo.rightclicks.copyAndMoveEnable"
     static let copyAndMoveIconEnable = "com.macgo.rightclicks.copyAndMoveIconEnable"
+    
+    static let newFileItems = "com.macgo.rightclicks.newFileItems"
+    static let newFileEnable = "com.macgo.rightclicks.newFileEnable"
+    static let newFileIconEnable = "com.macgo.rightclicks.newFileIconEnable"
 }
 
 enum MainAppCommand: String {
@@ -277,6 +282,88 @@ struct CopyAndMoveItem : Codable {
         let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: title)
         self.icon = iconPath
     }
+}
+
+enum NewFileType: String, Codable {
+    case newFile
+    case TXT
+    case RTF
+    case Word
+    case Excel
+    case PPT
+    case WPS_Word
+    case WPS_Excel
+    case WPS_PPT
+    case Pages
+    case Numbers
+    case Keynote
+    case AI
+    case PSD
+    case XML
+    case Custom
+}
+
+struct NewFileItem : Codable {
+    var isEnable: Bool
+    let icon: String
+    let title: String
+    let fileType: NewFileType
+    
+    init(fileType: NewFileType, title: String = "") {
+        self.fileType = fileType
+        self.isEnable = true
+        switch fileType {
+        case .newFile:
+            self.icon = "icon_newviawindow"
+            self.title = "通过窗口新建文件"
+        case .TXT:
+            self.icon = "icon_txt"
+            self.title = "TXT"
+        case .RTF:
+            self.icon = "icon_rtf"
+            self.title = "RTF"
+        case .Word:
+            self.icon = "icon_word"
+            self.title = "Word"
+        case .Excel:
+            self.icon = "icon_excel"
+            self.title = "Excel"
+        case .PPT:
+            self.icon = "icon_ppt"
+            self.title = "PPT"
+        case .WPS_Word:
+            self.icon = "icon_wps_word"
+            self.title = "WPS 文字"
+        case .WPS_Excel:
+            self.icon = "icon_wps_excel"
+            self.title = "WPS 表格"
+        case .Pages:
+            self.icon = "icon_pages"
+            self.title = "Pages"
+        case .Numbers:
+            self.icon = "icon_numbers"
+            self.title = "Numbers"
+        case .Keynote:
+            self.icon = "icon_keynote"
+            self.title = "Keynote"
+        case .AI:
+            self.icon = "icon_ai"
+            self.title = "AI"
+        case .PSD:
+            self.icon = "icon_psd"
+            self.title = "PSD"
+        case .XML:
+            self.icon = "icon_xml"
+            self.title = "XML"
+        case .WPS_PPT:
+            self.icon = "icon_wps_ppt"
+            self.title = "WPS PPT"
+        case .Custom:
+            self.icon = "empty_file"
+            self.title = title
+        }
+    }
+
 }
 
 extension URL {

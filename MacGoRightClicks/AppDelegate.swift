@@ -12,6 +12,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     var mainWindow: NSWindow! // 声明 mainWindow 属性
     private var contentViewController: CustomContentViewController! // 添加这行
+    
+    //判断是否由 url scheme 调起进程
+    var isLaunchedByURLScheme = false
+    var pendingURL: URL?
 
     // 添加全局访问 CustomContentView 的方法
     static func getCustomContentView() -> CustomContentView? {
@@ -63,33 +67,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 确保应用程序激活并成为前台应用
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
-        
-        // 如果有主窗口，确保它成为 key window
-//        if let window = NSApp.windows.first {
-//            window.makeKeyAndOrderFront(nil)
-//        }
-        
-        // 检查是否通过 FinderSync 启动
-//        if ProcessInfo.processInfo.environment["LAUNCHED_FROM_FINDER_SYNC"] == "1" {
-//            // 获取启动参数
-//            let arguments = CommandLine.arguments
-//            if arguments.count >= 3 {  // 第一个参数是应用路径
-//                let command = arguments[1]
-//                let path = arguments[2]
-//                
-//                // 处理命令
-//                switch command {
-//                case "confirm":
-//                    showConfirmDialog(forPath: path)
-//                case "md5":
-//                    // 处理 MD5 计算
-//                    break
-//                default:
-//                    showConfirmDialog(forPath: path)
-//                    //NSLog("未知命令: \(command)")
-//                }
-//            }
-//        }
     }
     
     @objc private func openContexMenuSetting() {

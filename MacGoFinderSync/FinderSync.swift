@@ -17,6 +17,7 @@ class FinderSync: FIFinderSync {
     private var quickAccessItems: [QuickAccessItem] = []
     private var quickLaunchItems: [QuickLaunchItem] = []
     private var copyAndMoveItems: [CopyAndMoveItem] = []
+    private var newFileItems: [NewFileItem] = []
     
     static let mainAppBundleId = "dayu.MacGoRightClicks" // 主应用 Bundle ID
     
@@ -28,6 +29,7 @@ class FinderSync: FIFinderSync {
         loadQuickAccessItems()
         loadQuickLaunchItems()
         loadCopyAndMoveItems()
+        loadNewFileItems()
         
         // 注册观察者以监听菜单项更新
         DistributedNotificationCenter.default().addObserver(
@@ -94,7 +96,7 @@ class FinderSync: FIFinderSync {
            let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickLauchItems) {
             do {
                 quickLaunchItems = try JSONDecoder().decode([QuickLaunchItem].self, from: data)
-                NSLog("成功加载菜单项：\(menuItems.count) 个")
+                NSLog("成功加载菜单项：\(quickLaunchItems.count) 个")
             } catch {
                 NSLog("Failed to load menu items: \(error)")
             }
@@ -108,7 +110,7 @@ class FinderSync: FIFinderSync {
            let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickAccessItems) {
             do {
                 quickAccessItems = try JSONDecoder().decode([QuickAccessItem].self, from: data)
-                NSLog("成功加载菜单项：\(menuItems.count) 个")
+                NSLog("成功加载菜单项：\(quickAccessItems.count) 个")
             } catch {
                 NSLog("Failed to load menu items: \(error)")
             }
@@ -122,7 +124,21 @@ class FinderSync: FIFinderSync {
            let data = sharedDefaults.data(forKey: UserDefaultsKeys.copyAndMoveItems) {
             do {
                 copyAndMoveItems = try JSONDecoder().decode([CopyAndMoveItem].self, from: data)
-                NSLog("成功加载菜单项：\(menuItems.count) 个")
+                NSLog("成功加载菜单项：\(copyAndMoveItems.count) 个")
+            } catch {
+                NSLog("Failed to load menu items: \(error)")
+            }
+        } else {
+            NSLog("未找到保存的菜单项数据")
+        }
+    }
+    
+    private func loadNewFileItems() {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let data = sharedDefaults.data(forKey: UserDefaultsKeys.newFileItems) {
+            do {
+                newFileItems = try JSONDecoder().decode([NewFileItem].self, from: data)
+                NSLog("成功加载菜单项：\(newFileItems.count) 个")
             } catch {
                 NSLog("Failed to load menu items: \(error)")
             }

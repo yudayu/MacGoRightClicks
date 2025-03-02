@@ -32,6 +32,10 @@ class QuickLaunchAppViewController: NSViewController {
         table.delegate = self
         table.dataSource = self
         table.usesAlternatingRowBackgroundColors = false
+        
+        table.registerForDraggedTypes([.string])
+        table.draggingDestinationFeedbackStyle = .gap
+        
         return table
     }()
     
@@ -458,5 +462,42 @@ extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSour
         rowView.row = row
         return rowView
     }
+    
+    // 处理拖拽源
+    func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
+        let item = String(row)
+        let pasteboardItem = NSPasteboardItem()
+        pasteboardItem.setString(item, forType: .string)
+        return pasteboardItem
+    }
+    
+    // 验证拖拽操作
+    func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int, proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
+        tableView.setDropRow(row, dropOperation: .above)
+        return .move
+    }
+    
+    // 处理拖拽结果
+    func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int, dropOperation: NSTableView.DropOperation) -> Bool {
+        guard let item = info.draggingPasteboard.string(forType: .string),
+              let sourceRow = Int(item) else { return false }
+        
+        let targetRow = row > sourceRow ? row - 1 : row
+        
+        // 更新数据源
+        let movedItem = menuItems.remove(at: sourceRow)
+        menuItems.insert(movedItem, at: targetRow)
+        
+        // 更新表格视图
+        tableView.beginUpdates()
+        tableView.moveRow(at: sourceRow, to: targetRow)
+        tableView.endUpdates()
+        
+        // 保存更新后的顺序
+        ContexMenuItems.saveQuickLaunchItems(menuItems)
+        
+        return true
+    }
+
 }
 
