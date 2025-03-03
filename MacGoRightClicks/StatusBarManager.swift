@@ -99,9 +99,9 @@ class StatusBarManager {
         updateTrialTimeDisplay()
         
         // 设置定时器每分钟更新一次
-        updateTrialTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
-            self?.updateTrialTimeDisplay()
-        }
+//        updateTrialTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+//            self?.updateTrialTimeDisplay()
+//        }
     }
     
     private func updateTrialTimeDisplay() {

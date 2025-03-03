@@ -59,14 +59,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         mainWindow.contentViewController = contentViewController
         
         // 设置窗口居中并显示
-        mainWindow.center()
-        mainWindow.makeKeyAndOrderFront(nil)
+        if !isLaunchedByURLScheme {
+            mainWindow.center()
+            mainWindow.makeKeyAndOrderFront(nil)
+            
+            // 确保应用程序激活并成为前台应用
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+        }
         
         mainWindow.delegate = self
-        
-        // 确保应用程序激活并成为前台应用
-        NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
         
         //处理试用期时间：
         TrialManager.recordFirstLaunch()
@@ -195,8 +197,20 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 版本号
         var version = "版本：1.0.0 (20250213)"
+        
+//        if let path = Bundle.main.path(forResource: "build_date", ofType: "txt"),
+//           let buildVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
+//           let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+//            //print("编译日期是：\(buildDate)")
+//            version = "版本：\(ver) (\(buildVersion))"
+//        }
         if let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
             version = "版本：\(ver)"
+        }
+        if let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
+        //if let buildVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+            print("编译日期是：\(buildNumber)")
+            version = version + " (\(buildNumber))"
         }
         let versionLabel = NSTextField(labelWithString: version)
         versionLabel.font = .systemFont(ofSize: 14)
@@ -265,15 +279,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
+        isLaunchedByURLScheme = true  // 设置标记
         guard let url = urls.first,
               url.scheme == "macgorightclicks",
               let host = url.host,
               let command = MainAppCommand(rawValue: host) else {
             return
         }
-        
-        mainWindow?.orderOut(nil)
-        
+         
         // 从 URL 的查询参数中获取所有文件路径
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         if let queryItems = components?.queryItems {
