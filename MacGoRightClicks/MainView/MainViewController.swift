@@ -26,6 +26,7 @@ class MainViewController: NSViewController {
         
         let isExtensionEnabled = RightClickMenuKit.checkExtensionEnabled()
         if isExtensionEnabled == true {
+            //self.installEnableScript()
             os_log(.info, "isExtensionEnabled")
         } else {
             self.installEnableScript()
@@ -106,7 +107,7 @@ class MainViewController: NSViewController {
     }
     
     private func installEnableScript() {
-        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i dayu.MacGoRightClicks.MacGoFinderSync;killall Finder")
+        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i dayu.MacGoRightClicks.MacGoFinderSync")
     }
     
     private func runEnableScript() {

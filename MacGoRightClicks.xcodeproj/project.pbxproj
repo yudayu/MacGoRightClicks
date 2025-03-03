@@ -314,7 +314,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 0.97;
+				MARKETING_VERSION = 0.98;
 				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MacGoFinderSync;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -343,7 +343,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 0.97;
+				MARKETING_VERSION = 0.98;
 				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks.MacGoFinderSync;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -494,7 +494,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 0.97;
+				MARKETING_VERSION = 0.98;
 				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -527,7 +527,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 0.97;
+				MARKETING_VERSION = 0.98;
 				PRODUCT_BUNDLE_IDENTIFIER = dayu.MacGoRightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

@@ -156,17 +156,171 @@ class ActionManager {
             }
         }
         
-//        actionHandlers[.sha1Hash] = { _, urls, _ in
-//            // 实现显示文件信息的逻辑
-//        }
-//        
-//        actionHandlers[.sha256Hash] = { _, urls, _ in
-//            // 实现显示文件信息的逻辑
-//        }
-//        
-//        actionHandlers[.sha512Hash] = { _, urls, _ in
-//            // 实现显示文件信息的逻辑
-//        }
+        actionHandlers[.convertToICNS] = { _, urls, _ in
+            //这里是生成 macOS的图标文件
+            guard let sourceURL = urls.first,
+                  sourceURL.pathExtension.lowercased() == "png" else { return }
+            
+            let iconsetName = sourceURL.deletingPathExtension().lastPathComponent + ".iconset"
+            let iconsetURL = sourceURL.deletingLastPathComponent().appendingPathComponent(iconsetName)
+            
+            do {
+                // 创建.iconset文件夹
+                try FileManager.default.createDirectory(at: iconsetURL, withIntermediateDirectories: true, attributes: nil)
+                
+                // 读取源图片
+                guard let sourceImage = NSImage(contentsOf: sourceURL) else { return }
+                
+                // 定义需要生成的图标尺寸
+                let iconSizes: [(name: String, size: NSSize)] = [
+                    ("icon_16x16", NSSize(width: 16, height: 16)),
+                    ("icon_16x16@2x", NSSize(width: 32, height: 32)),
+                    ("icon_32x32", NSSize(width: 32, height: 32)),
+                    ("icon_32x32@2x", NSSize(width: 64, height: 64)),
+                    ("icon_128x128", NSSize(width: 128, height: 128)),
+                    ("icon_128x128@2x", NSSize(width: 256, height: 256)),
+                    ("icon_256x256", NSSize(width: 256, height: 256)),
+                    ("icon_256x256@2x", NSSize(width: 512, height: 512)),
+                    ("icon_512x512", NSSize(width: 512, height: 512)),
+                    ("icon_512x512@2x", NSSize(width: 1024, height: 1024))
+                ]
+                
+                // 生成各种尺寸的图标
+                for (name, size) in iconSizes {
+                    let resizedImage = ContexMenuItems.resizeIcon(sourceImage, to: size)
+                    if let pngData = resizedImage.tiffRepresentation,
+                       let bitmapImage = NSBitmapImageRep(data: pngData),
+                       let pngData = bitmapImage.representation(using: .png, properties: [:]) {
+                        let iconURL = iconsetURL.appendingPathComponent(name + ".png")
+                        try pngData.write(to: iconURL)
+                    }
+                }
+                
+                // 转换.iconset为.icns（可选）
+                let icnsURL = sourceURL.deletingPathExtension().appendingPathExtension("icns")
+                let task = Process()
+                task.launchPath = "/usr/bin/iconutil"
+                task.arguments = ["-c", "icns", iconsetURL.path]
+                task.standardOutput = FileHandle.nullDevice
+                task.standardError = FileHandle.nullDevice
+                try task.run()
+                task.waitUntilExit()                
+            } catch {
+                print("Error converting to iconset: \(error)")
+            }
+        }
+        
+        actionHandlers[.convertToMacIconSet] = { _, urls, _ in
+            guard let sourceURL = urls.first,
+                  sourceURL.pathExtension.lowercased() == "png" else { return }
+            
+            let iconsetName = sourceURL.deletingPathExtension().lastPathComponent + ".iconset"
+            let iconsetURL = sourceURL.deletingLastPathComponent().appendingPathComponent(iconsetName)
+            
+            do {
+                // 创建.iconset文件夹
+                try FileManager.default.createDirectory(at: iconsetURL, withIntermediateDirectories: true, attributes: nil)
+                
+                // 读取源图片
+                guard let sourceImage = NSImage(contentsOf: sourceURL) else { return }
+                
+                // 定义需要生成的图标尺寸
+                let iconSizes: [(name: String, size: NSSize)] = [
+                    ("icon_16x16", NSSize(width: 16, height: 16)),
+                    ("icon_16x16@2x", NSSize(width: 32, height: 32)),
+                    ("icon_32x32", NSSize(width: 32, height: 32)),
+                    ("icon_32x32@2x", NSSize(width: 64, height: 64)),
+                    ("icon_128x128", NSSize(width: 128, height: 128)),
+                    ("icon_128x128@2x", NSSize(width: 256, height: 256)),
+                    ("icon_256x256", NSSize(width: 256, height: 256)),
+                    ("icon_256x256@2x", NSSize(width: 512, height: 512)),
+                    ("icon_512x512", NSSize(width: 512, height: 512)),
+                    ("icon_512x512@2x", NSSize(width: 1024, height: 1024))
+                ]
+                
+                // 生成各种尺寸的图标
+                for (name, size) in iconSizes {
+                    let resizedImage = ContexMenuItems.resizeIcon(sourceImage, to: size)
+                    if let pngData = resizedImage.tiffRepresentation,
+                       let bitmapImage = NSBitmapImageRep(data: pngData),
+                       let pngData = bitmapImage.representation(using: .png, properties: [:]) {
+                        let iconURL = iconsetURL.appendingPathComponent(name + ".png")
+                        try pngData.write(to: iconURL)
+                    }
+                }
+                
+                // 转换.iconset为.icns（可选）
+//                let icnsURL = sourceURL.deletingPathExtension().appendingPathExtension("icns")
+//                let task = Process()
+//                task.launchPath = "/usr/bin/iconutil"
+//                task.arguments = ["-c", "icns", iconsetURL.path]
+//                task.standardOutput = FileHandle.nullDevice
+//                task.standardError = FileHandle.nullDevice
+//                try task.run()
+//                task.waitUntilExit()
+                
+            } catch {
+                print("Error converting to iconset: \(error)")
+            }
+        }
+        
+        actionHandlers[.convertToIOSIconSet] = { _, urls, _ in
+            guard let sourceURL = urls.first,
+                  sourceURL.pathExtension.lowercased() == "png" else { return }
+            
+            let iconsetName = sourceURL.deletingPathExtension().lastPathComponent + ".iconset"
+            let iconsetURL = sourceURL.deletingLastPathComponent().appendingPathComponent(iconsetName)
+            
+            do {
+                // 创建.iconset文件夹
+                try FileManager.default.createDirectory(at: iconsetURL, withIntermediateDirectories: true, attributes: nil)
+                
+                // 读取源图片
+                guard let sourceImage = NSImage(contentsOf: sourceURL) else { return }
+                
+                // 定义需要生成的图标尺寸
+                /*
+                 icon_100x100.png    icon_153x153.png    icon_196x196.png    icon_50x50.png        icon_72x72.png
+                 icon_114x114.png    icon_160x160.png    icon_29x29.png        icon_55x55.png        icon_76x76.png
+                 icon_120x120.png    icon_172x172.png    icon_40x40.png        icon_57x57.png        icon_80x80.png
+                 icon_144x144.png    icon_180x180.png    icon_48x48.png        icon_58x58.png        icon_87x87.png
+                 */
+                let iconSizes: [(name: String, size: NSSize)] = [
+                    ("icon_29x29", NSSize(width: 29, height: 29)),
+                    ("icon_40x40", NSSize(width: 40, height: 40)),
+                    ("icon_48x48", NSSize(width: 48, height: 48)),
+                    ("icon_50x50", NSSize(width: 50, height: 50)),
+                    ("icon_55x55", NSSize(width: 55, height: 55)),
+                    ("icon_57x57", NSSize(width: 57, height: 57)),
+                    ("icon_58x58", NSSize(width: 58, height: 58)),
+                    ("icon_72x72", NSSize(width: 72, height: 72)),
+                    ("icon_76x76", NSSize(width: 76, height: 76)),
+                    ("icon_80x80", NSSize(width: 80, height: 80)),
+                    ("icon_87x87", NSSize(width: 87, height: 87)),
+                    ("icon_100x100", NSSize(width: 100, height: 100)),
+                    ("icon_114x114", NSSize(width: 114, height: 114)),
+                    ("icon_120x120", NSSize(width: 120, height: 120)),
+                    ("icon_144x144", NSSize(width: 144, height: 144)),
+                    ("icon_153x153", NSSize(width: 153, height: 153)),
+                    ("icon_160x160", NSSize(width: 160, height: 160)),
+                    ("icon_172x172", NSSize(width: 172, height: 172)),
+                    ("icon_180x180", NSSize(width: 180, height: 180)),
+                    ("icon_196x196", NSSize(width: 196, height: 196))
+                ]
+                // 生成各种尺寸的图标
+                for (name, size) in iconSizes {
+                    let resizedImage = ContexMenuItems.resizeIcon(sourceImage, to: size)
+                    if let pngData = resizedImage.tiffRepresentation,
+                       let bitmapImage = NSBitmapImageRep(data: pngData),
+                       let pngData = bitmapImage.representation(using: .png, properties: [:]) {
+                        let iconURL = iconsetURL.appendingPathComponent(name + ".png")
+                        try pngData.write(to: iconURL)
+                    }
+                }
+            } catch {
+                print("Error converting to iconset: \(error)")
+            }
+        }
         
         actionHandlers[.copyName] = { _, urls, _ in
             // 实现复制文件名的逻辑
