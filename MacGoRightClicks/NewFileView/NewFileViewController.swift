@@ -272,6 +272,8 @@ class NewFileViewController: NSViewController {
     @objc private func resetButtonClicked() {
         menuItems = ContexMenuItems.defaultNewFileItems()
         ContexMenuItems.saveNewFileItems(menuItems)
+        
+        tableView.reloadData()
     }
     
     @objc private func toggleIcon(_ sender: NSButton) {

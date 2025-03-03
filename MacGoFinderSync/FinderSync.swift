@@ -468,6 +468,7 @@ class FinderSync: FIFinderSync {
         }
         
         if let menuItemData = newFileItems.first(where: { $0.title == menuItem.title }) {
+            var templateFile = "EmptyTemplate"
             var templateFileExtension = "txt"
             switch menuItemData.fileType {
             case .newFile:
@@ -479,22 +480,28 @@ class FinderSync: FIFinderSync {
                 templateFileExtension =  "rtf"
                 break
             case .Word:
-                templateFileExtension =  "EmptyTemplate.docx"
+                templateFile = "Office"
+                templateFileExtension =  "docx"
                 break
             case .Excel:
-                templateFileExtension =  "EmptyTemplate.docx"
+                templateFile = "Office"
+                templateFileExtension =  "xlsx"
                 break
             case .PPT:
-                templateFileExtension =  "EmptyTemplate.ppt"
+                templateFile = "Office"
+                templateFileExtension =  "pptx"
                 break
             case .WPS_Word:
-                templateFileExtension =  "wps"
+                templateFile = "WPS"
+                templateFileExtension =  "docx"
                 break
             case .WPS_Excel:
-                templateFileExtension =  "wps"
+                templateFile = "WPS"
+                templateFileExtension =  "xlsx"
                 break
             case .WPS_PPT:
-                templateFileExtension =  "wps"
+                templateFile = "WPS"
+                templateFileExtension =  "pptx"
                 break
             case .Pages:
                 templateFileExtension =  "pages"
@@ -519,20 +526,20 @@ class FinderSync: FIFinderSync {
                 break
             }
             
-            guard let templateURL = Bundle.main.url(forResource: "EmptyTemplate", withExtension: templateFileExtension) else {
-                    print("未找到 Pages 模板文件")
+            guard let templateURL = Bundle.main.url(forResource: templateFile, withExtension: templateFileExtension) else {
+                    print("未找到 模板文件")
                     return
                 }
             let targetFolder = URLs.first!
-            let targetFilename = "NewDocument." + templateFileExtension
+            let targetFilename = "未命名." + templateFileExtension
             var targetURL = targetFolder.appendingPathComponent(targetFilename)
             
             do {
                 let fileManager = FileManager.default
                 // 复制文件到桌面
                 if fileManager.fileExists(atPath: targetURL.path) {
-                    var newFileName = "NewDocument"
-                    var fileExtension = templateFileExtension
+                    let newFileName = "未命名"
+                    let fileExtension = templateFileExtension
                     var counter = 1
                     
                     // 生成新的文件名，直到找到一个不重复的文件名
@@ -547,6 +554,10 @@ class FinderSync: FIFinderSync {
                 }
                 try fileManager.copyItem(at: templateURL, to: targetURL)
                 print("Pages 文件已成功复制到桌面: \(targetURL.path)")
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+                   sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) == true {
+                    NSWorkspace.shared.open(targetURL)
+                }
             } catch {
                 print("复制 Pages 文件失败: \(error)")
             }
