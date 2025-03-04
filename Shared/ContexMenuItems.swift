@@ -170,7 +170,6 @@ class ContexMenuItems {
         let subMenuItem2 = SubMenuItem(title: "SHA1", actionType: .sha1Hash, isEnabled: true)
         let subMenuItem3 = SubMenuItem(title: "SHA256", actionType: .sha256Hash, isEnabled: true)
         let subMenuItem4 = SubMenuItem(title: "SHA512", actionType: .sha512Hash, isEnabled: true)
-        let subMenuItem5 = SubMenuItem(title: "打开方式", actionType: .sha512Hash, isEnabled: true)
         
         return [
             MenuItem(
@@ -183,6 +182,18 @@ class ContexMenuItems {
                 dropdownOptions: nil,
                 displayConditions: [.and([.single, .or([.file, .folder])])]  // (file OR folder) AND single
             ),
+            
+            MenuItem(
+                icon: NSImage(named: "icon_modifyopeningmethod")!,
+                title: "打开方式",
+                isEnabled: true,
+                actionType: .openWith,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.file, .single])]// file AND single
+            ),
+            
             MenuItem(
                 icon: NSImage(named: "rightclicksettings_icon_fileinformation")!,
                 title: "文件信息",
@@ -192,7 +203,7 @@ class ContexMenuItems {
                 type: .withSubMenu,
                 dropdownOptions: nil,
                 displayConditions: [.and([.file, .single])], // file AND single
-                subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4, subMenuItem5]
+                subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4]
             ),
             
             MenuItem(icon: NSImage(named: "screencapture")!, title: "录屏截屏", isEnabled: true, actionType: .screencapture, selectedOption: nil, type: .withButton, dropdownOptions: nil, displayConditions: [.emptySpace]),

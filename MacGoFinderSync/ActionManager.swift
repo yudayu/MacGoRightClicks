@@ -111,6 +111,11 @@ class ActionManager {
             }
         }
         
+        actionHandlers[.openWith] = { _, urls, _ in
+            //设计打开方式
+            FinderSync.ensureMainAppRunning(withCommand: .openWith, urls: urls)
+        }
+        
         actionHandlers[.airdrop] = { _, urls, _ in
             
                         // 通过 URL scheme 将 airdrop 操作传递到主app

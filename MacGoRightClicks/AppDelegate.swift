@@ -343,7 +343,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     DistributedNotificationCenter.default().postNotificationName(
                         .observeVolumePath,
                         object: nil,
-                        userInfo:["path": volumePath]
+                        userInfo:["path": volumePath.absoluteString]  // 使用 absoluteString 以确保 URL 格式正确
                     )
                 }
             }
@@ -365,27 +365,29 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // 处理磁盘挂载
     @objc func handleVolumeMounted(_ notification: Notification) {
         if let userInfo = notification.userInfo,
-           let volumePath = userInfo[NSWorkspace.volumeURLUserInfoKey] as? URL {
+           let volumePath = userInfo[NSWorkspace.volumeURLUserInfoKey] as? URL,
+           isExternalDrive(volumePath) {
             print("新磁盘已挂载: \(volumePath.path)")
-            //notifyFinderSyncToObserve(volumePath)
+            print("准备发送 observeVolumePath 通知")
             DistributedNotificationCenter.default().postNotificationName(
                 .observeVolumePath,
                 object: nil,
-                userInfo:["path": volumePath]
+                userInfo:userInfo
             )
+            print("observeVolumePath 通知已发送")
         }
     }
 
-        // 处理磁盘卸载
+    // 处理磁盘卸载
     @objc func handleVolumeUnmounted(_ notification: Notification) {
         if let userInfo = notification.userInfo,
-           let volumePath = userInfo[NSWorkspace.volumeURLUserInfoKey] as? URL {
+           let volumePath = userInfo[NSWorkspace.volumeURLUserInfoKey] as? URL,
+           isExternalDrive(volumePath) {
             print("磁盘已卸载: \(volumePath.path)")
-            //notifyFinderSyncToStopObserving(volumePath)
             DistributedNotificationCenter.default().postNotificationName(
                 .stopObserveVolumePath,
                 object: nil,
-                userInfo:["path": volumePath]
+                userInfo:userInfo  // 使用 absoluteString 以确保 URL 格式正确
             )
         }
     }

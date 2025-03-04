@@ -182,19 +182,31 @@ class FinderSync: FIFinderSync {
         loadCopyAndMoveItems()
     }
     
-    
     @objc private func handleObserveVolumePath(_ notification: Notification) {
+        print("FinderSync 收到 observeVolumePath 通知")
         guard let userInfo = notification.userInfo,
-              let url = userInfo["path"] as? URL
-        else { return }
+              let pathString = userInfo["path"] as? String,
+              let url = URL(string: pathString)
+        else {
+            print("通知的 userInfo 无效")
+            return
+        }
+        print("准备添加监控目录: \(url.path)")
         FIFinderSyncController.default().directoryURLs.insert(url)
+        print("已添加监控目录")
     }
     
     @objc private func handleStopObserveVolumePath(_ notification: Notification) {
         guard let userInfo = notification.userInfo,
-              let url = userInfo["path"] as? URL
-        else { return }
-        FIFinderSyncController.default().directoryURLs.insert(url)
+              let pathString = userInfo["path"] as? String,
+              let url = URL(string: pathString)
+        else {
+            print("通知的 userInfo 无效")
+            return
+        }
+        print("准备移除监控目录: \(url.path)")
+        FIFinderSyncController.default().directoryURLs.remove(url)
+        print("已移除监控目录")
     }
     
     
@@ -205,7 +217,11 @@ class FinderSync: FIFinderSync {
 //        // If they see it in more than one view at a time, we're only told once.
 //        NSLog("beginObservingDirectoryAtURL: %@", url.path as NSString)
 //    }
-//    
+//    override func beginObservingDirectory(at url: URL) {
+//        print("开始监听目录: \(url.path)")
+//        FIFinderSyncController.default().directoryURLs.insert(url)
+//    }
+//
 //    
 //    override func endObservingDirectory(at url: URL) {
 //        // The user is no longer seeing the container's contents.
@@ -856,6 +872,54 @@ class FinderSync: FIFinderSync {
         if submenu.items.count > 0 {
             newFileMenu.submenu = submenu
             menu.addItem(newFileMenu)
+        }
+    }
+
+    func checkMountedVolumes() {
+        let fileManager = FileManager.default
+        let volumesURL = URL(fileURLWithPath: "/Volumes/")
+        
+        do {
+            let mountedVolumes = try fileManager.contentsOfDirectory(atPath: volumesURL.path)
+            for volume in mountedVolumes {
+                let volumePath = volumesURL.appendingPathComponent(volume)
+                
+                // 只监听外置磁盘（排除系统磁盘）
+                if isExternalDrive(volumePath) {
+                    print("启动时发现外置硬盘: \(volumePath.path)")
+                    FIFinderSyncController.default().directoryURLs.insert(volumePath)
+                }
+            }
+        } catch {
+            print("获取挂载卷失败: \(error)")
+        }
+    }
+
+    func isExternalDrive(_ url: URL) -> Bool {
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.volumeIsInternalKey])
+            return resourceValues.volumeIsInternal == false
+        } catch {
+            return false
+        }
+    }
+    
+    @objc func handleVolumeMounted(_ notification: Notification) {
+        if let userInfo = notification.userInfo,
+           let volumePath = userInfo[NSWorkspace.volumeURLUserInfoKey] as? URL {
+            print("新磁盘已挂载: \(volumePath.path)")
+            if isExternalDrive(volumePath) {
+                print("添加外置磁盘监控: \(volumePath.path)")
+                FIFinderSyncController.default().directoryURLs.insert(volumePath)
+            }
+        }
+    }
+
+    @objc func handleVolumeUnmounted(_ notification: Notification) {
+        if let userInfo = notification.userInfo,
+           let volumePath = userInfo[NSWorkspace.volumeURLUserInfoKey] as? URL {
+            print("磁盘已卸载: \(volumePath.path)")
+            FIFinderSyncController.default().directoryURLs.remove(volumePath)
         }
     }
 }
