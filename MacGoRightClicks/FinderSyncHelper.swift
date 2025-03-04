@@ -8,6 +8,7 @@
 import Foundation
 import Cocoa
 import CommonCrypto
+import UniformTypeIdentifiers
 
 class FinderSyncHelper {
     
@@ -26,6 +27,9 @@ class FinderSyncHelper {
         },
         .SHA512: {  urls in
             sha512(ofFile: urls.first!)
+        },
+        .openWith: {  urls in
+            openWith(ofFile: urls.first!)
         },
         .airDrop: { urls in
             airDrop(forURLs: urls)
@@ -150,6 +154,68 @@ class FinderSyncHelper {
             messageText: "SHA512",
             informativeText: hash.map { String(format: "%02x", $0) }.joined()
         )
+    }
+    
+    static func openWith(ofFile fileURL: URL) {
+        DispatchQueue.main.async {
+            // 获取文件的UTI类型
+            guard let uti = try? fileURL.resourceValues(forKeys: [.typeIdentifierKey]).typeIdentifier else {
+                print("无法获取文件类型")
+                return
+            }
+            
+            // 创建打开面板
+            let openPanel = NSOpenPanel()
+            openPanel.canChooseFiles = true
+            openPanel.canChooseDirectories = false
+            openPanel.allowsMultipleSelection = false
+            openPanel.directoryURL = URL(fileURLWithPath: "/Applications")
+            openPanel.title = "选择默认打开程序"
+            openPanel.prompt = "选择"
+            
+            // 获取可以处理该文件类型的应用程序列表
+            if let applications = LSCopyApplicationURLsForURL(fileURL as CFURL, .all)?.takeRetainedValue() as? [URL] {
+                // 设置文件类型过滤器
+                if let utType = UTType(uti) {
+                    openPanel.allowedContentTypes = [utType]
+                } else {
+                    print("无法创建UTType")
+                    return
+                }
+                
+                // 显示打开面板
+                NSApp.activate(ignoringOtherApps: true)
+                openPanel.begin { response in
+                    if response == .OK, let selectedAppURL = openPanel.url {
+                        // 获取应用程序的bundle ID
+                        if let bundle = Bundle(url: selectedAppURL),
+                           let bundleIdentifier = bundle.bundleIdentifier {
+                            
+                            // 设置默认应用程序
+                            let result = LSSetDefaultRoleHandlerForContentType(uti as CFString,
+                                                                            LSRolesMask.all,
+                                                                            bundleIdentifier as CFString)
+                            
+                            if result == noErr {
+                                // 显示成功提示
+                                let alert = NSAlert()
+                                alert.messageText = "设置成功"
+                                alert.informativeText = "已将 \(selectedAppURL.lastPathComponent) 设置为默认打开程序"
+                                alert.alertStyle = .informational
+                                alert.runModal()
+                            } else {
+                                // 显示错误提示
+                                let alert = NSAlert()
+                                alert.messageText = "设置失败"
+                                alert.informativeText = "无法设置默认打开程序"
+                                alert.alertStyle = .critical
+                                alert.runModal()
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
     
     static func handleCommand(_ command: MainAppCommand, forURLs urls: [URL]) {

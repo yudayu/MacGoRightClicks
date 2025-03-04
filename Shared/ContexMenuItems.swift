@@ -170,6 +170,7 @@ class ContexMenuItems {
         let subMenuItem2 = SubMenuItem(title: "SHA1", actionType: .sha1Hash, isEnabled: true)
         let subMenuItem3 = SubMenuItem(title: "SHA256", actionType: .sha256Hash, isEnabled: true)
         let subMenuItem4 = SubMenuItem(title: "SHA512", actionType: .sha512Hash, isEnabled: true)
+        let subMenuItem5 = SubMenuItem(title: "打开方式", actionType: .sha512Hash, isEnabled: true)
         
         return [
             MenuItem(
@@ -191,7 +192,7 @@ class ContexMenuItems {
                 type: .withSubMenu,
                 dropdownOptions: nil,
                 displayConditions: [.and([.file, .single])], // file AND single
-                subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4]
+                subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4, subMenuItem5]
             ),
             
             MenuItem(icon: NSImage(named: "screencapture")!, title: "录屏截屏", isEnabled: true, actionType: .screencapture, selectedOption: nil, type: .withButton, dropdownOptions: nil, displayConditions: [.emptySpace]),
@@ -327,14 +328,22 @@ class ContexMenuItems {
     public static var QuickLaunchItems: [QuickLaunchItem] = []
     
     public static func defaultQuickLaunchItems() -> [QuickLaunchItem] {
-        return []
+        return [ QuickLaunchItem(path: "/Applications/Safari.app")!,
+                 QuickLaunchItem(path: "/System/Applications/Notes.app")!,
+                 QuickLaunchItem(path: "/System/Applications/Mail.app")!,
+                 QuickLaunchItem(path: "/System/Applications/Messages.app")!,
+                 QuickLaunchItem(path: "/System/Applications/FaceTime.app")!,
+                 QuickLaunchItem(path: "/System/Applications/Photos.app")!,
+                 QuickLaunchItem(path: "/System/Applications/Calendar.app")!,
+                 QuickLaunchItem(path: "/System/Applications/Reminders.app")!,
+        ]
     }
     
     public static func loadQuickLaunchItems() -> [QuickLaunchItem] {
         // 使用 App Group 的 UserDefaults
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
               let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickLauchItems) else {
-            return []  // 返回默认菜单项
+            return defaultQuickLaunchItems()
         }
         
         do {
@@ -342,7 +351,7 @@ class ContexMenuItems {
             return try decoder.decode([QuickLaunchItem].self, from: data)
         } catch {
             os_log(.info, "加载菜单项失败: \(error)")
-            return []
+            return defaultQuickLaunchItems()
         }
     }
     
@@ -359,8 +368,6 @@ class ContexMenuItems {
                     .quickLaunchItemsUpdated,
                     object: nil
                 )
-
-                
             }
         } catch {
             print("保存菜单项失败: \(error)")
@@ -384,6 +391,7 @@ class ContexMenuItems {
         }
             
         saveMenuItems(defaultMenuItems())
+        saveQuickLaunchItems(defaultQuickLaunchItems())
         saveQuickAccessItems(defaultQuickAccessItems())
         saveCopyAndMoveItems(defaultCopyAndMoveItems())
         saveNewFileItems(defaultNewFileItems())

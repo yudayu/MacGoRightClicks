@@ -314,8 +314,8 @@ class QuickLaunchAppViewController: NSViewController {
                 let appIcon = NSWorkspace.shared.icon(forFile: appPath)
                 
                 // 1. 缩放图标并保存到沙盒
-                let resizedIcon = self.resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
-                let iconPath = self.saveIconToSandbox(resizedIcon, withName: appName)
+                let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+                let iconPath = AppHelper.saveIconToSandbox(resizedIcon, withName: appName)
                 
                 // 2. 创建新的QuickLaunchItem
                 let newItem = QuickLaunchItem(
@@ -340,47 +340,12 @@ class QuickLaunchAppViewController: NSViewController {
             }
         }
     }
-    
-    // 辅助方法：缩放图标
-    private func resizeIcon(_ icon: NSImage, to size: NSSize) -> NSImage {
-        let resizedIcon = NSImage(size: size)
-        resizedIcon.lockFocus()
-        icon.draw(in: NSRect(origin: .zero, size: size),
-                  from: NSRect(origin: .zero, size: icon.size),
-                  operation: .sourceOver,
-                  fraction: 1.0)
-        resizedIcon.unlockFocus()
-        return resizedIcon
-    }
-    
-    // 辅助方法：保存图标到沙盒
-    private func saveIconToSandbox(_ icon: NSImage, withName name: String) -> String {
-        let fileManager = FileManager.default
-        guard let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
-            return ""
-        }
         
-        // 创建应用支持目录
-        let appDirectory = appSupport.appendingPathComponent("MacGoRightClicks/Icons")
-        try? fileManager.createDirectory(at: appDirectory, withIntermediateDirectories: true)
-        
-        // 生成唯一的文件名
-        let fileName = "\(name)_\(UUID().uuidString).png"
-        let fileURL = appDirectory.appendingPathComponent(fileName)
-        
-        // 将图标保存为PNG
-        if let pngData = icon.tiffRepresentation,
-           let bitmap = NSBitmapImageRep(data: pngData),
-           let pngData = bitmap.representation(using: .png, properties: [:]) {
-            try? pngData.write(to: fileURL)
-            return fileURL.path
-        }
-        
-        return ""
-    }
-    
     @objc private func resetButtonClicked() {
-        // 处理重置按钮点击事件
+        menuItems =  ContexMenuItems.defaultQuickLaunchItems()
+        ContexMenuItems.saveQuickLaunchItems(menuItems)
+        
+        tableView.reloadData()
     }
         
     @objc private func requestMoreButtonClicked() {
@@ -500,4 +465,3 @@ extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSour
     }
 
 }
-

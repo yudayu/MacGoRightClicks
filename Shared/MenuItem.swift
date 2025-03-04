@@ -48,6 +48,7 @@ enum MainAppCommand: String {
     case SHA1 = "sha1"
     case SHA256 = "sha256"
     case SHA512 = "sha512"
+    case openWith = "openWith"
     case airDrop = "airDrop"
 }
 
@@ -92,6 +93,7 @@ enum MenuItemActionType: String, Codable {
     case sha1Hash = "sha1Hash"
     case sha256Hash = "sha256Hash"
     case sha512Hash = "sha512Hash"
+    case openWith = "openWith"
     case none = "none"
 }
 
@@ -202,6 +204,33 @@ struct QuickLaunchItem : Codable {
         self.path = path
         self.isEnabled = isEnabled
         self.isShowInMainMenu = isShowInMainMenu
+    }
+    
+    init?(path: String, isShowInMainMenu: Bool = true) {
+        self.isShowInMainMenu = isShowInMainMenu
+        self.isEnabled = true
+        self.path = path
+        
+        let appURL = URL(fileURLWithPath: path)
+        // 获取应用程序信息
+        if let bundle = Bundle(url: appURL) {
+            let appPath = appURL.path //path
+            let appName = bundle.localizedInfoDictionary?["CFBundleDisplayName"] as? String
+            ?? bundle.infoDictionary?["CFBundleDisplayName"] as? String
+            ?? bundle.infoDictionary?["CFBundleName"] as? String
+            ?? appURL.deletingPathExtension().lastPathComponent
+            
+            let appIcon = NSWorkspace.shared.icon(forFile: appPath)
+            
+            // 1. 缩放图标并保存到沙盒
+            let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+            let iconPath = AppHelper.saveIconToSandbox(resizedIcon, withName: appName)
+            
+            self.title = appName
+            self.icon = iconPath
+        } else {
+            return nil
+        }
     }
 }
 
@@ -368,7 +397,6 @@ struct NewFileItem : Codable {
             self.title = title
         }
     }
-
 }
 
 extension URL {
@@ -411,5 +439,48 @@ extension URL {
                type.conforms(to: UTType("com.pkware.zip-archive")!)
     }
 }
+
+class AppHelper {
+    // 辅助方法：缩放图标
+    public static func resizeIcon(_ icon: NSImage, to size: NSSize) -> NSImage {
+        let resizedIcon = NSImage(size: size)
+        resizedIcon.lockFocus()
+        icon.draw(in: NSRect(origin: .zero, size: size),
+                  from: NSRect(origin: .zero, size: icon.size),
+                  operation: .sourceOver,
+                  fraction: 1.0)
+        resizedIcon.unlockFocus()
+        return resizedIcon
+    }
+    
+    // 辅助方法：保存图标到沙盒
+    public static func saveIconToSandbox(_ icon: NSImage, withName name: String) -> String {
+        let fileManager = FileManager.default
+        guard let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            return ""
+        }
+        
+        // 创建应用支持目录
+        let appDirectory = appSupport.appendingPathComponent("MacGoRightClicks/Icons")
+        try? fileManager.createDirectory(at: appDirectory, withIntermediateDirectories: true)
+        
+        // 生成唯一的文件名
+        let fileName = "\(name)_\(UUID().uuidString).png"
+        let fileURL = appDirectory.appendingPathComponent(fileName)
+        
+        // 将图标保存为PNG
+        if let pngData = icon.tiffRepresentation,
+           let bitmap = NSBitmapImageRep(data: pngData),
+           let pngData = bitmap.representation(using: .png, properties: [:]) {
+            try? pngData.write(to: fileURL)
+            return fileURL.path
+        }
+        
+        return ""
+    }
+
+}
+
+
 
 

@@ -339,6 +339,10 @@ class FinderSync: FIFinderSync {
             FinderSync.ensureMainAppRunning(withCommand:.SHA512 , urls: URLs)
             return
         }
+        if menuItem.title == "打开方式" {
+            FinderSync.ensureMainAppRunning(withCommand:.openWith , urls: URLs)
+            return
+        }
     }
     
     @IBAction func quickLauch(_ sender: AnyObject?) {
