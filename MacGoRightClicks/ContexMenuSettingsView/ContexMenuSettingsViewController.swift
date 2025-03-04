@@ -349,8 +349,8 @@ extension ContexMenuSettingsViewController: MenuItemButtonCellDelegate {
         panel.center()
         panel.begin { [weak self] (response: NSApplication.ModalResponse, recordPath: String, screenPath: String) in
             if response == .OK {
-                // 处理选择的文件路径
-                // 可以更新UI或保存设置等
+                //TODO: 处理选择的文件路径 可以更新UI或保存设置等
+                
             }
         }
     }

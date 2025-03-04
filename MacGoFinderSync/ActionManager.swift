@@ -15,6 +15,7 @@ class ActionManager {
     static let shared = ActionManager()
     
     private var actionHandlers: [MenuItemActionType: ActionHandler] = [:]
+    private var cutFiles: [URL] = [] // 记录被剪切的文件
     
     private init() {
         registerDefaultHandlers()
@@ -384,11 +385,91 @@ class ActionManager {
                 }
         }
         
-        actionHandlers[.cut] = { [weak self] _, urls, _ in
+        actionHandlers[.cut] = { [weak self] _, urls, menuItem in
             guard let self = self else { return }
-            // 根据下拉选项决定是否隐藏文件
-            let shouldHide = self.getDropdownSelection(for: .cut) == 1
-            // 实现剪切逻辑
+            let shouldHide = (menuItem.dropdownSeletedIndex == 1)
+            
+            // 如果有之前剪切的文件，现在恢复它们的可见性
+//            if shouldHide && !self.cutFiles.isEmpty {
+            if !self.cutFiles.isEmpty {
+                self.showFiles(self.cutFiles)
+            }
+            
+//            // 清空剪贴板
+//            NSPasteboard.general.clearContents()
+//            
+//            // 将文件路径添加到剪贴板
+//            let paths = urls.map { $0.path }
+//            NSPasteboard.general.setString(paths.joined(separator: "\n"), forType: .string)
+            
+            // 记录新的剪切文件
+            self.cutFiles = urls
+            
+            // 如果需要隐藏文件，则隐藏它们
+            if shouldHide {
+                self.hideFiles(urls)
+            }
+            
+            NSLog("已将 \(urls.count) 个文件添加到剪切板")
+        }
+
+        actionHandlers[.paste] = { [weak self] _, urls, _ in
+            guard let self = self else { return }
+            guard let targetDirectory = urls.first else { return }
+            
+            // 确保有被剪切的文件
+            guard !self.cutFiles.isEmpty else {
+                NSLog("没有要粘贴的文件")
+                return
+            }
+            
+            let fileManager = FileManager.default
+            var movedFiles: [URL] = [] // 记录成功移动的文件
+            
+            // 移动所有剪切的文件到目标目录
+            for sourceURL in self.cutFiles {
+                let fileName = sourceURL.lastPathComponent
+                let destinationURL = targetDirectory.appendingPathComponent(fileName)
+                
+                // 检查目标位置是否已存在同名文件
+                var finalDestinationURL = destinationURL
+                var counter = 1
+                while fileManager.fileExists(atPath: finalDestinationURL.path) {
+                    let fileNameWithoutExt = (fileName as NSString).deletingPathExtension
+                    let fileExt = (fileName as NSString).pathExtension
+                    let newName = "\(fileNameWithoutExt) (\(counter))\(fileExt.isEmpty ? "" : ".\(fileExt)")"
+                    finalDestinationURL = targetDirectory.appendingPathComponent(newName)
+                    counter += 1
+                }
+                
+                do {
+                    // 检查源文件是否存在
+                    guard fileManager.fileExists(atPath: sourceURL.path) else {
+                        NSLog("源文件不存在：\(sourceURL.path)")
+                        continue
+                    }
+                    
+                    // 检查目标目录是否有写入权限
+                    guard fileManager.isWritableFile(atPath: targetDirectory.path) else {
+                        NSLog("目标目录没有写入权限：\(targetDirectory.path)")
+                        continue
+                    }
+                    
+                    try fileManager.moveItem(at: sourceURL, to: finalDestinationURL)
+                    movedFiles.append(finalDestinationURL)
+                    NSLog("成功移动文件到：\(finalDestinationURL.path)")
+                } catch {
+                    NSLog("移动文件失败：\(error.localizedDescription)")
+                }
+            }
+            
+            // 确保移动后的文件可见
+            if !movedFiles.isEmpty {
+                self.showFiles(movedFiles)
+            }
+            
+            // 清空剪切文件记录
+            self.cutFiles.removeAll()
         }
         
         actionHandlers[.openTerminal] = { target, urls, _ in
@@ -698,6 +779,50 @@ class ActionManager {
     private func getDropdownSelection(for actionType: MenuItemActionType) -> Int {
         // 从 UserDefaults 获取下拉选项的选择
         return 0
+    }
+    
+    private func hideFiles(_ urls: [URL]) {
+        for url in urls {
+            let process = Process()
+            process.launchPath = "/bin/bash"
+            let escapedPath = url.path.replacingOccurrences(of: " ", with: "\\ ")
+            process.arguments = ["-c", "chflags hidden \(escapedPath)"]
+            
+            do {
+                try process.run()
+                process.waitUntilExit()
+                
+                if process.terminationStatus == 0 {
+                    NSLog("成功隐藏文件：\(url.path)")
+                } else {
+                    NSLog("隐藏文件失败：\(url.path)")
+                }
+            } catch {
+                NSLog("执行隐藏命令失败: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    private func showFiles(_ urls: [URL]) {
+        for url in urls {
+            let process = Process()
+            process.launchPath = "/bin/bash"
+            let escapedPath = url.path.replacingOccurrences(of: " ", with: "\\ ")
+            process.arguments = ["-c", "chflags nohidden \(escapedPath)"]
+            
+            do {
+                try process.run()
+                process.waitUntilExit()
+                
+                if process.terminationStatus == 0 {
+                    NSLog("成功显示文件：\(url.path)")
+                } else {
+                    NSLog("显示文件失败：\(url.path)")
+                }
+            } catch {
+                NSLog("执行显示命令失败: \(error.localizedDescription)")
+            }
+        }
     }
 }
 

@@ -199,6 +199,7 @@ class ContexMenuItems {
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_copyname")!, title: "拷贝文件（夹）名称", isEnabled: true, actionType: .copyName, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.and([.single, .or([.file, .folder])])] ),
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!, title: "根据文件名新建文件夹", isEnabled: true, actionType: .createFolder, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.and([.file, .single])]),
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_cut")!, title: "剪切", isEnabled: true, actionType: .cut, selectedOption: nil, type: .withDropdown, dropdownOptions: ["剪切时不隐藏选中的文件", "剪切时隐藏选中的文件"], dropdownSeletedIndex: 1, displayConditions: [.file, .folder]),
+            MenuItem(icon: NSImage(named: "rightclicksettings_icon_cut")!, title: "粘贴", isEnabled: true, actionType: .paste, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.emptySpace]),
             MenuItem(icon: NSImage(named: "拷贝文件夹路径")!, title: "拷贝文件（夹）路径", isEnabled: true, actionType: .copyPath, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions:  [.and([.single, .or([.file, .folder])])] ),
             
     

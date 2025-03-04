@@ -110,14 +110,14 @@ class MainView: NSView {
         
         // 创建按钮
         for i in 0..<buttonTitles.count {
-            let button = createButton(iconName: buttonIcons[i], title: buttonTitles[i])
-            buttons.append(button)
-            addSubview(button)
-            
             let backImageView = NSImageView(image: NSImage(named: "click_btn_nav_selected")!)
             backImageView.isHidden = true
             buttonBackviews.append(backImageView)
             addSubview(backImageView)
+            
+            let button = createButton(iconName: buttonIcons[i], title: buttonTitles[i])
+            buttons.append(button)
+            addSubview(button)
         }
         
         addSubview(activeAppButton)
