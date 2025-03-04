@@ -23,7 +23,7 @@ class FinderSync: FIFinderSync {
     
     override init() {
         super.init()
-                
+        
         // 初始加载菜单项
         loadMenuItems()
         loadQuickAccessItems()
@@ -61,19 +61,19 @@ class FinderSync: FIFinderSync {
         )
         
         //监听主app 传递来的 外置硬盘挂接通知
-        DistributedNotificationCenter.default().addObserver(
-            self,
-            selector: #selector(handleObserveVolumePath),
-            name: .observeVolumePath,
-            object: nil
-        )
-        
-        DistributedNotificationCenter.default().addObserver(
-            self,
-            selector: #selector(handleStopObserveVolumePath),
-            name: .stopObserveVolumePath,
-            object: nil
-        )
+        //        DistributedNotificationCenter.default().addObserver(
+        //            self,
+        //            selector: #selector(handleObserveVolumePath),
+        //            name: .observeVolumePath,
+        //            object: nil
+        //        )
+        //
+        //        DistributedNotificationCenter.default().addObserver(
+        //            self,
+        //            selector: #selector(handleStopObserveVolumePath),
+        //            name: .stopObserveVolumePath,
+        //            object: nil
+        //        )
         
         // 检查 Bundle 信息
         if let bundleIdentifier = Bundle.main.bundleIdentifier {
@@ -83,12 +83,94 @@ class FinderSync: FIFinderSync {
         NSLog("FinderSync() launched from %@", Bundle.main.bundlePath as NSString)
         
         // 设置为监控根目录，这样可以在所有位置显示右键菜单
-        let rootURL = URL(fileURLWithPath: "/")
-        FIFinderSyncController.default().directoryURLs = Set([rootURL])
+//        let rootURL = URL(fileURLWithPath: "/")
+//        FIFinderSyncController.default().directoryURLs = Set([rootURL])
         
-        // Set up images for our badge identifiers. For demonstration purposes, this uses off-the-shelf images.
-//        FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.colorPanelName)!, label: "Status One" , forBadgeIdentifier: "One")
-//        FIFinderSyncController.default().setBadgeImage(NSImage(named: NSImage.cautionName)!, label: "Status Two", forBadgeIdentifier: "Two")
+        // 监听外置硬盘挂载事件
+        let mountObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didMountNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.handleVolumeChange()
+        }
+        
+        let unmountObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didUnmountNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.handleVolumeChange()
+        }
+        
+        observers += [mountObserver, unmountObserver]
+        
+        addAllMountPoint()
+    }
+    
+    private var observers: [NSObjectProtocol] = []
+    
+    private func addAllMountPoint() {
+        // 监控本地与外置硬盘
+        let mountedVolumes = FileManager.default.mountedVolumeURLs(
+            includingResourceValuesForKeys: nil,
+            options: [.skipHiddenVolumes]
+        ) ?? []
+        
+        let allDirectories = mountedVolumes.filter { url in
+            // 排除系统卷（可选）
+            !url.path.hasPrefix("/System/Volumes/")
+        }
+        
+        FIFinderSyncController.default().directoryURLs = Set(allDirectories)
+        
+//        // 监听外置硬盘挂载事件
+//        let mountObserver = NSWorkspace.shared.notificationCenter.addObserver(
+//            forName: NSWorkspace.didMountNotification,
+//            object: nil,
+//            queue: .main
+//        ) { [weak self] _ in
+//            self?.handleVolumeChange()
+//        }
+//        
+//        let unmountObserver = NSWorkspace.shared.notificationCenter.addObserver(
+//            forName: NSWorkspace.didUnmountNotification,
+//            object: nil,
+//            queue: .main
+//        ) { [weak self] _ in
+//            self?.handleVolumeChange()
+//        }
+//        
+//        observers += [mountObserver, unmountObserver]
+        
+    }
+    
+    private func reloadMonitoringPaths() {
+        let volumes = FileManager.default.mountedVolumeURLs(
+            includingResourceValuesForKeys: [.volumeIsRemovableKey],
+            options: .skipHiddenVolumes
+        )?.filter {
+            (try? $0.resourceValues(forKeys: [.volumeIsRemovableKey]))?.volumeIsRemovable == true
+        } ?? []
+        
+        // 合并本地需要监控的路径
+        let allPaths = Set(volumes + [URL(fileURLWithPath: "/Users")])
+        
+        DispatchQueue.main.async {
+            FIFinderSyncController.default().directoryURLs = allPaths
+        }
+    }
+
+    @objc private func handleVolumeChange() {
+        print("⛳️ 检测到存储设备变化")
+        addAllMountPoint()
+        //reloadMonitoringPaths()
+        
+        // 强制刷新Finder
+        DistributedNotificationCenter.default().post(
+            name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
+            object: nil
+        )
     }
     
     // 将菜单项加载逻辑抽取为单独的方法
