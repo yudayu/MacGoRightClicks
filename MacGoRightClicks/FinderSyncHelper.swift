@@ -172,21 +172,36 @@ class FinderSyncHelper {
             openPanel.directoryURL = URL(fileURLWithPath: "/Applications")
             openPanel.title = "选择默认打开程序"
             openPanel.prompt = "选择"
+            openPanel.allowedFileTypes = ["app"]
+            
             
             // 获取可以处理该文件类型的应用程序列表
             if let applications = LSCopyApplicationURLsForURL(fileURL as CFURL, .all)?.takeRetainedValue() as? [URL] {
-                // 设置文件类型过滤器
-                if let utType = UTType(uti) {
-                    openPanel.allowedContentTypes = [utType]
-                } else {
-                    print("无法创建UTType")
-                    return
+                // 设置可选的应用程序列表
+                openPanel.directoryURL = URL(fileURLWithPath: "/Applications")
+                //TODO: 这里要完善选择过滤条件
+                NSWorkspace.shared.activateFileViewerSelecting(applications)
+                //openPanel.allowedURLs = applications
+                
+                // 设置初始目录为第一个应用程序所在目录
+                if let firstApp = applications.first {
+                    openPanel.directoryURL = firstApp.deletingLastPathComponent()
                 }
                 
                 // 显示打开面板
                 NSApp.activate(ignoringOtherApps: true)
                 openPanel.begin { response in
                     if response == .OK, let selectedAppURL = openPanel.url {
+                        // 验证选择的应用程序是否在支持的列表中
+                        guard applications.contains(selectedAppURL) else {
+                            let alert = NSAlert()
+                            alert.messageText = "不支持的应用程序"
+                            alert.informativeText = "所选应用程序无法处理该类型的文件"
+                            alert.alertStyle = .warning
+                            alert.runModal()
+                            return
+                        }
+                        
                         // 获取应用程序的bundle ID
                         if let bundle = Bundle(url: selectedAppURL),
                            let bundleIdentifier = bundle.bundleIdentifier {

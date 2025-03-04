@@ -611,6 +611,84 @@ class ActionManager {
             }
         }
         
+        actionHandlers[.extract] = { _, urls, _ in
+            guard let archiveURL = urls.first else { return }
+            
+            // 获取文件扩展名，确认是压缩文件
+            let fileExtension = archiveURL.originalPathExtension.lowercased()
+            
+            // 目前只支持 zip 格式
+            guard fileExtension == "zip" else {
+                NSLog("不支持的压缩文件格式：\(fileExtension)")
+                return
+            }
+            
+            // 获取目标解压目录（与压缩文件相同目录）
+            let parentDirectory = archiveURL.deletingLastPathComponent()
+            let archiveName = archiveURL.originalLastPathComponentWithoutExtension
+            let extractDirectory = parentDirectory.appendingPathComponent(archiveName)
+            
+            // 创建解压目标目录
+            let fileManager = FileManager.default
+            var finalExtractDirectory = extractDirectory
+            var counter = 1
+            
+            // 如果目标目录已存在，添加数字后缀
+            while fileManager.fileExists(atPath: finalExtractDirectory.originalPath) {
+                finalExtractDirectory = parentDirectory.appendingPathComponent("\(archiveName) (\(counter))")
+                counter += 1
+            }
+            
+            // 使用 ditto 命令解压文件
+            let task = Process()
+            task.launchPath = "/usr/bin/ditto"
+            task.arguments = [
+                "-x",           // 解压
+                "-k",          // 处理 PKZip 格式
+                archiveURL.originalPath.escapedPath(),  // 源文件
+                finalExtractDirectory.originalPath.escapedPath()  // 目标目录
+            ]
+            
+            let pipe = Pipe()
+            task.standardError = pipe
+            
+            do {
+                try task.run()
+                task.waitUntilExit()
+                
+                if task.terminationStatus == 0 {
+                    NSLog("成功解压文件到：\(finalExtractDirectory.originalPath)")
+                } else {
+                    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                    if let error = String(data: data, encoding: .utf8) {
+                        NSLog("解压失败：\(error)")
+                        
+                        // 显示错误提示
+//                        DispatchQueue.main.async {
+//                            let alert = NSAlert()
+//                            alert.messageText = "解压失败"
+//                            alert.informativeText = error
+//                            alert.alertStyle = .warning
+//                            alert.addButton(withTitle: "确定")
+//                            alert.runModal()
+//                        }
+                    }
+                }
+            } catch {
+                NSLog("解压操作失败：\(error.localizedDescription)")
+                
+                // 显示错误提示
+//                DispatchQueue.main.async {
+//                    let alert = NSAlert()
+//                    alert.messageText = "解压失败"
+//                    alert.informativeText = error.localizedDescription
+//                    alert.alertStyle = .warning
+//                    alert.addButton(withTitle: "确定")
+//                    alert.runModal()
+//                }
+            }
+        }
+            
         actionHandlers[.convertToJPG] = { _, urls, menuItem in
             guard let picURL = urls.first else { return }
             

@@ -244,7 +244,7 @@ class ContexMenuItems {
             MenuItem(icon: NSImage(named: "转为 iOS的图标集")!, title: "转为iOS的图标集", isEnabled: true, actionType: .convertToIOSIconSet, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.and([.single, .image, .imageFormat("png")])]),
 // 不需要            MenuItem(icon: NSImage(named: "压缩为7z")!, title: "压缩为7z", isEnabled: true, actionType: .compressTo7z, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
             MenuItem(icon: NSImage(named: "压缩为 zip")!, title: "压缩为zip", isEnabled: true, actionType: .compressToZip, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
-            MenuItem(icon: NSImage(named: "解压到当前文件夹")!, title: "解压到当前文件夹", isEnabled: true, actionType: .extract, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.archive, .single]),
+            MenuItem(icon: NSImage(named: "解压到当前文件夹")!, title: "解压到当前文件夹", isEnabled: true, actionType: .extract, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.and([.archive, .single])]),
 // 不需要           MenuItem(icon: NSImage(named: "right_icon_Convertqr")!, title: "转成二维码", isEnabled: true, actionType: .convertToQR, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder])
         ]
     }

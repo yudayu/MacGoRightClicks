@@ -229,6 +229,7 @@ class MainView: NSView {
         buttonBackviews[2].isHidden = true
         buttonBackviews[3].isHidden = true
         buttonBackviews[4].isHidden = true
+        buttons[0].isHidden = false
         NotificationCenter.default.post(name: .rightClickSettingClicked, object: nil)
     }
     
@@ -238,6 +239,7 @@ class MainView: NSView {
         buttonBackviews[2].isHidden = true
         buttonBackviews[3].isHidden = true
         buttonBackviews[4].isHidden = true
+        buttons[1].isHidden = false
         NotificationCenter.default.post(name: .preferencesClicked, object: nil)
     }
     
@@ -247,6 +249,7 @@ class MainView: NSView {
         buttonBackviews[2].isHidden = !buttonBackviews[2].isHidden
         buttonBackviews[3].isHidden = true
         buttonBackviews[4].isHidden = true
+        buttons[2].isHidden = false
         NotificationCenter.default.post(name: .tutorialClicked, object: nil)
     }
     
@@ -256,6 +259,7 @@ class MainView: NSView {
         buttonBackviews[2].isHidden = true
         buttonBackviews[3].isHidden = !buttonBackviews[3].isHidden
         buttonBackviews[4].isHidden = true
+        buttons[3].isHidden = false
         NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
     }
     
@@ -265,6 +269,7 @@ class MainView: NSView {
         buttonBackviews[2].isHidden = true
         buttonBackviews[3].isHidden = true
         buttonBackviews[4].isHidden = !buttonBackviews[4].isHidden
+        buttons[4].isHidden = false
         NotificationCenter.default.post(name: .contactUsClicked, object: nil)
     }
     

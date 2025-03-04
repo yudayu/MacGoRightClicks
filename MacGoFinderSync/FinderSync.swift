@@ -60,6 +60,21 @@ class FinderSync: FIFinderSync {
             object: nil
         )
         
+        //监听主app 传递来的 外置硬盘挂接通知
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleObserveVolumePath),
+            name: .observeVolumePath,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleStopObserveVolumePath),
+            name: .stopObserveVolumePath,
+            object: nil
+        )
+        
         // 检查 Bundle 信息
         if let bundleIdentifier = Bundle.main.bundleIdentifier {
             NSLog("Bundle ID: %@", bundleIdentifier)
@@ -165,6 +180,21 @@ class FinderSync: FIFinderSync {
     @objc private func handleCopyAndMoveItemsUpdate(_ notification: Notification) {
         NSLog("收到快速启动更新通知")
         loadCopyAndMoveItems()
+    }
+    
+    
+    @objc private func handleObserveVolumePath(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let url = userInfo["path"] as? URL
+        else { return }
+        FIFinderSyncController.default().directoryURLs.insert(url)
+    }
+    
+    @objc private func handleStopObserveVolumePath(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let url = userInfo["path"] as? URL
+        else { return }
+        FIFinderSyncController.default().directoryURLs.insert(url)
     }
     
     

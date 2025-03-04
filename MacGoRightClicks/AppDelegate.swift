@@ -108,6 +108,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let quitItem = NSMenuItem(title: "退出", action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         appMenu.addItem(quitItem)
+        
+        checkMountedVolumes()
+        
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self,
+            selector: #selector(handleVolumeMounted(_:)),
+            name: NSWorkspace.didMountNotification,
+            object: nil
+        )
+        
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self,
+            selector: #selector(handleVolumeUnmounted(_:)),
+            name: NSWorkspace.didUnmountNotification,
+            object: nil
+        )
     }
     
     @objc private func openContexMenuSetting() {
@@ -310,5 +326,67 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         mainWindow.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         return true
+    }
+    
+    func checkMountedVolumes() {
+        let fileManager = FileManager.default
+        let volumesURL = URL(fileURLWithPath: "/Volumes/")
+        
+        do {
+            let mountedVolumes = try fileManager.contentsOfDirectory(atPath: volumesURL.path)
+            for volume in mountedVolumes {
+                let volumePath = volumesURL.appendingPathComponent(volume)
+                
+                // 只监听外置磁盘（排除系统磁盘）
+                if isExternalDrive(volumePath) {
+                    print("启动时发现外置硬盘: \(volumePath.path)")
+                    DistributedNotificationCenter.default().postNotificationName(
+                        .observeVolumePath,
+                        object: nil,
+                        userInfo:["path": volumePath]
+                    )
+                }
+            }
+        } catch {
+            print("获取挂载卷失败: \(error)")
+        }
+    }
+
+    func isExternalDrive(_ url: URL) -> Bool {
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.volumeIsInternalKey])
+            return resourceValues.volumeIsInternal == false
+        } catch {
+            return false
+        }
+    }
+    
+    // MARK: 处理外置硬盘挂接事件
+    // 处理磁盘挂载
+    @objc func handleVolumeMounted(_ notification: Notification) {
+        if let userInfo = notification.userInfo,
+           let volumePath = userInfo[NSWorkspace.volumeURLUserInfoKey] as? URL {
+            print("新磁盘已挂载: \(volumePath.path)")
+            //notifyFinderSyncToObserve(volumePath)
+            DistributedNotificationCenter.default().postNotificationName(
+                .observeVolumePath,
+                object: nil,
+                userInfo:["path": volumePath]
+            )
+        }
+    }
+
+        // 处理磁盘卸载
+    @objc func handleVolumeUnmounted(_ notification: Notification) {
+        if let userInfo = notification.userInfo,
+           let volumePath = userInfo[NSWorkspace.volumeURLUserInfoKey] as? URL {
+            print("磁盘已卸载: \(volumePath.path)")
+            //notifyFinderSyncToStopObserving(volumePath)
+            DistributedNotificationCenter.default().postNotificationName(
+                .stopObserveVolumePath,
+                object: nil,
+                userInfo:["path": volumePath]
+            )
+        }
     }
 }
