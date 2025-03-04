@@ -17,6 +17,11 @@ class ActionManager {
     private var actionHandlers: [MenuItemActionType: ActionHandler] = [:]
     private var cutFiles: [URL] = [] // 记录被剪切的文件
     
+    // 添加一个方法来检查是否有剪切的文件
+    public var hasCutFiles: Bool {
+        return !cutFiles.isEmpty
+    }
+    
     private init() {
         registerDefaultHandlers()
     }

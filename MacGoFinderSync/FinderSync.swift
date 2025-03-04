@@ -667,6 +667,8 @@ class FinderSync: FIFinderSync {
             return !isMultipleSelection
         case .any:
             return true
+        case .hasCutFiles:
+            return ActionManager.shared.hasCutFiles
         case .and(let conditions):
             return conditions.allSatisfy { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL) }
         case .or(let conditions):
