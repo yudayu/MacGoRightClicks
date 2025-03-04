@@ -84,6 +84,7 @@ class QuickAccessCell: NSTableCellView {
         
         if item.type == .folder {
             let url = URL(fileURLWithPath: NSString(string: item.path).expandingTildeInPath)
+            //let folderPath = url.originalPath
             let folderPath = url.path
             
             // 获取文件夹图标

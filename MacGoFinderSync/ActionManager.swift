@@ -32,14 +32,12 @@ class ActionManager {
             let fileManager = FileManager.default
             guard let desktopURL = fileManager.urls(for: .desktopDirectory, in: .userDomainMask).first else {
                 NSLog("无法获取桌面路径")
-                //self.showNotification(title: "错误", message: "无法获取桌面路径")
                 return
             }
             
             // 检查桌面目录的写入权限
-            if !fileManager.isWritableFile(atPath: desktopURL.path) {
+            if !fileManager.isWritableFile(atPath: desktopURL.originalPath) {
                 NSLog("没有桌面目录的写入权限")
-                //showNotification(title: "需要权限", message: "请授予桌面文件夹的写入权限")
                 
                 // 尝试请求访问权限
                 do {
@@ -55,31 +53,31 @@ class ActionManager {
             
             for url in urls {
                 do {
-                    let destinationURL = desktopURL.appendingPathComponent(url.lastPathComponent)
+                    let destinationURL = desktopURL.appendingPathComponent(url.originalLastPathComponent)
                     
                     // 如果目标位置已存在同名文件，生成新的文件名
                     var finalDestinationURL = destinationURL
                     var counter = 1
-                    while fileManager.fileExists(atPath: finalDestinationURL.path) {
-                        let newName = "\(url.deletingPathExtension().lastPathComponent) (\(counter))\(url.pathExtension.isEmpty ? "" : ".\(url.pathExtension)")"
+                    while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
+                        let newName = "\(url.originalLastPathComponentWithoutExtension) (\(counter))\(url.originalPathExtension.isEmpty ? "" : ".\(url.originalPathExtension)")"
                         finalDestinationURL = desktopURL.appendingPathComponent(newName)
                         counter += 1
                     }
                     
                     // 直接使用 FileManager 创建符号链接
                     try fileManager.createSymbolicLink(at: finalDestinationURL, withDestinationURL: url)
-                    NSLog("成功创建快捷方式：\(finalDestinationURL.path)")
+                    NSLog("成功创建快捷方式：\(finalDestinationURL.originalPath)")
                     
                 } catch {
                     NSLog("使用 FileManager 创建快捷方式失败，尝试使用命令行方式")
                     
                     do {
-                        let destinationURL = desktopURL.appendingPathComponent(url.lastPathComponent)
+                        let destinationURL = desktopURL.appendingPathComponent(url.originalLastPathComponent)
                         let finalDestinationURL = destinationURL
                         // 尝试使用命令行方式创建符号链接
                         let task = Process()
                         task.launchPath = "/bin/ln"
-                        task.arguments = ["-s", url.path, finalDestinationURL.path]
+                        task.arguments = ["-s", url.originalPath.escapedPath(), finalDestinationURL.originalPath.escapedPath()]
                         
                         let pipe = Pipe()
                         task.standardError = pipe
@@ -88,7 +86,7 @@ class ActionManager {
                         task.waitUntilExit()
                         
                         if task.terminationStatus == 0 {
-                            NSLog("成功创建快捷方式（使用命令行）：\(finalDestinationURL.path)")
+                            NSLog("成功创建快捷方式（使用命令行）：\(finalDestinationURL.originalPath)")
                         } else {
                             let data = pipe.fileHandleForReading.readDataToEndOfFile()
                             let error = String(data: data, encoding: .utf8) ?? "未知错误"
@@ -125,11 +123,11 @@ class ActionManager {
             let process = Process()
             process.launchPath = "/bin/bash"
             // 将路径中的空格转换为反斜杠加空格
-            let escapedPath = directoryURL.path.replacingOccurrences(of: " ", with: "\\ ")
+            let escapedPath = directoryURL.originalPath.escapedPath()
             process.arguments = ["-c", "chflags nohidden " + escapedPath + "/*"]
             
             do {
-                try process.launch()
+                try process.run()
                 process.waitUntilExit()
                 
                 if process.terminationStatus == 0 {
@@ -148,7 +146,7 @@ class ActionManager {
             let process = Process()
             process.launchPath = "/bin/bash"
             // 将路径中的空格转换为反斜杠加空格
-            let escapedPath = directoryURL.path.replacingOccurrences(of: " ", with: "\\ ")
+            let escapedPath = directoryURL.originalPath.escapedPath()
             let hideCommand = "chflags hidden \(escapedPath)" + "/*"
             process.arguments = ["-c", hideCommand]
             
@@ -165,9 +163,9 @@ class ActionManager {
         actionHandlers[.convertToICNS] = { _, urls, _ in
             //这里是生成 macOS的图标文件
             guard let sourceURL = urls.first,
-                  sourceURL.pathExtension.lowercased() == "png" else { return }
+                  sourceURL.originalPathExtension.lowercased() == "png" else { return }
             
-            let iconsetName = sourceURL.deletingPathExtension().lastPathComponent + ".iconset"
+            let iconsetName = sourceURL.originalLastPathComponentWithoutExtension + ".iconset"
             let iconsetURL = sourceURL.deletingLastPathComponent().appendingPathComponent(iconsetName)
             
             do {
@@ -202,15 +200,16 @@ class ActionManager {
                     }
                 }
                 
-                // 转换.iconset为.icns（可选）
+                // 转换.iconset为.icns
                 let icnsURL = sourceURL.deletingPathExtension().appendingPathExtension("icns")
                 let task = Process()
                 task.launchPath = "/usr/bin/iconutil"
-                task.arguments = ["-c", "icns", iconsetURL.path]
+                task.arguments = ["-c", "icns", iconsetURL.originalPath.escapedPath()]
                 task.standardOutput = FileHandle.nullDevice
                 task.standardError = FileHandle.nullDevice
                 try task.run()
-                task.waitUntilExit()                
+                task.waitUntilExit()
+                
             } catch {
                 print("Error converting to iconset: \(error)")
             }
@@ -330,20 +329,19 @@ class ActionManager {
         
         actionHandlers[.copyName] = { _, urls, _ in
             // 实现复制文件名的逻辑
-            let names = urls.map { $0.lastPathComponent }
+            let names = urls.map { $0.originalLastPathComponent }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(names.joined(separator: "\n"), forType: .string)
         }
         
         actionHandlers[.copyPath] = { _, urls, _ in
-            guard let path = urls.first?.path else { return }
+            guard let url = urls.first else { return }
             
             // 清空剪贴板内容
             NSPasteboard.general.clearContents()
             
             // 将路径作为字符串设置到剪贴板
-            let encodedPath = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
-            NSPasteboard.general.setString(encodedPath, forType: .string)
+            NSPasteboard.general.setString(url.originalPath, forType: .string)
         }
         
         actionHandlers[.addToQuickAccess] = { [weak self] _, urls, _ in
@@ -351,8 +349,7 @@ class ActionManager {
             guard let url = urls.first else { return }
             
             //判断 url 是一个目录
-            
-            let quickAccessItem = QuickAccessItem(path: url.path)
+            let quickAccessItem = QuickAccessItem(path: url.originalPath)
             var items = ContexMenuItems.loadQuickAccessItems()
             items.append(quickAccessItem)
             ContexMenuItems.saveQuickAccessItems(items)
@@ -362,32 +359,32 @@ class ActionManager {
             guard let self = self else { return }
             guard let fileURL = urls.first else { return }
             
-            let filePath = fileURL.path //.replacingOccurrences(of: " ", with: "\\ ")
+            let filePath = fileURL.originalPath
             
             let fileManager = FileManager.default
                 
-                // 检查文件是否存在
-            if fileManager.fileExists(atPath: fileURL.path) {
-                    do {
-                        // 获取当前文件的权限
-                        let currentAttributes = try fileManager.attributesOfItem(atPath: filePath)
-                        var currentPermissions = currentAttributes[.posixPermissions] as? Int ?? 0
-                        
-                        // 添加写入权限（对于所有用户）
-                        currentPermissions |= 0o200  // 0o200 是文件的写入权限（对应于文件所有者）
-                        currentPermissions |= 0o020  // 0o020 是文件的写入权限（对应于用户组）
-                        currentPermissions |= 0o002  // 0o002 是文件的写入权限（对应于其他用户）
-                        
-                        // 设置新的权限
-                        try fileManager.setAttributes([.posixPermissions: currentPermissions], ofItemAtPath: filePath)
-                        
-                        print("已成功为文件添加写入权限: \(filePath)")
-                    } catch {
-                        print("无法为文件设置权限: \(error)")
-                    }
-                } else {
-                    print("文件不存在: \(filePath)")
+            // 检查文件是否存在
+            if fileManager.fileExists(atPath: filePath) {
+                do {
+                    // 获取当前文件的权限
+                    let currentAttributes = try fileManager.attributesOfItem(atPath: filePath)
+                    var currentPermissions = currentAttributes[.posixPermissions] as? Int ?? 0
+                    
+                    // 添加写入权限（对于所有用户）
+                    currentPermissions |= 0o200  // 0o200 是文件的写入权限（对应于文件所有者）
+                    currentPermissions |= 0o020  // 0o020 是文件的写入权限（对应于用户组）
+                    currentPermissions |= 0o002  // 0o002 是文件的写入权限（对应于其他用户）
+                    
+                    // 设置新的权限
+                    try fileManager.setAttributes([.posixPermissions: currentPermissions], ofItemAtPath: filePath)
+                    
+                    print("已成功为文件添加写入权限: \(filePath)")
+                } catch {
+                    print("无法为文件设置权限: \(error)")
                 }
+            } else {
+                print("文件不存在: \(filePath)")
+            }
         }
         
         actionHandlers[.cut] = { [weak self] _, urls, menuItem in
@@ -395,17 +392,9 @@ class ActionManager {
             let shouldHide = (menuItem.dropdownSeletedIndex == 1)
             
             // 如果有之前剪切的文件，现在恢复它们的可见性
-//            if shouldHide && !self.cutFiles.isEmpty {
             if !self.cutFiles.isEmpty {
                 self.showFiles(self.cutFiles)
             }
-            
-//            // 清空剪贴板
-//            NSPasteboard.general.clearContents()
-//            
-//            // 将文件路径添加到剪贴板
-//            let paths = urls.map { $0.path }
-//            NSPasteboard.general.setString(paths.joined(separator: "\n"), forType: .string)
             
             // 记录新的剪切文件
             self.cutFiles = urls
@@ -433,15 +422,15 @@ class ActionManager {
             
             // 移动所有剪切的文件到目标目录
             for sourceURL in self.cutFiles {
-                let fileName = sourceURL.lastPathComponent
+                let fileName = sourceURL.originalLastPathComponent
                 let destinationURL = targetDirectory.appendingPathComponent(fileName)
                 
                 // 检查目标位置是否已存在同名文件
                 var finalDestinationURL = destinationURL
                 var counter = 1
-                while fileManager.fileExists(atPath: finalDestinationURL.path) {
-                    let fileNameWithoutExt = (fileName as NSString).deletingPathExtension
-                    let fileExt = (fileName as NSString).pathExtension
+                while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
+                    let fileNameWithoutExt = sourceURL.originalLastPathComponentWithoutExtension
+                    let fileExt = sourceURL.originalPathExtension
                     let newName = "\(fileNameWithoutExt) (\(counter))\(fileExt.isEmpty ? "" : ".\(fileExt)")"
                     finalDestinationURL = targetDirectory.appendingPathComponent(newName)
                     counter += 1
@@ -449,20 +438,20 @@ class ActionManager {
                 
                 do {
                     // 检查源文件是否存在
-                    guard fileManager.fileExists(atPath: sourceURL.path) else {
-                        NSLog("源文件不存在：\(sourceURL.path)")
+                    guard fileManager.fileExists(atPath: sourceURL.originalPath) else {
+                        NSLog("源文件不存在：\(sourceURL.originalPath)")
                         continue
                     }
                     
                     // 检查目标目录是否有写入权限
-                    guard fileManager.isWritableFile(atPath: targetDirectory.path) else {
-                        NSLog("目标目录没有写入权限：\(targetDirectory.path)")
+                    guard fileManager.isWritableFile(atPath: targetDirectory.originalPath) else {
+                        NSLog("目标目录没有写入权限：\(targetDirectory.originalPath)")
                         continue
                     }
                     
                     try fileManager.moveItem(at: sourceURL, to: finalDestinationURL)
                     movedFiles.append(finalDestinationURL)
-                    NSLog("成功移动文件到：\(finalDestinationURL.path)")
+                    NSLog("成功移动文件到：\(finalDestinationURL.originalPath)")
                 } catch {
                     NSLog("移动文件失败：\(error.localizedDescription)")
                 }
@@ -480,7 +469,7 @@ class ActionManager {
         actionHandlers[.openTerminal] = { target, urls, _ in
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-            task.arguments = ["-a", "terminal", "\(target)"]
+            task.arguments = ["-a", "terminal", target.path.escapedPath()]
             
             do {
                 try task.run()
@@ -496,7 +485,7 @@ class ActionManager {
             
             // 获取源文件所在的目录路径和文件名（不含扩展名）
             let parentDirectory = sourceURL.deletingLastPathComponent()
-            let fileName = sourceURL.deletingPathExtension().lastPathComponent
+            let fileName = sourceURL.originalLastPathComponentWithoutExtension
             
             // 创建新文件夹的完整路径
             let newFolderURL = parentDirectory.appendingPathComponent(fileName)
@@ -506,7 +495,7 @@ class ActionManager {
                 var finalFolderURL = newFolderURL
                 var counter = 1
                 
-                while fileManager.fileExists(atPath: finalFolderURL.path) {
+                while fileManager.fileExists(atPath: finalFolderURL.originalPath) {
                     // 如果文件夹已存在，添加数字后缀
                     finalFolderURL = parentDirectory.appendingPathComponent("\(fileName) (\(counter))")
                     counter += 1
@@ -517,12 +506,10 @@ class ActionManager {
                                              withIntermediateDirectories: true, 
                                              attributes: nil)
                 
-                NSLog("成功创建文件夹：\(finalFolderURL.path)")
-                //showNotification(title: "成功", message: "已创建文件夹：\(fileName)")
+                NSLog("成功创建文件夹：\(finalFolderURL.originalPath)")
                 
             } catch {
                 NSLog("创建文件夹失败：\(error.localizedDescription)")
-                //showNotification(title: "错误", message: "创建文件夹失败：\(error.localizedDescription)")
             }
         }
         
@@ -533,13 +520,13 @@ class ActionManager {
             let parentDirectory = urls[0].deletingLastPathComponent()
             
             let archiveName = urls.count == 1 ?
-                urls[0].deletingPathExtension().lastPathComponent :
+                urls[0].originalLastPathComponentWithoutExtension :
                 "Archive"
             
             var zipFileURL = parentDirectory.appendingPathComponent(archiveName).appendingPathExtension("zip")
 
             var counter = 1
-            while fileManager.fileExists(atPath: zipFileURL.path) {
+            while fileManager.fileExists(atPath: zipFileURL.originalPath) {
                 zipFileURL = parentDirectory.appendingPathComponent("\(archiveName) (\(counter))").appendingPathExtension("zip")
                 counter += 1
             }
@@ -553,7 +540,7 @@ class ActionManager {
             do {
                 if urls.count == 1 {
                     // 单个文件压缩，避免额外的文件夹
-                    task.arguments = ["-c", "-k", "--sequesterRsrc"] + [urls[0].path, zipFileURL.path]
+                    task.arguments = ["-c", "-k", "--sequesterRsrc"] + [urls[0].originalPath.escapedPath(), zipFileURL.originalPath.escapedPath()]
                 } else {
                     // 创建临时目录 Archive_xxx
                     let tempDirURL = parentDirectory.appendingPathComponent("Archive_\(UUID().uuidString)")
@@ -562,21 +549,21 @@ class ActionManager {
                     try fileManager.createDirectory(at: archiveDirURL, withIntermediateDirectories: true)
                     
                     for fileURL in urls {
-                        let destinationURL = archiveDirURL.appendingPathComponent(fileURL.lastPathComponent)
+                        let destinationURL = archiveDirURL.appendingPathComponent(fileURL.originalLastPathComponent)
                         try fileManager.copyItem(at: fileURL, to: destinationURL)
                     }
 
                     // 压缩整个 archiveDirURL
-                    task.arguments = ["-c", "-k", "--sequesterRsrc", "--keepParent", archiveDirURL.path, zipFileURL.path]
+                    task.arguments = ["-c", "-k", "--sequesterRsrc", "--keepParent", archiveDirURL.originalPath.escapedPath(), zipFileURL.originalPath.escapedPath()]
 
                     try task.run()
                     task.waitUntilExit()
 
-                    // 删除临时目录（放在 do 代码块内部，防止 defer 立即执行）
+                    // 删除临时目录
                     try fileManager.removeItem(at: tempDirURL)
 
                     if task.terminationStatus == 0 {
-                        NSLog("成功创建压缩文件：\(zipFileURL.path)")
+                        NSLog("成功创建压缩文件：\(zipFileURL.originalPath)")
                     } else {
                         let data = pipe.fileHandleForReading.readDataToEndOfFile()
                         let error = String(data: data, encoding: .utf8) ?? "未知错误"
@@ -600,7 +587,7 @@ class ActionManager {
                 for url in urls {
                     let task = Process()
                     task.executableURL = URL(fileURLWithPath: "/bin/rm")
-                    task.arguments = ["-rf", url.path]
+                    task.arguments = ["-rf", url.originalPath.escapedPath()]
                     
                     let pipe = Pipe()
                     task.standardError = pipe
@@ -610,7 +597,7 @@ class ActionManager {
                         task.waitUntilExit()
                         
                         if task.terminationStatus == 0 {
-                            NSLog("FinderSync: 成功删除文件：\(url.path)")
+                            NSLog("FinderSync: 成功删除文件：\(url.originalPath)")
                         } else {
                             let data = pipe.fileHandleForReading.readDataToEndOfFile()
                             if let error = String(data: data, encoding: .utf8) {
@@ -628,10 +615,10 @@ class ActionManager {
             guard let picURL = urls.first else { return }
             
             // 获取文件路径
-            let picPath = picURL.path
+            let picPath = picURL.originalPath
             
             // 获取文件扩展名，确认是图片文件
-            let fileExtension = picURL.pathExtension.lowercased()
+            let fileExtension = picURL.originalPathExtension.lowercased()
             
             // 只有图片文件才进行转换
             guard ["png", "jpeg", "jpg", "heic", "gif"].contains(fileExtension) else {
@@ -659,18 +646,18 @@ class ActionManager {
                 
                 // 获取目标文件路径
                 let directory = picURL.deletingLastPathComponent()
-                let fileName = picURL.deletingPathExtension().lastPathComponent
+                let fileName = picURL.originalLastPathComponentWithoutExtension
                 let jpgURL = directory.appendingPathComponent("\(fileName).jpg")
                 
                 // 将 JPEG 数据写入文件
                 do {
                     try jpegData.write(to: jpgURL)
-                    print("图片已成功转换为 JPEG 格式并保存到：\(jpgURL.path)")
+                    print("图片已成功转换为 JPEG 格式并保存到：\(jpgURL.originalPath)")
                 } catch {
                     print("保存 JPEG 文件失败：\(error)")
                 }
             } else {
-                print("无法加载图片：\(picURL.path)")
+                print("无法加载图片：\(picURL.originalPath)")
             }
         }
         
@@ -678,10 +665,10 @@ class ActionManager {
             guard let picURL = urls.first else { return }
             
             // 获取文件路径
-            let picPath = picURL.path
+            let picPath = picURL.originalPath
             
             // 获取文件扩展名，确认是图片文件
-            let fileExtension = picURL.pathExtension.lowercased()
+            let fileExtension = picURL.originalPathExtension.lowercased()
             
             // 只有图片文件才进行转换
             guard ["png", "jpeg", "jpg", "heic", "gif"].contains(fileExtension) else {
@@ -709,18 +696,18 @@ class ActionManager {
                 
                 // 获取目标文件路径
                 let directory = picURL.deletingLastPathComponent()
-                let fileName = picURL.deletingPathExtension().lastPathComponent
+                let fileName = picURL.originalLastPathComponentWithoutExtension
                 let pngURL = directory.appendingPathComponent("\(fileName).png")
                 
                 // 将 PNG 数据写入文件
                 do {
                     try pngData.write(to: pngURL)
-                    print("图片已成功转换为 PNG 格式并保存到：\(pngURL.path)")
+                    print("图片已成功转换为 PNG 格式并保存到：\(pngURL.originalPath)")
                 } catch {
                     print("保存 PNG 文件失败：\(error)")
                 }
             } else {
-                print("无法加载图片：\(picURL.path)")
+                print("无法加载图片：\(picURL.originalPath)")
             }
         }
         
@@ -728,10 +715,10 @@ class ActionManager {
             guard let picURL = urls.first else { return }
             
             // 获取文件路径
-            let picPath = picURL.path
+            let picPath = picURL.originalPath
             
             // 获取文件扩展名，确认是图片文件
-            let fileExtension = picURL.pathExtension.lowercased()
+            let fileExtension = picURL.originalPathExtension.lowercased()
             
             // 只有支持的图片格式才进行转换
             guard ["png", "jpeg", "jpg", "gif"].contains(fileExtension) else {
@@ -751,7 +738,7 @@ class ActionManager {
                 
                 // 获取目标文件路径
                 let directory = picURL.deletingLastPathComponent()
-                let fileName = picURL.deletingPathExtension().lastPathComponent
+                let fileName = picURL.originalLastPathComponentWithoutExtension
                 let heicURL = directory.appendingPathComponent("\(fileName).heic")
                 
                 // 创建 HEIC 格式的图像
@@ -765,12 +752,12 @@ class ActionManager {
                 
                 // 写入 HEIC 格式文件
                 if CGImageDestinationFinalize(destination) {
-                    print("图片已成功转换为 HEIC 格式并保存到：\(heicURL.path)")
+                    print("图片已成功转换为 HEIC 格式并保存到：\(heicURL.originalPath)")
                 } else {
                     print("保存 HEIC 文件失败")
                 }
             } else {
-                print("无法加载图片：\(picURL.path)")
+                print("无法加载图片：\(picURL.originalPath)")
             }
         }
     }
@@ -790,7 +777,7 @@ class ActionManager {
         for url in urls {
             let process = Process()
             process.launchPath = "/bin/bash"
-            let escapedPath = url.path.replacingOccurrences(of: " ", with: "\\ ")
+            let escapedPath = url.originalPath.escapedPath()
             process.arguments = ["-c", "chflags hidden \(escapedPath)"]
             
             do {
@@ -798,9 +785,9 @@ class ActionManager {
                 process.waitUntilExit()
                 
                 if process.terminationStatus == 0 {
-                    NSLog("成功隐藏文件：\(url.path)")
+                    NSLog("成功隐藏文件：\(url.originalPath)")
                 } else {
-                    NSLog("隐藏文件失败：\(url.path)")
+                    NSLog("隐藏文件失败：\(url.originalPath)")
                 }
             } catch {
                 NSLog("执行隐藏命令失败: \(error.localizedDescription)")
@@ -812,7 +799,7 @@ class ActionManager {
         for url in urls {
             let process = Process()
             process.launchPath = "/bin/bash"
-            let escapedPath = url.path.replacingOccurrences(of: " ", with: "\\ ")
+            let escapedPath = url.originalPath.escapedPath()
             process.arguments = ["-c", "chflags nohidden \(escapedPath)"]
             
             do {
@@ -820,9 +807,9 @@ class ActionManager {
                 process.waitUntilExit()
                 
                 if process.terminationStatus == 0 {
-                    NSLog("成功显示文件：\(url.path)")
+                    NSLog("成功显示文件：\(url.originalPath)")
                 } else {
-                    NSLog("显示文件失败：\(url.path)")
+                    NSLog("显示文件失败：\(url.originalPath)")
                 }
             } catch {
                 NSLog("执行显示命令失败: \(error.localizedDescription)")
@@ -864,6 +851,63 @@ extension String {
             .replacingOccurrences(of: "|", with: "\\|")
             .replacingOccurrences(of: "\"", with: "\\\"")  // 处理引号
             .replacingOccurrences(of: "\'", with: "\\\'")  // 处理单引号
+    }
+}
+
+extension URL {
+    // 获取原始路径（不进行URL编码）
+    var originalPath: String {
+        if let decodedPath = path.removingPercentEncoding {
+            return decodedPath
+        }
+        return path
+    }
+    
+    // 获取原始最后一个组件（不进行URL编码）
+    var originalLastPathComponent: String {
+        if let decodedLastComponent = lastPathComponent.removingPercentEncoding {
+            return decodedLastComponent
+        }
+        return lastPathComponent
+    }
+    
+    // 获取原始路径扩展名（不进行URL编码）
+    var originalPathExtension: String {
+        if let decodedExtension = pathExtension.removingPercentEncoding {
+            return decodedExtension
+        }
+        return pathExtension
+    }
+    
+    // 获取不含扩展名的原始最后一个组件（不进行URL编码）
+    var originalLastPathComponentWithoutExtension: String {
+        if let decodedLastComponent = deletingPathExtension().lastPathComponent.removingPercentEncoding {
+            return decodedLastComponent
+        }
+        return deletingPathExtension().lastPathComponent
+    }
+}
+
+// 扩展String以处理shell命令中的路径
+extension String {
+    // 已有的escaped()方法...
+    
+    // 处理路径中的特殊字符（包括中文）
+    func escapedPath() -> String {
+        return self.replacingOccurrences(of: " ", with: "\\ ")
+            .replacingOccurrences(of: "(", with: "\\(")
+            .replacingOccurrences(of: ")", with: "\\)")
+            .replacingOccurrences(of: "[", with: "\\[")
+            .replacingOccurrences(of: "]", with: "\\]")
+            .replacingOccurrences(of: "'", with: "\\'")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+            .replacingOccurrences(of: "&", with: "\\&")
+            .replacingOccurrences(of: "|", with: "\\|")
+            .replacingOccurrences(of: ";", with: "\\;")
+            .replacingOccurrences(of: "<", with: "\\<")
+            .replacingOccurrences(of: ">", with: "\\>")
+            .replacingOccurrences(of: "$", with: "\\$")
+            .replacingOccurrences(of: "`", with: "\\`")
     }
 }
 

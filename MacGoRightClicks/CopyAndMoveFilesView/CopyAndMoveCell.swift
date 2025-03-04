@@ -83,6 +83,7 @@ class CopyAndMoveCell: NSTableCellView {
     func configure(_ item: CopyAndMoveItem) {
         
         let url = URL(fileURLWithPath: NSString(string: item.path).expandingTildeInPath)
+        //let folderPath = url.originalPath
         let folderPath = url.path
         
         // 获取文件夹图标

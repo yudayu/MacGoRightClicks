@@ -299,6 +299,7 @@ class CopyAndMoveFilesViewController: NSViewController {
             guard response == .OK, let folderURL = panel.url else { return }
             
             // 获取选择的文件夹路径
+            //let folderPath = folderURL.originalPath
             let folderPath = folderURL.path
             print("选择的文件夹路径: \(folderPath)")
             
@@ -306,30 +307,21 @@ class CopyAndMoveFilesViewController: NSViewController {
             let _ = NSWorkspace.shared.icon(forFile: folderPath)
             
             // 获取文件夹的本地化名称
-            let folderName = folderURL.lastPathComponent
+            let folderName = folderURL.lastPathComponent//originalLastPathComponent
             print("选择的文件夹名称: \(folderName)")
 
-//            if #available(macOS 13.0, *) {
-//                if let localizedName = FileManager.default.displayName(atPath: folderURL.path) {
-//                    print("本地化名称：\(localizedName)")
-//                } else {
-//                    print("未找到本地化名称")
-//                }
-//            } else {
-//                // Fallback on earlier versions
-//            }
             var localizedName: String?
             var title: String?
             do {
-                    let resourceValues = try folderURL.resourceValues(forKeys: [.localizedNameKey])
-                    localizedName = resourceValues.localizedName
+                let resourceValues = try folderURL.resourceValues(forKeys: [.localizedNameKey])
+                localizedName = resourceValues.localizedName
             } catch {
                 print("Error: \(error)")
             }
             if let localizedName = localizedName {
                 title = localizedName
             } else {
-                title = folderURL.lastPathComponent
+                title = folderURL.lastPathComponent//originalLastPathComponent
             }
             
             if let self = self {
