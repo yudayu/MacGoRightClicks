@@ -70,6 +70,7 @@ enum MenuItemActionType: String, Codable {
     case copyName = "copyName"
     case createFolder = "createFolder"
     case cut = "cut"
+    case paste = "paste"
     case copyPath = "copyPath"
     case addToQuickAccess = "addToQuickAccess"
     case delete = "delete"
@@ -110,6 +111,7 @@ indirect enum MenuItemDisplayCondition: Codable, Hashable {
     case multiple
     case single
     case any
+    case hasCutFiles
     case and([MenuItemDisplayCondition])
     case or([MenuItemDisplayCondition])
     case not(MenuItemDisplayCondition)
@@ -134,17 +136,19 @@ indirect enum MenuItemDisplayCondition: Codable, Hashable {
             hasher.combine(6)
         case .any:
             hasher.combine(7)
-        case .and(let conditions):
+        case .hasCutFiles:
             hasher.combine(8)
-            hasher.combine(conditions)
-        case .or(let conditions):
+        case .and(let conditions):
             hasher.combine(9)
             hasher.combine(conditions)
-        case .not(let condition):
+        case .or(let conditions):
             hasher.combine(10)
+            hasher.combine(conditions)
+        case .not(let condition):
+            hasher.combine(11)
             hasher.combine(condition)
         case .imageFormat(let format):
-            hasher.combine(11)
+            hasher.combine(12)
             hasher.combine(format)
         }
     }
