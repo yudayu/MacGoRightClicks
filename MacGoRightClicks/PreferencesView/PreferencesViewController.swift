@@ -210,7 +210,7 @@ class PreferencesViewController: NSViewController {
             launchAtStartupCheckbox.topAnchor.constraint(equalTo: generalLabel.bottomAnchor, constant: 18),
             launchAtStartupCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
             
-            launchAtStartupCheckbox.widthAnchor.constraint(equalToConstant: showMenuButtonWidth),
+            showMenuBarIconCheckbox.widthAnchor.constraint(equalToConstant: showMenuButtonWidth),
             showMenuBarIconCheckbox.topAnchor.constraint(equalTo: launchAtStartupCheckbox.bottomAnchor, constant: 17),
             showMenuBarIconCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
             
