@@ -173,11 +173,10 @@ class FinderSyncHelper {
             }
             
             // 创建并显示应用程序选择面板
-            let appSelectionVC = AppSelectionViewController(file: fileURL, applications: applications, fileUTI: uti) { selectedAppURL in
-                guard let selectedAppURL = selectedAppURL else { return }
-                
-                // 获取应用程序的bundle ID
-                if let bundle = Bundle(url: selectedAppURL),
+            let panel = AppSelectionPanel(file: fileURL, applications: applications, fileUTI: uti)
+            panel.begin { selectedAppURL in
+                if let selectedAppURL = selectedAppURL,
+                   let bundle = Bundle(url: selectedAppURL),
                    let bundleIdentifier = bundle.bundleIdentifier {
                     
                     // 设置默认应用程序
@@ -202,24 +201,6 @@ class FinderSyncHelper {
                     }
                 }
             }
-            
-            // 创建并配置窗口
-            let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
-                styleMask: [.borderless],
-                backing: .buffered,
-                defer: false
-            )
-            window.isOpaque = false
-            window.backgroundColor = .clear
-            window.hasShadow = true
-            window.level = .floating
-            window.contentViewController = appSelectionVC
-            window.center()
-            
-            // 显示窗口
-            NSApp.activate(ignoringOtherApps: true)
-            window.makeKeyAndOrderFront(nil)
         }
     }
     

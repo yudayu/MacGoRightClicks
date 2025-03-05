@@ -1,3 +1,10 @@
+//
+//  AppSelectionViewController.swift
+//  MacGoContextMenu
+//
+//  Created by Yu Dayu on 2025/3/5.
+//
+
 import Cocoa
 
 // 自定义视图类，用于绘制渐变背景和圆角
