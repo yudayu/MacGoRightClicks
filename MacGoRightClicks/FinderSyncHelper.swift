@@ -34,6 +34,9 @@ class FinderSyncHelper {
         .airDrop: { urls in
             airDrop(forURLs: urls)
         },
+        .newFile: { urls in
+            newFile(inFolder: urls.first)
+        }
     ]
     
     static func md5(ofFile filePath: URL){
@@ -170,7 +173,7 @@ class FinderSyncHelper {
             }
             
             // 创建并显示应用程序选择面板
-            let appSelectionVC = AppSelectionViewController(applications: applications) { selectedAppURL in
+            let appSelectionVC = AppSelectionViewController(applications: applications, fileUTI: uti) { selectedAppURL in
                 guard let selectedAppURL = selectedAppURL else { return }
                 
                 // 获取应用程序的bundle ID
@@ -260,6 +263,37 @@ class FinderSyncHelper {
                 completionHandler(nil)
             } catch {
                 completionHandler(error)
+            }
+        }
+    }
+    
+    private static func newFile(inFolder url: URL?) {
+        guard let url = url else { return }
+        
+        DispatchQueue.main.async {
+            let savePanel = NSSavePanel()
+            savePanel.directoryURL = url
+            savePanel.nameFieldStringValue = "无标题.txt"
+            savePanel.allowedContentTypes = [UTType.plainText]
+            savePanel.canCreateDirectories = true
+            savePanel.isExtensionHidden = false
+            savePanel.title = "新建文档"
+            
+            NSApp.activate(ignoringOtherApps: true)
+            
+            savePanel.begin { response in
+                if response == .OK, let fileURL = savePanel.url {
+                    do {
+                        // 创建一个空的文本文件
+                        try "".write(to: fileURL, atomically: true, encoding: .utf8)
+                    } catch {
+                        let alert = NSAlert()
+                        alert.messageText = "创建文件失败"
+                        alert.informativeText = error.localizedDescription
+                        alert.alertStyle = .critical
+                        alert.runModal()
+                    }
+                }
             }
         }
     }

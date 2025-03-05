@@ -23,10 +23,12 @@ class AppSelectionViewController: NSViewController {
     private var applications: [URL] = []
     private var selectedAppURL: URL?
     private var completionHandler: ((URL?) -> Void)?
+    private var fileUTI: String
     
-    // 创建一个初始化方法，接收应用程序列表
-    init(applications: [URL], completionHandler: @escaping (URL?) -> Void) {
+    // 修改初始化方法，添加UTI参数
+    init(applications: [URL], fileUTI: String, completionHandler: @escaping (URL?) -> Void) {
         self.applications = applications
+        self.fileUTI = fileUTI
         self.completionHandler = completionHandler
         super.init(nibName: nil, bundle: nil)
     }
@@ -35,10 +37,32 @@ class AppSelectionViewController: NSViewController {
         fatalError("init(coder:) has not been implemented")
     }
     
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        
+        // 获取当前默认应用程序的 Bundle ID
+        if let defaultHandler = LSCopyDefaultRoleHandlerForContentType(fileUTI as CFString, LSRolesMask.all)?.takeRetainedValue() as? String {
+            // 在应用程序列表中查找匹配的应用程序
+            if let index = applications.firstIndex(where: { url in
+                if let bundle = Bundle(url: url), let bundleId = bundle.bundleIdentifier {
+                    return bundleId == defaultHandler
+                }
+                return false
+            }) {
+                // 设置选中状态
+                DispatchQueue.main.async {
+                    self.tableView.selectRowIndexes(IndexSet(integer: index), byExtendingSelection: false)
+                    // 滚动到选中行
+                    self.tableView.scrollRowToVisible(index)
+                }
+            }
+        }
+    }
+    
     override func loadView() {
         // 创建主视图
         let containerView = GradientBackgroundView()
-        containerView.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
+        containerView.frame = NSRect(x: 0, y: 0, width: 510, height: 400)
         
         // 创建滚动视图和表格视图
         let scrollView = NSScrollView(frame: NSRect(x: 20, y: 60, width: 360, height: 200))

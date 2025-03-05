@@ -593,6 +593,9 @@ class FinderSync: FIFinderSync {
             var templateFileExtension = "txt"
             switch menuItemData.fileType {
             case .newFile:
+                //转主app
+                FinderSync.ensureMainAppRunning(withCommand:.newFile , urls: URLs)
+                return
                 break
             case .TXT:
                 templateFileExtension =  "txt"

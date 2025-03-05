@@ -57,6 +57,7 @@ enum MainAppCommand: String {
     case SHA512 = "sha512"
     case openWith = "openWith"
     case airDrop = "airDrop"
+    case newFile = "newFile"
 }
 
 enum MenuItemType: String, Codable {
