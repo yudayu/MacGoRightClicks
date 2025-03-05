@@ -8,6 +8,7 @@
 import Cocoa
 import FinderSync
 import Darwin
+import OSLog
 
 class FinderSync: FIFinderSync {
 
@@ -143,7 +144,7 @@ class FinderSync: FIFinderSync {
     }
 
     @objc private func handleVolumeChange() {
-        print("⛳️ 检测到存储设备变化")
+        os_log(.info, "检测到存储设备变化")
         addAllMountPoint()
         //reloadMonitoringPaths()
         

@@ -24,6 +24,8 @@ extension Notification.Name {
 struct UserDefaultsKeys {
     static let appGroup = "group.com.macgo.rightclicks"
     
+    static let contexMenuEnable = "com.macgo.rightclicks.contexMenuEnable"
+    
     static let menuItems = "com.macgo.rightclicks.menuItems"
     static let menuItemIconEnable = "com.macgo.rightclicks.menuItemIconEnable"
     
@@ -43,6 +45,7 @@ struct UserDefaultsKeys {
     static let newFileEnable = "com.macgo.rightclicks.newFileEnable"
     static let newFileIconEnable = "com.macgo.rightclicks.newFileIconEnable"
     static let newFileAutoOpenEnable = "com.macgo.rightclicks.newFileAutoOpenEnable"
+
 }
 
 enum MainAppCommand: String {

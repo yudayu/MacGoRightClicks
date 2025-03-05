@@ -48,6 +48,26 @@ class PreferencesViewController: NSViewController {
         return button
     }()
     
+    private lazy var enableContexMenuCheckbox:NSButton = {
+        let button = NSButton(checkboxWithTitle: "启用右键菜单", target: self, action: #selector(enableContexMenuClicked(_:)))
+        button.imagePosition = .imageLeft
+        let font = NSFont.systemFont(ofSize: 12)
+        let color = NSColor.black
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .right
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: color,
+            .paragraphStyle: paragraphStyle
+        ]
+        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        button.attributedTitle = attributedTitle
+        button.image = NSImage(named: "SwitchOff")
+        button.alternateImage = NSImage(named: "SwitchOn")
+        button.font = .systemFont(ofSize: 12)
+        return button
+    }()
+    
     private lazy var showMenuBarIconCheckbox:NSButton = {
         let button = NSButton(checkboxWithTitle: "显示菜单栏图标", target: self, action: #selector(showMenuBarIconClicked(_:)))
         button.imagePosition = .imageLeft
@@ -166,12 +186,13 @@ class PreferencesViewController: NSViewController {
         // 设置复选框初始状态
         launchAtStartupCheckbox.state = LaunchAtStartupManager.shared.isEnabled ? .on : .off
         showMenuBarIconCheckbox.state = StatusBarManager.shared.isEnabled ? .on : .off
+        enableContexMenuCheckbox.state = LaunchAtStartupManager.shared.isContexMenuEnabled ? .on : .off
     }
     
     // MARK: - Private Methods
     private func setupUI() {
         // Add subviews
-        [topIcon, titleLabel, generalLabel, launchAtStartupCheckbox, showMenuBarIconCheckbox,
+        [topIcon, titleLabel, generalLabel, launchAtStartupCheckbox, enableContexMenuCheckbox, showMenuBarIconCheckbox,
          autoCheckUpdateCheckbox, languageLabel, languagePopup, cloudLabel,
          permissionLabel, accessibilityButton, automationButton, howToLabel, descriptionLabel, howToButton,].forEach {
             view.addSubview($0)
@@ -185,6 +206,10 @@ class PreferencesViewController: NSViewController {
         
         let showMenuTitleWidth = (showMenuBarIconCheckbox.title as NSString).size(withAttributes: [NSAttributedString.Key.font: showMenuBarIconCheckbox.font!]).width
         let showMenuButtonWidth = showMenuTitleWidth + spacing + iconWidth
+        
+        let showContexMenuTitleWidth = (enableContexMenuCheckbox.title as NSString).size(withAttributes: [NSAttributedString.Key.font: enableContexMenuCheckbox.font!]).width
+        let showContexMenuButtonWidth = showContexMenuTitleWidth + spacing + iconWidth
+        
         
         let autoCheckUpdateTitleWidth = (autoCheckUpdateCheckbox.title as NSString).size(withAttributes: [NSAttributedString.Key.font: autoCheckUpdateCheckbox.font!]).width
         let autoCheckUpdateButtonWidth = autoCheckUpdateTitleWidth + spacing + iconWidth
@@ -214,9 +239,13 @@ class PreferencesViewController: NSViewController {
             showMenuBarIconCheckbox.topAnchor.constraint(equalTo: launchAtStartupCheckbox.bottomAnchor, constant: 17),
             showMenuBarIconCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
             
+            enableContexMenuCheckbox.widthAnchor.constraint(equalToConstant: showContexMenuButtonWidth),
+            enableContexMenuCheckbox.topAnchor.constraint(equalTo: showMenuBarIconCheckbox.bottomAnchor, constant: 17),
+            enableContexMenuCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
+            
             autoCheckUpdateCheckbox.widthAnchor.constraint(equalToConstant: autoCheckUpdateButtonWidth),
-            autoCheckUpdateCheckbox.topAnchor.constraint(equalTo: showMenuBarIconCheckbox.bottomAnchor, constant: 17),
-            autoCheckUpdateCheckbox.leadingAnchor.constraint(equalTo: showMenuBarIconCheckbox.leadingAnchor,constant: 0),
+            autoCheckUpdateCheckbox.topAnchor.constraint(equalTo: enableContexMenuCheckbox.bottomAnchor, constant: 17),
+            autoCheckUpdateCheckbox.leadingAnchor.constraint(equalTo: enableContexMenuCheckbox.leadingAnchor,constant: 0),
             
             // 语言设置
             languageLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 259),
@@ -269,6 +298,11 @@ class PreferencesViewController: NSViewController {
     
     @objc private func showMenuBarIconClicked(_ sender: NSButton) {
         StatusBarManager.shared.isEnabled = (sender.state == .on)
+    }
+    
+    //enableContexMenuClicked
+    @objc private func enableContexMenuClicked(_ sender: NSButton) {
+        LaunchAtStartupManager.shared.setContexMenuEnable(sender.state == .on)
     }
 
     @objc private func autoCheckUpdateClicked(_ sender: NSButton) {

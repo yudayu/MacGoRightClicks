@@ -1,6 +1,6 @@
 import Cocoa
 
-class StatusBarManager {
+class StatusBarManager: NSObject,  NSMenuDelegate {
     static let shared = StatusBarManager()
     
     private var statusItem: NSStatusItem?
@@ -11,6 +11,7 @@ class StatusBarManager {
     private let showMenuBarIconKey = "showMenuBarIcon"
     
     private var trialMenuItem: NSMenuItem?
+    private var enableContexMenuItem: NSMenuItem?
     private var updateTrialTimer: Timer?
     
     var isEnabled: Bool {
@@ -21,7 +22,8 @@ class StatusBarManager {
         }
     }
     
-    private init() {
+    private override init() {
+        super.init()
         setupMenu()
         updateStatusBarVisibility()
     }
@@ -30,6 +32,10 @@ class StatusBarManager {
         // 创建菜单项
         statusBarMenu.addItem(NSMenuItem(title: "右键菜单设置", action: #selector(openContexMenuSetting), keyEquivalent: ","))
         statusBarMenu.addItem(NSMenuItem(title: "偏好设置", action: #selector(openPreferences), keyEquivalent: ","))
+        
+        let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
+        enableContexMenuItem = NSMenuItem(title: isContexMenuEnabled ? "禁用右键菜单" : "启用右键菜单", action: #selector(toggleContexMenuEnabled), keyEquivalent: "")
+        statusBarMenu.addItem(enableContexMenuItem!)
         statusBarMenu.addItem(NSMenuItem(title: "自动检测更新", action: #selector(checkForUpdates), keyEquivalent: ""))
         statusBarMenu.addItem(NSMenuItem.separator())
         statusBarMenu.addItem(NSMenuItem(title: "问题反馈", action: #selector(checkForUpdates), keyEquivalent: ""))
@@ -52,6 +58,8 @@ class StatusBarManager {
         
         // 启动定时器，每分钟更新一次试用时间
         startTrialTimeUpdate()
+    
+        statusBarMenu.delegate = self
     }
     
     private func updateStatusBarVisibility() {
@@ -84,6 +92,11 @@ class StatusBarManager {
     @objc private func openContexMenuSetting() {
         NSApp.activate(ignoringOtherApps: true)
         NotificationCenter.default.post(name: Notification.Name("OpenContexMenuSetting"), object: nil)
+    }
+    
+    @objc private func toggleContexMenuEnabled() {
+        let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
+        LaunchAtStartupManager.shared.setContexMenuEnable(!isContexMenuEnabled)
     }
     
     @objc private func checkForUpdates() {
@@ -140,6 +153,11 @@ class StatusBarManager {
         } else {
             return "试用时长还剩 \(remainingDays) 天 \(remainingHours) 小时"
         }
+    }
+    
+    func menuWillOpen(_ menu: NSMenu) {
+        let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
+        enableContexMenuItem?.title = isContexMenuEnabled ? "禁用右键菜单" : "启用右键菜单"
     }
     
     deinit {

@@ -32,4 +32,17 @@ class LaunchAtStartupManager {
             SMLoginItemSetEnabled(launcherBundleIdentifier as CFString, enabled)
         }
     }
-} 
+    
+    var isContexMenuEnabled: Bool {
+        get {
+            guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return false}
+            return sharedDefaults.bool(forKey: UserDefaultsKeys.contexMenuEnable)
+        }
+    }
+    
+    func setContexMenuEnable(_ enabled: Bool){
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return}
+        sharedDefaults.set(enabled, forKey: UserDefaultsKeys.contexMenuEnable)
+    }
+    
+}
