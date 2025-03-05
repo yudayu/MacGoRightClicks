@@ -179,25 +179,29 @@ class FinderSyncHelper {
                    let bundle = Bundle(url: selectedAppURL),
                    let bundleIdentifier = bundle.bundleIdentifier {
                     
-                    // 设置默认应用程序
-                    let result = LSSetDefaultRoleHandlerForContentType(uti as CFString,
-                                                                    LSRolesMask.all,
-                                                                    bundleIdentifier as CFString)
-                    
-                    if result == noErr {
+                    // 使用 NSWorkspace API 设置默认应用程序
+                    do {
+                        if #available(macOS 12.0, *) {
+                            try NSWorkspace.shared.setDefaultApplication(at: selectedAppURL, toOpen: UTType(uti)!)
+                        } else {
+                            // Fallback on earlier versions
+                        }
+                        
                         // 显示成功提示
-                        let alert = NSAlert()
-                        alert.messageText = "设置成功"
-                        alert.informativeText = "已将 \(selectedAppURL.lastPathComponent) 设置为默认打开程序"
-                        alert.alertStyle = .informational
-                        alert.runModal()
-                    } else {
+//                        let alert = NSAlert()
+//                        alert.messageText = "设置成功"
+//                        alert.informativeText = "已将 \(selectedAppURL.lastPathComponent) 设置为默认打开程序"
+//                        alert.alertStyle = .informational
+//                        alert.runModal()
+                    } catch {
+                        print("设置默认应用程序失败: \(error)")
+                        
                         // 显示错误提示
-                        let alert = NSAlert()
-                        alert.messageText = "设置失败"
-                        alert.informativeText = "无法设置默认打开程序"
-                        alert.alertStyle = .critical
-                        alert.runModal()
+//                        let alert = NSAlert()
+//                        alert.messageText = "设置失败"
+//                        alert.informativeText = "无法设置默认打开程序：\(error.localizedDescription)"
+//                        alert.alertStyle = .critical
+//                        alert.runModal()
                     }
                 }
             }

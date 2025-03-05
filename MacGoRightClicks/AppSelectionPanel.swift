@@ -8,6 +8,15 @@
 
 import Cocoa
 
+// 添加一个自定义的圆角滚动视图类
+class RoundedCornerScrollView: NSScrollView {
+    override func draw(_ dirtyRect: NSRect) {
+        let path = NSBezierPath(roundedRect: bounds, xRadius: 5, yRadius: 5)
+        NSColor.white.setFill()
+        path.fill()
+    }
+}
+
 class AppSelectionPanel: NSPanel {
     private var tableView: NSTableView!
     private var applications: [URL] = []
@@ -31,7 +40,6 @@ class AppSelectionPanel: NSPanel {
         self.currentFile = file
         
         setupUI()
-        selectDefaultApplication()
     }
     
     override init(contentRect: NSRect,
@@ -82,13 +90,16 @@ class AppSelectionPanel: NSPanel {
         contentView.addSubview(fileLabel)
         
         // 创建表格视图
-        let scrollView = NSScrollView()
+        let scrollView = RoundedCornerScrollView()
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
         scrollView.autohidesScrollers = true
-        scrollView.drawsBackground = false
-        scrollView.backgroundColor = .clear
+        scrollView.drawsBackground = true
+        scrollView.backgroundColor = .white
+        scrollView.wantsLayer = true
+        scrollView.layer?.cornerRadius = 5
+        scrollView.layer?.masksToBounds = true
         contentView.addSubview(scrollView)
         
         tableView = NSTableView()
@@ -99,10 +110,23 @@ class AppSelectionPanel: NSPanel {
         tableView.delegate = self
         tableView.dataSource = self
         tableView.allowsMultipleSelection = false
-        tableView.backgroundColor = .clear
-        tableView.enclosingScrollView?.drawsBackground = false
+        tableView.backgroundColor = .white
+        tableView.enclosingScrollView?.drawsBackground = true
         
         scrollView.documentView = tableView
+        
+        // 在设置完tableView后立即选择默认应用
+        if let defaultHandler = LSCopyDefaultRoleHandlerForContentType(fileUTI as CFString, LSRolesMask.all)?.takeRetainedValue() as? String {
+            if let index = applications.firstIndex(where: { url in
+                if let bundle = Bundle(url: url), let bundleId = bundle.bundleIdentifier {
+                    return bundleId == defaultHandler
+                }
+                return false
+            }) {
+                tableView.selectRowIndexes(IndexSet(integer: index), byExtendingSelection: false)
+                tableView.scrollRowToVisible(index)
+            }
+        }
         
         // 创建复选框
         let checkbox = NSButton(checkboxWithTitle: "使用此应用程序打开所有这种类型的文稿", target: nil, action: nil)
@@ -165,19 +189,7 @@ class AppSelectionPanel: NSPanel {
     }
     
     private func selectDefaultApplication() {
-        if let defaultHandler = LSCopyDefaultRoleHandlerForContentType(fileUTI as CFString, LSRolesMask.all)?.takeRetainedValue() as? String {
-            if let index = applications.firstIndex(where: { url in
-                if let bundle = Bundle(url: url), let bundleId = bundle.bundleIdentifier {
-                    return bundleId == defaultHandler
-                }
-                return false
-            }) {
-                DispatchQueue.main.async {
-                    self.tableView.selectRowIndexes(IndexSet(integer: index), byExtendingSelection: false)
-                    self.tableView.scrollRowToVisible(index)
-                }
-            }
-        }
+        // 这个方法现在可以删除，因为我们已经在setupUI中处理了默认选择
     }
     
     func begin(completion: @escaping (URL?) -> Void) {
@@ -193,6 +205,11 @@ class AppSelectionPanel: NSPanel {
         let selectedRow = tableView.selectedRow
         if selectedRow >= 0 {
             selectedAppURL = applications[selectedRow]
+            
+            // 使用选中的应用打开文档
+            NSWorkspace.shared.open([currentFile], withApplicationAt: selectedAppURL!, configuration: NSWorkspace.OpenConfiguration())
+            
+            // 根据复选框状态决定是否设置为默认应用
             if defaultAppCheckbox.state == .on {
                 completion?(selectedAppURL)
             } else {
