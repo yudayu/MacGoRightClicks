@@ -109,21 +109,20 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         quitItem.target = self
         appMenu.addItem(quitItem)
         
-        checkMountedVolumes()
-        
-        NSWorkspace.shared.notificationCenter.addObserver(
-            self,
-            selector: #selector(handleVolumeMounted(_:)),
-            name: NSWorkspace.didMountNotification,
-            object: nil
-        )
-        
-        NSWorkspace.shared.notificationCenter.addObserver(
-            self,
-            selector: #selector(handleVolumeUnmounted(_:)),
-            name: NSWorkspace.didUnmountNotification,
-            object: nil
-        )
+//        checkMountedVolumes()
+//        NSWorkspace.shared.notificationCenter.addObserver(
+//            self,
+//            selector: #selector(handleVolumeMounted(_:)),
+//            name: NSWorkspace.didMountNotification,
+//            object: nil
+//        )
+//        
+//        NSWorkspace.shared.notificationCenter.addObserver(
+//            self,
+//            selector: #selector(handleVolumeUnmounted(_:)),
+//            name: NSWorkspace.didUnmountNotification,
+//            object: nil
+//        )
     }
     
     @objc private func openContexMenuSetting() {

@@ -123,26 +123,7 @@ class FinderSync: FIFinderSync {
         }
         
         FIFinderSyncController.default().directoryURLs = Set(allDirectories)
-        
-//        // 监听外置硬盘挂载事件
-//        let mountObserver = NSWorkspace.shared.notificationCenter.addObserver(
-//            forName: NSWorkspace.didMountNotification,
-//            object: nil,
-//            queue: .main
-//        ) { [weak self] _ in
-//            self?.handleVolumeChange()
-//        }
-//        
-//        let unmountObserver = NSWorkspace.shared.notificationCenter.addObserver(
-//            forName: NSWorkspace.didUnmountNotification,
-//            object: nil,
-//            queue: .main
-//        ) { [weak self] _ in
-//            self?.handleVolumeChange()
-//        }
-//        
-//        observers += [mountObserver, unmountObserver]
-        
+
     }
     
     private func reloadMonitoringPaths() {
