@@ -24,12 +24,16 @@ class AppSelectionViewController: NSViewController {
     private var selectedAppURL: URL?
     private var completionHandler: ((URL?) -> Void)?
     private var fileUTI: String
+    private var defaultAppCheckbox: NSButton!
+    private var currentFile: URL
+    
     
     // 修改初始化方法，添加UTI参数
-    init(applications: [URL], fileUTI: String, completionHandler: @escaping (URL?) -> Void) {
+    init(file: URL, applications: [URL], fileUTI: String, completionHandler: @escaping (URL?) -> Void) {
         self.applications = applications
         self.fileUTI = fileUTI
         self.completionHandler = completionHandler
+        self.currentFile = file
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -62,18 +66,30 @@ class AppSelectionViewController: NSViewController {
     override func loadView() {
         // 创建主视图
         let containerView = GradientBackgroundView()
-        containerView.frame = NSRect(x: 0, y: 0, width: 510, height: 400)
+        containerView.translatesAutoresizingMaskIntoConstraints = false
+        
+        
+        let fileLabel =  NSTextField(labelWithString: "选取一个应用程序来打开文稿 \(currentFile.lastPathComponent)")
+        fileLabel.translatesAutoresizingMaskIntoConstraints = false
+        fileLabel.font = .systemFont(ofSize: 12)
+        fileLabel.alignment = .center
+        fileLabel.isEditable = false
+        containerView.addSubview(fileLabel)
         
         // 创建滚动视图和表格视图
-        let scrollView = NSScrollView(frame: NSRect(x: 20, y: 60, width: 360, height: 200))
+        let scrollView = NSScrollView()
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
         scrollView.autohidesScrollers = true
         scrollView.drawsBackground = false
         scrollView.backgroundColor = .clear
+        containerView.addSubview(scrollView)
         
         tableView = NSTableView()
-        tableView.addTableColumn(NSTableColumn(identifier: NSUserInterfaceItemIdentifier("AppColumn")))
+        let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("AppColumn"))
+        column.width = 360
+        tableView.addTableColumn(column)
         tableView.headerView = nil
         tableView.delegate = self
         tableView.dataSource = self
@@ -82,22 +98,78 @@ class AppSelectionViewController: NSViewController {
         tableView.enclosingScrollView?.drawsBackground = false
         
         scrollView.documentView = tableView
-        containerView.addSubview(scrollView)
+        
+        // 创建默认应用程序复选框
+        let checkbox = NSButton(checkboxWithTitle: "使用此应用程序打开所有这种类型的文稿", target: self, action: nil)
+        checkbox.translatesAutoresizingMaskIntoConstraints = false
+        checkbox.state = .on // 默认选中
+        defaultAppCheckbox = checkbox
+        containerView.addSubview(checkbox)
         
         // 创建按钮
-        let cancelButton = NSButton(frame: NSRect(x: containerView.frame.width - 180, y: 20, width: 70, height: 24))
+        let cancelButton = NSButton()
+        cancelButton.translatesAutoresizingMaskIntoConstraints = false
         cancelButton.title = "取消"
-        cancelButton.bezelStyle = .rounded
+        
+        cancelButton.isBordered = false
+        cancelButton.wantsLayer = true
+        cancelButton.layer?.cornerRadius = 4
+        cancelButton.bezelStyle = .regularSquare
+        cancelButton.isBordered = false
+        cancelButton.layer?.backgroundColor =  NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
+        
         cancelButton.target = self
         cancelButton.action = #selector(cancelAction)
         containerView.addSubview(cancelButton)
         
-        let confirmButton = NSButton(frame: NSRect(x: containerView.frame.width - 90, y: 20, width: 70, height: 24))
-        confirmButton.title = "确定"
-        confirmButton.bezelStyle = .rounded
+        let confirmButton = NSButton()
+        confirmButton.translatesAutoresizingMaskIntoConstraints = false
+        confirmButton.title = "打开"
+        
+        confirmButton.isBordered = false
+        confirmButton.wantsLayer = true
+        confirmButton.layer?.cornerRadius = 4
+        confirmButton.bezelStyle = .regularSquare
+        confirmButton.isBordered = false
+        confirmButton.layer?.backgroundColor =  NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
+        
         confirmButton.target = self
         confirmButton.action = #selector(confirmAction)
+        
         containerView.addSubview(confirmButton)
+        
+        // 设置约束
+        NSLayoutConstraint.activate([
+            // 容器视图约束
+            containerView.widthAnchor.constraint(equalToConstant: 510),
+            containerView.heightAnchor.constraint(equalToConstant: 400),
+            
+            fileLabel.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 12),
+            fileLabel.widthAnchor.constraint(equalTo: containerView.widthAnchor, constant: 0),
+        
+            // 滚动视图约束
+            scrollView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 43),
+            scrollView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 15),
+            scrollView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -15),
+            scrollView.bottomAnchor.constraint(equalTo: checkbox.topAnchor, constant: -20),
+            
+            // checkbox约束
+            checkbox.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 15),
+            checkbox.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -22),
+            
+            // 取消按钮约束
+            cancelButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -22),
+            cancelButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -15),
+            cancelButton.widthAnchor.constraint(equalToConstant: 103),
+            cancelButton.heightAnchor.constraint(equalToConstant: 16),
+            
+            // 确定按钮约束
+            // 打开
+            confirmButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -22),
+            confirmButton.trailingAnchor.constraint(equalTo: cancelButton.leadingAnchor, constant: -6),
+            confirmButton.widthAnchor.constraint(equalToConstant: 103),
+            confirmButton.heightAnchor.constraint(equalToConstant: 16)
+        ])
         
         self.view = containerView
     }
@@ -111,7 +183,11 @@ class AppSelectionViewController: NSViewController {
         let selectedRow = tableView.selectedRow
         if selectedRow >= 0 {
             selectedAppURL = applications[selectedRow]
-            completionHandler?(selectedAppURL)
+            if defaultAppCheckbox.state == .on {
+                completionHandler?(selectedAppURL)
+            } else {
+                dismiss(nil)
+            }
         }
         dismiss(nil)
     }
@@ -134,16 +210,32 @@ extension AppSelectionViewController: NSTableViewDelegate, NSTableViewDataSource
             cell?.identifier = cellIdentifier
             
             let imageView = NSImageView()
-            imageView.frame = NSRect(x: 0, y: 0, width: 32, height: 32)
+            imageView.translatesAutoresizingMaskIntoConstraints = false
             cell?.addSubview(imageView)
             
             let textField = NSTextField()
-            textField.frame = NSRect(x: 40, y: 8, width: 300, height: 17)
+            textField.translatesAutoresizingMaskIntoConstraints = false
             textField.isBezeled = false
             textField.drawsBackground = false
             textField.isEditable = false
             textField.isSelectable = false
             cell?.addSubview(textField)
+            
+            // 设置单元格内部约束
+            if let cell = cell {
+                NSLayoutConstraint.activate([
+                    // 图标约束
+                    imageView.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 8),
+                    imageView.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+                    imageView.widthAnchor.constraint(equalToConstant: 32),
+                    imageView.heightAnchor.constraint(equalToConstant: 32),
+                    
+                    // 文本约束
+                    textField.leadingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: 8),
+                    textField.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -8),
+                    textField.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
+                ])
+            }
             
             cell?.imageView = imageView
             cell?.textField = textField

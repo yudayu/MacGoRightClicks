@@ -173,7 +173,7 @@ class FinderSyncHelper {
             }
             
             // 创建并显示应用程序选择面板
-            let appSelectionVC = AppSelectionViewController(applications: applications, fileUTI: uti) { selectedAppURL in
+            let appSelectionVC = AppSelectionViewController(file: fileURL, applications: applications, fileUTI: uti) { selectedAppURL in
                 guard let selectedAppURL = selectedAppURL else { return }
                 
                 // 获取应用程序的bundle ID
