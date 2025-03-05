@@ -18,6 +18,8 @@ extension Notification.Name {
     //外置硬盘挂接事件
     static let observeVolumePath = Notification.Name("observeVolumePath")
     static let stopObserveVolumePath = Notification.Name("stopObserveVolumePath")
+    
+    static let contexMunuEnable = Notification.Name("contexMunuEnable")
 }
 
 // 添加 UserDefaults keys
@@ -45,7 +47,6 @@ struct UserDefaultsKeys {
     static let newFileEnable = "com.macgo.rightclicks.newFileEnable"
     static let newFileIconEnable = "com.macgo.rightclicks.newFileIconEnable"
     static let newFileAutoOpenEnable = "com.macgo.rightclicks.newFileAutoOpenEnable"
-
 }
 
 enum MainAppCommand: String {

@@ -43,6 +43,7 @@ class LaunchAtStartupManager {
     func setContexMenuEnable(_ enabled: Bool){
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return}
         sharedDefaults.set(enabled, forKey: UserDefaultsKeys.contexMenuEnable)
+        sharedDefaults.synchronize()
     }
     
 }

@@ -316,6 +316,13 @@ class FinderSync: FIFinderSync {
     }
     
     override func menu(for menuKind: FIMenuKind) -> NSMenu {
+        
+        //读取配置，判断需要显示菜单
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.contexMenuEnable) == false {
+            return NSMenu(title: "")
+        }
+        
         let menu = NSMenu(title: "")
         
         let items = FIFinderSyncController.default().selectedItemURLs()

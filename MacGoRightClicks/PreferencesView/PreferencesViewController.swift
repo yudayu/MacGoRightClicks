@@ -7,8 +7,12 @@
 
 
 import Cocoa
+import Combine
 
 class PreferencesViewController: NSViewController {
+    
+    private var cancellables = Set<AnyCancellable>()
+            
     // MARK: - UI Elements
     private lazy var topIcon: NSImageView = {
         let image = NSImage(named: "Icon")!
@@ -187,7 +191,14 @@ class PreferencesViewController: NSViewController {
         launchAtStartupCheckbox.state = LaunchAtStartupManager.shared.isEnabled ? .on : .off
         showMenuBarIconCheckbox.state = StatusBarManager.shared.isEnabled ? .on : .off
         enableContexMenuCheckbox.state = LaunchAtStartupManager.shared.isContexMenuEnabled ? .on : .off
+        
+        NotificationCenter.default.addObserver(self, selector: #selector(updateCheckbox), name: .contexMunuEnable, object: nil)
     }
+    
+    @objc func updateCheckbox() {
+            //let isEnabled = UserDefaults.standard.bool(forKey: UserDefaultsKeys.contexMenuEnable)
+            enableContexMenuCheckbox.state = LaunchAtStartupManager.shared.isContexMenuEnabled ? .on : .off
+        }
     
     // MARK: - Private Methods
     private func setupUI() {
