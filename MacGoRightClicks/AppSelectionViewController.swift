@@ -102,6 +102,7 @@ class AppSelectionViewController: NSViewController {
         // 创建默认应用程序复选框
         let checkbox = NSButton(checkboxWithTitle: "使用此应用程序打开所有这种类型的文稿", target: self, action: nil)
         checkbox.translatesAutoresizingMaskIntoConstraints = false
+        checkbox.font = .systemFont(ofSize: 10)
         checkbox.state = .on // 默认选中
         defaultAppCheckbox = checkbox
         containerView.addSubview(checkbox)
@@ -110,6 +111,7 @@ class AppSelectionViewController: NSViewController {
         let cancelButton = NSButton()
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
         cancelButton.title = "取消"
+        cancelButton.font = .systemFont(ofSize: 10)
         
         cancelButton.isBordered = false
         cancelButton.wantsLayer = true
@@ -125,13 +127,14 @@ class AppSelectionViewController: NSViewController {
         let confirmButton = NSButton()
         confirmButton.translatesAutoresizingMaskIntoConstraints = false
         confirmButton.title = "打开"
+        confirmButton.font = .systemFont(ofSize: 10)
         
         confirmButton.isBordered = false
         confirmButton.wantsLayer = true
         confirmButton.layer?.cornerRadius = 4
         confirmButton.bezelStyle = .regularSquare
         confirmButton.isBordered = false
-        confirmButton.layer?.backgroundColor =  NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
+        confirmButton.layer?.backgroundColor =  NSColor.systemBlue.cgColor
         
         confirmButton.target = self
         confirmButton.action = #selector(confirmAction)
@@ -215,6 +218,7 @@ extension AppSelectionViewController: NSTableViewDelegate, NSTableViewDataSource
             
             let textField = NSTextField()
             textField.translatesAutoresizingMaskIntoConstraints = false
+            textField.font = .systemFont(ofSize: 12)
             textField.isBezeled = false
             textField.drawsBackground = false
             textField.isEditable = false
@@ -225,13 +229,13 @@ extension AppSelectionViewController: NSTableViewDelegate, NSTableViewDataSource
             if let cell = cell {
                 NSLayoutConstraint.activate([
                     // 图标约束
-                    imageView.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 8),
+                    imageView.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 17),
                     imageView.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-                    imageView.widthAnchor.constraint(equalToConstant: 32),
-                    imageView.heightAnchor.constraint(equalToConstant: 32),
+                    imageView.widthAnchor.constraint(equalToConstant: 20),
+                    imageView.heightAnchor.constraint(equalToConstant: 20),
                     
                     // 文本约束
-                    textField.leadingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: 8),
+                    textField.leadingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: 16),
                     textField.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -8),
                     textField.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
                 ])
@@ -253,6 +257,6 @@ extension AppSelectionViewController: NSTableViewDelegate, NSTableViewDataSource
     }
     
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
-        return 40
+        return 30
     }
 } 
