@@ -47,6 +47,9 @@ struct UserDefaultsKeys {
     static let newFileEnable = "com.macgo.rightclicks.newFileEnable"
     static let newFileIconEnable = "com.macgo.rightclicks.newFileIconEnable"
     static let newFileAutoOpenEnable = "com.macgo.rightclicks.newFileAutoOpenEnable"
+    
+    static let screencapturePath = "com.macgo.rightclicks.screencapturePath"
+    static let screenRecordingPath = "com.macgo.rightclicks.screenRecordingPath"
 }
 
 enum MainAppCommand: String {

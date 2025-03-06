@@ -116,14 +116,35 @@ class ActionManager {
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
             
-            // 使用目标文件夹作为截图保存位置
-            let savePath = target.originalPath
-            task.arguments = ["-i", "-s", "-t", "png", "-P"]  // -i 交互式, -s 选择模式, -t 格式, -P 显示预览
+            // 目标文件夹路径
+            var saveDirectory = target.originalPath
+            if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                saveDirectory = sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ?? target.originalPath
+                //sharedDefaults.set(recordPath, forKey: UserDefaultsKeys.screenRecordingPath)
+            }
             
-            // 设置环境变量来指定保存路径
-            var environment = ProcessInfo.processInfo.environment
-            environment["SCREENSHOT_FOLDER"] = savePath
-            task.environment = environment
+            // 确保目标文件夹存在
+            let fileManager = FileManager.default
+            if !fileManager.fileExists(atPath: saveDirectory) {
+                do {
+                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+                } catch {
+                    NSLog("无法创建目标目录: %@", error.localizedDescription)
+                    return
+                }
+            }
+            
+            // 生成当前时间字符串
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+            let dateString = dateFormatter.string(from: Date())
+            
+            // 构造完整的文件路径
+            let fileName = "Screenshot \(dateString).png"
+            let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
+            
+            // 设置截图参数
+            task.arguments = ["-i", "-t", "png", savePath]  // 交互式截图，直接保存到指定路径
             
             do {
                 try task.run()

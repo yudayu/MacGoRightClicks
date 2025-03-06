@@ -137,6 +137,11 @@ class FileSelectionPanel: NSPanel {
         screenButton.target = self
         screenButton.action = #selector(selectScreenFolder(_:))
         
+        if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            recordField.stringValue =  sharedDefaults.string(forKey: UserDefaultsKeys.screenRecordingPath) ?? ""
+            screenField.stringValue =  sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ??  ""
+        }
+        
         
         // 配置确认和取消按钮样式
         confirmButton.wantsLayer = true
@@ -290,5 +295,5 @@ class FileSelectionPanel: NSPanel {
         }
     }
     
-    // ... 其他方法与WebLinkPanel类似 ...
-} 
+    // TODO: ... 其他方法与WebLinkPanel类似 ...
+}
