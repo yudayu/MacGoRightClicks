@@ -131,7 +131,7 @@ class MainView: NSView {
                                              selector: #selector(showPreferencesView),
                                                name: .showPreferencesView,
                                              object: nil)
-        
+
     }
     
     private func setupLayout() {

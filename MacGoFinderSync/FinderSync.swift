@@ -61,21 +61,6 @@ class FinderSync: FIFinderSync {
             object: nil
         )
         
-        //监听主app 传递来的 外置硬盘挂接通知
-        //        DistributedNotificationCenter.default().addObserver(
-        //            self,
-        //            selector: #selector(handleObserveVolumePath),
-        //            name: .observeVolumePath,
-        //            object: nil
-        //        )
-        //
-        //        DistributedNotificationCenter.default().addObserver(
-        //            self,
-        //            selector: #selector(handleStopObserveVolumePath),
-        //            name: .stopObserveVolumePath,
-        //            object: nil
-        //        )
-        
         // 检查 Bundle 信息
         if let bundleIdentifier = Bundle.main.bundleIdentifier {
             NSLog("Bundle ID: %@", bundleIdentifier)
@@ -358,6 +343,10 @@ class FinderSync: FIFinderSync {
             }
             
             if let currentmenuItems = currentmenuItems {
+                var showIcon = true
+                if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    showIcon = sharedDefaults.bool(forKey: UserDefaultsKeys.menuItemIconEnable)
+                }
                 for item in currentmenuItems where item.isEnabled {
                     var menuItem: NSMenuItem
                     if item.type != .withSubMenu {
@@ -379,7 +368,7 @@ class FinderSync: FIFinderSync {
                         }
                         
                     }
-                    if let image = NSImage(named: item.icon) {
+                    if showIcon, let image = NSImage(named: item.icon) {
                         menuItem.image = image
                     }
                     menu.addItem(menuItem)
@@ -646,7 +635,7 @@ class FinderSync: FIFinderSync {
                 templateFileExtension =  "xml"
                 break
             case .Custom:
-                templateFileExtension =  "key"
+                templateFileExtension =  "txt"
                 break
             }
             
@@ -910,7 +899,7 @@ class FinderSync: FIFinderSync {
                                       action: #selector(quickAccess(_:)),
                                       keyEquivalent: "")
             
-            if let image = NSImage(contentsOfFile: item.icon) {
+            if isIconEnable, let image = NSImage(contentsOfFile: item.icon) {
                 menuItem.image = image
             }
             submenu.addItem(menuItem.copy() as! NSMenuItem)
@@ -937,7 +926,7 @@ class FinderSync: FIFinderSync {
                                       action: #selector(newFile(_:)),
                                       keyEquivalent: "")
             
-            if let image = NSImage(named: item.icon) {
+            if isIconEnable, let image = NSImage(named: item.icon) {
                 menuItem.image = image
             }
             submenu.addItem(menuItem.copy() as! NSMenuItem)

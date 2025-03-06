@@ -143,6 +143,16 @@ class AppSelectionPanel: NSPanel {
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
         cancelButton.title = "取消"
         cancelButton.font = .systemFont(ofSize: 10)
+        let titleColor = NSColor.white  // 你可以修改颜色
+        let attributedCancelButtonTitle = NSAttributedString(
+            string: cancelButton.title,
+            attributes: [
+                .foregroundColor: titleColor,
+                .font: cancelButton.font as Any
+            ]
+        )
+        cancelButton.attributedTitle = attributedCancelButtonTitle
+        
         cancelButton.isBordered = false
         cancelButton.wantsLayer = true
         cancelButton.layer?.cornerRadius = 4
@@ -156,6 +166,15 @@ class AppSelectionPanel: NSPanel {
         confirmButton.translatesAutoresizingMaskIntoConstraints = false
         confirmButton.title = "打开"
         confirmButton.font = .systemFont(ofSize: 10)
+        //let titleColor = NSColor.white  // 你可以修改颜色
+        let attributedConfirmButtonTitle = NSAttributedString(
+            string: confirmButton.title,
+            attributes: [
+                .foregroundColor: titleColor,
+                .font: cancelButton.font as Any
+            ]
+        )
+        confirmButton.attributedTitle = attributedConfirmButtonTitle
         confirmButton.isBordered = false
         confirmButton.wantsLayer = true
         confirmButton.layer?.cornerRadius = 4

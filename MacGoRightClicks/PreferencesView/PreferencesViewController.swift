@@ -191,6 +191,7 @@ class PreferencesViewController: NSViewController {
         launchAtStartupCheckbox.state = LaunchAtStartupManager.shared.isEnabled ? .on : .off
         showMenuBarIconCheckbox.state = StatusBarManager.shared.isEnabled ? .on : .off
         enableContexMenuCheckbox.state = LaunchAtStartupManager.shared.isContexMenuEnabled ? .on : .off
+        autoCheckUpdateCheckbox.state = UserDefaults.standard.bool(forKey: "autoUpdate") ? .on : .off
         
         NotificationCenter.default.addObserver(self, selector: #selector(updateCheckbox), name: .contexMunuEnable, object: nil)
     }
@@ -317,7 +318,7 @@ class PreferencesViewController: NSViewController {
     }
 
     @objc private func autoCheckUpdateClicked(_ sender: NSButton) {
-        
+        UserDefaults.standard.set(sender.state == .on ? true : false, forKey: "autoUpdate")
     }
     
     @objc private func accessibilityClicked(_ sender: NSButton) {

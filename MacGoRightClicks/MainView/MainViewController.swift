@@ -38,22 +38,38 @@ class MainViewController: NSViewController {
         let defaults = UserDefaults.standard
         let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
         let savedVersion = defaults.string(forKey: "LastInitializedVersion") ?? "0.0.0"
+        let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
         
         // 初始化新安装
+        if savedVersion ==  "0.0.0" {
+            LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
+            LaunchAtStartupManager.shared.setContexMenuEnable(true)
+            StatusBarManager.shared.isEnabled = true
+            UserDefaults.standard.set(true, forKey: "autoUpdate")
+        }
+        
         if ContexMenuItems.checkSharedMenusAvailable() == false {
             ContexMenuItems.createDefaultMenuItems()
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
             os_log(.info, "createDefaultMenuItems")
         }
         if ContexMenuItems.checkSharedQuickAccessAvailable() == false {
             ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
             os_log(.info, "createDefaultQuickAccessItems")
         }
         if ContexMenuItems.checkSharedCopyAndMoveAvailable() == false {
             ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
             os_log(.info, "createDefaultCopyAndMoveItems")
         }
         if ContexMenuItems.checkSharedNewFileAvailable() == false {
             ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.newFileEnable)
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
             os_log(.info, "createNewFileItems")
         }
         

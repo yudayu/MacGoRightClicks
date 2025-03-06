@@ -217,27 +217,46 @@ struct QuickLaunchItem : Codable {
         self.isShowInMainMenu = isShowInMainMenu
     }
     
-    init?(path: String, isShowInMainMenu: Bool = true) {
+    init?(path: String, isShowInMainMenu: Bool = false) {
         self.isShowInMainMenu = isShowInMainMenu
         self.isEnabled = true
         self.path = path
         
         let appURL = URL(fileURLWithPath: path)
+        
         // 获取应用程序信息
         if let bundle = Bundle(url: appURL) {
-            let appPath = appURL.path //path
-            let appName = bundle.localizedInfoDictionary?["CFBundleDisplayName"] as? String
-            ?? bundle.infoDictionary?["CFBundleDisplayName"] as? String
-            ?? bundle.infoDictionary?["CFBundleName"] as? String
-            ?? appURL.deletingPathExtension().lastPathComponent
+            let appPath = appURL.path
             
+            // 获取当前系统语言（首选语言）
+            let preferredLanguage = Locale.preferredLanguages.first ?? "en"
+            
+            // 从 bundle.localizedInfoDictionary 读取本地化名称
+            var appName: String?
+            
+            if let localizations = bundle.infoDictionary?["CFBundleLocalizations"] as? [String] {
+                // 遍历本地化语言，尝试匹配用户语言
+                for language in localizations {
+                    if preferredLanguage.hasPrefix(language) {
+                        appName = bundle.localizedInfoDictionary?["CFBundleDisplayName"] as? String
+                        ?? bundle.localizedInfoDictionary?["CFBundleName"] as? String
+                        break
+                    }
+                }
+            }
+            
+            // 如果找不到本地化名称，则回退到默认方式
+            if appName == nil {
+                appName = bundle.infoDictionary?["CFBundleDisplayName"] as? String
+                ?? bundle.infoDictionary?["CFBundleName"] as? String
+                ?? appURL.deletingPathExtension().lastPathComponent
+            }
+
             let appIcon = NSWorkspace.shared.icon(forFile: appPath)
-            
-            // 1. 缩放图标并保存到沙盒
             let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
-            let iconPath = AppHelper.saveIconToSandbox(resizedIcon, withName: appName)
-            
-            self.title = appName
+            let iconPath = AppHelper.saveIconToSandbox(resizedIcon, withName: appName ?? "UnknownApp")
+
+            self.title = appName!
             self.icon = iconPath
         } else {
             return nil

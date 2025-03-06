@@ -13,8 +13,6 @@ protocol MenuItemButtonCellDelegate: AnyObject {
     func menuItemButtonCellButtonClicked(_ cell: MenuItemCell)
 }
 
-
-
 class MenuItemButtonCell: MenuItemCell, NSComboBoxDelegate {
     
     weak var delegate_: MenuItemButtonCellDelegate?

@@ -150,6 +150,9 @@ class ContexMenuSettingsViewController: NSViewController {
         view.addSubview(resetButton)
         view.addSubview(requestMoreButton)
         
+        let allEnabled = menuItems.allSatisfy { $0.isEnabled }
+        enableSwitch.state = allEnabled ? .on : .off
+        
         showIconSwitch.state = .off
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             showIconSwitch.state =  (sharedDefaults.bool(forKey: UserDefaultsKeys.menuItemIconEnable)) == true ? .on : .off

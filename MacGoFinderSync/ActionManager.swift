@@ -583,15 +583,18 @@ class ActionManager {
             
             let pipe = Pipe()
             task.standardError = pipe
+            
+            var tempDirURL: URL?
 
             do {
                 if urls.count == 1 {
                     // 单个文件压缩，避免额外的文件夹
-                    task.arguments = ["-c", "-k", "--sequesterRsrc"] + [urls[0].originalPath.escapedPath(), zipFileURL.originalPath.escapedPath()]
+                    //task.arguments = ["-c", "-k", "--sequesterRsrc"] + [urls[0].originalPath.escapedPath(), zipFileURL.originalPath.escapedPath()]
+                    task.arguments = ["-c", "-k", "--sequesterRsrc"] + [urls[0].originalPath, zipFileURL.originalPath]
                 } else {
                     // 创建临时目录 Archive_xxx
-                    let tempDirURL = parentDirectory.appendingPathComponent("Archive_\(UUID().uuidString)")
-                    let archiveDirURL = tempDirURL.appendingPathComponent(archiveName) // 需要一个 Archive 文件夹
+                    tempDirURL = parentDirectory.appendingPathComponent("Archive_\(UUID().uuidString)")
+                    let archiveDirURL = tempDirURL!.appendingPathComponent(archiveName) // 需要一个 Archive 文件夹
                     
                     try fileManager.createDirectory(at: archiveDirURL, withIntermediateDirectories: true)
                     
@@ -599,25 +602,28 @@ class ActionManager {
                         let destinationURL = archiveDirURL.appendingPathComponent(fileURL.originalLastPathComponent)
                         try fileManager.copyItem(at: fileURL, to: destinationURL)
                     }
-
+                    
                     // 压缩整个 archiveDirURL
-                    task.arguments = ["-c", "-k", "--sequesterRsrc", "--keepParent", archiveDirURL.originalPath.escapedPath(), zipFileURL.originalPath.escapedPath()]
-
-                    try task.run()
-                    task.waitUntilExit()
-
-                    // 删除临时目录
+                    task.arguments = ["-c", "-k", "--sequesterRsrc", "--keepParent", archiveDirURL.originalPath, zipFileURL.originalPath]
+                }
+                
+                try task.run()
+                task.waitUntilExit()
+                
+                // 删除临时目录
+                if let tempDirURL = tempDirURL {
                     try fileManager.removeItem(at: tempDirURL)
-
-                    if task.terminationStatus == 0 {
-                        NSLog("成功创建压缩文件：\(zipFileURL.originalPath)")
-                    } else {
-                        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                        let error = String(data: data, encoding: .utf8) ?? "未知错误"
-                        throw NSError(domain: "com.macgo.rightclicks",
-                                     code: Int(task.terminationStatus),
-                                     userInfo: [NSLocalizedDescriptionKey: error])
-                    }
+                }
+                
+                if task.terminationStatus == 0 {
+                    NSLog("成功创建压缩文件：\(zipFileURL.originalPath)")
+                } else {
+                    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                    let error = String(data: data, encoding: .utf8) ?? "未知错误"
+                    throw NSError(domain: "com.macgo.rightclicks",
+                                  code: Int(task.terminationStatus),
+                                  userInfo: [NSLocalizedDescriptionKey: error])
+                    
                 }
             } catch {
                 NSLog("压缩失败：\(error.localizedDescription)")
