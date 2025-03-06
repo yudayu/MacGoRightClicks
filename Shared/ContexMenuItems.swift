@@ -166,10 +166,15 @@ class ContexMenuItems {
     // MARK: ContexMenuItems
     
     public static func defaultMenuItems() -> [MenuItem] {
-        let subMenuItem1 = SubMenuItem(title: "MD5", actionType: .md5Hash, isEnabled: true)
-        let subMenuItem2 = SubMenuItem(title: "SHA1", actionType: .sha1Hash, isEnabled: true)
-        let subMenuItem3 = SubMenuItem(title: "SHA256", actionType: .sha256Hash, isEnabled: true)
-        let subMenuItem4 = SubMenuItem(title: "SHA512", actionType: .sha512Hash, isEnabled: true)
+        let subMenuItem1 = SubMenuItem(icon: nil, title: "MD5", actionType: .md5Hash, isEnabled: true)
+        let subMenuItem2 = SubMenuItem(icon: nil, title: "SHA1", actionType: .sha1Hash, isEnabled: true)
+        let subMenuItem3 = SubMenuItem(icon: nil, title: "SHA256", actionType: .sha256Hash, isEnabled: true)
+        let subMenuItem4 = SubMenuItem(icon: nil, title: "SHA512", actionType: .sha512Hash, isEnabled: true)
+        
+        let screenCaptureSubMenuItem1 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到剪贴板", actionType: .screenshot2clipboard, isEnabled: true)
+        let screenCaptureSubMenuItem2 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到桌面", actionType: .screenshot2desktop, isEnabled: true)
+        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到文件夹", actionType: .screenshot2folder, isEnabled: true)
+        let screenCaptureSubMenuItem4 = SubMenuItem(icon: "icon_screenrecording", title: "录屏保存到文件夹", actionType: .video2folder, isEnabled: true)
         
         return [
             MenuItem(
@@ -206,7 +211,7 @@ class ContexMenuItems {
                 subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4]
             ),
             
-            MenuItem(icon: NSImage(named: "screencapture")!, title: "录屏截屏", isEnabled: true, actionType: .screencapture, selectedOption: nil, type: .withButton, dropdownOptions: nil, displayConditions: [.emptySpace]),
+            MenuItem(icon: NSImage(named: "screencapture")!, title: "录屏截屏", isEnabled: true, actionType: .screencapture, selectedOption: nil, type: .withButton, dropdownOptions: nil, displayConditions: [.emptySpace], subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3, screenCaptureSubMenuItem4]),
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_airdrop")!, title: "隔空投送", isEnabled: true, actionType: .airdrop, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.file, .folder]),
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_copyname")!, title: "拷贝文件（夹）名称", isEnabled: true, actionType: .copyName, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.and([.single, .or([.file, .folder])])] ),
             MenuItem(icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!, title: "根据文件名新建文件夹", isEnabled: true, actionType: .createFolder, selectedOption: nil, type: .regular, dropdownOptions: nil, displayConditions: [.and([.file, .single])]),

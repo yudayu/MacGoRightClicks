@@ -312,6 +312,11 @@ class FinderSync: FIFinderSync {
         
         let items = FIFinderSyncController.default().selectedItemURLs()
         
+        var showIcon = true
+        if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            showIcon = sharedDefaults.bool(forKey: UserDefaultsKeys.menuItemIconEnable)
+        }
+        
         switch menuKind {
         case .contextualMenuForItems:
             guard let items = items else {return menu}
@@ -343,31 +348,46 @@ class FinderSync: FIFinderSync {
             }
             
             if let currentmenuItems = currentmenuItems {
-                var showIcon = true
-                if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-                    showIcon = sharedDefaults.bool(forKey: UserDefaultsKeys.menuItemIconEnable)
-                }
                 for item in currentmenuItems where item.isEnabled {
                     var menuItem: NSMenuItem
-                    if item.type != .withSubMenu {
-                        menuItem = NSMenuItem(title: item.title,
-                                                  action: #selector(sampleAction(_:)),
-                                                  keyEquivalent: "")
-                    } else {
-                        //item.type = .withSubMenu
+                    
+                    if let subMenuItems = item.subMenuItems {
                         menuItem = NSMenuItem(title: item.title, action: nil, keyEquivalent: "")
                         if let subMenuItems = item.subMenuItems {
                             let subMenu = NSMenu()
-                            for subMenuItems in subMenuItems {
-                                let menuItem = NSMenuItem(title: subMenuItems.title,
+                            for subMenuItem in subMenuItems {
+                                let menuItem = NSMenuItem(title: subMenuItem.title,
                                                           action: #selector(fileInfo(_:)), //fileInfo
                                                           keyEquivalent: "")
                                 subMenu.addItem(menuItem)
                             }
                             menuItem.submenu = subMenu
                         }
-                        
+                    } else {
+                        menuItem = NSMenuItem(title: item.title,
+                                                  action: #selector(sampleAction(_:)),
+                                                  keyEquivalent: "")
                     }
+                    
+//                    if item.type != .withSubMenu {
+//                        menuItem = NSMenuItem(title: item.title,
+//                                                  action: #selector(sampleAction(_:)),
+//                                                  keyEquivalent: "")
+//                    } else {
+//                        //item.type = .withSubMenu
+//                        menuItem = NSMenuItem(title: item.title, action: nil, keyEquivalent: "")
+//                        if let subMenuItems = item.subMenuItems {
+//                            let subMenu = NSMenu()
+//                            for subMenuItems in subMenuItems {
+//                                let menuItem = NSMenuItem(title: subMenuItems.title,
+//                                                          action: #selector(fileInfo(_:)), //fileInfo
+//                                                          keyEquivalent: "")
+//                                subMenu.addItem(menuItem)
+//                            }
+//                            menuItem.submenu = subMenu
+//                        }
+//                        
+//                    }
                     if showIcon, let image = NSImage(named: item.icon) {
                         menuItem.image = image
                     }
@@ -391,10 +411,38 @@ class FinderSync: FIFinderSync {
             buildQuickAccessIfNeede(menu)
             
             for item in currentmenuItems where item.isEnabled {
-                let menuItem = NSMenuItem(title: item.title,
-                                          action: #selector(sampleAction(_:)),
-                                          keyEquivalent: "")
-                if let image = NSImage(named: item.icon) {
+                
+                var menuItem: NSMenuItem
+                
+                if let subMenuItems = item.subMenuItems {
+                    menuItem = NSMenuItem(title: item.title, action: nil, keyEquivalent: "")
+                    if let subMenuItems = item.subMenuItems {
+                        let subMenu = NSMenu()
+                        for subMenuItem in subMenuItems {
+                            let menuItem = NSMenuItem(title: subMenuItem.title,
+                                                      action: #selector(fileInfo(_:)), //fileInfo
+                                                      keyEquivalent: "")
+                            
+                            if showIcon, let icon = subMenuItem.icon, let image = NSImage(named: icon) {
+                                menuItem.image = image
+                            }
+                            subMenu.addItem(menuItem)
+                        }
+                        
+                        menuItem.submenu = subMenu
+                    }
+                } else {
+                    menuItem = NSMenuItem(title: item.title,
+                                              action: #selector(sampleAction(_:)),
+                                              keyEquivalent: "")
+                }
+
+                
+//                let menuItem = NSMenuItem(title: item.title,
+//                                          action: #selector(sampleAction(_:)),
+//                                          keyEquivalent: "")
+                
+                if showIcon, let image = NSImage(named: item.icon) {
                     menuItem.image = image
                 }
                 menu.addItem(menuItem)
@@ -445,8 +493,20 @@ class FinderSync: FIFinderSync {
             FinderSync.ensureMainAppRunning(withCommand:.SHA512 , urls: URLs)
             return
         }
-        if menuItem.title == "打开方式" {
-            FinderSync.ensureMainAppRunning(withCommand:.openWith , urls: URLs)
+        if menuItem.title == "截图保存到剪贴板" {
+            
+            return
+        }
+        if menuItem.title == "截图保存到桌面" {
+            
+            return
+        }
+        if menuItem.title == "截图保存到文件夹" {
+            
+            return
+        }
+        if menuItem.title == "录屏保存到文件夹" {
+            
             return
         }
     }
@@ -898,10 +958,11 @@ class FinderSync: FIFinderSync {
             let menuItem = NSMenuItem(title: item.title,
                                       action: #selector(quickAccess(_:)),
                                       keyEquivalent: "")
-            
-            if isIconEnable, let image = NSImage(contentsOfFile: item.icon) {
+        
+            if isIconEnable, let image = item.type == .folder ? NSImage(contentsOfFile: item.icon) : NSImage(named: "WebLink") {
                 menuItem.image = image
             }
+            
             submenu.addItem(menuItem.copy() as! NSMenuItem)
         }
         

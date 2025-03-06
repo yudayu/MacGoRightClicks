@@ -71,7 +71,7 @@ class QuickLaunchAppViewController: NSViewController {
     }()
     
     private lazy var showIconSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleShowQuickLaunchIcon))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")

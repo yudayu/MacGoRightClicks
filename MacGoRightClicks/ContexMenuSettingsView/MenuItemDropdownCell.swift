@@ -28,8 +28,8 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
         setupView()
     }
     
-    lazy var dropdownSelecter: NSComboBox = {
-        let comboBox = NSComboBox()
+    lazy var dropdownSelecter: CustomComboBox = {
+        let comboBox = CustomComboBox()
         comboBox.delegate = self
         
         //comboBox.focusRingType = .none
@@ -39,7 +39,6 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
         comboBox.layer?.cornerRadius = 4
         
         comboBox.drawsBackground = true
-        comboBox.backgroundColor = NSColor(red: 1, green: 1, blue: 1, alpha: 0.0)
         comboBox.textColor = .white
         comboBox.font = .systemFont(ofSize: 10)
         
@@ -106,6 +105,23 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
         if let comboBox = notification.object as? NSComboBox {
             let selectedItem = comboBox.indexOfSelectedItem
             delegate?.menuItemCell(self, didChangeDropdownSelect: selectedItem)
+        }
+    }
+}
+
+class CustomComboBox: NSComboBox {
+    override func mouseDown(with event: NSEvent) {
+        // 1. 确保控件获得焦点
+        self.window?.makeFirstResponder(self)
+        
+        // 2. 触发下拉列表的展开
+        if let cell = self.cell as? NSComboBoxCell {
+            _ = cell.trackMouse(
+                with: event,
+                in: self.bounds,
+                of: self,
+                untilMouseUp: true
+            )
         }
     }
 }

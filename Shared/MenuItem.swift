@@ -33,7 +33,7 @@ struct UserDefaultsKeys {
     
     static let quickLauchItems = "com.macgo.rightclicks.quickLauchItems"
     static let quickLauchEnable = "com.macgo.rightclicks.quickLauchEnable"
-    static let quickLauchIconEnable = "com.macgo.rightclicks.quickLauchEnable"
+    static let quickLauchIconEnable = "com.macgo.rightclicks.quickLauchIconEnable"
     
     static let quickAccessItems = "com.macgo.rightclicks.quickAccessItems"
     static let quickAccessEnable = "com.macgo.rightclicks.quickAccessEnable"
@@ -105,6 +105,10 @@ enum MenuItemActionType: String, Codable {
     case sha256Hash = "sha256Hash"
     case sha512Hash = "sha512Hash"
     case openWith = "openWith"
+    case screenshot2clipboard = "screenshot2clipboard"
+    case screenshot2desktop = "screenshot2desktop"
+    case screenshot2folder = "screenshot2folder"
+    case video2folder = "video2folder"
     case none = "none"
 }
 
@@ -197,6 +201,7 @@ struct MenuItem: Codable {
 
 // 新增子菜单项结构体
 struct SubMenuItem: Codable {
+    let icon: String?
     let title: String
     let actionType: MenuItemActionType
     var isEnabled: Bool
