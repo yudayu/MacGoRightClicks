@@ -420,7 +420,7 @@ class FinderSync: FIFinderSync {
                         let subMenu = NSMenu()
                         for subMenuItem in subMenuItems {
                             let menuItem = NSMenuItem(title: subMenuItem.title,
-                                                      action: #selector(fileInfo(_:)), //fileInfo
+                                                      action: #selector(sampleAction(_:)), //fileInfo
                                                       keyEquivalent: "")
                             
                             if showIcon, let icon = subMenuItem.icon, let image = NSImage(named: icon) {

@@ -9,6 +9,7 @@ import Cocoa
 import FinderSync
 import ImageIO
 import UniformTypeIdentifiers
+import Darwin
 
 
 class ActionManager {
@@ -111,8 +112,85 @@ class ActionManager {
             }
         }
         
-        //screencapture
-        actionHandlers[.screencapture] = { target, urls, _ in
+        actionHandlers[.screenshot2clipboard] = { target, urls, _ in
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            
+            // 目标文件夹路径
+            var saveDirectory = target.originalPath
+            if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                saveDirectory = sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ?? target.originalPath
+                //sharedDefaults.set(recordPath, forKey: UserDefaultsKeys.screenRecordingPath)
+            }
+            
+            // 确保目标文件夹存在
+            let fileManager = FileManager.default
+            if !fileManager.fileExists(atPath: saveDirectory) {
+                do {
+                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+                } catch {
+                    NSLog("无法创建目标目录: %@", error.localizedDescription)
+                    return
+                }
+            }
+            
+            // 生成当前时间字符串
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+            let dateString = dateFormatter.string(from: Date())
+            
+            // 构造完整的文件路径
+            let fileName = "Screenshot \(dateString).png"
+            let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
+            
+            // 设置截图参数
+            task.arguments = ["-c", "-i", "png"]
+            
+            do {
+                try task.run()
+            } catch let error as NSError {
+                NSLog("执行截屏命令失败: %@", error.description as NSString)
+            }
+        }
+        
+        actionHandlers[.screenshot2desktop] = { target, urls, _ in
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            
+            // 目标文件夹路径
+            var saveDirectory = "~/Desktop/"
+            
+            // 确保目标文件夹存在
+            let fileManager = FileManager.default
+            if !fileManager.fileExists(atPath: saveDirectory) {
+                do {
+                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+                } catch {
+                    NSLog("无法创建目标目录: %@", error.localizedDescription)
+                    return
+                }
+            }
+            
+            // 生成当前时间字符串
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+            let dateString = dateFormatter.string(from: Date())
+            
+            // 构造完整的文件路径
+            let fileName = "Screenshot \(dateString).png"
+            let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
+            
+            // 设置截图参数
+            task.arguments = ["-i", "-t", "png", savePath]  // 交互式截图，直接保存到指定路径
+            
+            do {
+                try task.run()
+            } catch let error as NSError {
+                NSLog("执行截屏命令失败: %@", error.description as NSString)
+            }
+        }
+        
+        actionHandlers[.screenshot2folder] = { target, urls, _ in
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
             
@@ -145,6 +223,47 @@ class ActionManager {
             
             // 设置截图参数
             task.arguments = ["-i", "-t", "png", savePath]  // 交互式截图，直接保存到指定路径
+            
+            do {
+                try task.run()
+            } catch let error as NSError {
+                NSLog("执行截屏命令失败: %@", error.description as NSString)
+            }
+        }
+        
+        actionHandlers[.video2folder] = { target, urls, _ in
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            
+            // 目标文件夹路径
+            var saveDirectory = target.originalPath
+            if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                saveDirectory = sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ?? target.originalPath
+                //sharedDefaults.set(recordPath, forKey: UserDefaultsKeys.screenRecordingPath)
+            }
+            
+            // 确保目标文件夹存在
+            let fileManager = FileManager.default
+            if !fileManager.fileExists(atPath: saveDirectory) {
+                do {
+                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+                } catch {
+                    NSLog("无法创建目标目录: %@", error.localizedDescription)
+                    return
+                }
+            }
+            
+            // 生成当前时间字符串
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+            let dateString = dateFormatter.string(from: Date())
+            
+            // 构造完整的文件路径
+            let fileName = "Screenshot \(dateString).png"
+            let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
+            
+            // 设置截图参数
+            task.arguments = ["-i", "-t", "-v", savePath]  // 交互式截图，直接保存到指定路径
             
             do {
                 try task.run()

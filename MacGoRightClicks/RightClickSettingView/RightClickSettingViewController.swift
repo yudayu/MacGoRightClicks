@@ -15,7 +15,7 @@ class RightClickSettingViewController: NSViewController {
         return view as! RightClickSettingView
     }
     
-    private var currentViewController: NSViewController?
+    private weak var currentViewController: NSViewController?
     
     // 添加 UI 元素属性
     private let rightClickSettingsButton: NSButton = {
@@ -156,6 +156,9 @@ class RightClickSettingViewController: NSViewController {
     
     private var toggleButtons: [NSButton] = []
 
+    // 添加属性
+    private var isTransitioning: Bool = false
+
     override func loadView() {
         self.view = RightClickSettingView(frame: NSRect(x: 0, y: 0, width: 140, height: 660))
     }
@@ -287,32 +290,52 @@ class RightClickSettingViewController: NSViewController {
     }
     
     private func showViewController(_ viewController: NSViewController, width: CGFloat) {
+        // 防止重复操作，添加状态锁
+        guard !isTransitioning else { return }
+        isTransitioning = true
+        
         // 移除当前视图控制器
         if let currentVC = currentViewController {
-            currentVC.view.removeFromSuperview()
-            currentVC.removeFromParent()
+            NSAnimationContext.runAnimationGroup({ context in
+                context.duration = 0.2
+                currentVC.view.animator().alphaValue = 0
+            }) { [weak self] in
+                currentVC.view.removeFromSuperview()
+                currentVC.removeFromParent()
+                self?.finishTransition(viewController: viewController, width: width)
+            }
+        } else {
+            finishTransition(viewController: viewController, width: width)
         }
-        
+    }
+    
+    private func finishTransition(viewController: NSViewController, width: CGFloat) {
         let customContentView = AppDelegate.getCustomContentView()!
         
         // 更新窗口大小
         if let window = self.view.window {
             let oldWidth = customContentView.bounds.size.width
-            let newWidth = width == 0 ? oldWidth - width - 8.0 : oldWidth + width + 8.0
-            window.setContentSize(NSSize(width: newWidth, height: window.frame.height))
+            let newWidth = width == 0 ? oldWidth - 420.0 : oldWidth + 420.0 // 固定宽度变化值
+            
+            NSAnimationContext.runAnimationGroup({ context in
+                context.duration = 0.2
+                window.animator().setContentSize(NSSize(width: newWidth, height: window.frame.height))
+            })
         }
         
         if width == 0 {
             currentViewController = nil
+            isTransitioning = false
             return
         }
         
         // 添加新的视图控制器
+        viewController.view.alphaValue = 0
         customContentView.addSubview(viewController.view)
         if let contentViewController = AppDelegate.getContentViewController() {
             contentViewController.addChild(viewController)
         }
-    
+
         viewController.view.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
@@ -321,6 +344,13 @@ class RightClickSettingViewController: NSViewController {
             viewController.view.widthAnchor.constraint(equalToConstant: width),
             viewController.view.heightAnchor.constraint(equalToConstant: 660)
         ])
+        
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.2
+            viewController.view.animator().alphaValue = 1
+        }) { [weak self] in
+            self?.isTransitioning = false
+        }
         
         currentViewController = viewController
     }
