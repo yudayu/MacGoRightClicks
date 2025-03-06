@@ -365,7 +365,7 @@ class QuickAccessFoldersViewController: NSViewController {
     @objc private func addWebButtonClicked() {
         let panel = WebLinkPanel()
     
-        panel.center() // 居中显示
+        panel.center()
         
         panel.begin { [weak self] response, url, name in
             if response == .OK {

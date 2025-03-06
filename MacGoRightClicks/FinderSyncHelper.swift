@@ -9,6 +9,7 @@ import Foundation
 import Cocoa
 import CommonCrypto
 import UniformTypeIdentifiers
+import CoreServices
 
 class FinderSyncHelper {
     
@@ -174,6 +175,7 @@ class FinderSyncHelper {
             
             // 创建并显示应用程序选择面板
             let panel = AppSelectionPanel(file: fileURL, applications: applications, fileUTI: uti)
+            panel.center()
             panel.begin { selectedAppURL in
                 if let selectedAppURL = selectedAppURL,
                    let bundle = Bundle(url: selectedAppURL),
@@ -181,11 +183,28 @@ class FinderSyncHelper {
                     
                     // 使用 NSWorkspace API 设置默认应用程序
                     do {
+                        /*
                         if #available(macOS 12.0, *) {
-                            try NSWorkspace.shared.setDefaultApplication(at: selectedAppURL, toOpen: UTType(uti)!)
+                            NSWorkspace.shared.setDefaultApplication(at: selectedAppURL, toOpen: UTType(uti)!)
                         } else {
                             // Fallback on earlier versions
                         }
+                         */
+                        
+                        if let utType = UTType(uti) {
+                            let bundleID = Bundle(url: selectedAppURL)?.bundleIdentifier
+                            if let bundleID = bundleID {
+                                let status = LSSetDefaultRoleHandlerForContentType(utType.identifier as CFString, LSRolesMask.all, bundleID as CFString)
+                                if status == noErr {
+                                    print("成功设置默认应用程序")
+                                } else {
+                                    print("设置默认应用程序失败，错误码：\(status)")
+                                }
+                            } else {
+                                print("无法获取应用的 bundle identifier")
+                            }
+                        }
+                        
                         
                         // 显示成功提示
 //                        let alert = NSAlert()
@@ -197,11 +216,11 @@ class FinderSyncHelper {
                         print("设置默认应用程序失败: \(error)")
                         
                         // 显示错误提示
-//                        let alert = NSAlert()
-//                        alert.messageText = "设置失败"
-//                        alert.informativeText = "无法设置默认打开程序：\(error.localizedDescription)"
-//                        alert.alertStyle = .critical
-//                        alert.runModal()
+                        let alert = NSAlert()
+                        alert.messageText = "设置失败"
+                        alert.informativeText = "无法设置默认打开程序：\(error.localizedDescription)"
+                        alert.alertStyle = .critical
+                        alert.runModal()
                     }
                 }
             }

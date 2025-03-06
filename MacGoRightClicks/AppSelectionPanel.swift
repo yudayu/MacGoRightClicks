@@ -133,8 +133,10 @@ class AppSelectionPanel: NSPanel {
         checkbox.translatesAutoresizingMaskIntoConstraints = false
         checkbox.font = .systemFont(ofSize: 10)
         checkbox.state = .on
+        checkbox.isHidden = true
         defaultAppCheckbox = checkbox
         contentView.addSubview(checkbox)
+        
         
         // 创建按钮
         let cancelButton = NSButton()

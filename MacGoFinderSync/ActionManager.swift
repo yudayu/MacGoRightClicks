@@ -111,6 +111,27 @@ class ActionManager {
             }
         }
         
+        //screencapture
+        actionHandlers[.screencapture] = { target, urls, _ in
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            
+            // 使用目标文件夹作为截图保存位置
+            let savePath = target.originalPath
+            task.arguments = ["-i", "-s", "-t", "png", "-P"]  // -i 交互式, -s 选择模式, -t 格式, -P 显示预览
+            
+            // 设置环境变量来指定保存路径
+            var environment = ProcessInfo.processInfo.environment
+            environment["SCREENSHOT_FOLDER"] = savePath
+            task.environment = environment
+            
+            do {
+                try task.run()
+            } catch let error as NSError {
+                NSLog("执行截屏命令失败: %@", error.description as NSString)
+            }
+        }
+        
         actionHandlers[.openWith] = { _, urls, _ in
             //设计打开方式
             FinderSync.ensureMainAppRunning(withCommand: .openWith, urls: urls)
