@@ -297,7 +297,7 @@ class RightClickSettingViewController: NSViewController {
         // 移除当前视图控制器
         if let currentVC = currentViewController {
             NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.2
+                context.duration = 0.02
                 currentVC.view.animator().alphaValue = 0
             }) { [weak self] in
                 currentVC.view.removeFromSuperview()
@@ -318,7 +318,7 @@ class RightClickSettingViewController: NSViewController {
             let newWidth = width == 0 ? oldWidth - 420.0 : oldWidth + 420.0 // 固定宽度变化值
             
             NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.2
+                context.duration = 0.02
                 window.animator().setContentSize(NSSize(width: newWidth, height: window.frame.height))
             })
         }
@@ -346,7 +346,7 @@ class RightClickSettingViewController: NSViewController {
         ])
         
         NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.2
+            context.duration = 0.02
             viewController.view.animator().alphaValue = 1
         }) { [weak self] in
             self?.isTransitioning = false

@@ -216,6 +216,10 @@ class ContexMenuSettingsViewController: NSViewController {
     @objc private func requestMoreButtonClicked() {
         // 处理申请其他功能按钮点击事件
     }
+    
+    deinit {
+        print("deinit ContexMenuSettingsViewController")
+    }
 }
 
 // MARK: - NSTableViewDelegate & NSTableViewDataSource
@@ -316,7 +320,7 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
     @objc private func showIcon(_ sender: NSButton) {
         let isEnabled = sender.state == .on
         if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.quickLauchEnable)
+            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.menuItemIconEnable)
         }
     }
     

@@ -400,6 +400,10 @@ class QuickAccessFoldersViewController: NSViewController {
         ContexMenuItems.saveQuickAccessItems(menuItems)
         tableView.reloadData()
     }
+    
+    deinit {
+        print("deinit QuickAccessFoldersViewController")
+    }
 }
 
 // MARK: - NSTableViewDelegate & NSTableViewDataSource

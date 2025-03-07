@@ -332,6 +332,10 @@ class CopyAndMoveFilesViewController: NSViewController {
             }
         }
     }
+    
+    deinit {
+        print("deinit CopyAndMoveFilesViewController")
+    }
 }
 
 // MARK: - NSTableViewDelegate & NSTableViewDataSource

@@ -309,7 +309,7 @@ class FinderSync: FIFinderSync {
         }
         
         let menu = NSMenu(title: "")
-        
+            
         let items = FIFinderSyncController.default().selectedItemURLs()
         
         var showIcon = true
@@ -420,7 +420,7 @@ class FinderSync: FIFinderSync {
                         let subMenu = NSMenu()
                         for subMenuItem in subMenuItems {
                             let menuItem = NSMenuItem(title: subMenuItem.title,
-                                                      action: #selector(sampleAction(_:)), //fileInfo
+                                                      action: #selector(fileInfo(_:)), //fileInfo
                                                       keyEquivalent: "")
                             
                             if showIcon, let icon = subMenuItem.icon, let image = NSImage(named: icon) {
@@ -473,41 +473,55 @@ class FinderSync: FIFinderSync {
     
     @IBAction func fileInfo(_ sender: AnyObject?) {
         guard let menuItem = sender as? NSMenuItem,
-              let _ = FIFinderSyncController.default().targetedURL(),
-              let URLs = FIFinderSyncController.default().selectedItemURLs() else {
+              let target = FIFinderSyncController.default().targetedURL(),
+              let items = FIFinderSyncController.default().selectedItemURLs() else {
             return
         }
+        
         if menuItem.title == "MD5" {
-            FinderSync.ensureMainAppRunning(withCommand:.MD5 , urls: URLs)
+            FinderSync.ensureMainAppRunning(withCommand:.MD5 , urls: items)
             return
         }
         if menuItem.title == "SHA1" {
-            FinderSync.ensureMainAppRunning(withCommand:.SHA1 , urls: URLs)
+            FinderSync.ensureMainAppRunning(withCommand:.SHA1 , urls: items)
             return
         }
         if menuItem.title == "SHA256" {
-            FinderSync.ensureMainAppRunning(withCommand:.SHA256 , urls: URLs)
+            FinderSync.ensureMainAppRunning(withCommand:.SHA256 , urls: items)
             return
         }
         if menuItem.title == "SHA512" {
-            FinderSync.ensureMainAppRunning(withCommand:.SHA512 , urls: URLs)
+            FinderSync.ensureMainAppRunning(withCommand:.SHA512 , urls: items)
             return
         }
-        if menuItem.title == "截图保存到剪贴板" {
+        
+        if let menuItemData = menuItems.first(where: { $0.title == "录屏截屏" }){
             
-            return
-        }
-        if menuItem.title == "截图保存到桌面" {
-            
-            return
-        }
-        if menuItem.title == "截图保存到文件夹" {
-            
-            return
-        }
-        if menuItem.title == "录屏保存到文件夹" {
-            
-            return
+            let subMenuItem = sender as! NSMenuItem
+            if subMenuItem.title == "截图保存到剪贴板" {
+                if let subMenuItemData = menuItemData.subMenuItems?[0] {
+                    ActionManager.shared.handle(actionType: subMenuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
+                }
+                return
+            }
+            if menuItem.title == "截图保存到桌面" {
+                if let subMenuItemData = menuItemData.subMenuItems?[1]{
+                    ActionManager.shared.handle(actionType: subMenuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
+                }
+                return
+            }
+            if menuItem.title == "截图保存到文件夹" {
+                if let subMenuItemData = menuItemData.subMenuItems?[2]{
+                    ActionManager.shared.handle(actionType: subMenuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
+                }
+                return
+            }
+            if menuItem.title == "录屏保存到文件夹" {
+                if let subMenuItemData = menuItemData.subMenuItems?[3]{
+                    ActionManager.shared.handle(actionType: subMenuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
+                }
+                return
+            }
         }
     }
     

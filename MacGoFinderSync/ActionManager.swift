@@ -158,7 +158,14 @@ class ActionManager {
             task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
             
             // 目标文件夹路径
-            var saveDirectory = "~/Desktop/"
+            var saveDirectory = "/Desktop/"
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                saveDirectory = homeDir + saveDirectory
+            } else {
+                print("无法获取用户主目录")
+                return
+            }
             
             // 确保目标文件夹存在
             let fileManager = FileManager.default
@@ -193,37 +200,48 @@ class ActionManager {
         actionHandlers[.screenshot2folder] = { target, urls, _ in
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-            
-            // 目标文件夹路径
+
+            // 默认目录为 target.originalPath
             var saveDirectory = target.originalPath
-            if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 saveDirectory = sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ?? target.originalPath
-                //sharedDefaults.set(recordPath, forKey: UserDefaultsKeys.screenRecordingPath)
             }
-            
-            // 确保目标文件夹存在
+
             let fileManager = FileManager.default
-            if !fileManager.fileExists(atPath: saveDirectory) {
-                do {
-                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
-                } catch {
-                    NSLog("无法创建目标目录: %@", error.localizedDescription)
-                    return
-                }
+
+            // 判断 saveDirectory 是否可用
+            do {
+                try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+            } catch {
+                NSLog("无法创建目标目录: %@", error.localizedDescription)
             }
-            
-            // 生成当前时间字符串
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-            let dateString = dateFormatter.string(from: Date())
-            
-            // 构造完整的文件路径
-            let fileName = "Screenshot \(dateString).png"
-            let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
-            
-            // 设置截图参数
-            task.arguments = ["-i", "-t", "png", savePath]  // 交互式截图，直接保存到指定路径
-            
+            let shouldShowPreview = saveDirectory.isEmpty || !fileManager.fileExists(atPath: saveDirectory)
+
+            if shouldShowPreview {
+                // 进入 macOS 预览模式（不指定路径）
+                task.arguments = ["-i", "-t", "png"]
+            } else {
+                // 确保目标文件夹存在
+//                do {
+//                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+//                } catch {
+//                    NSLog("无法创建目标目录: %@", error.localizedDescription)
+//                    return
+//                }
+
+                // 生成当前时间字符串
+                let dateFormatter = DateFormatter()
+                dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+                let dateString = dateFormatter.string(from: Date())
+
+                // 构造完整的文件路径
+                let fileName = "Screenshot \(dateString).png"
+                let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
+
+                // 设置截图参数，直接保存到指定路径
+                task.arguments = ["-i", "-t", "png", savePath]
+            }
+
             do {
                 try task.run()
             } catch let error as NSError {
@@ -234,41 +252,46 @@ class ActionManager {
         actionHandlers[.video2folder] = { target, urls, _ in
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-            
+
             // 目标文件夹路径
             var saveDirectory = target.originalPath
-            if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 saveDirectory = sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ?? target.originalPath
-                //sharedDefaults.set(recordPath, forKey: UserDefaultsKeys.screenRecordingPath)
             }
-            
-            // 确保目标文件夹存在
+
             let fileManager = FileManager.default
-            if !fileManager.fileExists(atPath: saveDirectory) {
-                do {
-                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
-                } catch {
-                    NSLog("无法创建目标目录: %@", error.localizedDescription)
-                    return
-                }
+            let shouldShowPreview = saveDirectory.isEmpty || !fileManager.fileExists(atPath: saveDirectory)
+
+            if shouldShowPreview {
+                NSLog("目标目录无效，无法录制视频")
+                return
             }
-            
+
+            // 确保目标文件夹存在
+            do {
+                try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+            } catch {
+                NSLog("无法创建目标目录: %@", error.localizedDescription)
+                return
+            }
+
             // 生成当前时间字符串
             let dateFormatter = DateFormatter()
             dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
             let dateString = dateFormatter.string(from: Date())
-            
-            // 构造完整的文件路径
-            let fileName = "Screenshot \(dateString).png"
+
+            // 构造完整的文件路径（.mov 格式）
+            let fileName = "ScreenRecording \(dateString).mov"
             let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
-            
-            // 设置截图参数
-            task.arguments = ["-i", "-t", "-v", savePath]  // 交互式截图，直接保存到指定路径
-            
+
+            // 设置 `screencapture` 录制视频的参数
+            task.arguments = ["-v", savePath]
+
             do {
                 try task.run()
+                NSLog("屏幕录制已启动，请手动停止")
             } catch let error as NSError {
-                NSLog("执行截屏命令失败: %@", error.description as NSString)
+                NSLog("执行屏幕录制命令失败: %@", error.description as NSString)
             }
         }
         

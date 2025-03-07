@@ -1,6 +1,16 @@
+//
+//  ActiveAppView.swift
+//  MacGoContextMenu
+//
+//  Created by Yu Dayu on 2025/2/13.
+//
+
 import Cocoa
 
 class ActiveAppViewController: NSViewController {
+    
+    private var activationVC: ActivationInputViewController!
+    private var successVC: ActivationSuccessViewController!
     
     private var activeAppView: ActiveAppView {
         return view as! ActiveAppView
@@ -12,5 +22,22 @@ class ActiveAppViewController: NSViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        activationVC = ActivationInputViewController()
+        successVC = ActivationSuccessViewController()
+        switchToViewController(activationVC)
     }
-} 
+    
+    private func switchToViewController(_ vc: NSViewController) {
+            // 移除当前子 ViewController
+            if let currentVC = children.first {
+                currentVC.view.removeFromSuperview()
+                currentVC.removeFromParent()
+            }
+            
+            // 添加新的子 ViewController
+            addChild(vc)
+            vc.view.frame = view.bounds
+            view.addSubview(vc.view)
+        }
+}

@@ -382,6 +382,11 @@ class QuickLaunchAppViewController: NSViewController {
             sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.quickLauchIconEnable)
         }
     }
+    
+    deinit {
+        print("deinit QuickLaunchAppViewController")
+    }
+
 }
 
 // MARK: - NSTableViewDelegate & NSTableViewDataSource

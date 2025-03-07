@@ -317,6 +317,10 @@ class NewFileViewController: NSViewController {
         tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
     }
     
+    deinit {
+        print("deinit NewFileViewController")
+    }
+    
 }
 
 // MARK: - NSTableViewDelegate & NSTableViewDataSource
