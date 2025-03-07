@@ -6,6 +6,7 @@
 //
 
 import Cocoa
+import CommonCrypto
 
 class ActivationInputViewController: NSViewController {
     
@@ -30,21 +31,20 @@ class ActivationInputViewController: NSViewController {
         return label
     }()
     
-    private lazy var emailTextField: NSTextField = { //"请输入邮箱"
+    private lazy var emailTextField: NSTextField = {
         let textField = NSTextField()
         textField.placeholderString = "请输入邮箱"
         textField.isBordered = true
+        textField.cell?.isBordered = true
         textField.bezelStyle = .roundedBezel
         textField.wantsLayer = true
-        textField.layer?.cornerRadius = 15
-        textField.layer?.borderWidth = 1
-        textField.layer?.borderColor = NSColor.separatorColor.cgColor
-        textField.layer?.backgroundColor = NSColor.white.cgColor
+        let textFieldLayer = CALayer()
+        textField.layer = textFieldLayer
+        textFieldLayer.cornerRadius = 15
+        textFieldLayer.borderWidth = 1
+        textFieldLayer.borderColor = NSColor.separatorColor.cgColor
+        textFieldLayer.backgroundColor = NSColor.white.cgColor
         textField.focusRingType = .none
-        
-        let paddingRect = NSRect(x: 10, y: 5, width: 0, height: 0)
-        (textField.cell as? NSTextFieldCell)?.titleRect(forBounds: paddingRect)
-        
         return textField
     }()
     
@@ -67,8 +67,6 @@ class ActivationInputViewController: NSViewController {
         textFieldLayer.borderColor = NSColor.separatorColor.cgColor
         textFieldLayer.backgroundColor = NSColor.white.cgColor
         textField.focusRingType = .none
-        
-    
         return textField
     }()
     
@@ -180,113 +178,115 @@ class ActivationInputViewController: NSViewController {
         // 处理购买按钮点击事件
     }
     
+    // 获取MAC地址的方法
+    private func getMacAddress() -> String? {
+        let task = Process()
+        task.launchPath = "/sbin/ifconfig"
+        
+        let pipe = Pipe()
+        task.standardOutput = pipe
+        task.launch()
+        
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        if let output = String(data: data, encoding: .utf8) {
+            let pattern = "ether\\s([0-9a-fA-F]{2}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2})"
+            if let regex = try? NSRegularExpression(pattern: pattern) {
+                if let match = regex.firstMatch(in: output, range: NSRange(output.startIndex..., in: output)) {
+                    if let range = Range(match.range(at: 1), in: output) {
+                        return String(output[range])
+                    }
+                }
+            }
+        }
+        return nil
+    }
+    
+    // 生成签名
+    private func generateSign(appId: String, timestamp: String, appSecret: String) -> String {
+        let input = appId + timestamp
+        let key = appSecret
+        
+        let inputData = input.data(using: .utf8)!
+        let keyData = key.data(using: .utf8)!
+        
+        var digest = [UInt8](repeating: 0, count: Int(CC_MD5_DIGEST_LENGTH))
+        
+        keyData.withUnsafeBytes { keyBytes in
+            inputData.withUnsafeBytes { inputBytes in
+                CCHmac(CCHmacAlgorithm(kCCHmacAlgMD5),
+                       keyBytes.baseAddress,
+                       keyData.count,
+                       inputBytes.baseAddress,
+                       inputData.count,
+                       &digest)
+            }
+        }
+        
+        let hexBytes = digest.map { String(format: "%02x", $0) }
+        return hexBytes.joined()
+    }
+    
     @objc private func confirmButtonClicked() {
-        // 处理确认按钮点击事件
-        delegate?.activationDidSucceed()
+        let email = "yudayu@me.com"//emailTextField.stringValue
+        let activationCode = "FVDNV-ZT5JA-9J3DY-8193H" //activationCodeTextField.stringValue
+        let macAddress = getMacAddress()
+        
+        let appId = "114538025189"
+        let appSecret = "si1DBXTs8vMpBYIN5rpPTvAQlRcJmQms"
+        let timestamp = String(Int(Date().timeIntervalSince1970))
+        let sign = generateSign(appId: appId, timestamp: timestamp, appSecret: appSecret)
+        
+        // 准备请求
+        guard let url = URL(string: "https://open.macgo.cn/api/product/active") else { return }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        
+        // 设置请求头
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(appId, forHTTPHeaderField: "appId")
+        request.setValue(timestamp, forHTTPHeaderField: "timestamp")
+        request.setValue(sign, forHTTPHeaderField: "sign")
+        
+        // 准备请求体
+        let body: [String: Any] = [
+            "code": activationCode,
+            "email": email,
+            "deviceNo": macAddress
+        ]
+        
+        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        
+        // 发送请求
+        let task = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    print("激活失败：\(error.localizedDescription)")
+                    print("详细错误：\(error)")
+                    return
+                }
+                
+                if let httpResponse = response as? HTTPURLResponse {
+                    print("HTTP状态码：\(httpResponse.statusCode)")
+                    print("响应头：\(httpResponse.allHeaderFields)")
+                }
+                
+                if let data = data {
+                    if let responseString = String(data: data, encoding: .utf8) {
+                        print("响应内容：\(responseString)")
+                    }
+                    
+                    if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                        // 处理响应
+                        if let success = json["success"] as? Bool, success {
+                            self?.delegate?.activationDidSucceed()
+                        } else {
+                            print("激活失败：\(json["msg"] as? String ?? "未知错误")")
+                        }
+                    }
+                }
+            }
+        }
+        
+        task.resume()
     }
-}
-
-class PaddedTextFieldCell_: NSTextFieldCell {
-    var textPadding = NSEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
-    
-    // 调整文本绘制区域
-    override func titleRect(forBounds rect: NSRect) -> NSRect {
-        var newRect = super.titleRect(forBounds: rect)
-        newRect.origin.x += textPadding.left
-        newRect.origin.y += textPadding.top
-        newRect.size.width -= (textPadding.left + textPadding.right)
-        newRect.size.height -= (textPadding.top + textPadding.bottom)
-        return newRect
-    }
-    
-    // 调整编辑区域
-    override func drawingRect(forBounds rect: NSRect) -> NSRect {
-        var newRect = super.drawingRect(forBounds: rect)
-        newRect.origin.x += textPadding.left
-        newRect.origin.y += textPadding.top
-        newRect.size.width -= (textPadding.left + textPadding.right)
-        newRect.size.height -= (textPadding.top + textPadding.bottom)
-        return newRect
-    }
-    
-    // 添加这个方法来处理编辑区域
-//    override func editingRect(forBounds rect: NSRect) -> NSRect {
-//        var newRect = super.editingRect(forBounds: rect)
-//        newRect.origin.x += textPadding.left
-//        newRect.origin.y += textPadding.top
-//        newRect.size.width -= (textPadding.left + textPadding.right)
-//        newRect.size.height -= (textPadding.top + textPadding.bottom)
-//        return newRect
-//    }
-//    
-//    // 确保选择区域正确
-//    override func selectWithFrame(_ rect: NSRect, in controlView: NSView, editor textObj: NSText, delegate: Any?, start selStart: Int, length selLength: Int) {
-//        let adjustedRect = self.adjustedFrame(rect)
-//        super.selectWithFrame(adjustedRect, in: controlView, editor: textObj, delegate: delegate, start: selStart, length: selLength)
-//    }
-    
-    private func adjustedFrame(_ rect: NSRect) -> NSRect {
-        var newRect = rect
-        newRect.origin.x += textPadding.left
-        newRect.origin.y += textPadding.top
-        newRect.size.width -= (textPadding.left + textPadding.right)
-        newRect.size.height -= (textPadding.top + textPadding.bottom)
-        return newRect
-    }
-}
-
-//class PaddedTextField: NSTextField {
-//    override init(frame frameRect: NSRect) {
-//        super.init(frame: frameRect)
-//        self.cell = CustomTextFieldCell()
-//    }
-//    
-//    required init?(coder: NSCoder) {
-//        super.init(coder: coder)
-//        self.cell = CustomTextFieldCell()
-//    }
-//    
-////    var textPadding: NSEdgeInsets {
-////        get { return (cell as! CustomTextFieldCell).textPadding }
-////        set { (cell as! CustomTextFieldCell).textPadding = newValue }
-////    }
-//}
-
-class PaddingTextFieldCell: NSTextFieldCell {
-    
-    /// The paadding size. The default value is `CGSize(width:0, height: 0)`
-    @IBInspectable var padding: CGSize = .init(width: 0, height: 0)
-    
-    override func cellSize(forBounds rect: NSRect) -> NSSize {
-        var size = super.cellSize(forBounds: rect)
-        size.height += padding.height * 2
-        size.width += padding.width * 2
-        return size
-    }
-    
-    override func drawingRect(forBounds rect: NSRect) -> NSRect {
-        let rect = super.drawingRect(forBounds: rect)
-        return rect.insetBy(dx: padding.width, dy: padding.height)
-    }
-    
-    override func titleRect(forBounds rect: NSRect) -> NSRect {
-        let rect = super.titleRect(forBounds: rect)
-        return rect.insetBy(dx: padding.width, dy: padding.height)
-    }
-    
-    override func edit(withFrame rect: NSRect, in controlView: NSView, editor textObj: NSText, delegate: Any?, event: NSEvent?) {
-        let insetRect = rect.insetBy(dx: padding.width, dy: padding.height)
-        super.edit(withFrame: insetRect, in: controlView, editor: textObj, delegate: delegate, event: event)
-    }
-    
-    override func select(withFrame rect: NSRect, in controlView: NSView, editor textObj: NSText, delegate: Any?, start selStart: Int, length selLength: Int) {
-        let insetRect = rect.insetBy(dx: padding.width, dy: padding.height)
-        super.select(withFrame: insetRect, in: controlView, editor: textObj, delegate: delegate, start: selStart, length: selLength)
-    }
-    
-    override func drawInterior(withFrame cellFrame: NSRect, in controlView: NSView) {
-        let insetRect = cellFrame.insetBy(dx: padding.width, dy: padding.height)
-        super.drawInterior(withFrame: insetRect, in: controlView)
-    }
-    
 }
