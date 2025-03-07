@@ -8,7 +8,7 @@
 import Cocoa
 import CommonCrypto
 
-class ActivationInputViewController: NSViewController {
+class ActivationInputViewController: NSViewController, URLSessionDelegate {
     
     weak var delegate: ActivationDelegate?
     
@@ -257,7 +257,11 @@ class ActivationInputViewController: NSViewController {
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         
         // 发送请求
-        let task = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
+        let session = URLSession(configuration: .default,
+                               delegate: self,
+                               delegateQueue: nil)
+        
+        let task = session.dataTask(with: request) { [weak self] data, response, error in
             DispatchQueue.main.async {
                 if let error = error {
                     print("激活失败：\(error.localizedDescription)")
@@ -288,5 +292,19 @@ class ActivationInputViewController: NSViewController {
         }
         
         task.resume()
+    }
+    
+    // 添加证书验证代理方法
+    func urlSession(_ session: URLSession,
+                   didReceive challenge: URLAuthenticationChallenge,
+                   completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust {
+            if let serverTrust = challenge.protectionSpace.serverTrust {
+                let credential = URLCredential(trust: serverTrust)
+                completionHandler(.useCredential, credential)
+                return
+            }
+        }
+        completionHandler(.performDefaultHandling, nil)
     }
 }
