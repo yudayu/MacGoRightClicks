@@ -234,14 +234,16 @@ class RightClickSettingViewController: NSViewController {
     }
     
     @objc func rightClickSettingsClicked(sender: NSButton) {
-        // 处理右键设置按钮点击事件
-        if currentViewController is ContexMenuSettingsViewController {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let viewController = ContexMenuSettingsViewController()
-            showViewController(viewController, width: 412)
+        // 如果当前已经显示了这个视图控制器，并且按钮状态为on，则关闭视图
+        if currentViewController is ContexMenuSettingsViewController {//&& sender.state == .on {
+            //sender.state = .off  // 手动设置状态为off
+            showViewController(NSViewController(), width: 0)
+            return
         }
-
+        
+        // 否则显示新的视图控制器
+        let viewController = ContexMenuSettingsViewController()
+        showViewController(viewController, width: 412)
         toggleButtonClicked(sender: sender)
     }
     
@@ -296,13 +298,19 @@ class RightClickSettingViewController: NSViewController {
         
         // 移除当前视图控制器
         if let currentVC = currentViewController {
+            // 增加动画时间，确保动画有足够时间完成
             NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.02
+                context.duration = 0.2  // 增加到0.2秒
                 currentVC.view.animator().alphaValue = 0
             }) { [weak self] in
-                currentVC.view.removeFromSuperview()
-                currentVC.removeFromParent()
-                self?.finishTransition(viewController: viewController, width: width)
+                guard let self = self else { return }
+                
+                // 确保在主线程中执行UI操作
+                DispatchQueue.main.async {
+                    currentVC.view.removeFromSuperview()
+                    currentVC.removeFromParent()
+                    self.finishTransition(viewController: viewController, width: width)
+                }
             }
         } else {
             finishTransition(viewController: viewController, width: width)
@@ -310,15 +318,21 @@ class RightClickSettingViewController: NSViewController {
     }
     
     private func finishTransition(viewController: NSViewController, width: CGFloat) {
-        let customContentView = AppDelegate.getCustomContentView()!
+        let customContentView = AppDelegate.getCustomContentView()
+        
+        // 确保customContentView存在
+        guard let customContentView = customContentView else {
+            isTransitioning = false
+            return
+        }
         
         // 更新窗口大小
         if let window = self.view.window {
             let oldWidth = customContentView.bounds.size.width
-            let newWidth = width == 0 ? oldWidth - 420.0 : oldWidth + 420.0 // 固定宽度变化值
+            let newWidth = width == 0 ? oldWidth - 420.0 : oldWidth + 420.0
             
             NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.02
+                context.duration = 0.2  // 增加动画时间
                 window.animator().setContentSize(NSSize(width: newWidth, height: window.frame.height))
             })
         }
@@ -346,7 +360,7 @@ class RightClickSettingViewController: NSViewController {
         ])
         
         NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.02
+            context.duration = 0.2  // 增加动画时间
             viewController.view.animator().alphaValue = 1
         }) { [weak self] in
             self?.isTransitioning = false

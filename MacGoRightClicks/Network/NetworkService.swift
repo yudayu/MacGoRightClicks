@@ -219,7 +219,7 @@ struct ActivationData: Codable {
 // MARK: - 使用示例
 extension NetworkService {
     static func example() {
-        NetworkService.shared.validateActivationCode("XXXX-XXXX-XXXX-XXXX") { result in
+        NetworkService.shared.validateActivationCode("XXXX-XXXX-XXXX-XXXX", email: "y@m.com") { result in
             switch result {
             case .success(let response):
                 print("激活成功: \(response)")

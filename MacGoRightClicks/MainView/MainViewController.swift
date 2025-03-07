@@ -14,12 +14,33 @@ class MainViewController: NSViewController {
         return view as! MainView
     }
     
+    // 图标视图
+    let iconImageView = NSImageView()
+    // 文字标签（MacGo右键）
+    let textLabel = NSTextField()
+    // 版本号标签
+    let versionLabel = NSTextField()
+    // 按钮数组
+    var buttons: [NSButton] = []
+    var buttonBackviews: [NSImageView] = []
+    // 激活软件按钮
+    let activeAppButton = NSButton()
+    
+    // 按钮数据
+    let buttonTitles = ["右键功能", "偏好设置", "使用教程", "更多免费Apps", "联系我们"]
+    let buttonIcons = ["home_icon_rightclicksettings", "home_icon_Preferences", "home_icon_Tutorial", "home_icon_morefreeapps", "home_icon_Contact"]
+    
     override func loadView() {
         self.view = MainView(frame: NSRect(x: 0, y: 0, width: 206.0, height: 660.0))
     }
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        // 设置UI控件
+        setupUIControls()
+        setupLayout()
+        setupButtonActions()
         
         // 检查并初始化菜单
         checkAndInitializeMenus()
@@ -32,6 +53,253 @@ class MainViewController: NSViewController {
             self.installEnableScript()
             os_log(.info, "installEnableScript")
         }
+        
+        // 添加通知观察者
+        setupNotificationObservers()
+    }
+    
+    private func setupUIControls() {
+        // 图标视图
+        iconImageView.image = NSImage(named: "home_logo")
+        iconImageView.imageScaling = .scaleProportionallyUpOrDown
+        view.addSubview(iconImageView)
+        
+        // 文字标签（MacGo右键）
+        textLabel.stringValue = "MacGo右键"
+        textLabel.font = NSFont.systemFont(ofSize: 19.2)
+        textLabel.textColor = NSColor.white
+        textLabel.isEditable = false
+        textLabel.isBezeled = false
+        textLabel.backgroundColor = NSColor.clear
+        view.addSubview(textLabel)
+        
+        // 版本号标签
+        if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+            versionLabel.stringValue = "版本：\(version)"
+        } else {
+            versionLabel.stringValue = "版本：1.0.0"
+        }
+        versionLabel.font = NSFont.systemFont(ofSize: 9.6)
+        versionLabel.textColor = NSColor.white
+        versionLabel.isEditable = false
+        versionLabel.isBezeled = false
+        versionLabel.backgroundColor = NSColor.clear
+        versionLabel.alignment = .left
+        view.addSubview(versionLabel)
+        
+        // 创建按钮
+        for i in 0..<buttonTitles.count {
+            let backImageView = NSImageView(image: NSImage(named: "click_btn_nav_selected")!)
+            backImageView.isHidden = true
+            buttonBackviews.append(backImageView)
+            view.addSubview(backImageView)
+            
+            let button = createButton(iconName: buttonIcons[i], title: buttonTitles[i])
+            buttons.append(button)
+            view.addSubview(button)
+        }
+        
+        // 激活软件按钮
+        activeAppButton.title = "激活软件"
+        activeAppButton.font = NSFont.systemFont(ofSize: 14.4)
+        activeAppButton.alignment = .center
+        activeAppButton.isBordered = false
+        activeAppButton.wantsLayer = true
+        activeAppButton.layer?.backgroundColor = NSColor.clear.cgColor
+        activeAppButton.contentTintColor = NSColor.white
+        activeAppButton.imagePosition = .imageOverlaps
+        
+        if let borderImage = NSImage(named: "home_btn_vip_default") {
+            activeAppButton.image = borderImage
+            activeAppButton.imageScaling = .scaleAxesIndependently
+        }
+        
+        view.addSubview(activeAppButton)
+    }
+    
+    private func setupLayout() {
+        // 禁用 Autoresizing Mask
+        iconImageView.translatesAutoresizingMaskIntoConstraints = false
+        textLabel.translatesAutoresizingMaskIntoConstraints = false
+        versionLabel.translatesAutoresizingMaskIntoConstraints = false
+        buttons.forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
+        buttonBackviews.forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
+        activeAppButton.translatesAutoresizingMaskIntoConstraints = false
+        
+        // 设置约束
+        NSLayoutConstraint.activate([
+            // 图标约束
+            iconImageView.widthAnchor.constraint(equalToConstant: 50.4),
+            iconImageView.heightAnchor.constraint(equalToConstant: 50.4),
+            iconImageView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 14),
+            iconImageView.topAnchor.constraint(equalTo: view.topAnchor, constant: 63),
+            
+            // 文字标签约束
+            textLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 13.6),
+            textLabel.topAnchor.constraint(equalTo: iconImageView.topAnchor, constant: 6),
+            
+            // 版本号标签约束
+            versionLabel.leadingAnchor.constraint(equalTo: textLabel.leadingAnchor),
+            versionLabel.bottomAnchor.constraint(equalTo: iconImageView.bottomAnchor),
+            
+            // 激活按钮约束
+            activeAppButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 15),
+            activeAppButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -15),
+            activeAppButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -30),
+            activeAppButton.heightAnchor.constraint(equalToConstant: 34)
+        ])
+        
+        // 按钮约束
+        for (index, button) in buttons.enumerated() {
+            let titleWidth = (button.title as NSString).size(withAttributes: [NSAttributedString.Key.font: button.font!]).width
+            let iconWidth = button.image?.size.width ?? 0
+            let spacing: CGFloat = 20.0
+            let buttonWidth = titleWidth + spacing + iconWidth
+            
+            let buttonBackView = buttonBackviews[index]
+            
+            NSLayoutConstraint.activate([
+                button.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 35),
+                button.widthAnchor.constraint(equalToConstant: buttonWidth),
+                button.heightAnchor.constraint(equalToConstant: 24),
+                
+                buttonBackView.widthAnchor.constraint(equalToConstant: 190),
+                buttonBackView.heightAnchor.constraint(equalToConstant: 38),
+                buttonBackView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                buttonBackView.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            ])
+            
+            if index == 0 {
+                button.topAnchor.constraint(equalTo: iconImageView.bottomAnchor, constant: 82.6).isActive = true
+            } else {
+                button.topAnchor.constraint(equalTo: buttons[index - 1].bottomAnchor, constant: 22).isActive = true
+            }
+        }
+    }
+    
+    private func setupButtonActions() {
+        activeAppButton.target = self
+        activeAppButton.action = #selector(activeAppButtonClicked(_:))
+        
+        buttons[0].target = self
+        buttons[0].action = #selector(rightClickSettingClicked(_:))
+        
+        buttons[1].target = self
+        buttons[1].action = #selector(preferencesClicked(_:))
+        
+        buttons[2].target = self
+        buttons[2].action = #selector(tutorialClicked(_:))
+        
+        buttons[3].target = self
+        buttons[3].action = #selector(moreAppsClicked(_:))
+        
+        buttons[4].target = self
+        buttons[4].action = #selector(contactUsClicked(_:))
+    }
+    
+    private func setupNotificationObservers() {
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(showRightClickSettingView),
+                                             name: .showRightClickSettingView,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(showPreferencesView),
+                                             name: .showPreferencesView,
+                                             object: nil)
+    }
+    
+    private func createButton(iconName: String, title: String) -> NSButton {
+        let button = NSButton()
+        button.title = title
+        button.font = NSFont.systemFont(ofSize: 15)
+        button.alignment = .right
+        button.isBordered = false
+        button.wantsLayer = true
+        button.layer?.backgroundColor = NSColor.clear.cgColor
+        button.contentTintColor = NSColor.white
+        
+        if let icon = NSImage(named: iconName) {
+            button.image = icon
+            button.imagePosition = .imageLeft
+            button.imageScaling = .scaleProportionallyUpOrDown
+        }
+        
+        return button
+    }
+    
+    @objc private func activeAppButtonClicked(_ sender: NSButton) {
+        buttonBackviews[0].isHidden = true
+        buttonBackviews[1].isHidden = true
+        buttonBackviews[2].isHidden = true
+        buttonBackviews[3].isHidden = true
+        buttonBackviews[4].isHidden = true
+        
+        buttons.forEach { $0.isHidden = false }
+        
+        NotificationCenter.default.post(name: .activeAppClicked, object: nil)
+    }
+    
+    @objc private func rightClickSettingClicked(_ sender: NSButton) {
+        buttonBackviews[0].isHidden = !buttonBackviews[0].isHidden
+        buttonBackviews[1].isHidden = true
+        buttonBackviews[2].isHidden = true
+        buttonBackviews[3].isHidden = true
+        buttonBackviews[4].isHidden = true
+        buttons.forEach { $0.isHidden = false }
+        NotificationCenter.default.post(name: .rightClickSettingClicked, object: nil)
+    }
+    
+    @objc private func preferencesClicked(_ sender: NSButton) {
+        buttonBackviews[0].isHidden = true
+        buttonBackviews[1].isHidden = !buttonBackviews[1].isHidden
+        buttonBackviews[2].isHidden = true
+        buttonBackviews[3].isHidden = true
+        buttonBackviews[4].isHidden = true
+        buttons.forEach { $0.isHidden = false }
+        NotificationCenter.default.post(name: .preferencesClicked, object: nil)
+    }
+    
+    @objc private func tutorialClicked(_ sender: NSButton) {
+        buttonBackviews[0].isHidden = true
+        buttonBackviews[1].isHidden = true
+        buttonBackviews[2].isHidden = !buttonBackviews[2].isHidden
+        buttonBackviews[3].isHidden = true
+        buttonBackviews[4].isHidden = true
+        buttons.forEach { $0.isHidden = false }
+        NotificationCenter.default.post(name: .tutorialClicked, object: nil)
+    }
+    
+    @objc private func moreAppsClicked(_ sender: NSButton) {
+        buttonBackviews[0].isHidden = true
+        buttonBackviews[1].isHidden = true
+        buttonBackviews[2].isHidden = true
+        buttonBackviews[3].isHidden = !buttonBackviews[3].isHidden
+        buttonBackviews[4].isHidden = true
+        buttons.forEach { $0.isHidden = false }
+        NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
+    }
+    
+    @objc private func contactUsClicked(_ sender: NSButton) {
+        buttonBackviews[0].isHidden = true
+        buttonBackviews[1].isHidden = true
+        buttonBackviews[2].isHidden = true
+        buttonBackviews[3].isHidden = true
+        buttonBackviews[4].isHidden = !buttonBackviews[4].isHidden
+        buttons.forEach { $0.isHidden = false }
+        NotificationCenter.default.post(name: .contactUsClicked, object: nil)
+    }
+    
+    @objc private func showRightClickSettingView(notification: Notification) {
+        guard buttons[0].state == .off else {return}
+        buttons[0].state = .on
+        self.rightClickSettingClicked(buttons[0])
+    }
+    
+    @objc private func showPreferencesView(notification: Notification) {
+        guard buttons[1].state == .off else {return}
+        buttons[1].state = .on
+        self.preferencesClicked(buttons[1])
     }
     
     private func checkAndInitializeMenus() {
@@ -150,6 +418,6 @@ class MainViewController: NSViewController {
     }
     
     deinit {
-        // 清理工作（如果需要）
+        NotificationCenter.default.removeObserver(self)
     }
 } 
