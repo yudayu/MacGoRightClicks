@@ -9,12 +9,143 @@ import Cocoa
 
 class ActivationSuccessViewController: NSViewController {
     
+    private lazy var titleLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "激活软件")
+        label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.alignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
+    private lazy var successLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "您已经激活软件")
+        label.font = .systemFont(ofSize: 20, weight: .regular)
+        label.alignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
+    private lazy var emailTitleLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "授权邮箱：")
+        label.font = .systemFont(ofSize: 16, weight: .regular)
+        label.alignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
+    private lazy var emailLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "Serve@macgo.cn")
+        label.font = .systemFont(ofSize: 16, weight: .regular)
+        label.alignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
+    private lazy var expirationLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "到期时间：2026年01月01日")
+        label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.alignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
+    private lazy var deactivateButton: NSButton = {
+        let button = NSButton(title: "取消激活", target: self, action: #selector(deactivateButtonClicked))
+        button.isBordered = false
+        button.wantsLayer = true
+        button.layer?.cornerRadius = 13.5
+        button.bezelStyle = .regularSquare
+        button.layer?.backgroundColor = NSColor(red: 0.202, green: 0.202, blue: 0.202, alpha: 1.0).cgColor
+        
+        button.font = .systemFont(ofSize: 14)
+        let color = NSColor.white
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: button.font as Any,
+            .foregroundColor: NSColor.white,
+            //.paragraphStyle: paragraphStyle
+        ]
+        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        button.attributedTitle = attributedTitle
+        
+        button.translatesAutoresizingMaskIntoConstraints = false
+        
+        return button
+    }()
+    
+    private lazy var tipLabel: NSTextField = {
+        let label = NSTextField(wrappingLabelWithString: "如果需要更换设备请点击上方更换设备按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定")
+        label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.textColor = .secondaryLabelColor
+        label.alignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
+    private lazy var versionLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "版本：专业版")
+        label.font = .systemFont(ofSize: 12, weight: .regular)
+        label.textColor = .secondaryLabelColor
+        label.alignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
     override func loadView() {
         self.view = NSView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
     }
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        setupUI()
+    }
+    
+    private func setupUI() {
+        view.addSubview(titleLabel)
+        view.addSubview(successLabel)
+        view.addSubview(emailTitleLabel)
+        view.addSubview(emailLabel)
+        view.addSubview(expirationLabel)
+        view.addSubview(deactivateButton)
+        view.addSubview(tipLabel)
+        view.addSubview(versionLabel)
+        
+        NSLayoutConstraint.activate([
+            titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 16),
+            titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            
+            successLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 106),
+            successLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            successLabel.heightAnchor.constraint(equalToConstant: 28),
+            
+            emailTitleLabel.topAnchor.constraint(equalTo: successLabel.bottomAnchor, constant: 39),
+            emailTitleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            emailTitleLabel.heightAnchor.constraint(equalToConstant: 22),
+            
+            emailLabel.topAnchor.constraint(equalTo: emailTitleLabel.bottomAnchor, constant: 0),
+            emailLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            emailLabel.heightAnchor.constraint(equalToConstant: 22),
+            
+            expirationLabel.topAnchor.constraint(equalTo: emailLabel.bottomAnchor, constant: 57),
+            expirationLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            expirationLabel.heightAnchor.constraint(equalToConstant: 30),
+            
+            deactivateButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -179),
+            deactivateButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            deactivateButton.widthAnchor.constraint(equalToConstant: 260),
+            deactivateButton.heightAnchor.constraint(equalToConstant: 30),
+            
+            tipLabel.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -127),
+            tipLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            tipLabel.widthAnchor.constraint(equalToConstant: 312),
+            tipLabel.heightAnchor.constraint(equalToConstant: 34),
+            
+            versionLabel.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -40),
+            versionLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+        ])
+    }
+    
+    @objc private func deactivateButtonClicked() {
+        // 处理取消激活逻辑
     }
 }
 

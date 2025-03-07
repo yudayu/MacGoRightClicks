@@ -7,8 +7,11 @@
 
 import Cocoa
 
-class ActiveAppViewController: NSViewController {
-    
+protocol ActivationDelegate: AnyObject {
+    func activationDidSucceed()
+}
+
+class ActiveAppViewController: NSViewController, ActivationDelegate {
     private var activationVC: ActivationInputViewController!
     private var successVC: ActivationSuccessViewController!
     
@@ -24,20 +27,25 @@ class ActiveAppViewController: NSViewController {
         super.viewDidLoad()
         
         activationVC = ActivationInputViewController()
+        activationVC.delegate = self
         successVC = ActivationSuccessViewController()
         switchToViewController(activationVC)
     }
     
     private func switchToViewController(_ vc: NSViewController) {
-            // 移除当前子 ViewController
-            if let currentVC = children.first {
-                currentVC.view.removeFromSuperview()
-                currentVC.removeFromParent()
-            }
-            
-            // 添加新的子 ViewController
-            addChild(vc)
-            vc.view.frame = view.bounds
-            view.addSubview(vc.view)
+        // 移除当前子 ViewController
+        if let currentVC = children.first {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
         }
+        
+        // 添加新的子 ViewController
+        addChild(vc)
+        vc.view.frame = view.bounds
+        view.addSubview(vc.view)
+    }
+    
+    func activationDidSucceed() {
+        switchToViewController(successVC)
+    }
 }
