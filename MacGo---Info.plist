@@ -19,5 +19,7 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSNetworkUsageDescription</key>
+	<string>需要获取网络信息用于软件激活</string>
 </dict>
 </plist>

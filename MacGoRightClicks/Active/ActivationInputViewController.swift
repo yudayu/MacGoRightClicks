@@ -67,35 +67,54 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         return label
     }()
     
-    private lazy var activationCodeTextField: NSTextView = {
-        let textView = NSTextView()
-        textView.string = "" // 初始文本
-        textView.font = .systemFont(ofSize: 14)
-        textView.isEditable = true
-        textView.isSelectable = true
-        textView.isRichText = false // 禁用富文本功能
+    private lazy var activationCodeTextField: NSTextField = {
+        let textField = NSTextField()
+        textField.placeholderString = "请输入激活码"
+        textField.isBordered = true
+        textField.bezelStyle = .roundedBezel
+        textField.wantsLayer = true
+        let textFieldLayer = CALayer()
+        textField.layer = textFieldLayer
+        textFieldLayer.cornerRadius = 15
+        textFieldLayer.borderWidth = 1
+        textFieldLayer.borderColor = NSColor.separatorColor.cgColor
+        textFieldLayer.backgroundColor = NSColor.white.cgColor
+        textField.focusRingType = .none
         
-        // 外观设置
-        textView.wantsLayer = true
-        textView.backgroundColor = .clear
-        textView.layer?.cornerRadius = 15
-        textView.layer?.borderWidth = 1
-        textView.layer?.borderColor = NSColor.separatorColor.cgColor
-        textView.layer?.backgroundColor = NSColor.white.cgColor
+        textField.cell = NSTextFieldCell()
         
-        // 禁用默认的滚动条
-        textView.isHorizontallyResizable = false
-        textView.isVerticallyResizable = false
-        textView.textContainer?.containerSize = NSSize(width: textView.frame.width, height: .greatestFiniteMagnitude)
-        textView.textContainer?.widthTracksTextView = true
-        
-        // 设置内边距
-        textView.textContainerInset = NSSize(width: 10, height: 5)
-        
-        textView.delegate = self
-        
-        return textView
+        return textField
     }()
+    
+//    private lazy var activationCodeTextField: NSTextView = {
+//        let textView = NSTextView()
+//        textView.string = "" // 初始文本
+//        textView.font = .systemFont(ofSize: 14)
+//        textView.isEditable = true
+//        textView.isSelectable = true
+//        textView.isRichText = false // 禁用富文本功能
+//        
+//        // 外观设置
+//        textView.wantsLayer = true
+//        textView.backgroundColor = .clear
+//        textView.layer?.cornerRadius = 15
+//        textView.layer?.borderWidth = 1
+//        textView.layer?.borderColor = NSColor.separatorColor.cgColor
+//        textView.layer?.backgroundColor = NSColor.white.cgColor
+//        
+//        // 禁用默认的滚动条
+//        textView.isHorizontallyResizable = false
+//        textView.isVerticallyResizable = false
+//        textView.textContainer?.containerSize = NSSize(width: textView.frame.width, height: .greatestFiniteMagnitude)
+//        textView.textContainer?.widthTracksTextView = true
+//        
+//        // 设置内边距
+//        textView.textContainerInset = NSSize(width: 10, height: 5)
+//        
+//        textView.delegate = self
+//        
+//        return textView
+//    }()
     
     private lazy var purchaseHintLabel: NSTextField = {
         let label = NSTextField(labelWithString: "没有激活码？请点击下方链接前往购买")
@@ -357,8 +376,10 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         }
 }
 
-//class CustomTextFieldCell: NSTextFieldCell {
-//    override func drawBezel(withFrame frame: NSRect, in controlView: NSView) {
-//        // 不绘制系统默认的 Bezel
-//    }
-//}
+class CustomTextFieldCell: NSTextFieldCell {
+    override func titleRect(forBounds rect: NSRect) -> NSRect {
+        var insetRect = super.titleRect(forBounds: rect)
+        insetRect.origin.y += 3 // 手动向下偏移，使文字居中
+        return insetRect
+    }
+}
