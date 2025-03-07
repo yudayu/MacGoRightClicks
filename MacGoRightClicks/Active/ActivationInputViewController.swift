@@ -8,7 +8,7 @@
 import Cocoa
 import CommonCrypto
 
-class ActivationInputViewController: NSViewController, URLSessionDelegate {
+class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTextViewDelegate {
     
     weak var delegate: ActivationDelegate?
     
@@ -31,21 +31,34 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate {
         return label
     }()
     
-    private lazy var emailTextField: NSTextField = {
-        let textField = NSTextField()
-        textField.placeholderString = "请输入邮箱"
-        textField.isBordered = true
-        textField.cell?.isBordered = true
-        textField.bezelStyle = .roundedBezel
-        textField.wantsLayer = true
-        let textFieldLayer = CALayer()
-        textField.layer = textFieldLayer
-        textFieldLayer.cornerRadius = 15
-        textFieldLayer.borderWidth = 1
-        textFieldLayer.borderColor = NSColor.separatorColor.cgColor
-        textFieldLayer.backgroundColor = NSColor.white.cgColor
-        textField.focusRingType = .none
-        return textField
+    private lazy var emailTextField: NSTextView = {
+        let textView = NSTextView()
+        textView.string = "" // 初始文本
+        textView.font = .systemFont(ofSize: 14)
+        textView.isEditable = true
+        textView.isSelectable = true
+        textView.isRichText = false // 禁用富文本功能
+        
+        // 外观设置
+        textView.wantsLayer = true
+        textView.backgroundColor = .clear
+        textView.layer?.cornerRadius = 15
+        textView.layer?.borderWidth = 1
+        textView.layer?.borderColor = NSColor.separatorColor.cgColor
+        textView.layer?.backgroundColor = NSColor.white.cgColor
+        
+        // 禁用默认的滚动条
+        textView.isHorizontallyResizable = false
+        textView.isVerticallyResizable = false
+        textView.textContainer?.containerSize = NSSize(width: textView.frame.width, height: .greatestFiniteMagnitude)
+        textView.textContainer?.widthTracksTextView = true
+        
+        // 设置内边距
+        textView.textContainerInset = NSSize(width: 10, height: 5)
+        
+        textView.delegate = self
+        
+        return textView
     }()
     
     private lazy var activationCodeLabel: NSTextField = {
@@ -54,20 +67,34 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate {
         return label
     }()
     
-    private lazy var activationCodeTextField: NSTextField = {
-        let textField = NSTextField()
-        textField.placeholderString = "请输入激活码"
-        textField.isBordered = true
-        textField.bezelStyle = .roundedBezel
-        textField.wantsLayer = true
-        let textFieldLayer = CALayer()
-        textField.layer = textFieldLayer
-        textFieldLayer.cornerRadius = 15
-        textFieldLayer.borderWidth = 1
-        textFieldLayer.borderColor = NSColor.separatorColor.cgColor
-        textFieldLayer.backgroundColor = NSColor.white.cgColor
-        textField.focusRingType = .none
-        return textField
+    private lazy var activationCodeTextField: NSTextView = {
+        let textView = NSTextView()
+        textView.string = "" // 初始文本
+        textView.font = .systemFont(ofSize: 14)
+        textView.isEditable = true
+        textView.isSelectable = true
+        textView.isRichText = false // 禁用富文本功能
+        
+        // 外观设置
+        textView.wantsLayer = true
+        textView.backgroundColor = .clear
+        textView.layer?.cornerRadius = 15
+        textView.layer?.borderWidth = 1
+        textView.layer?.borderColor = NSColor.separatorColor.cgColor
+        textView.layer?.backgroundColor = NSColor.white.cgColor
+        
+        // 禁用默认的滚动条
+        textView.isHorizontallyResizable = false
+        textView.isVerticallyResizable = false
+        textView.textContainer?.containerSize = NSSize(width: textView.frame.width, height: .greatestFiniteMagnitude)
+        textView.textContainer?.widthTracksTextView = true
+        
+        // 设置内边距
+        textView.textContainerInset = NSSize(width: 10, height: 5)
+        
+        textView.delegate = self
+        
+        return textView
     }()
     
     private lazy var purchaseHintLabel: NSTextField = {
@@ -229,6 +256,8 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate {
     @objc private func confirmButtonClicked() {
         let email = "yudayu@me.com"//emailTextField.stringValue
         let activationCode = "FVDNV-ZT5JA-9J3DY-8193H" //activationCodeTextField.stringValue
+//        let email = emailTextField.stringValue
+//        let activationCode = activationCodeTextField.stringValue
         let macAddress = getMacAddress()
         
         let appId = "114538025189"
@@ -237,7 +266,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate {
         let sign = generateSign(appId: appId, timestamp: timestamp, appSecret: appSecret)
         
         // 准备请求
-        guard let url = URL(string: "https://open.macgo.cn/api/product/active") else { return }
+        guard let url = URL(string: "http://open.macgo.cn/api/product/active") else { return }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         
@@ -256,9 +285,9 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate {
         
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         
-        // 发送请求
+        // 创建自定义的 URLSession
         let session = URLSession(configuration: .default,
-                               delegate: self,
+                               delegate: self,  // 使用 self 作为代理
                                delegateQueue: nil)
         
         let task = session.dataTask(with: request) { [weak self] data, response, error in
@@ -294,17 +323,42 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate {
         task.resume()
     }
     
-    // 添加证书验证代理方法
+    // URLSessionDelegate 方法
     func urlSession(_ session: URLSession,
                    didReceive challenge: URLAuthenticationChallenge,
                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
         if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust {
             if let serverTrust = challenge.protectionSpace.serverTrust {
+                // 创建一个凭证
                 let credential = URLCredential(trust: serverTrust)
+                // 使用该凭证
                 completionHandler(.useCredential, credential)
                 return
             }
         }
+        // 如果不是服务器信任验证，使用默认处理
         completionHandler(.performDefaultHandling, nil)
     }
+    
+    // 添加代理方法来限制换行
+        func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+            if commandSelector == #selector(NSStandardKeyBindingResponding.insertNewline(_:)) {
+                // 阻止换行，可以选择让输入框失去焦点
+                //view.window?.makeFirstResponder(nil)
+                return true
+            }
+            return false
+        }
+        
+        // 可选：限制粘贴的内容为单行
+        func textView(_ textView: NSTextView, shouldChangeTextIn affectedCharRange: NSRange, replacementString: String?) -> Bool {
+            guard let replacementString = replacementString else { return true }
+            return !replacementString.contains("\n")
+        }
 }
+
+//class CustomTextFieldCell: NSTextFieldCell {
+//    override func drawBezel(withFrame frame: NSRect, in controlView: NSView) {
+//        // 不绘制系统默认的 Bezel
+//    }
+//}
