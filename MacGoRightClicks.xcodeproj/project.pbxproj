@@ -10,10 +10,10 @@
 		6914A91A2D66119400A4A8BA /* MacGoFinderSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
 		6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
-		69269A302D733F5000CC9912 /* TrialManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69269A2F2D733F5000CC9912 /* TrialManager.swift */; };
-		69269A312D733F5000CC9912 /* TrialManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69269A2F2D733F5000CC9912 /* TrialManager.swift */; };
 		696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		69636A282D6F467B00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
+		69820E272D7C7131006E9ED9 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
+		69820E282D7C7131006E9ED9 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +55,7 @@
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		69269A2F2D733F5000CC9912 /* TrialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialManager.swift; sourceTree = "<group>"; };
 		696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContexMenuItems.swift; sourceTree = "<group>"; };
+		69820E262D7C7131006E9ED9 /* ActivationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivationManager.swift; sourceTree = "<group>"; };
 		698B778A2D5F24A200298FA7 /* MacGo右键.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MacGo右键.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		69FDE12A2D6CA2D200C19EE3 /* MacGo---Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "MacGo---Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -109,6 +110,7 @@
 				69269A2F2D733F5000CC9912 /* TrialManager.swift */,
 				6914A9222D66ADAF00A4A8BA /* MenuItem.swift */,
 				696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */,
+				69820E262D7C7131006E9ED9 /* ActivationManager.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -247,8 +249,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				69636A282D6F467B00C5CCCF /* ContexMenuItems.swift in Sources */,
-				69269A302D733F5000CC9912 /* TrialManager.swift in Sources */,
 				6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
+				69820E272D7C7131006E9ED9 /* ActivationManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -257,7 +259,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */,
-				69269A312D733F5000CC9912 /* TrialManager.swift in Sources */,
+				69820E282D7C7131006E9ED9 /* ActivationManager.swift in Sources */,
 				6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

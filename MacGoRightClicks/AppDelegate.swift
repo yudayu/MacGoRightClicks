@@ -71,7 +71,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         mainWindow.delegate = self
         
         //处理试用期时间：
-        TrialManager.recordFirstLaunch()
+        ActivationManager.shared.recordFirstLaunch()
         
         // 创建主菜单
         let mainMenu = NSMenu()

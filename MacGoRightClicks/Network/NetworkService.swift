@@ -74,7 +74,21 @@ class NetworkService {
             "deviceNo": getDeviceIdentifier()
         ]
         
-        post(endpoint: endpoint, parameters: parameters, completion: completion)
+        post(endpoint: endpoint, parameters: parameters) { (result: Result<ApiResponse<ActivationData>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.code == "200", let data = response.data {
+                    ActivationManager.shared.saveActivation(
+                        code: code,
+                        email: email,
+                        expireTime: data.expireTime
+                    )
+                }
+            case .failure:
+                break
+            }
+            completion(result)
+        }
     }
     
     /// 检查激活码
@@ -101,7 +115,17 @@ class NetworkService {
             "deviceNo": getDeviceIdentifier()
         ]
         
-        post(endpoint: endpoint, parameters: parameters, completion: completion)
+        post(endpoint: endpoint, parameters: parameters) { (result: Result<ApiResponse<EmptyData>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.code == "200" {
+                    ActivationManager.shared.clearActivation()
+                }
+            case .failure:
+                break
+            }
+            completion(result)
+        }
     }
     
     /// 检查版本更新
@@ -187,9 +211,11 @@ class NetworkService {
     
     // MARK: - 通用网络请求方法
     
-    private func post<T: Codable>(endpoint: String, 
-                                   parameters: [String: Any],
-                                   completion: @escaping (Result<ApiResponse<T>, NetworkError>) -> Void) {
+    private func post<T: Codable>(
+        endpoint: String,
+        parameters: [String: Any],
+        completion: @escaping (Result<ApiResponse<T>, NetworkError>) -> Void
+    ) {
         guard let url = URL(string: baseURL + endpoint) else {
             completion(.failure(.invalidURL))
             return
