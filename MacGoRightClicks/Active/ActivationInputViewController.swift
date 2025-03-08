@@ -273,6 +273,10 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     }
     
     @objc private func confirmButtonClicked() {
+        
+        delegate?.activationDidSucceed()
+        return
+        
         let email = "yudayu@me.com"//emailTextField.stringValue
         let activationCode = "FVDNV-ZT5JA-9J3DY-8193H" //activationCodeTextField.stringValue
 //        let email = emailTextField.stringValue

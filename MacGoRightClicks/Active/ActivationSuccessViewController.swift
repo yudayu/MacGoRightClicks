@@ -145,7 +145,18 @@ class ActivationSuccessViewController: NSViewController {
     }
     
     @objc private func deactivateButtonClicked() {
-        // 处理取消激活逻辑
+        let panel = DeactivatePanel(contentRect: NSRect(x: 0, y: 0, width: 383, height: 259),
+                                   styleMask: .borderless,
+                                   backing: .buffered,
+                                   defer: false)
+        
+        if let window = view.window {
+            let centerPoint = NSPoint(x: window.frame.midX - 191.5,
+                                    y: window.frame.midY - 129.5)
+            panel.setFrameOrigin(centerPoint)
+        }
+        
+        NSApp.runModal(for: panel)
     }
 }
 
