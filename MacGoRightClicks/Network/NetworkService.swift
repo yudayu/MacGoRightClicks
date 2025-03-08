@@ -66,17 +66,52 @@ class NetworkService {
     }
     
     // MARK: - 激活相关接口
-    
-    /// 激活码验证
-    /// - Parameters:
-    ///   - code: 激活码
-    ///   - completion: 完成回调
-    func validateActivationCode(_ code: String, email: String, completion: @escaping (Result<ActivationResponse, NetworkError>) -> Void) {
+    func productActive(_ code: String, email: String, completion: @escaping (Result<ApiResponse<ActivationData>, NetworkError>) -> Void) {
         let endpoint = "/product/active"
         let parameters: [String: Any] = [
             "code": code,
             "email": email,
             "deviceNo": getDeviceIdentifier()
+        ]
+        
+        post(endpoint: endpoint, parameters: parameters, completion: completion)
+    }
+    
+    /// 检查激活码
+    /// - Parameters:
+    ///   - code: 激活码
+    ///   - completion: 完成回调
+    func productCheck(_ code: String, completion: @escaping (Result<ApiResponse<ActivationData>, NetworkError>) -> Void) {
+        let endpoint = "/product/check"
+        let parameters: [String: Any] = [
+            "code": code
+        ]
+        
+        post(endpoint: endpoint, parameters: parameters, completion: completion)
+    }
+    
+    /// 取消激活
+    /// - Parameters:
+    ///   - code: 激活码
+    ///   - completion: 完成回调
+    func productCancel(_ code: String, completion: @escaping (Result<ApiResponse<EmptyData>, NetworkError>) -> Void) {
+        let endpoint = "/product/cancel"
+        let parameters: [String: Any] = [
+            "code": code,
+            "deviceNo": getDeviceIdentifier()
+        ]
+        
+        post(endpoint: endpoint, parameters: parameters, completion: completion)
+    }
+    
+    /// 检查版本更新
+    /// - Parameters:
+    ///   - currentVersion: 当前版本号
+    ///   - completion: 完成回调
+    func versionCheck(currentVersion: String, completion: @escaping (Result<ApiResponse<VersionData>, NetworkError>) -> Void) {
+        let endpoint = "/version/check"
+        let parameters: [String: Any] = [
+            "appVersion": currentVersion
         ]
         
         post(endpoint: endpoint, parameters: parameters, completion: completion)
@@ -152,9 +187,9 @@ class NetworkService {
     
     // MARK: - 通用网络请求方法
     
-    private func post<T: Decodable>(endpoint: String, 
+    private func post<T: Codable>(endpoint: String, 
                                    parameters: [String: Any],
-                                   completion: @escaping (Result<T, NetworkError>) -> Void) {
+                                   completion: @escaping (Result<ApiResponse<T>, NetworkError>) -> Void) {
         guard let url = URL(string: baseURL + endpoint) else {
             completion(.failure(.invalidURL))
             return
@@ -188,8 +223,14 @@ class NetworkService {
             do {
                 let decoder = JSONDecoder()
                 decoder.keyDecodingStrategy = .convertFromSnakeCase
-                let result = try decoder.decode(T.self, from: data)
-                completion(.success(result))
+                let result = try decoder.decode(ApiResponse<T>.self, from: data)
+                
+                // 统一处理响应结果
+                if result.code == "200" {
+                    completion(.success(result))
+                } else {
+                    completion(.failure(.serverError(result.msg)))
+                }
             } catch {
                 completion(.failure(.decodingError))
             }
@@ -201,30 +242,108 @@ class NetworkService {
 
 // MARK: - 响应模型
 
-/// 激活响应模型
-struct ActivationResponse: Codable {
-    let success: Bool
-    let message: String
-    let data: ActivationData?
+/// 通用响应模型
+struct ApiResponse<T: Codable>: Codable {
+    let code: String
+    let msg: String
+    let data: T?
 }
 
 /// 激活数据模型
 struct ActivationData: Codable {
-    let activationCode: String
-    let expireDate: String
-    let status: Int
-    let type: Int
+    let activeTime: String
+    let expireTime: String
+    let activeCount: String
+}
+
+/// 空数据响应模型(用于 data 为 null 的接口)
+struct EmptyData: Codable {}
+
+/// 版本检查数据模型
+struct VersionData: Codable {
+    let appVersion: String
+    let appUrl: String
+    let remark: String?
+    let createTime: String?
+}
+
+// MARK: - 版本相关接口
+extension NetworkService {
 }
 
 // MARK: - 使用示例
 extension NetworkService {
     static func example() {
-        NetworkService.shared.validateActivationCode("XXXX-XXXX-XXXX-XXXX", email: "y@m.com") { result in
+        NetworkService.shared.productActive("XXXX-XXXX-XXXX-XXXX", email: "y@m.com") { result in
             switch result {
             case .success(let response):
-                print("激活成功: \(response)")
+                if response.code == "200" {
+                    print("激活成功: \(response.data)")
+                } else {
+                    print("激活失败: \(response.msg)")
+                }
             case .failure(let error):
-                print("激活失败: \(error)")
+                print("请求失败: \(error)")
+            }
+        }
+    }
+    
+    static func checkExample() {
+        NetworkService.shared.productCheck("xxx-xxx-xxx") { result in
+            switch result {
+            case .success(let response):
+                if response.code == "200" {
+                    if let data = response.data {
+                        print("检查成功:")
+                        print("激活时间: \(data.activeTime)")
+                        print("过期时间: \(data.expireTime)")
+                        print("激活次数: \(data.activeCount)")
+                    }
+                } else {
+                    print("检查失败: \(response.msg)")
+                }
+            case .failure(let error):
+                print("请求失败: \(error)")
+            }
+        }
+    }
+    
+    static func cancelExample() {
+        NetworkService.shared.productCancel("xxx-xxx-xxx") { result in
+            switch result {
+            case .success(let response):
+                if response.code == "200" {
+                    print("取消激活成功")
+                } else {
+                    print("取消激活失败: \(response.msg)")
+                }
+            case .failure(let error):
+                print("请求失败: \(error)")
+            }
+        }
+    }
+    
+    static func versionCheckExample() {
+        NetworkService.shared.versionCheck(currentVersion: "0.0.1") { result in
+            switch result {
+            case .success(let response):
+                if response.code == "200" {
+                    if let data = response.data {
+                        print("版本检查成功:")
+                        print("最新版本: \(data.appVersion)")
+                        print("下载地址: \(data.appUrl)")
+                        if let remark = data.remark {
+                            print("更新说明: \(remark)")
+                        }
+                        if let createTime = data.createTime {
+                            print("更新时间: \(createTime)")
+                        }
+                    }
+                } else {
+                    print("版本检查失败: \(response.msg)")
+                }
+            case .failure(let error):
+                print("请求失败: \(error)")
             }
         }
     }

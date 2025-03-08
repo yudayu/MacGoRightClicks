@@ -151,9 +151,20 @@ class ActivationSuccessViewController: NSViewController {
                                    defer: false)
         
         if let window = view.window {
-            let centerPoint = NSPoint(x: window.frame.midX - 191.5,
-                                    y: window.frame.midY - 129.5)
-            panel.setFrameOrigin(centerPoint)
+            // 将面板设置为主窗口的子窗口
+            window.addChildWindow(panel, ordered: .above)
+            
+            // 获取视图在窗口中的位置
+            let viewFrameInWindow = view.convert(view.bounds, to: nil)
+            
+            // 将窗口坐标转换为屏幕坐标
+            let screenFrame = window.convertToScreen(viewFrameInWindow)
+            
+            // 计算面板应该显示的位置（居中）
+            let panelX = screenFrame.midX - panel.frame.width / 2
+            let panelY = screenFrame.midY + panel.frame.height / 2
+            
+            panel.setFrameTopLeftPoint(NSPoint(x: panelX, y: panelY))
         }
         
         NSApp.runModal(for: panel)
