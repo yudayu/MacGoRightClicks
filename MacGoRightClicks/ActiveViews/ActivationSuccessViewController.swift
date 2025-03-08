@@ -8,6 +8,8 @@
 import Cocoa
 
 class ActivationSuccessViewController: NSViewController {
+
+    let  activationState = ActivationManager.shared.currentState
     
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: "激活软件")
@@ -18,7 +20,12 @@ class ActivationSuccessViewController: NSViewController {
     }()
     
     private lazy var successLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "您已经激活软件")
+        
+        var successTitle = "您已经激活软件"
+        if activationState == .activeLifetime {
+            successTitle = "您已经激活该软件终身使用权\n 无需再次激活"
+        }
+        let label = NSTextField(labelWithString: successTitle)
         label.font = .systemFont(ofSize: 20, weight: .regular)
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -34,7 +41,8 @@ class ActivationSuccessViewController: NSViewController {
     }()
     
     private lazy var emailLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "Serve@macgo.cn")
+        let email = ActivationManager.shared.getActivationEmail() ?? "yudayu@me.com"
+        let label = NSTextField(labelWithString: email)
         label.font = .systemFont(ofSize: 16, weight: .regular)
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -42,7 +50,17 @@ class ActivationSuccessViewController: NSViewController {
     }()
     
     private lazy var expirationLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "到期时间：2026年01月01日")
+        let label = NSTextField(labelWithString: " ")
+    
+        if let expirationDate = ActivationManager.shared.getExpirationDate() {
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateStyle = .long
+            dateFormatter.timeStyle = .none
+            label.stringValue = "到期时间：" + dateFormatter.string(from: expirationDate)
+            label.isHidden = false
+        } else {
+            label.isHidden = true
+        }
         label.font = .systemFont(ofSize: 14, weight: .regular)
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false

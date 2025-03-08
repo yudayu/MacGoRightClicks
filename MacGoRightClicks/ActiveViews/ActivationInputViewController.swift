@@ -10,6 +10,8 @@ import CommonCrypto
 
 class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTextViewDelegate {
     
+    let activationState = ActivationManager.shared.currentState
+    
     weak var delegate: ActivationDelegate?
     
     private lazy var titleLabel: NSTextField = {
@@ -19,7 +21,13 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     }()
     
     private lazy var subtitleLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "请输入激活码激活软件")
+        var subtitle: String
+        if activationState == .trial {
+            subtitle = "请输入激活码激活软件"
+        } else {
+            subtitle = "您的使用权限已到期\n请输入激活码再次激活软件"
+        }
+        let label = NSTextField(labelWithString: subtitle)
         label.font = .systemFont(ofSize: 20, weight: .medium)
         label.alignment = .center
         return label
@@ -33,7 +41,10 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     
     private lazy var emailTextField: NSTextView = {
         let textView = NSTextView()
-        textView.string = "" // 初始文本
+        textView.string = ""
+        if activationState == .subscriptionExpired {
+            textView.string = ActivationManager.shared.getActivationEmail() ?? ""
+        }
         textView.font = .systemFont(ofSize: 14)
         textView.isEditable = true
         textView.isSelectable = true

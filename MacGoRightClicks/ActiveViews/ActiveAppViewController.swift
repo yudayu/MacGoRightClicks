@@ -29,7 +29,21 @@ class ActiveAppViewController: NSViewController, ActivationDelegate {
         activationVC = ActivationInputViewController()
         activationVC.delegate = self
         successVC = ActivationSuccessViewController()
-        switchToViewController(activationVC)
+        
+        var activationState = ActivationManager.shared.currentState
+        activationState = .activeSubscription
+        switch activationState {
+        case .trial:
+            switchToViewController(activationVC)
+        case .trialExpired:
+            switchToViewController(activationVC)
+        case .activeSubscription:
+            switchToViewController(successVC)
+        case .activeLifetime:
+            switchToViewController(successVC)
+        case .subscriptionExpired:
+            switchToViewController(activationVC)
+        }
     }
     
     private func switchToViewController(_ vc: NSViewController) {

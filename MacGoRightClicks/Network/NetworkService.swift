@@ -78,10 +78,13 @@ class NetworkService {
             switch result {
             case .success(let response):
                 if response.code == "200", let data = response.data {
+                    // 如果 expireTime 为空字符串，则为终身用户
+                    let isLifetime = data.expireTime.isEmpty
                     ActivationManager.shared.saveActivation(
                         code: code,
                         email: email,
-                        expireTime: data.expireTime
+                        expireTime: data.expireTime,
+                        isLifetime: isLifetime
                     )
                 }
             case .failure:
