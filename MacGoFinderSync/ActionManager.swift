@@ -250,6 +250,10 @@ class ActionManager {
         }
         
         actionHandlers[.video2folder] = { target, urls, _ in
+            
+            FinderSync.ensureMainAppRunning(withCommand: .video2folder, urls: urls)
+            
+            return
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
 
@@ -1124,63 +1128,6 @@ extension String {
             .replacingOccurrences(of: "|", with: "\\|")
             .replacingOccurrences(of: "\"", with: "\\\"")  // 处理引号
             .replacingOccurrences(of: "\'", with: "\\\'")  // 处理单引号
-    }
-}
-
-extension URL {
-    // 获取原始路径（不进行URL编码）
-    var originalPath: String {
-        if let decodedPath = path.removingPercentEncoding {
-            return decodedPath
-        }
-        return path
-    }
-    
-    // 获取原始最后一个组件（不进行URL编码）
-    var originalLastPathComponent: String {
-        if let decodedLastComponent = lastPathComponent.removingPercentEncoding {
-            return decodedLastComponent
-        }
-        return lastPathComponent
-    }
-    
-    // 获取原始路径扩展名（不进行URL编码）
-    var originalPathExtension: String {
-        if let decodedExtension = pathExtension.removingPercentEncoding {
-            return decodedExtension
-        }
-        return pathExtension
-    }
-    
-    // 获取不含扩展名的原始最后一个组件（不进行URL编码）
-    var originalLastPathComponentWithoutExtension: String {
-        if let decodedLastComponent = deletingPathExtension().lastPathComponent.removingPercentEncoding {
-            return decodedLastComponent
-        }
-        return deletingPathExtension().lastPathComponent
-    }
-}
-
-// 扩展String以处理shell命令中的路径
-extension String {
-    // 已有的escaped()方法...
-    
-    // 处理路径中的特殊字符（包括中文）
-    func escapedPath() -> String {
-        return self.replacingOccurrences(of: " ", with: "\\ ")
-            .replacingOccurrences(of: "(", with: "\\(")
-            .replacingOccurrences(of: ")", with: "\\)")
-            .replacingOccurrences(of: "[", with: "\\[")
-            .replacingOccurrences(of: "]", with: "\\]")
-            .replacingOccurrences(of: "'", with: "\\'")
-            .replacingOccurrences(of: "\"", with: "\\\"")
-            .replacingOccurrences(of: "&", with: "\\&")
-            .replacingOccurrences(of: "|", with: "\\|")
-            .replacingOccurrences(of: ";", with: "\\;")
-            .replacingOccurrences(of: "<", with: "\\<")
-            .replacingOccurrences(of: ">", with: "\\>")
-            .replacingOccurrences(of: "$", with: "\\$")
-            .replacingOccurrences(of: "`", with: "\\`")
     }
 }
 

@@ -69,15 +69,51 @@ class ContexMenuItems {
     
     // MARK: CopyAndMoveItems
     public static func defaultCopyAndMoveItems() -> [CopyAndMoveItem] {
-            return [
-                CopyAndMoveItem(path: "~/Downloads"),
-                CopyAndMoveItem(path: "~/Pictures"),
-                CopyAndMoveItem(path: "~/Music"),
-                CopyAndMoveItem(path: "~/Movies"),
-                CopyAndMoveItem(path: "~/Documents"),
-                CopyAndMoveItem(path: "~/Desktop"),
-            ]
+        // 创建带有本地化名称的项目
+        let paths = ["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop"]
+        var items: [CopyAndMoveItem] = []
+        
+        for path in paths {
+            // 将带波浪号的路径转换为绝对路径
+            let absolutePath: String
+            
+            if path.hasPrefix("~/") {
+                // 使用 getpwuid 获取真实的用户主目录
+                if let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                    absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                } else {
+                    absolutePath = path
+                    print("无法获取用户主目录")
+                }
+            } else {
+                absolutePath = path
+            }
+            
+            // 获取文件夹的本地化名称
+            let url = URL(fileURLWithPath: absolutePath)
+            var localizedName: String?
+            do {
+                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                localizedName = resourceValues.localizedName
+            } catch {
+                print("Error: \(error)")
+            }
+            
+            // 创建项目，使用本地化名称或原始名称
+            if let localizedName = localizedName {
+                let folderIcon = NSWorkspace.shared.icon(forFile: absolutePath)
+                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+                let iconPath = saveIconToSandbox(resizedIcon, withName: localizedName)
+                items.append(CopyAndMoveItem(icon: iconPath, title: localizedName, path: path))
+            } else {
+                items.append(CopyAndMoveItem(path: path))
+            }
         }
+        
+        return items
+    }
     
     public static func loadCopyAndMoveItems() -> [CopyAndMoveItem] {
         // 使用 App Group 的 UserDefaults
@@ -116,17 +152,54 @@ class ContexMenuItems {
     
     // MARK: QuickAccessItems
     public static func defaultQuickAccessItems() -> [QuickAccessItem] {
-            return [
-                QuickAccessItem(path: "~/Downloads"),
-                QuickAccessItem(path: "~/Pictures"),
-                QuickAccessItem(path: "~/Music"),
-                QuickAccessItem(path: "~/Movies"),
-                QuickAccessItem(path: "~/Documents"),
-                QuickAccessItem(path: "~/Desktop"),
-                QuickAccessItem(path: "/Applications"),
-                QuickAccessItem(icon: "", title: "Google", path: "https://google.com", type: .webLink),
-            ]
+        // 创建带有本地化名称的文件夹项目
+        let folderPaths = ["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
+        var items: [QuickAccessItem] = []
+        
+        for path in folderPaths {
+            // 将带波浪号的路径转换为绝对路径
+            let absolutePath: String
+            
+            if path.hasPrefix("~/") {
+                // 使用 getpwuid 获取真实的用户主目录
+                if let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                    absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                } else {
+                    absolutePath = path
+                    print("无法获取用户主目录")
+                }
+            } else {
+                absolutePath = path
+            }
+            
+            // 获取文件夹的本地化名称
+            let url = URL(fileURLWithPath: absolutePath)
+            var localizedName: String?
+            do {
+                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                localizedName = resourceValues.localizedName
+            } catch {
+                print("Error: \(error)")
+            }
+            
+            // 创建项目，使用本地化名称或原始名称
+            if let localizedName = localizedName {
+                let folderIcon = NSWorkspace.shared.icon(forFile: absolutePath)
+                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+                let iconPath = saveIconToSandbox(resizedIcon, withName: localizedName)
+                items.append(QuickAccessItem(icon: iconPath, title: localizedName, path: path, type: .folder))
+            } else {
+                items.append(QuickAccessItem(path: path))
+            }
         }
+        
+        // 添加网页链接
+        items.append(QuickAccessItem(icon: "", title: "Google", path: "https://google.com", type: .webLink))
+        
+        return items
+    }
     
     public static func loadQuickAccessItems() -> [QuickAccessItem] {
         // 使用 App Group 的 UserDefaults
@@ -344,15 +417,57 @@ class ContexMenuItems {
     public static var QuickLaunchItems: [QuickLaunchItem] = []
     
     public static func defaultQuickLaunchItems() -> [QuickLaunchItem] {
-        return [ QuickLaunchItem(path: "/Applications/Safari.app")!,
-                 QuickLaunchItem(path: "/System/Applications/Notes.app")!,
-                 QuickLaunchItem(path: "/System/Applications/Mail.app")!,
-                 QuickLaunchItem(path: "/System/Applications/Messages.app")!,
-                 QuickLaunchItem(path: "/System/Applications/FaceTime.app")!,
-                 QuickLaunchItem(path: "/System/Applications/Photos.app")!,
-                 QuickLaunchItem(path: "/System/Applications/Calendar.app")!,
-                 QuickLaunchItem(path: "/System/Applications/Reminders.app")!,
+        // 应用程序路径列表
+        let appPaths = [
+            "/Applications/Safari.app",
+            "/System/Applications/Notes.app",
+            "/System/Applications/Mail.app",
+            "/System/Applications/Messages.app",
+            "/System/Applications/FaceTime.app",
+            "/System/Applications/Photos.app",
+            "/System/Applications/Calendar.app",
+            "/System/Applications/Reminders.app"
         ]
+        
+        var items: [QuickLaunchItem] = []
+        
+        for path in appPaths {
+            // 获取应用程序的绝对路径
+            let absolutePath = path
+            
+            // 创建 URL 对象
+            let url = URL(fileURLWithPath: absolutePath)
+            
+            // 获取应用程序的本地化名称
+            var localizedName: String?
+            do {
+                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                localizedName = resourceValues.localizedName
+            } catch {
+                print("Error: \(error)")
+            }
+            
+            // 如果找不到本地化名称，则使用文件名
+            let title = localizedName ?? url.deletingPathExtension().lastPathComponent
+            
+            // 获取应用图标
+            let appIcon = NSWorkspace.shared.icon(forFile: absolutePath)
+            let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+            let iconPath = saveIconToSandbox(resizedIcon, withName: title)
+            
+            // 创建带有本地化名称的 QuickLaunchItem
+            let item = QuickLaunchItem(
+                icon: iconPath,
+                title: title,
+                path: path,
+                isEnabled: true,
+                isShowInMainMenu: false
+            )
+            
+            items.append(item)
+        }
+        
+        return items
     }
     
     public static func loadQuickLaunchItems() -> [QuickLaunchItem] {
@@ -451,3 +566,61 @@ class ContexMenuItems {
         return ""
     }
 }
+
+extension URL {
+    // 获取原始路径（不进行URL编码）
+    var originalPath: String {
+        if let decodedPath = path.removingPercentEncoding {
+            return decodedPath
+        }
+        return path
+    }
+    
+    // 获取原始最后一个组件（不进行URL编码）
+    var originalLastPathComponent: String {
+        if let decodedLastComponent = lastPathComponent.removingPercentEncoding {
+            return decodedLastComponent
+        }
+        return lastPathComponent
+    }
+    
+    // 获取原始路径扩展名（不进行URL编码）
+    var originalPathExtension: String {
+        if let decodedExtension = pathExtension.removingPercentEncoding {
+            return decodedExtension
+        }
+        return pathExtension
+    }
+    
+    // 获取不含扩展名的原始最后一个组件（不进行URL编码）
+    var originalLastPathComponentWithoutExtension: String {
+        if let decodedLastComponent = deletingPathExtension().lastPathComponent.removingPercentEncoding {
+            return decodedLastComponent
+        }
+        return deletingPathExtension().lastPathComponent
+    }
+}
+
+// 扩展String以处理shell命令中的路径
+extension String {
+    // 已有的escaped()方法...
+    
+    // 处理路径中的特殊字符（包括中文）
+    func escapedPath() -> String {
+        return self.replacingOccurrences(of: " ", with: "\\ ")
+            .replacingOccurrences(of: "(", with: "\\(")
+            .replacingOccurrences(of: ")", with: "\\)")
+            .replacingOccurrences(of: "[", with: "\\[")
+            .replacingOccurrences(of: "]", with: "\\]")
+            .replacingOccurrences(of: "'", with: "\\'")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+            .replacingOccurrences(of: "&", with: "\\&")
+            .replacingOccurrences(of: "|", with: "\\|")
+            .replacingOccurrences(of: ";", with: "\\;")
+            .replacingOccurrences(of: "<", with: "\\<")
+            .replacingOccurrences(of: ">", with: "\\>")
+            .replacingOccurrences(of: "$", with: "\\$")
+            .replacingOccurrences(of: "`", with: "\\`")
+    }
+}
+

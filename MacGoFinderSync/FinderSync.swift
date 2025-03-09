@@ -556,40 +556,50 @@ class FinderSync: FIFinderSync {
               let _ = FIFinderSyncController.default().selectedItemURLs() else {
             return
         }
-        if let menuItemData = quickAccessItems.first(where: { $0.title == menuItem.title }) {
-            if menuItemData.type == .folder {
-                let fileManager = FileManager.default
-                let folderURL: URL
-                
-                if menuItemData.path.hasPrefix("~/") {
-                    // 使用 getpwuid 获取真实的用户主目录
-                    if let pw = getpwuid(getuid()) {
-                        let homeDir = String(cString: pw.pointee.pw_dir)
-                        let relativePath = String(menuItemData.path.dropFirst(2)) // 移除 "~/"
-                        folderURL = URL(fileURLWithPath: homeDir).appendingPathComponent(relativePath)
-                    } else {
-                        print("无法获取用户主目录")
-                        return
-                    }
+        
+        // 从 representedObject 中获取路径
+        let path: String
+        if let itemPath = menuItem.representedObject as? String {
+            path = itemPath
+        } else {
+            path = menuItem.title
+        }
+        
+        // 查找对应的 QuickAccessItem 以确定类型
+        let itemType: QuickAccessType = path.hasPrefix("http") ? .webLink : .folder
+        
+        if itemType == .folder {
+            let fileManager = FileManager.default
+            let folderURL: URL
+            
+            if path.hasPrefix("~/") {
+                // 使用 getpwuid 获取真实的用户主目录
+                if let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                    folderURL = URL(fileURLWithPath: homeDir).appendingPathComponent(relativePath)
                 } else {
-                    // 否则直接使用原始路径
-                    folderURL = URL(fileURLWithPath: menuItemData.path)
-                }
-                
-                // 确保指定的路径是一个文件夹
-                if fileManager.fileExists(atPath: folderURL.path, isDirectory: nil) {
-                    let workspace = NSWorkspace.shared
-                    workspace.open(folderURL)
-                } else {
-                    print("指定的路径不是有效的文件夹: \(folderURL.path)")
+                    print("无法获取用户主目录")
+                    return
                 }
             } else {
-                if let url = URL(string: menuItemData.path) {
-                    let workspace = NSWorkspace.shared
-                    workspace.open(url)
-                } else {
-                    print("无效的 URL: \(menuItemData.path)")
-                }
+                // 否则直接使用原始路径
+                folderURL = URL(fileURLWithPath: path)
+            }
+            
+            // 确保指定的路径是一个文件夹
+            if fileManager.fileExists(atPath: folderURL.path, isDirectory: nil) {
+                let workspace = NSWorkspace.shared
+                workspace.open(folderURL)
+            } else {
+                print("指定的路径不是有效的文件夹: \(folderURL.path)")
+            }
+        } else {
+            if let url = URL(string: path) {
+                let workspace = NSWorkspace.shared
+                workspace.open(url)
+            } else {
+                print("无效的 URL: \(path)")
             }
         }
     }
@@ -601,44 +611,48 @@ class FinderSync: FIFinderSync {
             return
         }
         
-        if let menuItemData = copyAndMoveItems.first(where: { $0.path == menuItem.title }) {
-            let destPath = menuItemData.path
-            
-            // 将相对路径转换为绝对路径
-            let absolutePath: String
-            if destPath.hasPrefix("~/") {
-                if let pw = getpwuid(getuid()) {
-                    let homeDir = String(cString: pw.pointee.pw_dir)
-                    let relativePath = String(destPath.dropFirst(2)) // 移除 "~/"
-                    absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
-                } else {
-                    NSLog("无法获取用户主目录")
-                    return
-                }
+        // 从 representedObject 中获取路径
+        let destPath: String
+        if let path = menuItem.representedObject as? String {
+            destPath = path
+        } else {
+            destPath = menuItem.title
+        }
+        
+        // 将相对路径转换为绝对路径
+        let absolutePath: String
+        if destPath.hasPrefix("~/") {
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                let relativePath = String(destPath.dropFirst(2)) // 移除 "~/"
+                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
             } else {
-                absolutePath = destPath
-            }
-            
-            let fileManager = FileManager.default
-            
-            // 确保目标目录存在
-            var isDirectory: ObjCBool = false
-            if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
-                NSLog("目标路径不存在或不是目录：\(absolutePath)")
+                NSLog("无法获取用户主目录")
                 return
             }
+        } else {
+            absolutePath = destPath
+        }
+        
+        let fileManager = FileManager.default
+        
+        // 确保目标目录存在
+        var isDirectory: ObjCBool = false
+        if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
+            NSLog("目标路径不存在或不是目录：\(absolutePath)")
+            return
+        }
+        
+        // 复制所有选中的文件
+        for sourceURL in URLs {
+            let fileName = sourceURL.lastPathComponent
+            let destinationURL = URL(fileURLWithPath: absolutePath).appendingPathComponent(fileName)
             
-            // 复制所有选中的文件
-            for sourceURL in URLs {
-                let fileName = sourceURL.lastPathComponent
-                let destinationURL = URL(fileURLWithPath: absolutePath).appendingPathComponent(fileName)
-                
-                do {
-                    try fileManager.copyItem(at: sourceURL, to: destinationURL)
-                    NSLog("成功复制文件：\(sourceURL.path) 到 \(destinationURL.path)")
-                } catch {
-                    NSLog("复制文件失败：\(error.localizedDescription)")
-                }
+            do {
+                try fileManager.copyItem(at: sourceURL, to: destinationURL)
+                NSLog("成功复制文件：\(sourceURL.path) 到 \(destinationURL.path)")
+            } catch {
+                NSLog("复制文件失败：\(error.localizedDescription)")
             }
         }
     }
@@ -762,44 +776,48 @@ class FinderSync: FIFinderSync {
             return
         }
         
-        if let menuItemData = copyAndMoveItems.first(where: { $0.path == menuItem.title }) {
-            let destPath = menuItemData.path
-            
-            // 将相对路径转换为绝对路径
-            let absolutePath: String
-            if destPath.hasPrefix("~/") {
-                if let pw = getpwuid(getuid()) {
-                    let homeDir = String(cString: pw.pointee.pw_dir)
-                    let relativePath = String(destPath.dropFirst(2)) // 移除 "~/"
-                    absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
-                } else {
-                    NSLog("无法获取用户主目录")
-                    return
-                }
+        // 从 representedObject 中获取路径
+        let destPath: String
+        if let path = menuItem.representedObject as? String {
+            destPath = path
+        } else {
+            destPath = menuItem.title
+        }
+        
+        // 将相对路径转换为绝对路径
+        let absolutePath: String
+        if destPath.hasPrefix("~/") {
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                let relativePath = String(destPath.dropFirst(2)) // 移除 "~/"
+                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
             } else {
-                absolutePath = destPath
-            }
-            
-            let fileManager = FileManager.default
-            
-            // 确保目标目录存在
-            var isDirectory: ObjCBool = false
-            if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
-                NSLog("目标路径不存在或不是目录：\(absolutePath)")
+                NSLog("无法获取用户主目录")
                 return
             }
+        } else {
+            absolutePath = destPath
+        }
+        
+        let fileManager = FileManager.default
+        
+        // 确保目标目录存在
+        var isDirectory: ObjCBool = false
+        if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
+            NSLog("目标路径不存在或不是目录：\(absolutePath)")
+            return
+        }
+        
+        // 移动所有选中的文件
+        for sourceURL in URLs {
+            let fileName = sourceURL.lastPathComponent
+            let destinationURL = URL(fileURLWithPath: absolutePath).appendingPathComponent(fileName)
             
-            // 移动所有选中的文件
-            for sourceURL in URLs {
-                let fileName = sourceURL.lastPathComponent
-                let destinationURL = URL(fileURLWithPath: absolutePath).appendingPathComponent(fileName)
-                
-                do {
-                    try fileManager.moveItem(at: sourceURL, to: destinationURL)
-                    NSLog("成功移动文件：\(sourceURL.path) 到 \(destinationURL.path)")
-                } catch {
-                    NSLog("移动文件失败：\(error.localizedDescription)")
-                }
+            do {
+                try fileManager.moveItem(at: sourceURL, to: destinationURL)
+                NSLog("成功移动文件：\(sourceURL.path) 到 \(destinationURL.path)")
+            } catch {
+                NSLog("移动文件失败：\(error.localizedDescription)")
             }
         }
     }
@@ -907,12 +925,16 @@ class FinderSync: FIFinderSync {
         let copySubmenu = NSMenu()
         let moveSubmenu = NSMenu()
         for item in copyAndMoveItems {
-            let copyMenuItem = NSMenuItem(title: item.path,
+            let copyMenuItem = NSMenuItem(title: item.title,
                                       action: #selector(copyTo(_:)),
                                       keyEquivalent: "")
-            let moveMenuItem = NSMenuItem(title: item.path,
+            let moveMenuItem = NSMenuItem(title: item.title,
                                       action: #selector(moveTo(_:)),
                                       keyEquivalent: "")
+            // 将路径保存在 representedObject 中，以便在处理时使用
+            copyMenuItem.representedObject = item.path
+            moveMenuItem.representedObject = item.path
+            
             if isIconEnable {
                 if let image = NSImage(contentsOfFile: item.icon) {
                     copyMenuItem.image = image
@@ -972,12 +994,13 @@ class FinderSync: FIFinderSync {
             let menuItem = NSMenuItem(title: item.title,
                                       action: #selector(quickAccess(_:)),
                                       keyEquivalent: "")
+            // 将路径保存在 representedObject 中，以便在处理时使用
+            menuItem.representedObject = item.path
         
             if isIconEnable, let image = item.type == .folder ? NSImage(contentsOfFile: item.icon) : NSImage(named: "WebLink") {
                 menuItem.image = image
             }
-            
-            submenu.addItem(menuItem.copy() as! NSMenuItem)
+            submenu.addItem(menuItem)
         }
         
         if submenu.items.count > 0 {

@@ -37,6 +37,9 @@ class FinderSyncHelper {
         },
         .newFile: { urls in
             newFile(inFolder: urls.first)
+        },
+        .video2folder: {urls in
+            video2folder(inFolder: urls.first)
         }
     ]
     
@@ -224,6 +227,95 @@ class FinderSyncHelper {
                     }
                 }
             }
+        }
+    }
+    
+    //video2folder
+    static func video2folder(inFolder url: URL?) {
+        guard let url = url else { return }
+        
+        // 检查屏幕录制权限
+        checkScreenCapturePermission { permissionGranted in
+            if permissionGranted {
+                startScreenRecording(url: url)
+            } else {
+                NSLog("屏幕录制权限未授予")
+                DispatchQueue.main.async {
+                    let alert = NSAlert()
+                    alert.messageText = "需要屏幕录制权限"
+                    alert.informativeText = "请在系统偏好设置 > 安全性与隐私 > 隐私 > 屏幕录制中授予权限"
+                    alert.alertStyle = .warning
+                    alert.addButton(withTitle: "打开系统偏好设置")
+                    alert.addButton(withTitle: "取消")
+                    
+                    NSApp.activate(ignoringOtherApps: true)
+                    
+                    let response = alert.runModal()
+                    if response == .alertFirstButtonReturn {
+                        // 打开系统偏好设置
+                        let prefURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!
+                        NSWorkspace.shared.open(prefURL)
+                    }
+                }
+            }
+        }
+    }
+    
+    private static func checkScreenCapturePermission(completion: @escaping (Bool) -> Void) {
+        // 在 macOS 中，我们可以尝试创建一个 CGWindowListCreateImage 来检查权限
+        let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
+        
+        if windowList != nil {
+            completion(true)
+        } else {
+            // 如果无法获取窗口列表，可能是因为没有权限
+            completion(false)
+        }
+    }
+    
+    private static func startScreenRecording(url: URL) {
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+
+        // 目标文件夹路径
+        var saveDirectory = url.originalPath
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            saveDirectory = sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ?? url.originalPath
+        }
+
+        let fileManager = FileManager.default
+        let shouldShowPreview = saveDirectory.isEmpty || !fileManager.fileExists(atPath: saveDirectory)
+
+        if shouldShowPreview {
+            NSLog("目标目录无效，无法录制视频")
+            return
+        }
+
+        // 确保目标文件夹存在
+        do {
+            try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+        } catch {
+            NSLog("无法创建目标目录: %@", error.localizedDescription)
+            return
+        }
+
+        // 生成当前时间字符串
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+        let dateString = dateFormatter.string(from: Date())
+
+        // 构造完整的文件路径（.mov 格式）
+        let fileName = "ScreenRecording \(dateString).mov"
+        let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
+
+        // 设置 `screencapture` 录制视频的参数
+        task.arguments = ["-v", savePath]
+
+        do {
+            try task.run()
+            NSLog("屏幕录制已启动，请手动停止")
+        } catch let error as NSError {
+            NSLog("执行屏幕录制命令失败: %@", error.description as NSString)
         }
     }
     
