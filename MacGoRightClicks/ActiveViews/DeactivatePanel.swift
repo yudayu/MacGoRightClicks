@@ -97,6 +97,8 @@ class DeactivatePanel: NSPanel {
         return button
     }()
     
+    var completion: ((Bool) -> Void)?
+    
     override init(contentRect: NSRect,
                   styleMask style: NSWindow.StyleMask,
                   backing backingStoreType: NSWindow.BackingStoreType,
@@ -161,12 +163,13 @@ class DeactivatePanel: NSPanel {
     }
     
     @objc private func confirmButtonClicked() {
-        // TODO: 处理确认解绑逻辑
+        completion?(true)
         NSApp.stopModal()
         close()
     }
     
     @objc private func cancelButtonClicked() {
+        completion?(false)
         NSApp.stopModal()
         close()
     }

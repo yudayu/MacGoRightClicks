@@ -56,6 +56,12 @@ class MainViewController: NSViewController {
         
         // 添加通知观察者
         setupNotificationObservers()
+        
+        let currentState = ActivationManager.shared.currentState
+        if currentState == .activeLifetime || currentState == .activeSubscription, let code = ActivationManager.shared.getActivationCode()  {
+            NetworkService.shared.checkActivationCode(code: code){ success, message, date in
+            }
+        }
     }
     
     private func setupUIControls() {

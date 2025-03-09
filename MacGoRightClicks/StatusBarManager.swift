@@ -161,6 +161,23 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) {
         let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
         enableContexMenuItem?.title = isContexMenuEnabled ? "禁用右键菜单" : "启用右键菜单"
+        
+        let currentState = ActivationManager.shared.currentState
+        switch currentState{
+        case .trial:
+            updateTrialTimeDisplay()
+            trialMenuItem?.isHidden = false
+        case .trialExpired:
+            trialMenuItem?.title = "已经过期"
+            trialMenuItem?.isHidden = false
+        case .activeSubscription:
+            trialMenuItem?.isHidden = true
+        case .activeLifetime:
+            trialMenuItem?.isHidden = true
+        case .subscriptionExpired:
+            trialMenuItem?.title = "已经过期"
+            trialMenuItem?.isHidden = false
+        }
     }
     
     deinit {

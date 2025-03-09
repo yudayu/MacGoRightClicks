@@ -9,6 +9,7 @@ import Cocoa
 
 protocol ActivationDelegate: AnyObject {
     func activationDidSucceed()
+    func cancelActivationDidSucceed()
     func showErrorAlert(message: String)
 }
 
@@ -30,6 +31,7 @@ class ActiveAppViewController: NSViewController, ActivationDelegate {
         activationVC = ActivationInputViewController()
         activationVC.delegate = self
         successVC = ActivationSuccessViewController()
+        successVC.delegate = self
         
         let activationState = ActivationManager.shared.currentState
         switch activationState {
@@ -61,6 +63,10 @@ class ActiveAppViewController: NSViewController, ActivationDelegate {
     
     func activationDidSucceed() {
         switchToViewController(successVC)
+    }
+    
+    func cancelActivationDidSucceed(){
+        switchToViewController(activationVC)
     }
     
     func showErrorAlert(message: String) {

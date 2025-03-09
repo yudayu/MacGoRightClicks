@@ -101,7 +101,17 @@ class NetworkService {
             "code": code
         ]
         
-        post(endpoint: endpoint, parameters: parameters, completion: completion)
+        post(endpoint: endpoint, parameters: parameters) { (result: Result<ApiResponse<ActivationData>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.code == 1003 || response.code == 1004 || response.code == 1005 || response.code == 1006{
+                    ActivationManager.shared.clearActivation()
+                }
+            case .failure:
+                break
+            }
+            completion(result)
+        }
     }
     
     /// 取消激活
@@ -248,7 +258,7 @@ class NetworkService {
             
             do {
                 let decoder = JSONDecoder()
-                decoder.keyDecodingStrategy = .useDefaultKeys
+//                decoder.keyDecodingStrategy = .useDefaultKeys
                 
                 // 添加日志记录原始数据
                 if let jsonString = String(data: data, encoding: .utf8) {
@@ -309,7 +319,7 @@ struct ApiResponse<T: Codable>: Codable {
 struct ActivationData: Codable {
     let activeTime: String
     let expireTime: String
-    let activeCount: String
+    let activeCount: Int
 }
 
 /// 空数据响应模型(用于 data 为 null 的接口)

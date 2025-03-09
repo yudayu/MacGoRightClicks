@@ -11,6 +11,8 @@ class ActivationSuccessViewController: NSViewController {
 
     let  activationState = ActivationManager.shared.currentState
     
+    weak var delegate: ActivationDelegate?
+    
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: "激活软件")
         label.font = .systemFont(ofSize: 14, weight: .regular)
@@ -163,11 +165,27 @@ class ActivationSuccessViewController: NSViewController {
     }
     
     @objc private func deactivateButtonClicked() {
-        
         let panel = DeactivatePanel(contentRect: NSRect(x: 0, y: 0, width: 383, height: 259),
                                    styleMask: .borderless,
                                    backing: .buffered,
                                    defer: false)
+        
+        panel.completion = { [weak self] confirmed in
+            if confirmed {
+                // 处理解绑逻辑
+                if let activationCode = ActivationManager.shared.getActivationCode() {
+                    NetworkService.shared.cancelActivation(code: activationCode) { success, message in
+                        if success {
+                            self?.delegate?.cancelActivationDidSucceed()
+                        } else {
+                            self?.delegate?.showErrorAlert(message: message)
+                        }
+                    }
+                }
+                // 关闭当前窗口
+                self?.view.window?.close()
+            }
+        }
         
         if let window = view.window {
             // 将面板设置为主窗口的子窗口

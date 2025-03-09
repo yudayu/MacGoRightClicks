@@ -305,54 +305,6 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         // 处理购买按钮点击事件
     }
     
-    // 获取MAC地址的方法
-    private func getMacAddress() -> String? {
-        let task = Process()
-        task.launchPath = "/sbin/ifconfig"
-        
-        let pipe = Pipe()
-        task.standardOutput = pipe
-        task.launch()
-        
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        if let output = String(data: data, encoding: .utf8) {
-            let pattern = "ether\\s([0-9a-fA-F]{2}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2})"
-            if let regex = try? NSRegularExpression(pattern: pattern) {
-                if let match = regex.firstMatch(in: output, range: NSRange(output.startIndex..., in: output)) {
-                    if let range = Range(match.range(at: 1), in: output) {
-                        return String(output[range])
-                    }
-                }
-            }
-        }
-        return nil
-    }
-    
-    // 生成签名
-    private func generateSign(appId: String, timestamp: String, appSecret: String) -> String {
-        let input = appId + timestamp
-        let key = appSecret
-        
-        let inputData = input.data(using: .utf8)!
-        let keyData = key.data(using: .utf8)!
-        
-        var digest = [UInt8](repeating: 0, count: Int(CC_MD5_DIGEST_LENGTH))
-        
-        keyData.withUnsafeBytes { keyBytes in
-            inputData.withUnsafeBytes { inputBytes in
-                CCHmac(CCHmacAlgorithm(kCCHmacAlgMD5),
-                       keyBytes.baseAddress,
-                       keyData.count,
-                       inputBytes.baseAddress,
-                       inputData.count,
-                       &digest)
-            }
-        }
-        
-        let hexBytes = digest.map { String(format: "%02x", $0) }
-        return hexBytes.joined()
-    }
-    
     @objc private func confirmButtonClicked() {
         let activationCode = activationCodeTextField.string
         let email = emailTextField.string
@@ -398,6 +350,12 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
             return true
         }
         return false
+    }
+    
+    // 可选：限制粘贴的内容为单行
+    func textView(_ textView: NSTextView, shouldChangeTextIn affectedCharRange: NSRange, replacementString: String?) -> Bool {
+        guard let replacementString = replacementString else { return true }
+        return !replacementString.contains("\n")
     }
 }
 
