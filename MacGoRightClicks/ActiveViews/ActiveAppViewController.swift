@@ -9,6 +9,7 @@ import Cocoa
 
 protocol ActivationDelegate: AnyObject {
     func activationDidSucceed()
+    func showErrorAlert(message: String)
 }
 
 class ActiveAppViewController: NSViewController, ActivationDelegate {
@@ -30,8 +31,7 @@ class ActiveAppViewController: NSViewController, ActivationDelegate {
         activationVC.delegate = self
         successVC = ActivationSuccessViewController()
         
-        var activationState = ActivationManager.shared.currentState
-        activationState = .activeSubscription
+        let activationState = ActivationManager.shared.currentState
         switch activationState {
         case .trial:
             switchToViewController(activationVC)
@@ -61,5 +61,25 @@ class ActiveAppViewController: NSViewController, ActivationDelegate {
     
     func activationDidSucceed() {
         switchToViewController(successVC)
+    }
+    
+    func showErrorAlert(message: String) {
+        
+        let alert = NSAlert()
+        alert.messageText = "激活失败"
+        alert.informativeText = message
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: "确定")
+        
+        // 在当前窗口上显示警告
+        if let window = self.view.window {
+            alert.beginSheetModal(for: window) { _ in
+//                // 用户点击确定后，将焦点重新放在激活码输入框上
+//                self.view.window?.makeFirstResponder(self.activationCodeTextField)
+            }
+        } else {
+            // 如果没有关联窗口，则使用模态显示
+            alert.runModal()
+        }
     }
 }

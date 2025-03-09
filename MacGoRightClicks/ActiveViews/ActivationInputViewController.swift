@@ -69,6 +69,25 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         
         textView.delegate = self
         
+        // 确保可以成为第一响应者
+        textView.isSelectable = true
+        textView.isEditable = true
+        
+        // 明确启用复制粘贴功能
+        textView.allowsUndo = true
+        textView.isFieldEditor = false  // 保持 false
+        
+        // 确保有标准编辑菜单
+        textView.enabledTextCheckingTypes = 0
+        
+        // 添加标准编辑菜单
+        let menu = NSMenu()
+        menu.addItem(NSMenuItem(title: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        menu.addItem(NSMenuItem(title: "复制", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        menu.addItem(NSMenuItem(title: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        menu.addItem(NSMenuItem(title: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+        textView.menu = menu
+        
         return textView
     }()
     
@@ -122,6 +141,19 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         textView.textContainerInset = NSSize(width: 10, height: 5)
         
         textView.delegate = self
+        
+        // 确保有标准编辑菜单
+        textView.allowsUndo = true
+        textView.isFieldEditor = false  // 保持 false
+        textView.enabledTextCheckingTypes = 0
+        
+        // 添加标准编辑菜单
+        let menu = NSMenu()
+        menu.addItem(NSMenuItem(title: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        menu.addItem(NSMenuItem(title: "复制", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        menu.addItem(NSMenuItem(title: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        menu.addItem(NSMenuItem(title: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+        textView.menu = menu
         
         return textView
     }()
@@ -180,6 +212,45 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
+        
+        // 添加键盘快捷键支持
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self = self else { return event }
+            
+            // 检查是否是复制、粘贴、剪切或全选的快捷键
+            if event.modifierFlags.contains(.command) {
+                let firstResponder = self.view.window?.firstResponder
+                
+                if let textView = firstResponder as? NSTextView,
+                   (textView == self.emailTextField || textView == self.activationCodeTextField) {
+                    
+                    switch event.charactersIgnoringModifiers?.lowercased() {
+                    case "c": // 复制
+                        if textView.selectedRange().length > 0 {
+                            NSApp.sendAction(#selector(NSText.copy(_:)), to: textView, from: self)
+                            return nil // 事件已处理
+                        }
+                    case "v": // 粘贴
+                        if NSPasteboard.general.string(forType: .string) != nil {
+                            NSApp.sendAction(#selector(NSText.paste(_:)), to: textView, from: self)
+                            return nil // 事件已处理
+                        }
+                    case "x": // 剪切
+                        if textView.isEditable && textView.selectedRange().length > 0 {
+                            NSApp.sendAction(#selector(NSText.cut(_:)), to: textView, from: self)
+                            return nil // 事件已处理
+                        }
+                    case "a": // 全选
+                        NSApp.sendAction(#selector(NSText.selectAll(_:)), to: textView, from: self)
+                        return nil // 事件已处理
+                    default:
+                        break
+                    }
+                }
+            }
+            
+            return event
+        }
     }
     
     private func setupUI() {
@@ -283,77 +354,23 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     }
     
     @objc private func confirmButtonClicked() {
+        let activationCode = activationCodeTextField.string
+        let email = emailTextField.string
         
-        delegate?.activationDidSucceed()
-        return
+//        self.delegate?.activationDidSucceed()
+//        return
         
-        let email = "yudayu@me.com"//emailTextField.stringValue
-        let activationCode = "FVDNV-ZT5JA-9J3DY-8193H" //activationCodeTextField.stringValue
-//        let email = emailTextField.stringValue
-//        let activationCode = activationCodeTextField.stringValue
-        let macAddress = getMacAddress()
-        
-        let appId = "114538025189"
-        let appSecret = "si1DBXTs8vMpBYIN5rpPTvAQlRcJmQms"
-        let timestamp = String(Int(Date().timeIntervalSince1970))
-        let sign = generateSign(appId: appId, timestamp: timestamp, appSecret: appSecret)
-        
-        // 准备请求
-        guard let url = URL(string: "http://open.macgo.cn/api/product/active") else { return }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        
-        // 设置请求头
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(appId, forHTTPHeaderField: "appId")
-        request.setValue(timestamp, forHTTPHeaderField: "timestamp")
-        request.setValue(sign, forHTTPHeaderField: "sign")
-        
-        // 准备请求体
-        let body: [String: Any] = [
-            "code": activationCode,
-            "email": email,
-            "deviceNo": macAddress
-        ]
-        
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        
-        // 创建自定义的 URLSession
-        let session = URLSession(configuration: .default,
-                               delegate: self,  // 使用 self 作为代理
-                               delegateQueue: nil)
-        
-        let task = session.dataTask(with: request) { [weak self] data, response, error in
+        NetworkService.shared.activateProduct(code: activationCode, email: email) { success, message in
             DispatchQueue.main.async {
-                if let error = error {
-                    print("激活失败：\(error.localizedDescription)")
-                    print("详细错误：\(error)")
-                    return
-                }
-                
-                if let httpResponse = response as? HTTPURLResponse {
-                    print("HTTP状态码：\(httpResponse.statusCode)")
-                    print("响应头：\(httpResponse.allHeaderFields)")
-                }
-                
-                if let data = data {
-                    if let responseString = String(data: data, encoding: .utf8) {
-                        print("响应内容：\(responseString)")
-                    }
-                    
-                    if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-                        // 处理响应
-                        if let success = json["success"] as? Bool, success {
-                            self?.delegate?.activationDidSucceed()
-                        } else {
-                            print("激活失败：\(json["msg"] as? String ?? "未知错误")")
-                        }
-                    }
+                if success {
+                    // 显示成功界面
+                    self.delegate?.activationDidSucceed()
+                } else {
+                    // 显示错误提示
+                    self.delegate?.showErrorAlert(message: message)
                 }
             }
         }
-        
-        task.resume()
     }
     
     // URLSessionDelegate 方法
@@ -373,20 +390,14 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         completionHandler(.performDefaultHandling, nil)
     }
     
-    // 添加代理方法来限制换行
-        func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
-            if commandSelector == #selector(NSStandardKeyBindingResponding.insertNewline(_:)) {
-                // 阻止换行，可以选择让输入框失去焦点
-                //view.window?.makeFirstResponder(nil)
-                return true
-            }
-            return false
+    // 修改代理方法，确保不会干扰复制粘贴
+    func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        // 只处理换行，不干扰其他命令
+        if commandSelector == #selector(NSStandardKeyBindingResponding.insertNewline(_:)) {
+            // 阻止换行
+            return true
         }
-        
-        // 可选：限制粘贴的内容为单行
-        func textView(_ textView: NSTextView, shouldChangeTextIn affectedCharRange: NSRange, replacementString: String?) -> Bool {
-            guard let replacementString = replacementString else { return true }
-            return !replacementString.contains("\n")
-        }
+        return false
+    }
 }
 

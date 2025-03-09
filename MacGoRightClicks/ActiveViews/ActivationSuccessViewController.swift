@@ -163,6 +163,7 @@ class ActivationSuccessViewController: NSViewController {
     }
     
     @objc private func deactivateButtonClicked() {
+        
         let panel = DeactivatePanel(contentRect: NSRect(x: 0, y: 0, width: 383, height: 259),
                                    styleMask: .borderless,
                                    backing: .buffered,

@@ -156,9 +156,6 @@ class RightClickSettingViewController: NSViewController {
     
     private var toggleButtons: [NSButton] = []
 
-    // 添加属性
-    private var isTransitioning: Bool = false
-
     override func loadView() {
         self.view = RightClickSettingView(frame: NSRect(x: 0, y: 0, width: 140, height: 660))
     }
@@ -233,118 +230,39 @@ class RightClickSettingViewController: NSViewController {
         ])
     }
     
-    @objc func rightClickSettingsClicked(sender: NSButton) {
-        // 如果当前已经显示了这个视图控制器，并且按钮状态为on，则关闭视图
-        if currentViewController is ContexMenuSettingsViewController {//&& sender.state == .on {
-            //sender.state = .off  // 手动设置状态为off
-            showViewController(NSViewController(), width: 0)
+    private func showViewController(_ viewController: NSViewController, width: CGFloat) {
+        // 移除当前视图控制器
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            self.currentViewController = nil
+        }
+        
+        // 如果宽度为0，表示要隐藏视图，不需要添加新的视图控制器
+        if width == 0 {
+            // 更新窗口大小
+            if let window = self.view.window, let customContentView = AppDelegate.getCustomContentView() {
+                let oldWidth = customContentView.bounds.size.width
+                let newWidth = oldWidth - width - 8.0
+                window.setContentSize(NSSize(width: newWidth, height: window.frame.height))
+            }
             return
         }
         
-        // 否则显示新的视图控制器
-        let viewController = ContexMenuSettingsViewController()
-        showViewController(viewController, width: 412)
-        toggleButtonClicked(sender: sender)
-    }
-    
-    @objc func quicklyLaunchAppClicked(sender: NSButton) {
-        // 处理快速启动应用程序按钮点击事件
-        if currentViewController is QuickLaunchAppViewController {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let viewController = QuickLaunchAppViewController()
-            showViewController(viewController, width: 412)
-        }
-        toggleButtonClicked(sender: sender)
-    }
-    
-    @objc func quickAccessFoldersClicked(sender: NSButton) {
-        // 处理快速访问文件夹按钮点击事件
-        if currentViewController is QuickAccessFoldersViewController {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let viewController = QuickAccessFoldersViewController()
-            showViewController(viewController, width: 412)
-        }
-        toggleButtonClicked(sender: sender)
-    }
-    
-    @objc func copyAndMoveFilesClicked(sender: NSButton) {
-        // 处理快速移动/复制按钮点击事件
-        if currentViewController is CopyAndMoveFilesViewController {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let viewController = CopyAndMoveFilesViewController()
-            showViewController(viewController, width: 412)
-        }
-        toggleButtonClicked(sender: sender)
-    }
-    
-    @objc func newFileClicked(sender: NSButton) {
-        // 处理新建空白文件按钮点击事件
-        if currentViewController is NewFileViewController {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let viewController = NewFileViewController()
-            showViewController(viewController, width: 412)
-        }
-        toggleButtonClicked(sender: sender)
-    }
-    
-    private func showViewController(_ viewController: NSViewController, width: CGFloat) {
-        // 防止重复操作，添加状态锁
-        guard !isTransitioning else { return }
-        isTransitioning = true
-        
-        // 移除当前视图控制器
-        if let currentVC = currentViewController {
-            // 增加动画时间，确保动画有足够时间完成
-            NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.2  // 增加到0.2秒
-                currentVC.view.animator().alphaValue = 0
-            }) { [weak self] in
-                guard let self = self else { return }
-                
-                // 确保在主线程中执行UI操作
-                DispatchQueue.main.async {
-                    currentVC.view.removeFromSuperview()
-                    currentVC.removeFromParent()
-                    self.finishTransition(viewController: viewController, width: width)
-                }
-            }
-        } else {
-            finishTransition(viewController: viewController, width: width)
-        }
-    }
-    
-    private func finishTransition(viewController: NSViewController, width: CGFloat) {
-        let customContentView = AppDelegate.getCustomContentView()
-        
-        // 确保customContentView存在
-        guard let customContentView = customContentView else {
-            isTransitioning = false
+        // 获取自定义内容视图
+        guard let customContentView = AppDelegate.getCustomContentView() else {
+            NSLog("无法获取自定义内容视图")
             return
         }
         
         // 更新窗口大小
         if let window = self.view.window {
             let oldWidth = customContentView.bounds.size.width
-            let newWidth = width == 0 ? oldWidth - 420.0 : oldWidth + 420.0
-            
-            NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.2  // 增加动画时间
-                window.animator().setContentSize(NSSize(width: newWidth, height: window.frame.height))
-            })
-        }
-        
-        if width == 0 {
-            currentViewController = nil
-            isTransitioning = false
-            return
+            let newWidth = oldWidth + width + 8.0 // 导航栏宽度 + 内容宽度 + 间距
+            window.setContentSize(NSSize(width: newWidth, height: window.frame.height))
         }
         
         // 添加新的视图控制器
-        viewController.view.alphaValue = 0
         customContentView.addSubview(viewController.view)
         if let contentViewController = AppDelegate.getContentViewController() {
             contentViewController.addChild(viewController)
@@ -352,21 +270,58 @@ class RightClickSettingViewController: NSViewController {
 
         viewController.view.translatesAutoresizingMaskIntoConstraints = false
         
+        // 清除可能存在的旧约束
+        //NSLayoutConstraint.deactivate(viewController.view.constraints)
+        
+        // 设置新约束
         NSLayoutConstraint.activate([
             viewController.view.leadingAnchor.constraint(equalTo: self.view.trailingAnchor, constant: 8),
-            viewController.view.topAnchor.constraint(equalTo: self.view.topAnchor),
+            viewController.view.topAnchor.constraint(equalTo: customContentView.topAnchor),
             viewController.view.widthAnchor.constraint(equalToConstant: width),
+//            viewController.view.heightAnchor.constraint(equalTo: customContentView.heightAnchor)
             viewController.view.heightAnchor.constraint(equalToConstant: 660)
         ])
         
-        NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.2  // 增加动画时间
-            viewController.view.animator().alphaValue = 1
-        }) { [weak self] in
-            self?.isTransitioning = false
+        self.currentViewController = viewController
+    }
+    
+    @objc func rightClickSettingsClicked(sender: NSButton) {
+        handleButtonClick(sender, viewControllerType: ContexMenuSettingsViewController.self)
+    }
+    
+    @objc func quicklyLaunchAppClicked(sender: NSButton) {
+        handleButtonClick(sender, viewControllerType: QuickLaunchAppViewController.self)
+    }
+    
+    @objc func quickAccessFoldersClicked(sender: NSButton) {
+        handleButtonClick(sender, viewControllerType: QuickAccessFoldersViewController.self)
+    }
+    
+    @objc func copyAndMoveFilesClicked(sender: NSButton) {
+        handleButtonClick(sender, viewControllerType: CopyAndMoveFilesViewController.self)
+    }
+    
+    @objc func newFileClicked(sender: NSButton) {
+        handleButtonClick(sender, viewControllerType: NewFileViewController.self)
+    }
+    
+    private func handleButtonClick<T: NSViewController>(_ sender: NSButton, viewControllerType: T.Type) {
+        // 如果当前按钮已经是选中状态，则取消选中并隐藏视图
+
+        if sender.state == .off && currentViewController is T {
+            showViewController(NSViewController(), width: 0)
+            
+            toggleButtonClicked(sender: sender)
+            
+            return
         }
         
-        currentViewController = viewController
+        // 如果当前按钮未选中，则选中并显示对应视图
+        toggleButtonClicked(sender: sender)
+        
+        // 创建并显示新的视图控制器
+        let viewController = T()
+        showViewController(viewController, width: 412)
     }
     
     private func toggleButtonClicked(sender: NSButton) {
