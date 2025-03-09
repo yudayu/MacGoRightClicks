@@ -81,15 +81,30 @@ class CopyAndMoveCell: NSTableCellView {
     }
     
     func configure(_ item: CopyAndMoveItem) {
+        // 将带波浪号的路径转换为绝对路径
+        let path = item.path
+        let absolutePath: String
         
-        let url = URL(fileURLWithPath: NSString(string: item.path).expandingTildeInPath)
-        //let folderPath = url.originalPath
-        let folderPath = url.path
+        if path.hasPrefix("~/") {
+            // 使用 getpwuid 获取真实的用户主目录
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+            } else {
+                absolutePath = path
+                print("无法获取用户主目录")
+            }
+        } else {
+            absolutePath = path
+        }
         
         // 获取文件夹图标
-        let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
+        let folderIcon = NSWorkspace.shared.icon(forFile: absolutePath)
         iconImageView.image = folderIcon
         
+        // 获取本地化名称
+        let url = URL(fileURLWithPath: absolutePath)
         var localizedName: String?
         do {
             let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])

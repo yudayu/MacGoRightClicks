@@ -102,7 +102,46 @@ class QuickLaunchAppCell: NSTableCellView {
         } else {
             iconImageView.image = NSImage(contentsOfFile: item.icon) 
         }
-        titleLabel.stringValue = item.title
+        
+        // 尝试获取应用程序的本地化名称
+        if item.path.hasSuffix(".app") {
+            // 将带波浪号的路径转换为绝对路径
+            let path = item.path
+            let absolutePath: String
+            
+            if path.hasPrefix("~/") {
+                // 使用 getpwuid 获取真实的用户主目录
+                if let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                    absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                } else {
+                    absolutePath = path
+                    print("无法获取用户主目录")
+                }
+            } else {
+                absolutePath = path
+            }
+            
+            // 获取应用程序的本地化名称
+            let url = URL(fileURLWithPath: absolutePath)
+            var localizedName: String?
+            do {
+                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                localizedName = resourceValues.localizedName
+            } catch {
+                print("Error: \(error)")
+            }
+            
+            if let localizedName = localizedName {
+                titleLabel.stringValue = localizedName
+            } else {
+                titleLabel.stringValue = item.title
+            }
+        } else {
+            titleLabel.stringValue = item.title
+        }
+        
         enableSwitch.state = item.isEnabled ? .on : .off
         showInMainMenuSwitch.state = item.isShowInMainMenu ? .on : .off
     }

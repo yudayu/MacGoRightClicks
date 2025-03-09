@@ -700,10 +700,10 @@ class FinderSync: FIFinderSync {
                 templateFileExtension =  "key"
                 break
             case .AI:
-                templateFileExtension =  "key"
+                templateFileExtension =  "ai"
                 break
             case .PSD:
-                templateFileExtension =  "key"
+                templateFileExtension =  "psd"
                 break
             case .XML:
                 templateFileExtension =  "xml"

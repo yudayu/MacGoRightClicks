@@ -15,7 +15,7 @@
 
 import Cocoa
 
-class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
+class MenuItemDropdownCell: MenuItemCell {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         identifier = NSUserInterfaceItemIdentifier("MenuItemDropdownCell")
@@ -28,23 +28,29 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
         setupView()
     }
     
-    lazy var dropdownSelecter: CustomComboBox = {
-        let comboBox = CustomComboBox()
-        comboBox.delegate = self
+    lazy var dropdownSelecter: NSPopUpButton = {
+        let popupButton = NSPopUpButton(frame: .zero, pullsDown: false)
         
-        //comboBox.focusRingType = .none
-        comboBox.isButtonBordered = false
-        comboBox.wantsLayer = true
-        comboBox.layer?.backgroundColor = NSColor(red: 0.4, green: 0.4, blue: 0.4, alpha: 1.0).cgColor
-        comboBox.layer?.cornerRadius = 4
+        // 设置外观，使其看起来类似于之前的NSComboBox
+        popupButton.wantsLayer = true
+        popupButton.layer?.backgroundColor = NSColor(red: 0.4, green: 0.4, blue: 0.4, alpha: 1.0).cgColor
+        popupButton.layer?.cornerRadius = 4
         
-        comboBox.drawsBackground = true
-        comboBox.textColor = .white
-        comboBox.font = .systemFont(ofSize: 10)
+        // 设置文本颜色和字体
+        popupButton.contentTintColor = .white
         
-        comboBox.isEditable = false
+        // 移除边框
+        popupButton.isBordered = false
         
-        return comboBox
+        // 设置字体
+        let font = NSFont.systemFont(ofSize: 10)
+        popupButton.font = font
+        
+        // 添加动作
+        popupButton.target = self
+        popupButton.action = #selector(popupButtonChanged(_:))
+        
+        return popupButton
     }()
     
     internal override func setupView() {
@@ -87,41 +93,24 @@ class MenuItemDropdownCell: MenuItemCell, NSComboBoxDelegate {
         titleLabel.stringValue = item.title
         enableSwitch.state = item.isEnabled ? .on : .off
         
+        // 清除现有选项
         dropdownSelecter.removeAllItems()
-        dropdownSelecter.addItems(withObjectValues: item.dropdownOptions!)
-        if let dropdownSeletedIndex = item.dropdownSeletedIndex {
-            dropdownSelecter.selectItem(at: dropdownSeletedIndex)
-        } else {
-            dropdownSelecter.selectItem(at: 0)
-        }
-    }
-
-    @objc func comboBoxChanged(_ sender: NSComboBox) {
-        let selectedItem = Int(sender.intValue)
-        delegate?.menuItemCell(self, didChangeDropdownSelect: selectedItem)
-    }
-    
-    func comboBoxSelectionDidChange(_ notification: Notification) {
-        if let comboBox = notification.object as? NSComboBox {
-            let selectedItem = comboBox.indexOfSelectedItem
-            delegate?.menuItemCell(self, didChangeDropdownSelect: selectedItem)
-        }
-    }
-}
-
-class CustomComboBox: NSComboBox {
-    override func mouseDown(with event: NSEvent) {
-        // 1. 确保控件获得焦点
-        self.window?.makeFirstResponder(self)
         
-        // 2. 触发下拉列表的展开
-        if let cell = self.cell as? NSComboBoxCell {
-            _ = cell.trackMouse(
-                with: event,
-                in: self.bounds,
-                of: self,
-                untilMouseUp: true
-            )
+        // 添加新选项
+        if let options = item.dropdownOptions {
+            dropdownSelecter.addItems(withTitles: options)
+            
+            // 设置选中项
+            if let selectedIndex = item.dropdownSeletedIndex {
+                dropdownSelecter.selectItem(at: selectedIndex)
+            } else {
+                dropdownSelecter.selectItem(at: 0)
+            }
         }
+    }
+
+    @objc func popupButtonChanged(_ sender: NSPopUpButton) {
+        let selectedIndex = sender.indexOfSelectedItem
+        delegate?.menuItemCell(self, didChangeDropdownSelect: selectedIndex)
     }
 }

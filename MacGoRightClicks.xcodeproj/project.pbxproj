@@ -343,7 +343,7 @@
 			};
 			name = Release;
 		};
-		69820EC12D7D8F41006E9ED9 /* Standalone  */ = {
+		69820EC12D7D8F41006E9ED9 /* Standalone */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */;
 			buildSettings = {
@@ -399,9 +399,9 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = STANDALONE;
 				SWIFT_COMPILATION_MODE = wholemodule;
 			};
-			name = "Standalone ";
+			name = Standalone;
 		};
-		69820EC22D7D8F41006E9ED9 /* Standalone  */ = {
+		69820EC22D7D8F41006E9ED9 /* Standalone */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */;
 			buildSettings = {
@@ -433,9 +433,9 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = "Standalone ";
+			name = Standalone;
 		};
-		69820EC32D7D8F41006E9ED9 /* Standalone  */ = {
+		69820EC32D7D8F41006E9ED9 /* Standalone */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */;
 			buildSettings = {
@@ -464,9 +464,9 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = "Standalone ";
+			name = Standalone;
 		};
-		69820EC42D7D8F46006E9ED9 /* AppStore  */ = {
+		69820EC42D7D8F46006E9ED9 /* AppStore */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
@@ -522,9 +522,9 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = APP_STORE;
 				SWIFT_COMPILATION_MODE = wholemodule;
 			};
-			name = "AppStore ";
+			name = AppStore;
 		};
-		69820EC52D7D8F46006E9ED9 /* AppStore  */ = {
+		69820EC52D7D8F46006E9ED9 /* AppStore */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
@@ -556,9 +556,9 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = "AppStore ";
+			name = AppStore;
 		};
-		69820EC62D7D8F46006E9ED9 /* AppStore  */ = {
+		69820EC62D7D8F46006E9ED9 /* AppStore */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
@@ -587,7 +587,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = "AppStore ";
+			name = AppStore;
 		};
 		698B77972D5F24A400298FA7 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -781,33 +781,33 @@
 			buildConfigurations = (
 				6914A91D2D66119400A4A8BA /* Debug */,
 				6914A91E2D66119400A4A8BA /* Release */,
-				69820EC62D7D8F46006E9ED9 /* AppStore  */,
-				69820EC32D7D8F41006E9ED9 /* Standalone  */,
+				69820EC62D7D8F46006E9ED9 /* AppStore */,
+				69820EC32D7D8F41006E9ED9 /* Standalone */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = "AppStore ";
+			defaultConfigurationName = AppStore;
 		};
 		698B77852D5F24A200298FA7 /* Build configuration list for PBXProject "MacGoRightClicks" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				698B77972D5F24A400298FA7 /* Debug */,
 				698B77982D5F24A400298FA7 /* Release */,
-				69820EC42D7D8F46006E9ED9 /* AppStore  */,
-				69820EC12D7D8F41006E9ED9 /* Standalone  */,
+				69820EC42D7D8F46006E9ED9 /* AppStore */,
+				69820EC12D7D8F41006E9ED9 /* Standalone */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = "AppStore ";
+			defaultConfigurationName = AppStore;
 		};
 		698B77992D5F24A400298FA7 /* Build configuration list for PBXNativeTarget "MacGo右键" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				698B779A2D5F24A400298FA7 /* Debug */,
 				698B779B2D5F24A400298FA7 /* Release */,
-				69820EC52D7D8F46006E9ED9 /* AppStore  */,
-				69820EC22D7D8F41006E9ED9 /* Standalone  */,
+				69820EC52D7D8F46006E9ED9 /* AppStore */,
+				69820EC22D7D8F41006E9ED9 /* Standalone */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = "AppStore ";
+			defaultConfigurationName = AppStore;
 		};
 /* End XCConfigurationList section */
 	};
