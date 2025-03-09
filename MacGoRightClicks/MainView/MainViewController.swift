@@ -92,7 +92,7 @@ class MainViewController: NSViewController {
         versionLabel.backgroundColor = NSColor.clear
         versionLabel.alignment = .left
         view.addSubview(versionLabel)
-        
+    
         // 创建按钮
         for i in 0..<buttonTitles.count {
             let backImageView = NSImageView(image: NSImage(named: "click_btn_nav_selected")!)
