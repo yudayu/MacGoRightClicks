@@ -8,8 +8,6 @@
 	<array>
 		<string>group.com.macgo.rightclicks</string>
 	</array>
-	<key>com.apple.security.files.bookmarks.app-scope</key>
-	<true/>
 	<key>com.apple.security.files.desktop.read-write</key>
 	<true/>
 	<key>com.apple.security.files.downloads.read-write</key>
@@ -19,14 +17,12 @@
 		<string>/Desktop</string>
 		<string>/</string>
 	</array>
-	<key>com.apple.security.files.user-selected.read-only</key>
-	<true/>
 	<key>com.apple.security.files.user-selected.read-write</key>
 	<true/>
 	<key>com.apple.security.temporary-exception.files.absolute-path.read-write</key>
 	<array>
 		<string>/</string>
-        <string>/Volumes/</string>
+		<string>/Volumes/</string>
 	</array>
 </dict>
 </plist>

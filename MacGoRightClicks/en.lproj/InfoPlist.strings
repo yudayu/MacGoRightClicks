@@ -1,5 +1,0 @@
-/* Network usage description */
-"NSNetworkUsageDescription" = "Network access is required for software activation";
-
-/* Screen capture usage description */
-"NSScreenCaptureUsageDescription" = "Screen recording permission is required to save screen recordings"; 

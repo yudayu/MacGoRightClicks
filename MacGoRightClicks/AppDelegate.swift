@@ -7,6 +7,7 @@
 
 import Cocoa
 import Foundation
+import StoreKit
 
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
@@ -27,6 +28,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // 初始化IAP管理器
+        initializeIAPManager()
+        
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
         
@@ -40,6 +44,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                                                selector: #selector(openContexMenuSetting),
                                                name: Notification.Name("OpenContexMenuSetting"),
                                                object: nil)
+        
+        // 监听IAP相关通知
+        setupIAPNotifications()
         
         // 创建窗口
         let windowSize = NSSize(width: 206.0, height: 660.0) // 窗口大小与左视图一致
@@ -396,4 +403,50 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 //            )
 //        }
 //    }
+
+    // MARK: - IAP相关方法
+    
+    /// 初始化IAP管理器
+    private func initializeIAPManager() {
+        // 初始化IAP管理器
+        _ = IAPManager.shared
+        
+        // 初始化IAP通知管理器
+        _ = IAPNotificationManager.shared
+        
+        // 加载IAP产品
+        IAPManager.shared.fetchProducts { _ in
+            // 产品加载完成
+            print("IAP products loaded")
+        }
+    }
+    
+    /// 设置IAP相关通知
+    private func setupIAPNotifications() {
+        // 监听高级功能解锁通知
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(premiumFeaturesUnlocked),
+            name: Notification.Name("PremiumFeaturesUnlocked"),
+            object: nil
+        )
+    }
+    
+    /// 高级功能解锁通知处理
+    @objc private func premiumFeaturesUnlocked() {
+        // 在这里处理高级功能解锁后的操作
+        // 例如，更新UI、启用高级功能等
+        
+        // 显示解锁成功提示
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("Premium Features Unlocked", comment: "Premium features unlocked title")
+        alert.informativeText = NSLocalizedString("Thank you for your support! You now have access to all premium features.", comment: "Premium features unlocked message")
+        alert.addButton(withTitle: NSLocalizedString("OK", comment: "OK button"))
+        alert.beginSheetModal(for: mainWindow) { _ in }
+    }
+    
+    /// 显示IAP窗口
+    @objc func showIAPWindow() {
+        IAPHelper.shared.showIAPWindow()
+    }
 }
