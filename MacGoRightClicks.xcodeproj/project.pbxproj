@@ -213,11 +213,11 @@
 				};
 			};
 			buildConfigurationList = 698B77852D5F24A200298FA7 /* Build configuration list for PBXProject "MacGoRightClicks" */;
-			developmentRegion = en;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
-				Base,
+				"zh-Hans",
 			);
 			mainGroup = 698B77812D5F24A200298FA7;
 			minimizedProjectReferenceProxies = 1;

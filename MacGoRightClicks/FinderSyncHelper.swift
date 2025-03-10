@@ -286,10 +286,7 @@ class FinderSyncHelper {
             currentScreenCaptureTask = nil
         }
         
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-
-        // 目标文件夹路径
+        // 获取保存目录路径
         var saveDirectory = url.originalPath
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             saveDirectory = sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ?? url.originalPath
@@ -310,54 +307,42 @@ class FinderSyncHelper {
             NSLog("无法创建目标目录: %@", error.localizedDescription)
             return
         }
-
-        // 生成当前时间字符串
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-        let dateString = dateFormatter.string(from: Date())
-
-        // 构造完整的文件路径（.mov 格式）
-        let fileName = "ScreenRecording \(dateString).mov"
-        let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
-
-        // 设置 `screencapture` 录制视频的参数
-        task.arguments = ["-v", savePath]
-
-        do {
-            try task.run()
-            // 保存进程引用
-            currentScreenCaptureTask = task
-            NSLog("屏幕录制已启动，请手动停止或使用应用中的停止按钮")
-            
-            // 显示通知告知用户如何停止录制
-            DispatchQueue.main.async {
-                let notification = NSUserNotification()
-                notification.title = "屏幕录制已开始"
-                notification.informativeText = "点击菜单栏上的录制图标或使用应用中的停止按钮来结束录制"
-                notification.soundName = NSUserNotificationDefaultSoundName
-                NSUserNotificationCenter.default.deliver(notification)
-            }
-        } catch let error as NSError {
-            NSLog("执行屏幕录制命令失败: %@", error.description as NSString)
+        
+        // 使用NSWorkspace打开macOS自带的Screenshot.app
+        let screenshotAppURL = URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app")
+        
+        if !fileManager.fileExists(atPath: screenshotAppURL.path) {
+            NSLog("找不到Screenshot.app应用")
+            return
         }
+        
+        // 打开Screenshot.app
+        NSWorkspace.shared.open(screenshotAppURL)
+        
+        // 显示通知告知用户如何使用Screenshot.app
+        DispatchQueue.main.async {
+            let notification = NSUserNotification()
+            notification.title = "屏幕录制已启动"
+            notification.informativeText = "请在Screenshot.app中选择录制选项，录制完成后文件将保存到您选择的位置"
+            notification.soundName = NSUserNotificationDefaultSoundName
+            NSUserNotificationCenter.default.deliver(notification)
+        }
+        
+        // 由于Screenshot.app是用户交互式的，我们不再需要保存进程引用
+        currentScreenCaptureTask = nil
     }
     
     // 添加停止录屏的方法
     static func stopScreenRecording() {
-        guard let task = currentScreenCaptureTask, task.isRunning else {
-            NSLog("没有正在运行的屏幕录制进程")
-            return
-        }
+        // 由于我们使用的是Screenshot.app，用户会在应用中自行停止录制
+        // 我们只需要显示一个通知提醒用户
+        NSLog("Screenshot.app录制功能由用户在应用中控制")
         
-        task.terminate()
-        currentScreenCaptureTask = nil
-        NSLog("屏幕录制已停止")
-        
-        // 显示通知告知用户录制已停止
+        // 显示通知告知用户如何停止录制
         DispatchQueue.main.async {
             let notification = NSUserNotification()
-            notification.title = "屏幕录制已停止"
-            notification.informativeText = "录制的视频已保存"
+            notification.title = "屏幕录制提示"
+            notification.informativeText = "请在Screenshot.app中点击停止按钮结束录制"
             notification.soundName = NSUserNotificationDefaultSoundName
             NSUserNotificationCenter.default.deliver(notification)
         }
