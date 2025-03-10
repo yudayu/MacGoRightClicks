@@ -1,11 +1,56 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "%@ is a premium feature. Would you like to upgrade to access this and all other premium features?" : {
+      "comment" : "Premium feature alert message"
+    },
     "©2021-2025 Guangzhou Huamai Digital Technology\nCo., Ltd. All Rights Reserved" : {
       "comment" : "Copyright text"
     },
+    "Advanced File Management" : {
+      "comment" : "Feature name"
+    },
+    "Advanced file management tools for power users." : {
+      "comment" : "Feature description"
+    },
+    "Annual Subscription" : {
+      "comment" : "IAP product name"
+    },
+    "Automate repetitive tasks with custom scripts." : {
+      "comment" : "Feature description"
+    },
+    "Automation" : {
+      "comment" : "Feature name"
+    },
+    "Batch File Operations" : {
+      "comment" : "Feature name"
+    },
     "bilibili官方号" : {
       "comment" : "Bilibili official account label"
+    },
+    "Cancel" : {
+      "comment" : "Cancel button"
+    },
+    "Cloud Sync" : {
+      "comment" : "Feature name"
+    },
+    "Create custom keyboard shortcuts for your most used actions." : {
+      "comment" : "Feature description"
+    },
+    "Custom Right-Click Menu" : {
+      "comment" : "Feature name"
+    },
+    "Custom Shortcuts" : {
+      "comment" : "Feature name"
+    },
+    "Customize the app's appearance with different themes." : {
+      "comment" : "Feature description"
+    },
+    "Customize your right-click menu with your most used actions." : {
+      "comment" : "Feature description"
+    },
+    "Lifetime Access" : {
+      "comment" : "IAP product name"
     },
     "MacGo右键" : {
       "comment" : "App name",
@@ -26,6 +71,36 @@
     },
     "MacGO右键" : {
       "comment" : "App name"
+    },
+    "OK" : {
+      "comment" : "OK button"
+    },
+    "Perform operations on multiple files at once." : {
+      "comment" : "Feature description"
+    },
+    "Premium Feature" : {
+      "comment" : "Premium feature alert title"
+    },
+    "Premium Features Unlocked" : {
+      "comment" : "Premium features unlocked title"
+    },
+    "Quick Launch" : {
+      "comment" : "Feature name"
+    },
+    "Quickly launch your favorite apps and files." : {
+      "comment" : "Feature description"
+    },
+    "Sync your settings across multiple devices." : {
+      "comment" : "Feature description"
+    },
+    "Thank you for your support! You now have access to all premium features." : {
+      "comment" : "Premium features unlocked message"
+    },
+    "Themes" : {
+      "comment" : "Feature name"
+    },
+    "Upgrade" : {
+      "comment" : "Upgrade button"
     },
     "WPS 文字" : {
       "comment" : "WPS Word",
@@ -642,6 +717,9 @@
         }
       }
     },
+    "已经购买过的用户，请单击恢复购买" : {
+      "comment" : "Bottom info text"
+    },
     "已经过期" : {
       "comment" : "Trial has expired",
       "localizations" : {
@@ -658,6 +736,9 @@
           }
         }
       }
+    },
+    "已购买" : {
+      "comment" : "Already purchased"
     },
     "已过期" : {
       "comment" : "Trial has expired"
@@ -781,6 +862,15 @@
         }
       }
     },
+    "恢复购买" : {
+      "comment" : "Restore purchase button"
+    },
+    "恢复购买失败" : {
+      "comment" : "Restore failed"
+    },
+    "您已经成功订阅该软件" : {
+      "comment" : "Subscription message"
+    },
     "您已经激活该软件终身使用权\n 无需再次激活" : {
       "comment" : "Lifetime license activated message",
       "localizations" : {
@@ -815,6 +905,9 @@
         }
       }
     },
+    "您已经购买该软件终身使用权" : {
+      "comment" : "Lifetime access message"
+    },
     "您的使用权限已到期\n请输入激活码再次激活软件" : {
       "comment" : "License expired, please enter activation code again",
       "localizations" : {
@@ -831,6 +924,18 @@
           }
         }
       }
+    },
+    "您的购买已恢复" : {
+      "comment" : "Purchase restored"
+    },
+    "您的购买已成功" : {
+      "comment" : "Purchase successful"
+    },
+    "您的购买正在等待批准" : {
+      "comment" : "Purchase pending"
+    },
+    "成功" : {
+      "comment" : "Success"
     },
     "截图保存到剪贴板" : {
       "comment" : "Screenshot to clipboard menu item",
@@ -1039,6 +1144,9 @@
         }
       }
     },
+    "提示" : {
+      "comment" : "Notice"
+    },
     "文件信息" : {
       "comment" : "File info menu item",
       "localizations" : {
@@ -1079,11 +1187,20 @@
     "新建空白文件设置" : {
       "comment" : "New file settings button title"
     },
+    "无法加载产品信息，请稍后再试" : {
+      "comment" : "Cannot load products"
+    },
+    "无法找到所选产品" : {
+      "comment" : "Cannot find selected product"
+    },
     "无法获取用户主目录" : {
       "comment" : "Unable to get user home directory"
     },
     "无法获取试用开始时间" : {
       "comment" : "Unable to get trial start time"
+    },
+    "无需再次购买" : {
+      "comment" : "No need to purchase again"
     },
     "显示图标" : {
       "comment" : "Show icon switch title",
@@ -1138,6 +1255,9 @@
           }
         }
       }
+    },
+    "没有可恢复的购买" : {
+      "comment" : "No purchases to restore"
     },
     "没有激活码？请点击下方链接前往购买" : {
       "comment" : "No activation code hint",
@@ -1364,7 +1484,7 @@
       "comment" : "Request more features button title"
     },
     "确定" : {
-      "comment" : "Confirm button title",
+      "comment" : "Confirm button title\nOK",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1412,6 +1532,9 @@
     "移除" : {
       "comment" : "Remove button title"
     },
+    "等待中" : {
+      "comment" : "Pending"
+    },
     "粘贴" : {
       "comment" : "Paste menu item"
     },
@@ -1437,6 +1560,12 @@
     },
     "解压到当前文件夹" : {
       "comment" : "Extract here menu item"
+    },
+    "订购" : {
+      "comment" : "Purchase title"
+    },
+    "订阅将自动续费" : {
+      "comment" : "Subscription will auto-renew"
     },
     "请在Screenshot.app中点击停止按钮结束录制" : {
       "comment" : "Stop screen recording instruction"
@@ -1469,6 +1598,12 @@
           }
         }
       }
+    },
+    "谢谢" : {
+      "comment" : "Thank you"
+    },
+    "购买" : {
+      "comment" : "Purchase\nPurchase button"
     },
     "购买MacGo右键" : {
       "comment" : "Purchase menu item"
@@ -1711,11 +1846,17 @@
         }
       }
     },
+    "错误" : {
+      "comment" : "Error"
+    },
     "错误: %@" : {
       "comment" : "Error message"
     },
     "问题反馈" : {
       "comment" : "Feedback menu item"
+    },
+    "隐私政策 & 使用条款" : {
+      "comment" : "Terms button"
     },
     "隐藏MacGO右键" : {
       "comment" : "Hide menu item"

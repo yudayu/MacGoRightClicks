@@ -1,0 +1,136 @@
+//
+//  IAPSuccessViewController.swift
+//  MacGo右键
+//
+//  Created by Yu Dayu on 2025/3/10.
+//
+
+import Cocoa
+
+class IAPSuccessViewController: NSViewController {
+    
+    // MARK: - 属性
+    
+    // 回调
+    var dismissHandler: (() -> Void)?
+    
+    // 是否显示终身使用权信息
+    private var isLifetimeAccess: Bool = true
+    
+    // MARK: - 初始化
+    
+    init(isLifetimeAccess: Bool = true) {
+        self.isLifetimeAccess = isLifetimeAccess
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+    }
+    
+    // MARK: - 生命周期
+    
+    override func loadView() {
+        self.view = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 600))
+        self.view.wantsLayer = true
+        self.view.layer?.backgroundColor = NSColor(calibratedWhite: 0.95, alpha: 1.0).cgColor
+        self.view.layer?.cornerRadius = 10
+        self.view.layer?.borderWidth = 1
+        self.view.layer?.borderColor = NSColor(white: 0.8, alpha: 1.0).cgColor
+    }
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setupUI()
+    }
+    
+    // MARK: - UI设置
+    
+    private func setupUI() {
+        // 标题
+        let titleLabel = NSTextField(labelWithString: NSLocalizedString("订购", comment: "Purchase title"))
+        titleLabel.font = NSFont.systemFont(ofSize: 24, weight: .bold)
+        titleLabel.alignment = .center
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(titleLabel)
+        
+        // 成功信息
+        let messageLabel = NSTextField(labelWithString: isLifetimeAccess ? 
+                                      NSLocalizedString("您已经购买该软件终身使用权", comment: "Lifetime access message") :
+                                      NSLocalizedString("您已经成功订阅该软件", comment: "Subscription message"))
+        messageLabel.font = NSFont.systemFont(ofSize: 20, weight: .medium)
+        messageLabel.alignment = .center
+        messageLabel.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(messageLabel)
+        
+        // 附加信息
+        let additionalInfoLabel = NSTextField(labelWithString: isLifetimeAccess ?
+                                             NSLocalizedString("无需再次购买", comment: "No need to purchase again") :
+                                             NSLocalizedString("订阅将自动续费", comment: "Subscription will auto-renew"))
+        additionalInfoLabel.font = NSFont.systemFont(ofSize: 20, weight: .medium)
+        additionalInfoLabel.alignment = .center
+        additionalInfoLabel.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(additionalInfoLabel)
+        
+        // 隐私政策和使用条款按钮
+        let termsButton = NSButton(title: NSLocalizedString("隐私政策 & 使用条款", comment: "Terms button"), target: self, action: #selector(termsButtonClicked))
+        termsButton.bezelStyle = .inline
+        termsButton.isBordered = false
+        termsButton.font = NSFont.systemFont(ofSize: 12)
+        termsButton.contentTintColor = NSColor.secondaryLabelColor
+        termsButton.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(termsButton)
+        
+        // 信息图标
+        let infoImageView = NSImageView()
+        infoImageView.image = NSImage(named: "NSInfo")
+        infoImageView.contentTintColor = NSColor.secondaryLabelColor
+        infoImageView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(infoImageView)
+        
+        // 布局约束
+        NSLayoutConstraint.activate([
+            // 标题
+            titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 30),
+            titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            
+            // 成功信息 - 垂直居中
+            messageLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -20),
+            messageLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            messageLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            
+            // 附加信息
+            additionalInfoLabel.topAnchor.constraint(equalTo: messageLabel.bottomAnchor, constant: 20),
+            additionalInfoLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            additionalInfoLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            
+            // 信息图标
+            infoImageView.bottomAnchor.constraint(equalTo: termsButton.topAnchor, constant: -5),
+            infoImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            infoImageView.widthAnchor.constraint(equalToConstant: 20),
+            infoImageView.heightAnchor.constraint(equalToConstant: 20),
+            
+            // 隐私政策和使用条款按钮
+            termsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -20),
+            termsButton.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+        ])
+        
+        // 添加点击手势以关闭视图
+        let clickGesture = NSClickGestureRecognizer(target: self, action: #selector(viewClicked))
+        view.addGestureRecognizer(clickGesture)
+    }
+    
+    // MARK: - 事件处理
+    
+    @objc private func viewClicked() {
+        dismiss(nil)
+        dismissHandler?()
+    }
+    
+    @objc private func termsButtonClicked() {
+        // 打开隐私政策和使用条款页面
+        if let url = URL(string: "https://macgo.cn/privacy") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+}

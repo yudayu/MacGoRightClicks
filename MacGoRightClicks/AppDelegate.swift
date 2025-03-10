@@ -413,12 +413,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 初始化IAP通知管理器
         _ = IAPNotificationManager.shared
-        
+
+#if APP_STORE
         // 加载IAP产品
         IAPManager.shared.fetchProducts { _ in
             // 产品加载完成
             print("IAP products loaded")
         }
+#endif
     }
     
     /// 设置IAP相关通知
@@ -446,7 +448,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     /// 显示IAP窗口
-    @objc func showIAPWindow() {
-        IAPHelper.shared.showIAPWindow()
-    }
+//    @objc func showIAPWindow() {
+//        IAPHelper.shared.showIAPWindow()
+//    }
 }

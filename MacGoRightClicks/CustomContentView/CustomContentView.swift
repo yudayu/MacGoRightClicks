@@ -160,12 +160,23 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleActiveAppClicked() {
+#if APP_STORE
+        if currentViewController is IAPViewController {
+            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+        } else {
+            let viewController = IAPViewController()
+            showViewController(viewController, width: 558)
+        }
+#endif
+        
+#if STANDALONE
         if currentViewController is ActiveAppViewController {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
             let viewController = ActiveAppViewController()
             showViewController(viewController, width: 558)
         }
+#endif
     }
     
     private func showContextMenuSettingsView() {

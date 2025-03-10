@@ -7,7 +7,7 @@ class IAPHelper {
     static let shared = IAPHelper()
     
     // IAP窗口控制器
-    private var windowController: IAPWindowController?
+//    private var windowController: IAPWindowController?
     
     // 私有初始化方法
     private init() {}
@@ -15,13 +15,13 @@ class IAPHelper {
     // MARK: - 公共方法
     
     /// 显示IAP窗口
-    func showIAPWindow() {
-        if windowController == nil {
-            windowController = IAPWindowController()
-        }
-        
-        windowController?.showWindow()
-    }
+//    func showIAPWindow() {
+//        if windowController == nil {
+//            windowController = IAPWindowController()
+//        }
+//        
+//        windowController?.showWindow()
+//    }
     
     /// 检查用户是否已购买终身访问权限
     func hasLifetimeAccess() -> Bool {

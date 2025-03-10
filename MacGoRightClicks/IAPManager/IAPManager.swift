@@ -3,8 +3,8 @@ import StoreKit
 
 // IAP产品ID
 enum IAPProduct: String, CaseIterable {
-    case annualSubscription = "com.MacGo_RightMenu.Annual_Subscription"
-    case lifetimeAccess = "com.MacGo_RightMenu.Lifetime_Access"
+    case annualSubscription = "com.MacGo.RightMenu.AnnualSubscription"
+    case lifetimeAccess = "com.MacGo.RightMenu.LifetimeAccess"
     
     var localizedDescription: String {
         switch self {
@@ -332,9 +332,18 @@ extension IAPManager: SKProductsRequestDelegate {
         // 保存产品信息
         self.products = response.products
         
+        // 打印产品信息
+        for product in response.products {
+            print("有效产品: \(product.productIdentifier), 价格: \(product.price), 标题: \(product.localizedTitle)")
+        }
+        
         // 打印无效产品ID
         if !response.invalidProductIdentifiers.isEmpty {
-            print("Invalid product identifiers: \(response.invalidProductIdentifiers)")
+            print("无效产品ID: \(response.invalidProductIdentifiers)")
+            print("请检查App Store Connect中的IAP配置是否正确")
+            print("确保产品ID与App Store Connect中完全一致")
+            print("确保应用已启用IAP功能")
+            print("确保使用了正确的沙盒测试账户")
         }
         
         // 调用回调

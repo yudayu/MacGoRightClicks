@@ -1,4 +1,5 @@
 import Foundation
+import Cocoa
 
 /// IAP功能检查类，用于检查用户是否有权访问高级功能
 class IAPFeatureCheck {
@@ -53,7 +54,7 @@ class IAPFeatureCheck {
         alert.beginSheetModal(for: viewController.view.window!) { response in
             if response == .alertFirstButtonReturn {
                 // 用户点击了"升级"按钮
-                IAPHelper.shared.showIAPWindow()
+//                IAPHelper.shared.showIAPWindow()
             }
         }
     }
