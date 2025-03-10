@@ -13,6 +13,9 @@ import CoreServices
 
 class FinderSyncHelper {
     
+    // 添加一个静态变量来保存当前的录屏进程
+    private static var currentScreenCaptureTask: Process?
+    
     private static let commandHandlers: [MainAppCommand: ([URL]) -> Void] = [
         .confirmDelete: { urls in
             confirmDelete(forURLs: urls)
@@ -40,6 +43,9 @@ class FinderSyncHelper {
         },
         .video2folder: {urls in
             video2folder(inFolder: urls.first)
+        },
+        .stopScreenRecording: { _ in
+            stopScreenRecording()
         }
     ]
     
@@ -274,6 +280,12 @@ class FinderSyncHelper {
     }
     
     private static func startScreenRecording(url: URL) {
+        // 如果已经有录制进程在运行，先停止它
+        if let existingTask = currentScreenCaptureTask, existingTask.isRunning {
+            existingTask.terminate()
+            currentScreenCaptureTask = nil
+        }
+        
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
 
@@ -313,9 +325,41 @@ class FinderSyncHelper {
 
         do {
             try task.run()
-            NSLog("屏幕录制已启动，请手动停止")
+            // 保存进程引用
+            currentScreenCaptureTask = task
+            NSLog("屏幕录制已启动，请手动停止或使用应用中的停止按钮")
+            
+            // 显示通知告知用户如何停止录制
+            DispatchQueue.main.async {
+                let notification = NSUserNotification()
+                notification.title = "屏幕录制已开始"
+                notification.informativeText = "点击菜单栏上的录制图标或使用应用中的停止按钮来结束录制"
+                notification.soundName = NSUserNotificationDefaultSoundName
+                NSUserNotificationCenter.default.deliver(notification)
+            }
         } catch let error as NSError {
             NSLog("执行屏幕录制命令失败: %@", error.description as NSString)
+        }
+    }
+    
+    // 添加停止录屏的方法
+    static func stopScreenRecording() {
+        guard let task = currentScreenCaptureTask, task.isRunning else {
+            NSLog("没有正在运行的屏幕录制进程")
+            return
+        }
+        
+        task.terminate()
+        currentScreenCaptureTask = nil
+        NSLog("屏幕录制已停止")
+        
+        // 显示通知告知用户录制已停止
+        DispatchQueue.main.async {
+            let notification = NSUserNotification()
+            notification.title = "屏幕录制已停止"
+            notification.informativeText = "录制的视频已保存"
+            notification.soundName = NSUserNotificationDefaultSoundName
+            NSUserNotificationCenter.default.deliver(notification)
         }
     }
     

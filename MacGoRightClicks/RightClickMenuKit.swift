@@ -183,8 +183,8 @@ public enum RightClickMenuKit {
         pipe.fileHandleForReading.readabilityHandler = { fileHandle in
             let output = fileHandle.readDataToEndOfFile()
             if let outputString = String(data: output, encoding: .utf8) {
-                print(outputString)  // 输出命令执行结果
-                os_log(.info, "%@ output %@", command, outputString)
+//                print(outputString)  // 输出命令执行结果
+//                os_log(.info, "%@ output %@", command, outputString)
             }
         }
 

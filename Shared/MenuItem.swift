@@ -62,6 +62,7 @@ enum MainAppCommand: String {
     case airDrop = "airDrop"
     case newFile = "newFile"
     case video2folder = "video2folder"
+    case stopScreenRecording = "stopScreenRecording"
 }
 
 enum MenuItemType: String, Codable {

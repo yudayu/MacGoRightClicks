@@ -397,7 +397,7 @@ class MainViewController: NSViewController {
     }
     
     private func installEnableScript() {
-        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i dayu.MacGoRightClicks.MacGoFinderSync")
+        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i dayu.MacGoRightClicks.MacGoFinderSync;Killall Finder")
     }
     
     private func runEnableScript() {
