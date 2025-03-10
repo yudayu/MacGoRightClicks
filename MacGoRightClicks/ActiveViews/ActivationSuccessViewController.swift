@@ -14,7 +14,7 @@ class ActivationSuccessViewController: NSViewController {
     weak var delegate: ActivationDelegate?
     
     private lazy var titleLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "激活软件")
+        let label = NSTextField(labelWithString: NSLocalizedString("激活软件", comment: "Activate software title"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -22,10 +22,9 @@ class ActivationSuccessViewController: NSViewController {
     }()
     
     private lazy var successLabel: NSTextField = {
-        
-        var successTitle = "您已经激活软件"
+        var successTitle = NSLocalizedString("您已经激活软件", comment: "Software activated message")
         if activationState == .activeLifetime {
-            successTitle = "您已经激活该软件终身使用权\n 无需再次激活"
+            successTitle = NSLocalizedString("您已经激活该软件终身使用权\n 无需再次激活", comment: "Lifetime license activated message")
         }
         let label = NSTextField(labelWithString: successTitle)
         label.font = .systemFont(ofSize: 20, weight: .regular)
@@ -35,7 +34,7 @@ class ActivationSuccessViewController: NSViewController {
     }()
     
     private lazy var emailTitleLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "授权邮箱：")
+        let label = NSTextField(labelWithString: NSLocalizedString("授权邮箱：", comment: "License email label"))
         label.font = .systemFont(ofSize: 16, weight: .regular)
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -58,7 +57,7 @@ class ActivationSuccessViewController: NSViewController {
             let dateFormatter = DateFormatter()
             dateFormatter.dateStyle = .long
             dateFormatter.timeStyle = .none
-            label.stringValue = "到期时间：" + dateFormatter.string(from: expirationDate)
+            label.stringValue = NSLocalizedString("到期时间：", comment: "Expiration date label") + dateFormatter.string(from: expirationDate)
             label.isHidden = false
         } else {
             label.isHidden = true
@@ -70,7 +69,7 @@ class ActivationSuccessViewController: NSViewController {
     }()
     
     private lazy var deactivateButton: NSButton = {
-        let button = NSButton(title: "取消激活", target: self, action: #selector(deactivateButtonClicked))
+        let button = NSButton(title: NSLocalizedString("取消激活", comment: "Deactivate button title"), target: self, action: #selector(deactivateButtonClicked))
         button.isBordered = false
         button.wantsLayer = true
         button.layer?.cornerRadius = 13.5
@@ -84,7 +83,7 @@ class ActivationSuccessViewController: NSViewController {
             .foregroundColor: NSColor.white,
             //.paragraphStyle: paragraphStyle
         ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        let attributedTitle = NSAttributedString(string: NSLocalizedString("取消激活", comment: "Deactivate button title"), attributes: attributes)
         button.attributedTitle = attributedTitle
         
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -93,7 +92,7 @@ class ActivationSuccessViewController: NSViewController {
     }()
     
     private lazy var tipLabel: NSTextField = {
-        let label = NSTextField(wrappingLabelWithString: "如果需要更换设备请点击上方更换设备按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定")
+        let label = NSTextField(wrappingLabelWithString: NSLocalizedString("如果需要更换设备请点击上方更换设备按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定", comment: "Device change tip"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
         label.textColor = .secondaryLabelColor
         label.alignment = .center
@@ -102,7 +101,7 @@ class ActivationSuccessViewController: NSViewController {
     }()
     
     private lazy var versionLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "版本：专业版")
+        let label = NSTextField(labelWithString: NSLocalizedString("版本：专业版", comment: "Pro version label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
         label.textColor = .secondaryLabelColor
         label.alignment = .center

@@ -46,7 +46,7 @@ class ContexMenuSettingsViewController: NSViewController {
     }()
     
     private lazy var enableSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "全部启用", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("全部启用", comment: "Enable all switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -67,7 +67,7 @@ class ContexMenuSettingsViewController: NSViewController {
     }()
     
     private lazy var showIconSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(showIcon))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("显示图标", comment: "Show icon switch title"), target: self, action: #selector(showIcon))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -90,7 +90,7 @@ class ContexMenuSettingsViewController: NSViewController {
     }()
     
     private lazy var resetButton: NSButton = {
-        let button = NSButton(title: "重置", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
         button.bezelStyle = .texturedRounded
         button.isBordered = true
         button.wantsLayer = true
@@ -106,14 +106,14 @@ class ContexMenuSettingsViewController: NSViewController {
             .font: font,
             .foregroundColor: color,
         ]
-        let attributedTitle = NSAttributedString(string: "重置", attributes: attributes)
+        let attributedTitle = NSAttributedString(string: NSLocalizedString("重置", comment: "Reset button title"), attributes: attributes)
         button.attributedTitle = attributedTitle
         
         return button
     }()
     
     private lazy var requestMoreButton: NSButton = {
-        let button = NSButton(title: "申请其他功能", target: self, action: #selector(requestMoreButtonClicked))
+        let button = NSButton(title: NSLocalizedString("申请其他功能", comment: "Request more features button title"), target: self, action: #selector(requestMoreButtonClicked))
         button.isBordered = false
         
         let font = NSFont.systemFont(ofSize: 10.8, weight: .light)
@@ -124,7 +124,7 @@ class ContexMenuSettingsViewController: NSViewController {
             .underlineStyle: NSUnderlineStyle.single.rawValue,
             .baselineOffset: 4
         ]
-        let attributedTitle = NSAttributedString(string: "申请其他功能", attributes: attributes)
+        let attributedTitle = NSAttributedString(string: NSLocalizedString("申请其他功能", comment: "Request more features button title"), attributes: attributes)
         button.attributedTitle = attributedTitle
         
         return button

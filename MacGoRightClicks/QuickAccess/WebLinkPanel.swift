@@ -8,14 +8,14 @@
 import Cocoa
 
 class WebLinkPanel: NSPanel {
-    private let urlLabel = NSTextField(labelWithString: "链接地址")
-    private let nameLabel = NSTextField(labelWithString: "名称")
+    private let urlLabel = NSTextField(labelWithString: NSLocalizedString("链接地址", comment: "Web link URL label"))
+    private let nameLabel = NSTextField(labelWithString: NSLocalizedString("名称", comment: "Name label"))
     
     private let urlField = NSTextField()
     private let nameField = NSTextField()
     
-    private let confirmButton = NSButton(title: "确定", target: nil, action: nil)
-    private let cancelButton = NSButton(title: "取消", target: nil, action: nil)
+    private let confirmButton = NSButton(title: NSLocalizedString("确定", comment: "Confirm button title"), target: nil, action: nil)
+    private let cancelButton = NSButton(title: NSLocalizedString("取消", comment: "Cancel button title"), target: nil, action: nil)
     
     private var completion: ((NSApplication.ModalResponse, String, String) -> Void)?
     

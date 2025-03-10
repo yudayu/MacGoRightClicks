@@ -1,0 +1,5 @@
+/* Network usage description */
+"NSNetworkUsageDescription" = "需要獲取網絡信息用於軟件激活";
+
+/* Screen capture usage description */
+"NSScreenCaptureUsageDescription" = "需要屏幕錄製權限以保存屏幕錄像"; 

@@ -51,7 +51,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var enableSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "启用快速访问", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("启用快速访问", comment: "Enable quick access switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -72,7 +72,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var showIconSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleIcon))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("显示图标", comment: "Show icon switch title"), target: self, action: #selector(toggleIcon))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -95,7 +95,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var addFolderButton: NSButton = {
-        let button = NSButton(title: "添加目标文件夹", target: self, action: #selector(addFolderClicked))
+        let button = NSButton(title: NSLocalizedString("添加目标文件夹", comment: "Add target folder button title"), target: self, action: #selector(addFolderClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
 //        button.bezelStyle = .texturedRounded
@@ -121,7 +121,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var addWebButton: NSButton = {
-        let button = NSButton(title: "添加目标网页", target: self, action: #selector(addWebButtonClicked))
+        let button = NSButton(title: NSLocalizedString("添加目标网页", comment: "Add target webpage button title"), target: self, action: #selector(addWebButtonClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
 //        button.bezelStyle = .texturedRounded
@@ -147,7 +147,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var resetButton: NSButton = {
-        let button = NSButton(title: "重置", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
@@ -169,7 +169,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var deleteButton: NSButton = {
-        let button = NSButton(title: "删除", target: self, action: #selector(deleteButtonClicked))
+        let button = NSButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(deleteButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
         button.imagePosition = .imageRight
         //button.bezelStyle = .texturedRounded

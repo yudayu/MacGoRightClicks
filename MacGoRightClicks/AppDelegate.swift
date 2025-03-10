@@ -85,27 +85,27 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         appMenuItem.submenu = appMenu
         
         // "关于"菜单项
-        let aboutItem = NSMenuItem(title: "关于MacGO右键", action: #selector(about), keyEquivalent: "")
+        let aboutItem = NSMenuItem(title: NSLocalizedString("关于MacGO右键", comment: "About menu item"), action: #selector(about), keyEquivalent: "")
         aboutItem.target = self
         appMenu.addItem(aboutItem)
         
         appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
         
-        let openPreferencesItem = NSMenuItem(title: "偏好设置", action: #selector(openPreferences), keyEquivalent: "")
+        let openPreferencesItem = NSMenuItem(title: NSLocalizedString("偏好设置", comment: "Preferences menu item"), action: #selector(openPreferences), keyEquivalent: "")
         aboutItem.target = self
         appMenu.addItem(openPreferencesItem)
         
         appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
         
         //隐藏MacGO右键
-        let hidingItem = NSMenuItem(title: "隐藏MacGO右键", action: #selector(hiding), keyEquivalent: "")
+        let hidingItem = NSMenuItem(title: NSLocalizedString("隐藏MacGO右键", comment: "Hide menu item"), action: #selector(hiding), keyEquivalent: "")
         aboutItem.target = self
         appMenu.addItem(hidingItem)
         
         appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
         
         // "退出"菜单项
-        let quitItem = NSMenuItem(title: "退出", action: #selector(quit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: NSLocalizedString("退出", comment: "Quit menu item"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         appMenu.addItem(quitItem)
         
@@ -204,7 +204,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         contentView.addSubview(imageView)
         
         // 应用名称
-        let titleLabel = NSTextField(labelWithString: "MacGO右键")
+        let titleLabel = NSTextField(labelWithString: NSLocalizedString("MacGO右键", comment: "App name"))
         titleLabel.font = .systemFont(ofSize: 26, weight: .medium)
         titleLabel.frame = NSRect(x: 0, y: 214, width: 400, height: 36)
         titleLabel.alignment = .center
@@ -253,7 +253,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         contentView.addSubview(linkButton)
         
         // 版权信息
-        let copyrightLabel = NSTextField(labelWithString: "©2021-2025 Guangzhou Huamai Digital Technology\nCo., Ltd. All Rights Reserved")
+        let copyrightLabel = NSTextField(labelWithString: NSLocalizedString("©2021-2025 Guangzhou Huamai Digital Technology\nCo., Ltd. All Rights Reserved", comment: "Copyright text"))
         copyrightLabel.font = .systemFont(ofSize: 12)
         copyrightLabel.textColor = .secondaryLabelColor
         copyrightLabel.frame = NSRect(x: 20, y: 47, width: 380, height: 40)

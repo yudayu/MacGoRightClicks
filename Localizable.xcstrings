@@ -1,0 +1,1773 @@
+{
+  "sourceLanguage" : "zh-Hans",
+  "strings" : {
+    "©2021-2025 Guangzhou Huamai Digital Technology\nCo., Ltd. All Rights Reserved" : {
+      "comment" : "Copyright text"
+    },
+    "bilibili官方号" : {
+      "comment" : "Bilibili official account label"
+    },
+    "MacGo右键" : {
+      "comment" : "App name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGo Right-click"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGo右鍵"
+          }
+        }
+      }
+    },
+    "MacGO右键" : {
+      "comment" : "App name"
+    },
+    "WPS 文字" : {
+      "comment" : "WPS Word",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WPS Writer"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WPS 文字"
+          }
+        }
+      }
+    },
+    "WPS 表格" : {
+      "comment" : "WPS Excel",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WPS Spreadsheet"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WPS 表格"
+          }
+        }
+      }
+    },
+    "不需要再次确认" : {
+      "comment" : "No confirmation required",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No confirmation required"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不需要再次確認"
+          }
+        }
+      }
+    },
+    "使用教程" : {
+      "comment" : "Main menu button - Tutorial",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutorial"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用教程"
+          }
+        }
+      }
+    },
+    "使用此应用程序打开所有这种类型的文稿" : {
+      "comment" : "App selection panel checkbox title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always open this type of document with this application"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用此應用程序打開所有這種類型的文檔"
+          }
+        }
+      }
+    },
+    "保存菜单项失败: %@" : {
+      "comment" : "Save menu items failed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to save menu items: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存菜單項失敗: %@"
+          }
+        }
+      }
+    },
+    "偏好设置" : {
+      "comment" : "Main menu button - Preferences\nPreferences menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferences"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偏好設置"
+          }
+        }
+      }
+    },
+    "全选" : {
+      "comment" : "Select all menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select All"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全選"
+          }
+        }
+      }
+    },
+    "全部启用" : {
+      "comment" : "Enable all switch title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable All"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部啟用"
+          }
+        }
+      }
+    },
+    "关于MacGO右键" : {
+      "comment" : "About menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About MacGO Right Click"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於MacGO右鍵"
+          }
+        }
+      }
+    },
+    "创建文件失败" : {
+      "comment" : "Create file failed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to create file"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "創建文件失敗"
+          }
+        }
+      }
+    },
+    "删除" : {
+      "comment" : "Delete button\nDelete button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除"
+          }
+        }
+      }
+    },
+    "到期时间：" : {
+      "comment" : "Expiration date label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiration Date:"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期時間："
+          }
+        }
+      }
+    },
+    "前往购买激活码" : {
+      "comment" : "Purchase activation code button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase Activation Code"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往購買啟動碼"
+          }
+        }
+      }
+    },
+    "剪切" : {
+      "comment" : "Cut menu item"
+    },
+    "剪切时不隐藏选中的文件" : {
+      "comment" : "Do not hide selected files when cutting",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep selected files visible when cutting"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剪切時不隱藏選中的文件"
+          }
+        }
+      }
+    },
+    "剪切时隐藏选中的文件" : {
+      "comment" : "Hide selected files when cutting",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide selected files when cutting"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剪切時隱藏選中的文件"
+          }
+        }
+      }
+    },
+    "加载菜单项失败: %@" : {
+      "comment" : "Load menu items failed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to load menu items: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加載菜單項失敗: %@"
+          }
+        }
+      }
+    },
+    "压缩为zip" : {
+      "comment" : "Compress to ZIP menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compress to ZIP"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "壓縮為zip"
+          }
+        }
+      }
+    },
+    "发送快捷方式到桌面" : {
+      "comment" : "Send shortcut to desktop menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Desktop Shortcut"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發送快捷方式到桌面"
+          }
+        }
+      }
+    },
+    "取消" : {
+      "comment" : "Cancel button\nCancel button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "取消激活" : {
+      "comment" : "Deactivate button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消激活"
+          }
+        }
+      }
+    },
+    "取消隐藏所有文件" : {
+      "comment" : "Show all hidden files menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show All Hidden Files"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消隱藏所有文件"
+          }
+        }
+      }
+    },
+    "右键功能" : {
+      "comment" : "Main menu button - Right-click functions",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click Functions"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右鍵功能"
+          }
+        }
+      }
+    },
+    "右键功能设置" : {
+      "comment" : "Right-click settings button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click Settings"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右鍵功能設置"
+          }
+        }
+      }
+    },
+    "右键菜单设置" : {
+      "comment" : "Right-click menu settings menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click Menu Settings"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右鍵菜單設置"
+          }
+        }
+      }
+    },
+    "名称" : {
+      "comment" : "Name label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名稱"
+          }
+        }
+      }
+    },
+    "启动" : {
+      "comment" : "Launch label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launch"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟動"
+          }
+        }
+      }
+    },
+    "启用右键菜单" : {
+      "comment" : "Enable right-click menu",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Right-click Menu"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用右鍵菜單"
+          }
+        }
+      }
+    },
+    "启用快速启动应用" : {
+      "comment" : "Enable quick launch switch title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Quick Launch"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用快速啟動應用"
+          }
+        }
+      }
+    },
+    "启用快速移动/复制到目标文件夹" : {
+      "comment" : "Enable quick move/copy to target folder switch title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Quick Move/Copy to Target Folder"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用快速移動/複製到目標文件夾"
+          }
+        }
+      }
+    },
+    "启用快速访问" : {
+      "comment" : "Enable quick access switch title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Quick Access"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用快速訪問"
+          }
+        }
+      }
+    },
+    "在主菜单显示" : {
+      "comment" : "Show in main menu label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Main Menu"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在主菜單顯示"
+          }
+        }
+      }
+    },
+    "复制" : {
+      "comment" : "Copy menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複製"
+          }
+        }
+      }
+    },
+    "如果需要更换设备请点击上方更换设备按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定" : {
+      "comment" : "Device change tip",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To change devices, please click the device change button above to unbind the current device,\nand enter the activation code on the new device to activate and bind."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果需要更換設備請點擊上方更換設備按鈕解綁當前設備，\n並在在新的設備上輸入激活碼進行激活綁定"
+          }
+        }
+      }
+    },
+    "屏幕录制已启动" : {
+      "comment" : "Screen recording started",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Recording Started"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕錄製已啟動"
+          }
+        }
+      }
+    },
+    "屏幕录制提示" : {
+      "comment" : "Screen recording tip",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Recording Tips"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕錄製提示"
+          }
+        }
+      }
+    },
+    "已经过期" : {
+      "comment" : "Trial has expired",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trial Has Expired"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經過期"
+          }
+        }
+      }
+    },
+    "已过期" : {
+      "comment" : "Trial has expired"
+    },
+    "录屏保存到文件夹" : {
+      "comment" : "Screen recording to folder menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Screen Recording to Folder"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錄屏保存到文件夾"
+          }
+        }
+      }
+    },
+    "录屏存储设置" : {
+      "comment" : "Screen recording storage settings label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Recording Storage"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錄屏存儲設置"
+          }
+        }
+      }
+    },
+    "录屏截屏" : {
+      "comment" : "Screen capture menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Capture"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錄屏截屏"
+          }
+        }
+      }
+    },
+    "彻底删除" : {
+      "comment" : "Delete permanently menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Permanently"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "徹底刪除"
+          }
+        }
+      }
+    },
+    "快速启动应用程序设置" : {
+      "comment" : "Quick launch app settings button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Launch App Settings"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速啟動應用程序設置"
+          }
+        }
+      }
+    },
+    "快速移动/复制设置" : {
+      "comment" : "Copy and move files settings button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Move/Copy Settings"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速移動/複製設置"
+          }
+        }
+      }
+    },
+    "快速访问文件夹设置" : {
+      "comment" : "Quick access folders settings button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Access Folders Settings"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速訪問文件夾設置"
+          }
+        }
+      }
+    },
+    "您已经激活该软件终身使用权\n 无需再次激活" : {
+      "comment" : "Lifetime license activated message",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have activated the lifetime license for this software.\nNo need to activate again."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您已經激活該軟件終身使用權\n 無需再次激活"
+          }
+        }
+      }
+    },
+    "您已经激活软件" : {
+      "comment" : "Software activated message",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Software Activated"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您已經激活軟件"
+          }
+        }
+      }
+    },
+    "您的使用权限已到期\n请输入激活码再次激活软件" : {
+      "comment" : "License expired, please enter activation code again",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your license has expired.\nPlease enter the activation code to activate the software again."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的使用權限已到期\n請輸入激活碼再次激活軟件"
+          }
+        }
+      }
+    },
+    "截图保存到剪贴板" : {
+      "comment" : "Screenshot to clipboard menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Screenshot to Clipboard"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截圖保存到剪貼板"
+          }
+        }
+      }
+    },
+    "截图保存到文件夹" : {
+      "comment" : "Screenshot to folder menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Screenshot to Folder"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截圖保存到文件夾"
+          }
+        }
+      }
+    },
+    "截图保存到桌面" : {
+      "comment" : "Screenshot to desktop menu item"
+    },
+    "截屏存储设置" : {
+      "comment" : "Screenshot storage settings label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot Storage"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截屏存儲設置"
+          }
+        }
+      }
+    },
+    "打开" : {
+      "comment" : "Open button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開"
+          }
+        }
+      }
+    },
+    "打开方式" : {
+      "comment" : "Open with menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open With"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開方式"
+          }
+        }
+      }
+    },
+    "打开系统偏好设置" : {
+      "comment" : "Open system preferences button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open System Preferences"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開系統偏好設置"
+          }
+        }
+      }
+    },
+    "技术支持" : {
+      "comment" : "Technical support label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technical Support"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "技術支持"
+          }
+        }
+      }
+    },
+    "抖音官方号" : {
+      "comment" : "TikTok official account label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TikTok Official Account"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抖音官方號"
+          }
+        }
+      }
+    },
+    "拷贝文件（夹）名称" : {
+      "comment" : "Copy file/folder name menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy File/Folder Name"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝文件（夾）名稱"
+          }
+        }
+      }
+    },
+    "拷贝文件（夹）路径" : {
+      "comment" : "Copy file/folder path menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy File/Folder Path"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝文件（夾）路徑"
+          }
+        }
+      }
+    },
+    "授予选择的文件写入权限" : {
+      "comment" : "Grant write permission menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grant Write Permission"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授予選擇的文件寫入權限"
+          }
+        }
+      }
+    },
+    "授权邮箱：" : {
+      "comment" : "License email label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "License Email:"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權郵箱："
+          }
+        }
+      }
+    },
+    "文件信息" : {
+      "comment" : "File info menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File Info"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件信息"
+          }
+        }
+      }
+    },
+    "新建文件后自动打开" : {
+      "comment" : "Auto open new file switch title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto Open New File"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建文件後自動打開"
+          }
+        }
+      }
+    },
+    "新建文档" : {
+      "comment" : "New document title"
+    },
+    "新建空白文件设置" : {
+      "comment" : "New file settings button title"
+    },
+    "无法获取用户主目录" : {
+      "comment" : "Unable to get user home directory"
+    },
+    "无法获取试用开始时间" : {
+      "comment" : "Unable to get trial start time"
+    },
+    "显示图标" : {
+      "comment" : "Show icon switch title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Icons"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示圖標"
+          }
+        }
+      }
+    },
+    "更多免费Apps" : {
+      "comment" : "Main menu button - More free apps",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Free Apps"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多免費Apps"
+          }
+        }
+      }
+    },
+    "根据文件名新建文件夹" : {
+      "comment" : "Create folder from filename menu item"
+    },
+    "正在计算试用时间..." : {
+      "comment" : "Calculating trial time menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculating Trial Time..."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在計算試用時間..."
+          }
+        }
+      }
+    },
+    "没有激活码？请点击下方链接前往购买" : {
+      "comment" : "No activation code hint",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No activation code? Click the link below to purchase"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有激活碼？請點擊下方鏈接前往購買"
+          }
+        }
+      }
+    },
+    "添加到快速访问" : {
+      "comment" : "Add to quick access menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Quick Access"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到快速訪問"
+          }
+        }
+      }
+    },
+    "添加应用程序" : {
+      "comment" : "Add application button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Application"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加應用程序"
+          }
+        }
+      }
+    },
+    "添加文件模版" : {
+      "comment" : "Add file template button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add File Template"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加文件模版"
+          }
+        }
+      }
+    },
+    "添加目标文件夹" : {
+      "comment" : "Add target folder button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Folder"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加目標文件夾"
+          }
+        }
+      }
+    },
+    "添加目标网页" : {
+      "comment" : "Add target webpage button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Webpage"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加目標網頁"
+          }
+        }
+      }
+    },
+    "激活码：" : {
+      "comment" : "Activation code label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activation Code:"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "激活碼："
+          }
+        }
+      }
+    },
+    "激活软件" : {
+      "comment" : "Activate software button\nActivate software title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate Software"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "激活軟件"
+          }
+        }
+      }
+    },
+    "点击设置录屏与截屏存储路径" : {
+      "comment" : "Click to set screen recording and screenshot storage path button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to Set Screen Recording and Screenshot Storage Path"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點擊設置錄屏與截屏存儲路徑"
+          }
+        }
+      }
+    },
+    "版本：%@" : {
+      "comment" : "Version label format",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本：%@"
+          }
+        }
+      }
+    },
+    "版本：1.0.0" : {
+      "comment" : "Default version label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version: 1.0.0"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本：1.0.0"
+          }
+        }
+      }
+    },
+    "版本：专业版" : {
+      "comment" : "Pro version label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version: Pro"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本：專業版"
+          }
+        }
+      }
+    },
+    "版本：试用版" : {
+      "comment" : "Trial version label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version: Trial"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本：試用版"
+          }
+        }
+      }
+    },
+    "申请其他功能" : {
+      "comment" : "Request more features button title"
+    },
+    "确定" : {
+      "comment" : "Confirm button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定"
+          }
+        }
+      }
+    },
+    "确定要删除%@吗？" : {
+      "comment" : "Confirm delete single item"
+    },
+    "确定要删除这 %d 个项目吗？" : {
+      "comment" : "Confirm delete multiple items"
+    },
+    "确认删除" : {
+      "comment" : "Confirm deletion"
+    },
+    "视频教程" : {
+      "comment" : "Video tutorial label"
+    },
+    "禁用右键菜单" : {
+      "comment" : "Disable right-click menu",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disable Right-click Menu"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禁用右鍵菜單"
+          }
+        }
+      }
+    },
+    "移除" : {
+      "comment" : "Remove button title"
+    },
+    "粘贴" : {
+      "comment" : "Paste menu item"
+    },
+    "联系我们" : {
+      "comment" : "Main menu button - Contact us",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact Us"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聯繫我們"
+          }
+        }
+      }
+    },
+    "自动检测更新" : {
+      "comment" : "Auto check for updates menu item"
+    },
+    "解压到当前文件夹" : {
+      "comment" : "Extract here menu item"
+    },
+    "请在Screenshot.app中点击停止按钮结束录制" : {
+      "comment" : "Stop screen recording instruction"
+    },
+    "请在Screenshot.app中选择录制选项，录制完成后文件将保存到您选择的位置" : {
+      "comment" : "Screen recording instruction"
+    },
+    "请在系统偏好设置 > 安全性与隐私 > 隐私 > 屏幕录制中授予权限" : {
+      "comment" : "Screen recording permission instruction"
+    },
+    "请输入激活码" : {
+      "comment" : "Enter activation code placeholder"
+    },
+    "请输入激活码激活软件" : {
+      "comment" : "Please enter activation code"
+    },
+    "请选择保存目录" : {
+      "comment" : "Choose save directory message",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please choose a save directory"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇保存目錄"
+          }
+        }
+      }
+    },
+    "购买MacGo右键" : {
+      "comment" : "Purchase menu item"
+    },
+    "转为heic格式图片" : {
+      "comment" : "Convert to HEIC menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert to HEIC"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉為heic格式圖片"
+          }
+        }
+      }
+    },
+    "转为icns格式" : {
+      "comment" : "Convert to ICNS menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert to ICNS"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉為icns格式"
+          }
+        }
+      }
+    },
+    "转为iOS的图标集" : {
+      "comment" : "Convert to iOS icon set menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert to iOS Icon Set"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉為iOS的圖標集"
+          }
+        }
+      }
+    },
+    "转为jpg格式图片" : {
+      "comment" : "Convert to JPG menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert to JPG"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉為jpg格式圖片"
+          }
+        }
+      }
+    },
+    "转为Mac的图标集" : {
+      "comment" : "Convert to Mac icon set menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert to Mac Icon Set"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉為Mac的圖標集"
+          }
+        }
+      }
+    },
+    "转为png格式图片" : {
+      "comment" : "Convert to PNG menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert to PNG"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉為png格式圖片"
+          }
+        }
+      }
+    },
+    "进入终端" : {
+      "comment" : "Open terminal menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Terminal"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進入終端"
+          }
+        }
+      }
+    },
+    "退出" : {
+      "comment" : "Quit menu item",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出"
+          }
+        }
+      }
+    },
+    "选取一个应用程序来打开文稿 %@" : {
+      "comment" : "App selection panel title with document name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an application to open \"%@\""
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選取一個應用程序來打開文檔 %@"
+          }
+        }
+      }
+    },
+    "选择" : {
+      "comment" : "Choose button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇"
+          }
+        }
+      }
+    },
+    "选择文件夹" : {
+      "comment" : "Choose folder button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Folder"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇文件夾"
+          }
+        }
+      }
+    },
+    "通过窗口新建文件" : {
+      "comment" : "Create new file via window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create New File via Window"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通過窗口新建文件"
+          }
+        }
+      }
+    },
+    "重置" : {
+      "comment" : "Reset button title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置"
+          }
+        }
+      }
+    },
+    "链接地址" : {
+      "comment" : "Web link URL label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鏈接地址"
+          }
+        }
+      }
+    },
+    "错误: %@" : {
+      "comment" : "Error message"
+    },
+    "问题反馈" : {
+      "comment" : "Feedback menu item"
+    },
+    "隐藏MacGO右键" : {
+      "comment" : "Hide menu item"
+    },
+    "隐藏所有文件" : {
+      "comment" : "Hide all files menu item"
+    },
+    "隔空投送" : {
+      "comment" : "AirDrop menu item"
+    },
+    "需要再次确认" : {
+      "comment" : "Require confirmation"
+    },
+    "需要屏幕录制权限" : {
+      "comment" : "Screen recording permission required"
+    },
+    "需要屏幕录制权限以保存屏幕录像" : {
+      "comment" : "Screen capture usage description",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen recording permission is required to save screen recordings"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要屏幕錄製權限以保存屏幕錄像"
+          }
+        }
+      }
+    },
+    "需要获取网络信息用于软件激活" : {
+      "comment" : "Network usage description",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network access is required for software activation"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要獲取網絡信息用於軟件激活"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

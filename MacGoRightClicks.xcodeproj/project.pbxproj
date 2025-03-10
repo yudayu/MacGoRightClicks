@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6901D0DF2D7EA02500FFF392 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
+		6901D0E02D7EA02500FFF392 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
 		6914A91A2D66119400A4A8BA /* MacGoFinderSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
 		6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
@@ -53,6 +55,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MacGoFinderSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		69269A2F2D733F5000CC9912 /* TrialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialManager.swift; sourceTree = "<group>"; };
@@ -65,6 +68,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		6901D0EB2D7EB33900FFF392 /* Exceptions for "MacGoRightClicks" folder in "MacGo右键" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"/Localized: Localizable.strings",
+			);
+			target = 698B77892D5F24A200298FA7 /* MacGo右键 */;
+		};
 		6914A91B2D66119400A4A8BA /* Exceptions for "MacGoFinderSync" folder in "MacGoFinderSync" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -85,6 +95,9 @@
 		};
 		698B778C2D5F24A200298FA7 /* MacGoRightClicks */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6901D0EB2D7EB33900FFF392 /* Exceptions for "MacGoRightClicks" folder in "MacGo右键" target */,
+			);
 			path = MacGoRightClicks;
 			sourceTree = "<group>";
 		};
@@ -122,6 +135,7 @@
 		698B77812D5F24A200298FA7 = {
 			isa = PBXGroup;
 			children = (
+				6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */,
 				69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */,
 				69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */,
 				6914A9212D66AD5F00A4A8BA /* Shared */,
@@ -218,6 +232,7 @@
 			knownRegions = (
 				en,
 				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = 698B77812D5F24A200298FA7;
 			minimizedProjectReferenceProxies = 1;
@@ -237,6 +252,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6901D0DF2D7EA02500FFF392 /* Localizable.xcstrings in Resources */,
 				69820ECA2D7D8FD5006E9ED9 /* Standalone.xcconfig in Resources */,
 				69820EC82D7D8FA7006E9ED9 /* AppStore.xcconfig in Resources */,
 			);
@@ -246,6 +262,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6901D0E02D7EA02500FFF392 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -398,6 +415,7 @@
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = STANDALONE;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Standalone;
 		};
@@ -521,6 +539,7 @@
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = APP_STORE;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = AppStore;
 		};
@@ -648,6 +667,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -704,6 +724,7 @@
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
 		};

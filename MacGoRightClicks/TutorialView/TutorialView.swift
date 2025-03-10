@@ -23,7 +23,7 @@ class TutorialView: NSView {
     private let technicalsupportView: NSImageView = {
         let view = NSImageView(image: NSImage(named: "Tutorial_img_technicalsupport")!)
         
-        let label = NSTextField(labelWithString: "技术支持")
+        let label = NSTextField(labelWithString: NSLocalizedString("技术支持", comment: "Technical support label"))
         label.font = NSFont.systemFont(ofSize: 21, weight: .thin) //systemFont(ofSize: 21)
         label.textColor = NSColor.white
         label.isEditable = false
@@ -62,7 +62,7 @@ class TutorialView: NSView {
         let bili = NSImageView(image: NSImage(named: "bili")!)
         view.addSubview(bili)
         
-        let label = NSTextField(labelWithString: "视频教程")
+        let label = NSTextField(labelWithString: NSLocalizedString("视频教程", comment: "Video tutorial label"))
         label.font = NSFont.systemFont(ofSize: 21, weight: .thin)
         label.textColor = NSColor.white
         label.isEditable = false
@@ -111,7 +111,7 @@ class TutorialView: NSView {
         let biliQR = NSImageView(image: NSImage(named: "Bili_qrcode")!)
         view.addSubview(biliQR)
         
-        let tiktokLabel = NSTextField(labelWithString: "抖音官方号")
+        let tiktokLabel = NSTextField(labelWithString: NSLocalizedString("抖音官方号", comment: "TikTok official account label"))
         tiktokLabel.font = NSFont.systemFont(ofSize: 12, weight: .light)
         tiktokLabel.textColor = NSColor.white
         tiktokLabel.isEditable = false
@@ -119,7 +119,7 @@ class TutorialView: NSView {
         tiktokLabel.backgroundColor = NSColor.clear
         view.addSubview(tiktokLabel)
         
-        let biliLabel = NSTextField(labelWithString: "bilibili官方号")
+        let biliLabel = NSTextField(labelWithString: NSLocalizedString("bilibili官方号", comment: "Bilibili official account label"))
         biliLabel.font = NSFont.systemFont(ofSize: 12, weight: .light)
         biliLabel.textColor = NSColor.white
         biliLabel.isEditable = false

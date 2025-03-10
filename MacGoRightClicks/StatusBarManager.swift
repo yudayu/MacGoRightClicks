@@ -30,26 +30,26 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     
     private func setupMenu() {
         // 创建菜单项
-        statusBarMenu.addItem(NSMenuItem(title: "右键菜单设置", action: #selector(openContexMenuSetting), keyEquivalent: ","))
-        statusBarMenu.addItem(NSMenuItem(title: "偏好设置", action: #selector(openPreferences), keyEquivalent: ","))
+        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("右键菜单设置", comment: "Right-click menu settings menu item"), action: #selector(openContexMenuSetting), keyEquivalent: ","))
+        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("偏好设置", comment: "Preferences menu item"), action: #selector(openPreferences), keyEquivalent: ","))
         
         let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
-        enableContexMenuItem = NSMenuItem(title: isContexMenuEnabled ? "禁用右键菜单" : "启用右键菜单", action: #selector(toggleContexMenuEnabled), keyEquivalent: "")
+        enableContexMenuItem = NSMenuItem(title: isContexMenuEnabled ? NSLocalizedString("禁用右键菜单", comment: "Disable right-click menu") : NSLocalizedString("启用右键菜单", comment: "Enable right-click menu"), action: #selector(toggleContexMenuEnabled), keyEquivalent: "")
         statusBarMenu.addItem(enableContexMenuItem!)
-        statusBarMenu.addItem(NSMenuItem(title: "自动检测更新", action: #selector(checkForUpdates), keyEquivalent: ""))
+        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("自动检测更新", comment: "Auto check for updates menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
         statusBarMenu.addItem(NSMenuItem.separator())
-        statusBarMenu.addItem(NSMenuItem(title: "问题反馈", action: #selector(checkForUpdates), keyEquivalent: ""))
+        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("问题反馈", comment: "Feedback menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
         statusBarMenu.addItem(NSMenuItem.separator())
         
         // 添加试用时间菜单项（禁用点击）
-        trialMenuItem = NSMenuItem(title: "正在计算试用时间...", action: #selector(checkForUpdates), keyEquivalent: "")
+        trialMenuItem = NSMenuItem(title: NSLocalizedString("正在计算试用时间...", comment: "Calculating trial time menu item"), action: #selector(checkForUpdates), keyEquivalent: "")
         trialMenuItem?.image = NSImage(named: "Clock")
         trialMenuItem?.isEnabled = true
         statusBarMenu.addItem(trialMenuItem!)
         
-        statusBarMenu.addItem(NSMenuItem(title: "购买MacGo右键", action: #selector(checkForUpdates), keyEquivalent: ""))
+        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("购买MacGo右键", comment: "Purchase menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
         statusBarMenu.addItem(NSMenuItem.separator())
-        statusBarMenu.addItem(NSMenuItem(title: "退出", action: #selector(quit), keyEquivalent: "q"))
+        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("退出", comment: "Quit menu item"), action: #selector(quit), keyEquivalent: "q"))
         
         // 设置菜单项的目标
         statusBarMenu.items.forEach { item in
@@ -137,14 +137,14 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         let trialPeriod: TimeInterval = 7 * 24 * 60 * 60 // 7 天（秒）
         
         guard let firstLaunchDate = ActivationManager.shared.getFirstLaunchDate() else {
-            return "无法获取试用开始时间"
+            return NSLocalizedString("无法获取试用开始时间", comment: "Unable to get trial start time")
         }
         
         let now = Date()
         let trialEndDate = firstLaunchDate.addingTimeInterval(trialPeriod)
         
         if now >= trialEndDate {
-            return "已过期"
+            return NSLocalizedString("已过期", comment: "Trial has expired")
         }
         
         let remainingTime = trialEndDate.timeIntervalSince(now)
@@ -152,15 +152,15 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         let remainingHours = Int((remainingTime.truncatingRemainder(dividingBy: 24 * 60 * 60)) / (60 * 60))
         
         if remainingHours == 0 {
-            return "试用时长还剩 \(remainingDays) 天"
+            return NSLocalizedString("试用时长还剩 \(remainingDays) 天", comment: "Trial time remaining: \(remainingDays) days")
         } else {
-            return "试用时长还剩 \(remainingDays) 天 \(remainingHours) 小时"
+            return NSLocalizedString("试用时长还剩 \(remainingDays) 天 \(remainingHours) 小时", comment: "Trial time remaining: \(remainingDays) days \(remainingHours) hours")
         }
     }
     
     func menuWillOpen(_ menu: NSMenu) {
         let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
-        enableContexMenuItem?.title = isContexMenuEnabled ? "禁用右键菜单" : "启用右键菜单"
+        enableContexMenuItem?.title = isContexMenuEnabled ? NSLocalizedString("禁用右键菜单", comment: "Disable right-click menu") : NSLocalizedString("启用右键菜单", comment: "Enable right-click menu")
         
         let currentState = ActivationManager.shared.currentState
         switch currentState{
@@ -168,14 +168,14 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
             updateTrialTimeDisplay()
             trialMenuItem?.isHidden = false
         case .trialExpired:
-            trialMenuItem?.title = "已经过期"
+            trialMenuItem?.title = NSLocalizedString("已经过期", comment: "Trial has expired")
             trialMenuItem?.isHidden = false
         case .activeSubscription:
             trialMenuItem?.isHidden = true
         case .activeLifetime:
             trialMenuItem?.isHidden = true
         case .subscriptionExpired:
-            trialMenuItem?.title = "已经过期"
+            trialMenuItem?.title = NSLocalizedString("已经过期", comment: "Trial has expired")
             trialMenuItem?.isHidden = false
         }
     }

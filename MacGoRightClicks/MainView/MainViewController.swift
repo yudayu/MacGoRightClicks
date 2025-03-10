@@ -27,7 +27,13 @@ class MainViewController: NSViewController {
     let activeAppButton = NSButton()
     
     // 按钮数据
-    let buttonTitles = ["右键功能", "偏好设置", "使用教程", "更多免费Apps", "联系我们"]
+    let buttonTitles = [
+        NSLocalizedString("右键功能", comment: "Main menu button - Right-click functions"),
+        NSLocalizedString("偏好设置", comment: "Main menu button - Preferences"),
+        NSLocalizedString("使用教程", comment: "Main menu button - Tutorial"),
+        NSLocalizedString("更多免费Apps", comment: "Main menu button - More free apps"),
+        NSLocalizedString("联系我们", comment: "Main menu button - Contact us")
+    ]
     let buttonIcons = ["home_icon_rightclicksettings", "home_icon_Preferences", "home_icon_Tutorial", "home_icon_morefreeapps", "home_icon_Contact"]
     
     override func loadView() {
@@ -71,7 +77,7 @@ class MainViewController: NSViewController {
         view.addSubview(iconImageView)
         
         // 文字标签（MacGo右键）
-        textLabel.stringValue = "MacGo右键"
+        textLabel.stringValue = NSLocalizedString("MacGo右键", comment: "App name")
         textLabel.font = NSFont.systemFont(ofSize: 19.2)
         textLabel.textColor = NSColor.white
         textLabel.isEditable = false
@@ -81,9 +87,9 @@ class MainViewController: NSViewController {
         
         // 版本号标签
         if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
-            versionLabel.stringValue = "版本：\(version)"
+            versionLabel.stringValue = String(format: NSLocalizedString("版本：%@", comment: "Version label format"), version)
         } else {
-            versionLabel.stringValue = "版本：1.0.0"
+            versionLabel.stringValue = NSLocalizedString("版本：1.0.0", comment: "Default version label")
         }
         versionLabel.font = NSFont.systemFont(ofSize: 9.6)
         versionLabel.textColor = NSColor.white
@@ -106,7 +112,7 @@ class MainViewController: NSViewController {
         }
         
         // 激活软件按钮
-        activeAppButton.title = "激活软件"
+        activeAppButton.title = NSLocalizedString("激活软件", comment: "Activate software button")
         activeAppButton.font = NSFont.systemFont(ofSize: 14.4)
         activeAppButton.alignment = .center
         activeAppButton.isBordered = false

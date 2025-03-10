@@ -1,0 +1,32 @@
+/* Main menu button - Right-click functions */
+"右键功能" = "Right-click Functions";
+
+/* Main menu button - Preferences */
+"偏好设置" = "Preferences";
+
+/* Main menu button - Tutorial */
+"使用教程" = "Tutorial";
+
+/* Main menu button - More free apps */
+"更多免费Apps" = "More Free Apps";
+
+/* Main menu button - Contact us */
+"联系我们" = "Contact Us";
+
+/* App name */
+"MacGo右键" = "MacGo Right-click";
+
+/* Version label format */
+"版本：%@" = "Version: %@";
+
+/* Default version label */
+"版本：1.0.0" = "Version: 1.0.0";
+
+/* Activate software button */
+"激活软件" = "Activate Software";
+
+/* Network usage description */
+"需要获取网络信息用于软件激活" = "Network access is required for software activation";
+
+/* Screen capture usage description */
+"需要屏幕录制权限以保存屏幕录像" = "Screen recording permission is required to save screen recordings"; 

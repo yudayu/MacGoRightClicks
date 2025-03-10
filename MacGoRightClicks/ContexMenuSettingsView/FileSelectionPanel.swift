@@ -10,17 +10,17 @@
 import Cocoa
 
 class FileSelectionPanel: NSPanel {
-    private let recordLabel = NSTextField(labelWithString: "录屏存储设置")
-    private let screenLabel = NSTextField(labelWithString: "截屏存储设置")
+    private let recordLabel = NSTextField(labelWithString: NSLocalizedString("录屏存储设置", comment: "Screen recording storage settings label"))
+    private let screenLabel = NSTextField(labelWithString: NSLocalizedString("截屏存储设置", comment: "Screenshot storage settings label"))
     
     private let recordField = NSTextField()
     private let screenField = NSTextField()
     
-    private let recordButton = NSButton(title: "选择文件夹", target: nil, action: nil)
-    private let screenButton = NSButton(title: "选择文件夹", target: nil, action: nil)
+    private let recordButton = NSButton(title: NSLocalizedString("选择文件夹", comment: "Choose folder button title"), target: nil, action: nil)
+    private let screenButton = NSButton(title: NSLocalizedString("选择文件夹", comment: "Choose folder button title"), target: nil, action: nil)
     
-    private let confirmButton = NSButton(title: "确定", target: nil, action: nil)
-    private let cancelButton = NSButton(title: "取消", target: nil, action: nil)
+    private let confirmButton = NSButton(title: NSLocalizedString("确定", comment: "Confirm button title"), target: nil, action: nil)
+    private let cancelButton = NSButton(title: NSLocalizedString("取消", comment: "Cancel button title"), target: nil, action: nil)
     
     private var completion: ((NSApplication.ModalResponse, String, String) -> Void)?
     
@@ -279,8 +279,8 @@ class FileSelectionPanel: NSPanel {
         openPanel.canChooseFiles = false
         openPanel.canChooseDirectories = true
         openPanel.allowsMultipleSelection = false
-        openPanel.prompt = "选择"
-        openPanel.message = "请选择保存目录"
+        openPanel.prompt = NSLocalizedString("选择", comment: "Choose button title")
+        openPanel.message = NSLocalizedString("请选择保存目录", comment: "Choose save directory message")
         
         // 将 FileSelectionPanel 设置为非 key window
         self.resignKey()

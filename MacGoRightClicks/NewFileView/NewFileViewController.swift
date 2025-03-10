@@ -49,7 +49,7 @@ class NewFileViewController: NSViewController {
     }()
     
     private lazy var enableSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "全部启用", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("全部启用", comment: "Enable all switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -70,7 +70,7 @@ class NewFileViewController: NSViewController {
     }()
     
     private lazy var showIconSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleIcon))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("显示图标", comment: "Show icon switch title"), target: self, action: #selector(toggleIcon))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -93,7 +93,7 @@ class NewFileViewController: NSViewController {
     }()
     
     private lazy var autoOpenSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "新建文件后自动打开", target: self, action: #selector(toggleAutoOpen))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("新建文件后自动打开", comment: "Auto open new file switch title"), target: self, action: #selector(toggleAutoOpen))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -116,7 +116,7 @@ class NewFileViewController: NSViewController {
     }()
     
     private lazy var addFileButton: NSButton = {
-        let button = NSButton(title: "添加文件模版", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: NSLocalizedString("添加文件模版", comment: "Add file template button title"), target: self, action: #selector(resetButtonClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
 //        button.bezelStyle = .texturedRounded
@@ -135,14 +135,14 @@ class NewFileViewController: NSViewController {
             .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        let attributedTitle = NSAttributedString(string: NSLocalizedString("添加文件模版", comment: "Add file template button title"), attributes: attributes)
         button.attributedTitle = attributedTitle
         
         return button
     }()
     
     private lazy var resetButton: NSButton = {
-        let button = NSButton(title: "重置", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
@@ -157,14 +157,14 @@ class NewFileViewController: NSViewController {
             .font: font,
             .foregroundColor: color,
         ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        let attributedTitle = NSAttributedString(string: NSLocalizedString("重置", comment: "Reset button title"), attributes: attributes)
         button.attributedTitle = attributedTitle
         
         return button
     }()
     
     private lazy var deleteButton: NSButton = {
-        let button = NSButton(title: "移除", target: self, action: #selector(deleteButtonClicked))
+        let button = NSButton(title: NSLocalizedString("移除", comment: "Remove button title"), target: self, action: #selector(deleteButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
         button.imagePosition = .imageRight
         button.isBordered = false
@@ -180,7 +180,7 @@ class NewFileViewController: NSViewController {
             .foregroundColor: color,
             //.paragraphStyle: paragraphStyle
         ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        let attributedTitle = NSAttributedString(string: NSLocalizedString("移除", comment: "Remove button title"), attributes: attributes)
         button.attributedTitle = attributedTitle
         
         return button

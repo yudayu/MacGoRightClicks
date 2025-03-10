@@ -248,11 +248,11 @@ class FinderSyncHelper {
                 NSLog("屏幕录制权限未授予")
                 DispatchQueue.main.async {
                     let alert = NSAlert()
-                    alert.messageText = "需要屏幕录制权限"
-                    alert.informativeText = "请在系统偏好设置 > 安全性与隐私 > 隐私 > 屏幕录制中授予权限"
+                    alert.messageText = NSLocalizedString("需要屏幕录制权限", comment: "Screen recording permission required")
+                    alert.informativeText = NSLocalizedString("请在系统偏好设置 > 安全性与隐私 > 隐私 > 屏幕录制中授予权限", comment: "Screen recording permission instruction")
                     alert.alertStyle = .warning
-                    alert.addButton(withTitle: "打开系统偏好设置")
-                    alert.addButton(withTitle: "取消")
+                    alert.addButton(withTitle: NSLocalizedString("打开系统偏好设置", comment: "Open system preferences button"))
+                    alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel button"))
                     
                     NSApp.activate(ignoringOtherApps: true)
                     
@@ -322,8 +322,8 @@ class FinderSyncHelper {
         // 显示通知告知用户如何使用Screenshot.app
         DispatchQueue.main.async {
             let notification = NSUserNotification()
-            notification.title = "屏幕录制已启动"
-            notification.informativeText = "请在Screenshot.app中选择录制选项，录制完成后文件将保存到您选择的位置"
+            notification.title = NSLocalizedString("屏幕录制已启动", comment: "Screen recording started")
+            notification.informativeText = NSLocalizedString("请在Screenshot.app中选择录制选项，录制完成后文件将保存到您选择的位置", comment: "Screen recording instruction")
             notification.soundName = NSUserNotificationDefaultSoundName
             NSUserNotificationCenter.default.deliver(notification)
         }
@@ -341,8 +341,8 @@ class FinderSyncHelper {
         // 显示通知告知用户如何停止录制
         DispatchQueue.main.async {
             let notification = NSUserNotification()
-            notification.title = "屏幕录制提示"
-            notification.informativeText = "请在Screenshot.app中点击停止按钮结束录制"
+            notification.title = NSLocalizedString("屏幕录制提示", comment: "Screen recording tip")
+            notification.informativeText = NSLocalizedString("请在Screenshot.app中点击停止按钮结束录制", comment: "Stop screen recording instruction")
             notification.soundName = NSUserNotificationDefaultSoundName
             NSUserNotificationCenter.default.deliver(notification)
         }
@@ -402,7 +402,7 @@ class FinderSyncHelper {
             savePanel.allowedContentTypes = [UTType.plainText]
             savePanel.canCreateDirectories = true
             savePanel.isExtensionHidden = false
-            savePanel.title = "新建文档"
+            savePanel.title = NSLocalizedString("新建文档", comment: "New document title")
             
             NSApp.activate(ignoringOtherApps: true)
             
@@ -413,7 +413,7 @@ class FinderSyncHelper {
                         try "".write(to: fileURL, atomically: true, encoding: .utf8)
                     } catch {
                         let alert = NSAlert()
-                        alert.messageText = "创建文件失败"
+                        alert.messageText = NSLocalizedString("创建文件失败", comment: "Create file failed")
                         alert.informativeText = error.localizedDescription
                         alert.alertStyle = .critical
                         alert.runModal()
@@ -426,17 +426,17 @@ class FinderSyncHelper {
     private static func confirmDelete(forURLs urls: [URL]) {
         DispatchQueue.main.async {
             let alert = NSAlert()
-            alert.messageText = "确认删除"
+            alert.messageText = NSLocalizedString("确认删除", comment: "Confirm deletion")
             
             // 根据文件数量显示不同的提示
             let fileCount = urls.count
             alert.informativeText = fileCount > 1 ? 
-                "确定要删除这 \(fileCount) 个项目吗？" :
-                "确定要删除\(urls[0].lastPathComponent)吗？"
+                NSLocalizedString("确定要删除这 %d 个项目吗？", comment: "Confirm delete multiple items").replacingOccurrences(of: "%d", with: "\(fileCount)") :
+                NSLocalizedString("确定要删除%@吗？", comment: "Confirm delete single item").replacingOccurrences(of: "%@", with: urls[0].lastPathComponent)
             
             alert.alertStyle = .warning
-            alert.addButton(withTitle: "删除")
-            alert.addButton(withTitle: "取消")
+            alert.addButton(withTitle: NSLocalizedString("删除", comment: "Delete button"))
+            alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel button"))
             
             NSApp.activate(ignoringOtherApps: true)
             

@@ -15,7 +15,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     weak var delegate: ActivationDelegate?
     
     private lazy var titleLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "激活软件")
+        let label = NSTextField(labelWithString: NSLocalizedString("激活软件", comment: "Activate software title"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
         return label
     }()
@@ -23,9 +23,9 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var subtitleLabel: NSTextField = {
         var subtitle: String
         if activationState == .trial {
-            subtitle = "请输入激活码激活软件"
+            subtitle = NSLocalizedString("请输入激活码激活软件", comment: "Please enter activation code")
         } else {
-            subtitle = "您的使用权限已到期\n请输入激活码再次激活软件"
+            subtitle = NSLocalizedString("您的使用权限已到期\n请输入激活码再次激活软件", comment: "License expired, please enter activation code again")
         }
         let label = NSTextField(labelWithString: subtitle)
         label.font = .systemFont(ofSize: 20, weight: .medium)
@@ -34,7 +34,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     }()
     
     private lazy var emailLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "授权邮箱：")
+        let label = NSTextField(labelWithString: NSLocalizedString("授权邮箱：", comment: "License email label"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
         return label
     }()
@@ -82,24 +82,24 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         
         // 添加标准编辑菜单
         let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
-        menu.addItem(NSMenuItem(title: "复制", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
-        menu.addItem(NSMenuItem(title: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
-        menu.addItem(NSMenuItem(title: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+        menu.addItem(NSMenuItem(title: NSLocalizedString("剪切", comment: "Cut menu item"), action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        menu.addItem(NSMenuItem(title: NSLocalizedString("复制", comment: "Copy menu item"), action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        menu.addItem(NSMenuItem(title: NSLocalizedString("粘贴", comment: "Paste menu item"), action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        menu.addItem(NSMenuItem(title: NSLocalizedString("全选", comment: "Select all menu item"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
         textView.menu = menu
         
         return textView
     }()
     
     private lazy var activationCodeLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "激活码：")
+        let label = NSTextField(labelWithString: NSLocalizedString("激活码：", comment: "Activation code label"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
         return label
     }()
     
     private lazy var activationCodeTextField1: NSTextField = {
         let textField = NSTextField()
-        textField.placeholderString = "请输入激活码"
+        textField.placeholderString = NSLocalizedString("请输入激活码", comment: "Enter activation code placeholder")
         textField.isBordered = true
         textField.bezelStyle = .roundedBezel
         textField.wantsLayer = true
@@ -149,17 +149,17 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         
         // 添加标准编辑菜单
         let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
-        menu.addItem(NSMenuItem(title: "复制", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
-        menu.addItem(NSMenuItem(title: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
-        menu.addItem(NSMenuItem(title: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+        menu.addItem(NSMenuItem(title: NSLocalizedString("剪切", comment: "Cut menu item"), action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        menu.addItem(NSMenuItem(title: NSLocalizedString("复制", comment: "Copy menu item"), action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        menu.addItem(NSMenuItem(title: NSLocalizedString("粘贴", comment: "Paste menu item"), action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        menu.addItem(NSMenuItem(title: NSLocalizedString("全选", comment: "Select all menu item"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
         textView.menu = menu
         
         return textView
     }()
     
     private lazy var purchaseHintLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "没有激活码？请点击下方链接前往购买")
+        let label = NSTextField(labelWithString: NSLocalizedString("没有激活码？请点击下方链接前往购买", comment: "No activation code hint"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
         label.textColor = .secondaryLabelColor
         label.alignment = .center
@@ -167,7 +167,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     }()
     
     private lazy var purchaseButton: NSButton = {
-        let button = NSButton(title: "前往购买激活码", target: self, action: #selector(purchaseButtonClicked))
+        let button = NSButton(title: NSLocalizedString("前往购买激活码", comment: "Purchase activation code button title"), target: self, action: #selector(purchaseButtonClicked))
         button.bezelStyle = .inline
         button.isBordered = false
         button.font = .systemFont(ofSize: 12)
@@ -176,7 +176,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     }()
     
     private lazy var confirmButton: NSButton = {
-        let button = NSButton(title: "确定", target: self, action: #selector(confirmButtonClicked))
+        let button = NSButton(title: NSLocalizedString("确定", comment: "Confirm button title"), target: self, action: #selector(confirmButtonClicked))
         
         button.isBordered = false
         button.wantsLayer = true
@@ -191,14 +191,14 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
             .foregroundColor: NSColor.white,
             //.paragraphStyle: paragraphStyle
         ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+        let attributedTitle = NSAttributedString(string: NSLocalizedString("确定", comment: "Confirm button title"), attributes: attributes)
         button.attributedTitle = attributedTitle
         
         return button
     }()
     
     private lazy var versionLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "版本：试用版")
+        let label = NSTextField(labelWithString: NSLocalizedString("版本：试用版", comment: "Trial version label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
         label.textColor = .secondaryLabelColor
         label.alignment = .center

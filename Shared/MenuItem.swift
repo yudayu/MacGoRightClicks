@@ -386,7 +386,7 @@ struct NewFileItem : Codable {
         switch fileType {
         case .newFile:
             self.icon = "icon_newviawindow"
-            self.title = "通过窗口新建文件"
+            self.title = NSLocalizedString("通过窗口新建文件", comment: "Create new file via window")
         case .TXT:
             self.icon = "icon_txt"
             self.title = "TXT"
@@ -404,10 +404,13 @@ struct NewFileItem : Codable {
             self.title = "PPT"
         case .WPS_Word:
             self.icon = "icon_wps_word"
-            self.title = "WPS 文字"
+            self.title = NSLocalizedString("WPS 文字", comment: "WPS Word")
         case .WPS_Excel:
             self.icon = "icon_wps_excel"
-            self.title = "WPS 表格"
+            self.title = NSLocalizedString("WPS 表格", comment: "WPS Excel")
+        case .WPS_PPT:
+            self.icon = "icon_wps_ppt"
+            self.title = "WPS PPT"
         case .Pages:
             self.icon = "icon_pages"
             self.title = "Pages"
@@ -426,9 +429,6 @@ struct NewFileItem : Codable {
         case .XML:
             self.icon = "icon_xml"
             self.title = "XML"
-        case .WPS_PPT:
-            self.icon = "icon_wps_ppt"
-            self.title = "WPS PPT"
         case .Custom:
             self.icon = "empty_file"
             self.title = title

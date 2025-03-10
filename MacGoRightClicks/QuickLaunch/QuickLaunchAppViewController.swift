@@ -50,7 +50,7 @@ class QuickLaunchAppViewController: NSViewController {
     }()
     
     private lazy var enableSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "启用快速启动应用", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("启用快速启动应用", comment: "Enable quick launch switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -71,7 +71,7 @@ class QuickLaunchAppViewController: NSViewController {
     }()
     
     private lazy var showIconSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleShowQuickLaunchIcon))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("显示图标", comment: "Show icon switch title"), target: self, action: #selector(toggleShowQuickLaunchIcon))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -94,19 +94,19 @@ class QuickLaunchAppViewController: NSViewController {
     }()
     
     private lazy var enableLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "启动")
+        let label = NSTextField(labelWithString: NSLocalizedString("启动", comment: "Launch label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
         return label
     }()
     
     private lazy var enableInMainMenuLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "在主菜单显示")
+        let label = NSTextField(labelWithString: NSLocalizedString("在主菜单显示", comment: "Show in main menu label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
         return label
     }()
     
     private lazy var addAppButton: NSButton = {
-        let button = NSButton(title: "添加应用程序", target: self, action: #selector(addAppClicked))
+        let button = NSButton(title: NSLocalizedString("添加应用程序", comment: "Add application button title"), target: self, action: #selector(addAppClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
 //        button.bezelStyle = .texturedRounded
@@ -132,7 +132,7 @@ class QuickLaunchAppViewController: NSViewController {
     }()
     
     private lazy var resetButton: NSButton = {
-        let button = NSButton(title: "重置", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
@@ -154,7 +154,7 @@ class QuickLaunchAppViewController: NSViewController {
     }()
     
     private lazy var deleteButton: NSButton = {
-        let button = NSButton(title: "删除", target: self, action: #selector(deletetButtonClicked))
+        let button = NSButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(deletetButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
         button.imagePosition = .imageRight
         //button.bezelStyle = .texturedRounded

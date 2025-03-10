@@ -82,7 +82,7 @@ class AppSelectionPanel: NSPanel {
         }
         
         // 创建文件标签
-        let fileLabel = NSTextField(labelWithString: "选取一个应用程序来打开文稿 \(currentFile.lastPathComponent)")
+        let fileLabel = NSTextField(labelWithString: String(format: NSLocalizedString("选取一个应用程序来打开文稿 %@", comment: "App selection panel title with document name"), currentFile.lastPathComponent))
         fileLabel.translatesAutoresizingMaskIntoConstraints = false
         fileLabel.font = .systemFont(ofSize: 12)
         fileLabel.alignment = .center
@@ -129,7 +129,7 @@ class AppSelectionPanel: NSPanel {
         }
         
         // 创建复选框
-        let checkbox = NSButton(checkboxWithTitle: "使用此应用程序打开所有这种类型的文稿", target: nil, action: nil)
+        let checkbox = NSButton(checkboxWithTitle: NSLocalizedString("使用此应用程序打开所有这种类型的文稿", comment: "App selection panel checkbox title"), target: nil, action: nil)
         checkbox.translatesAutoresizingMaskIntoConstraints = false
         checkbox.font = .systemFont(ofSize: 10)
         checkbox.state = .on
@@ -141,7 +141,7 @@ class AppSelectionPanel: NSPanel {
         // 创建按钮
         let cancelButton = NSButton()
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
-        cancelButton.title = "取消"
+        cancelButton.title = NSLocalizedString("取消", comment: "Cancel button title")
         cancelButton.font = .systemFont(ofSize: 10)
         let titleColor = NSColor.white  // 你可以修改颜色
         let attributedCancelButtonTitle = NSAttributedString(
@@ -164,7 +164,7 @@ class AppSelectionPanel: NSPanel {
         
         let confirmButton = NSButton()
         confirmButton.translatesAutoresizingMaskIntoConstraints = false
-        confirmButton.title = "打开"
+        confirmButton.title = NSLocalizedString("打开", comment: "Open button title")
         confirmButton.font = .systemFont(ofSize: 10)
         //let titleColor = NSColor.white  // 你可以修改颜色
         let attributedConfirmButtonTitle = NSAttributedString(

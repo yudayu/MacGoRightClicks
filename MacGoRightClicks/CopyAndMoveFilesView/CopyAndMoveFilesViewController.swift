@@ -50,7 +50,7 @@ class CopyAndMoveFilesViewController: NSViewController {
     }()
     
     private lazy var enableSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "启用快速移动/复制到目标文件夹", target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("启用快速移动/复制到目标文件夹", comment: "Enable quick move/copy to target folder switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -71,7 +71,7 @@ class CopyAndMoveFilesViewController: NSViewController {
     }()
     
     private lazy var showIconSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示图标", target: self, action: #selector(toggleShowMenuIcon))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("显示图标", comment: "Show icon switch title"), target: self, action: #selector(toggleShowMenuIcon))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
@@ -94,7 +94,7 @@ class CopyAndMoveFilesViewController: NSViewController {
     }()
     
     private lazy var addFileButton: NSButton = {
-        let button = NSButton(title: "添加目标文件夹", target: self, action: #selector(addFolderButtonClicked))
+        let button = NSButton(title: NSLocalizedString("添加目标文件夹", comment: "Add target folder button title"), target: self, action: #selector(addFolderButtonClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
         button.isBordered = false
@@ -119,7 +119,7 @@ class CopyAndMoveFilesViewController: NSViewController {
     }()
 
     private lazy var resetButton: NSButton = {
-        let button = NSButton(title: "重置", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
@@ -141,7 +141,7 @@ class CopyAndMoveFilesViewController: NSViewController {
     }()
     
     private lazy var deleteButton: NSButton = {
-        let button = NSButton(title: "删除", target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(resetButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
         button.imagePosition = .imageRight
         //button.bezelStyle = .texturedRounded
