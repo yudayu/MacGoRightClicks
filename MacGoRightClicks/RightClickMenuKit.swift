@@ -89,7 +89,7 @@ public enum RightClickMenuKit {
     }
     
     public static func checkIfFinderSyncInstalled() -> Bool {
-        let bundleID = "dayu.MacGoRightClicks.MacGoFinderSync"
+        let bundleID = "com.MacGo.RightClicks.MacGoFinderSync"
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
         task.arguments = ["-m"]  // 列出所有已安装的扩展
@@ -261,7 +261,7 @@ public enum SwiftyMenuScript: String {
     case enableExtension =
         """
         #!/bin/sh
-        pluginkit -e "use" -i dayu.MacGoRightClicks.MacGoFinderSync
+        pluginkit -e "use" -i com.MacGo.RightClicks.MacGoFinderSync
         """
 
     var scriptURL: URL {
@@ -278,12 +278,12 @@ public enum SwiftyMenuScript: String {
         case .runner:
             RightClickMenuKit.mainScriptsDirectory
                     .deletingLastPathComponent()
-                    .appendingPathComponent("dayu.MacGoRightClicks.MacGoFinderSync")
+                    .appendingPathComponent("com.MacGo.RightClicks.MacGoFinderSync")
 
         case .enableExtension:
             RightClickMenuKit.mainScriptsDirectory
                     .deletingLastPathComponent()
-                    .appendingPathComponent("dayu.MacGoRightClicks")
+                    .appendingPathComponent("com.MacGo.RightClicks")
         }
     }
 }

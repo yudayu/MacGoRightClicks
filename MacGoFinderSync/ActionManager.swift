@@ -794,7 +794,7 @@ class ActionManager {
                 for url in urls {
                     let task = Process()
                     task.executableURL = URL(fileURLWithPath: "/bin/rm")
-                    task.arguments = ["-rf", url.originalPath.escapedPath()]
+                    task.arguments = ["-rf", url.originalPath]
                     
                     let pipe = Pipe()
                     task.standardError = pipe

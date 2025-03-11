@@ -445,6 +445,7 @@ class FinderSync: FIFinderSync {
                                 let menuItem = NSMenuItem(title: subMenuItem.title,
                                                           action: #selector(fileInfo(_:)), //fileInfo
                                                           keyEquivalent: "")
+                                menuItem.tag = subMenuItem.actionType.rawValue
                                 subMenu.addItem(menuItem)
                             }
                             menuItem.submenu = subMenu
@@ -453,6 +454,7 @@ class FinderSync: FIFinderSync {
                         menuItem = NSMenuItem(title: NSLocalizedString(item.title, comment: item.comment),
                                                   action: #selector(sampleAction(_:)),
                                                   keyEquivalent: "")
+                        menuItem.tag = item.actionType.rawValue
                     }
                     if showIcon, let image = NSImage(named: item.icon) {
                         menuItem.image = image
@@ -488,7 +490,7 @@ class FinderSync: FIFinderSync {
                             let menuItem = NSMenuItem(title: subMenuItem.title,
                                                       action: #selector(fileInfo(_:)), //fileInfo
                                                       keyEquivalent: "")
-                            
+                            menuItem.tag = subMenuItem.actionType.rawValue
                             if showIcon, let icon = subMenuItem.icon, let image = NSImage(named: icon) {
                                 menuItem.image = image
                             }
@@ -501,6 +503,8 @@ class FinderSync: FIFinderSync {
                     menuItem = NSMenuItem(title: item.title,
                                               action: #selector(sampleAction(_:)),
                                               keyEquivalent: "")
+                    
+                    menuItem.tag = item.actionType.rawValue
                 }
 
                 
@@ -601,13 +605,7 @@ class FinderSync: FIFinderSync {
             return
         }
         
-        // 从 representedObject 中获取路径
-        let path: String
-        if let itemPath = menuItem.representedObject as? String {
-            path = itemPath
-        } else {
-            path = menuItem.title
-        }
+        let path = quickAccessItems[menuItem.tag].path
         
         // 查找对应的 QuickAccessItem 以确定类型
         let itemType: QuickAccessType = path.hasPrefix("http") ? .webLink : .folder
@@ -654,15 +652,9 @@ class FinderSync: FIFinderSync {
               let URLs = FIFinderSyncController.default().selectedItemURLs() else {
             return
         }
-        
-        // 从 representedObject 中获取路径
-        let destPath: String
-        if let path = menuItem.representedObject as? String {
-            destPath = path
-        } else {
-            destPath = menuItem.title
-        }
-        
+    
+        let destPath = copyAndMoveItems[menuItem.tag].path
+
         // 将相对路径转换为绝对路径
         let absolutePath: String
         if destPath.hasPrefix("~/") {
@@ -709,106 +701,103 @@ class FinderSync: FIFinderSync {
             return
         }
         
-        if let menuItemData = newFileItems.first(where: { $0.title == menuItem.title }) {
-            var templateFile = "EmptyTemplate"
-            var templateFileExtension = "txt"
-            switch menuItemData.fileType {
-            case .newFile:
-                //转主app
-                FinderSync.ensureMainAppRunning(withCommand:.newFile , urls: URLs)
-                return
-                break
-            case .TXT:
-                templateFileExtension =  "txt"
-                break
-            case .RTF:
-                templateFileExtension =  "rtf"
-                break
-            case .Word:
-                templateFile = "Office"
-                templateFileExtension =  "docx"
-                break
-            case .Excel:
-                templateFile = "Office"
-                templateFileExtension =  "xlsx"
-                break
-            case .PPT:
-                templateFile = "Office"
-                templateFileExtension =  "pptx"
-                break
-            case .WPS_Word:
-                templateFile = "WPS"
-                templateFileExtension =  "docx"
-                break
-            case .WPS_Excel:
-                templateFile = "WPS"
-                templateFileExtension =  "xlsx"
-                break
-            case .WPS_PPT:
-                templateFile = "WPS"
-                templateFileExtension =  "pptx"
-                break
-            case .Pages:
-                templateFileExtension =  "pages"
-                break
-            case .Numbers:
-                templateFileExtension =  "numbers"
-                break
-            case .Keynote:
-                templateFileExtension =  "key"
-                break
-            case .AI:
-                templateFileExtension =  "ai"
-                break
-            case .PSD:
-                templateFileExtension =  "psd"
-                break
-            case .XML:
-                templateFileExtension =  "xml"
-                break
-            case .Custom:
-                templateFileExtension =  "txt"
-                break
+        var templateFile = "EmptyTemplate"
+        var templateFileExtension = "txt"
+        let fileType = NewFileType(rawValue: menuItem.tag)
+        switch fileType {
+        case .newFile:
+            //转主app
+            FinderSync.ensureMainAppRunning(withCommand:.newFile , urls: URLs)
+            return
+        case .TXT:
+            templateFileExtension =  "txt"
+            break
+        case .RTF:
+            templateFileExtension =  "rtf"
+            break
+        case .Word:
+            templateFile = "Office"
+            templateFileExtension =  "docx"
+            break
+        case .Excel:
+            templateFile = "Office"
+            templateFileExtension =  "xlsx"
+            break
+        case .PPT:
+            templateFile = "Office"
+            templateFileExtension =  "pptx"
+            break
+        case .WPS_Word:
+            templateFile = "WPS"
+            templateFileExtension =  "docx"
+            break
+        case .WPS_Excel:
+            templateFile = "WPS"
+            templateFileExtension =  "xlsx"
+            break
+        case .WPS_PPT:
+            templateFile = "WPS"
+            templateFileExtension =  "pptx"
+            break
+        case .Pages:
+            templateFileExtension =  "pages"
+            break
+        case .Numbers:
+            templateFileExtension =  "numbers"
+            break
+        case .Keynote:
+            templateFileExtension =  "key"
+            break
+        case .AI:
+            templateFileExtension =  "ai"
+            break
+        case .PSD:
+            templateFileExtension =  "psd"
+            break
+        case .XML:
+            templateFileExtension =  "xml"
+            break
+        case .Custom:
+            templateFileExtension =  "txt"
+            break
+        case .none:
+            break
+        }
+        
+        guard let templateURL = Bundle.main.url(forResource: templateFile, withExtension: templateFileExtension) else {
+            print("未找到 模板文件")
+            return
+        }
+        let targetFolder = URLs.first!
+        let targetFilename = "未命名." + templateFileExtension
+        var targetURL = targetFolder.appendingPathComponent(targetFilename)
+        
+        do {
+            let fileManager = FileManager.default
+            // 复制文件到桌面
+            if fileManager.fileExists(atPath: targetURL.path) {
+                let newFileName = "未命名"
+                let fileExtension = templateFileExtension
+                var counter = 1
+                
+                // 生成新的文件名，直到找到一个不重复的文件名
+                repeat {
+                    let newFilePath = targetFolder.appendingPathComponent("\(newFileName) (\(counter)).\(fileExtension)")
+                    if !fileManager.fileExists(atPath: newFilePath.path) {
+                        targetURL = newFilePath // 更新目标 URL
+                        break
+                    }
+                    counter += 1
+                } while true
             }
-            
-            guard let templateURL = Bundle.main.url(forResource: templateFile, withExtension: templateFileExtension) else {
-                    print("未找到 模板文件")
-                    return
-                }
-            let targetFolder = URLs.first!
-            let targetFilename = "未命名." + templateFileExtension
-            var targetURL = targetFolder.appendingPathComponent(targetFilename)
-            
-            do {
-                let fileManager = FileManager.default
-                // 复制文件到桌面
-                if fileManager.fileExists(atPath: targetURL.path) {
-                    let newFileName = "未命名"
-                    let fileExtension = templateFileExtension
-                    var counter = 1
-                    
-                    // 生成新的文件名，直到找到一个不重复的文件名
-                    repeat {
-                        let newFilePath = targetFolder.appendingPathComponent("\(newFileName) (\(counter)).\(fileExtension)")
-                        if !fileManager.fileExists(atPath: newFilePath.path) {
-                            targetURL = newFilePath // 更新目标 URL
-                            break
-                        }
-                        counter += 1
-                    } while true
-                }
-                try fileManager.copyItem(at: templateURL, to: targetURL)
-                print("Pages 文件已成功复制到桌面: \(targetURL.path)")
-                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-                   sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) == true {
-                    NSWorkspace.shared.open(targetURL)
-                }
-            } catch {
-                print("复制 Pages 文件失败: \(error)")
+            try fileManager.copyItem(at: templateURL, to: targetURL)
+            print("Pages 文件已成功复制到桌面: \(targetURL.path)")
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+               sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) == true {
+                NSWorkspace.shared.open(targetURL)
             }
-            
-            
-            
+        } catch {
+            print("复制 Pages 文件失败: \(error)")
         }
     }
     
@@ -819,14 +808,8 @@ class FinderSync: FIFinderSync {
               let URLs = FIFinderSyncController.default().selectedItemURLs() else {
             return
         }
-        
-        // 从 representedObject 中获取路径
-        let destPath: String
-        if let path = menuItem.representedObject as? String {
-            destPath = path
-        } else {
-            destPath = menuItem.title
-        }
+    
+        let destPath = copyAndMoveItems[menuItem.tag].path
         
         // 将相对路径转换为绝对路径
         let absolutePath: String
@@ -968,8 +951,10 @@ class FinderSync: FIFinderSync {
         let moveMenu = NSMenuItem(title: "移动文件到...", action: nil, keyEquivalent: "")
         let copySubmenu = NSMenu()
         let moveSubmenu = NSMenu()
-        for item in copyAndMoveItems {
+        for  (index, item) in copyAndMoveItems.enumerated() {
             var title = item.title
+            let p = item.path
+            NSLog("path = \(p)")
             if let localizedTitle = pathLocalizations[item.path] {
                 title = localizedTitle
             }
@@ -979,9 +964,8 @@ class FinderSync: FIFinderSync {
             let moveMenuItem = NSMenuItem(title: title,
                                       action: #selector(moveTo(_:)),
                                       keyEquivalent: "")
-            // 将路径保存在 representedObject 中，以便在处理时使用
-            copyMenuItem.representedObject = item.path
-            moveMenuItem.representedObject = item.path
+            copyMenuItem.tag = index
+            moveMenuItem.tag = index
             
             if isIconEnable {
                 if let image = NSImage(contentsOfFile: item.icon) {
@@ -1039,7 +1023,7 @@ class FinderSync: FIFinderSync {
         let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessIconEnable)
         let quickAccessMenu = NSMenuItem(title: "快速访问", action: nil, keyEquivalent: "")
         let submenu = NSMenu()
-        for item in quickAccessItems {
+        for (index,item) in quickAccessItems.enumerated() {
             var title = item.title
             if let localizedTitle = pathLocalizations[item.path] {
                 title = localizedTitle
@@ -1047,8 +1031,8 @@ class FinderSync: FIFinderSync {
             let menuItem = NSMenuItem(title: title,
                                       action: #selector(quickAccess(_:)),
                                       keyEquivalent: "")
-            // 将路径保存在 representedObject 中，以便在处理时使用
-            menuItem.representedObject = item.path
+            
+            menuItem.tag = index
         
             if isIconEnable, let image = item.type == .folder ? NSImage(contentsOfFile: item.icon) : NSImage(named: "WebLink") {
                 menuItem.image = image
@@ -1074,10 +1058,10 @@ class FinderSync: FIFinderSync {
         let submenu = NSMenu()
         for item in newFileItems {
             let title = NSLocalizedString(item.title, comment: "")
-            print(title)
             let menuItem = NSMenuItem(title: title,
                                       action: #selector(newFile(_:)),
                                       keyEquivalent: "")
+            menuItem.tag = item.fileType.rawValue
             
             if isIconEnable, let image = NSImage(named: item.icon) {
                 menuItem.image = image

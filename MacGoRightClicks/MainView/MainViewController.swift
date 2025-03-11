@@ -403,11 +403,11 @@ class MainViewController: NSViewController {
     }
     
     private func installEnableScript() {
-        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i dayu.MacGoRightClicks.MacGoFinderSync;Killall Finder")
+        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i com.MacGo.RightClicks.MacGoFinderSync")
     }
     
     private func installRestartScript() {
-        RightClickMenuKit.runShellScript(command: "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -kill -r -domain local -domain system -domain user;killall Finder;pluginkit -e 'use' -i dayu.MacGoRightClicks.MacGoFinderSync;Killall Finde")
+        RightClickMenuKit.runShellScript(command: "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -kill -r -domain local -domain system -domain user;killall Finder;pluginkit -e 'use' -i com.MacGo.RightClicks.MacGoFinderSync;Killall Finde")
     }
     
     private func runEnableScript() {

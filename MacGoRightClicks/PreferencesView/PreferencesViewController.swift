@@ -21,19 +21,19 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var titleLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "偏好设置")
+        let label = NSTextField(labelWithString:  NSLocalizedString("偏好设置",comment: "") )
         label.font = .systemFont(ofSize: 14, weight: .regular)
         return label
     }()
     
     private lazy var generalLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "常规")
+        let label = NSTextField(labelWithString: NSLocalizedString("常规",comment: ""))
         label.font = .systemFont(ofSize: 16, weight: .regular)
         return label
     }()
     
     private lazy var launchAtStartupCheckbox:NSButton = {
-        let button = NSButton(checkboxWithTitle: "开机自动启动", target: self, action: #selector(launchAtStartupClicked(_:)))
+        let button = NSButton(checkboxWithTitle:  NSLocalizedString("开机自动启动", comment: ""), target: self, action: #selector(launchAtStartupClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12)
         let color = NSColor.black
@@ -53,7 +53,7 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var enableContexMenuCheckbox:NSButton = {
-        let button = NSButton(checkboxWithTitle: "启用右键菜单", target: self, action: #selector(enableContexMenuClicked(_:)))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("启用右键菜单",comment: ""), target: self, action: #selector(enableContexMenuClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12)
         let color = NSColor.black
@@ -73,7 +73,7 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var showMenuBarIconCheckbox:NSButton = {
-        let button = NSButton(checkboxWithTitle: "显示菜单栏图标", target: self, action: #selector(showMenuBarIconClicked(_:)))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("显示菜单栏图标",comment: ""), target: self, action: #selector(showMenuBarIconClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12)
         let color = NSColor.black
@@ -93,7 +93,7 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var autoCheckUpdateCheckbox:NSButton = {
-        let button = NSButton(checkboxWithTitle: "自动检查更新", target: self, action: #selector(autoCheckUpdateClicked(_:)))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("自动检查更新",comment: ""), target: self, action: #selector(autoCheckUpdateClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12)
         let color = NSColor.black
@@ -113,7 +113,7 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var languageLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "语言")
+        let label = NSTextField(labelWithString: NSLocalizedString("语言", comment: ""))
         label.font = .systemFont(ofSize: 16)
         return label
     }()
@@ -126,43 +126,43 @@ class PreferencesViewController: NSViewController {
     }()
     
     private lazy var cloudLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "在iCloud、One Drive文件夹中显示菜单")
+        let label = NSTextField(labelWithString: NSLocalizedString("在iCloud、One Drive文件夹中显示菜单", comment: ""))
         label.font = .systemFont(ofSize: 16.8)
         return label
     }()
     
     private lazy var permissionLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "开启/关闭")
+        let label = NSTextField(labelWithString: NSLocalizedString("开启/关闭", comment: ""))
         label.font = .systemFont(ofSize: 12)
         return label
     }()
     
     private lazy var accessibilityButton: NSButton = {
-        let button = NSButton(title: "已授权辅助功能权限", target: self, action: #selector(accessibilityClicked(_:)))
+        let button = NSButton(title: NSLocalizedString("已授权辅助功能权限", comment: ""), target: self, action: #selector(accessibilityClicked(_:)))
         button.font = .systemFont(ofSize: 12)
         return button
     }()
     
     private lazy var automationButton: NSButton = {
-        let button = NSButton(title: "授权自动化权限", target: self, action: #selector(automationClicked(_:)))
+        let button = NSButton(title: NSLocalizedString("授权自动化权限", comment: ""), target: self, action: #selector(automationClicked(_:)))
         button.font = .systemFont(ofSize: 12)
         return button
     }()
     
     private lazy var howToLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "权限")
+        let label = NSTextField(labelWithString: NSLocalizedString("权限", comment: ""))
         label.font = .systemFont(ofSize: 16)
         return label
     }()
     
     private lazy var descriptionLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "如果第一次启动用户拒绝授权，导致功能无法使用；因此可能需要手动设置权限")
+        let label = NSTextField(labelWithString: NSLocalizedString("如果第一次启动用户拒绝授权，导致功能无法使用；因此可能需要手动设置权限", comment: ""))
         label.font = .systemFont(ofSize: 12)
         return label
     }()
     
     private lazy var howToButton: NSButton = {
-        let button = NSButton(title: "点击查看如何设置权限", target: self, action: #selector(automationClicked(_:)))
+        let button = NSButton(title: NSLocalizedString("点击查看如何设置权限", comment: ""), target: self, action: #selector(automationClicked(_:)))
         button.font = .systemFont(ofSize: 12)
         button.isBordered = false
         let color = NSColor.red

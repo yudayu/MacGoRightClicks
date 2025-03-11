@@ -374,7 +374,7 @@ struct CopyAndMoveItem : Codable {
     }
 }
 
-enum NewFileType: String, Codable {
+enum NewFileType: Int, Codable {
     case newFile
     case TXT
     case RTF
@@ -398,7 +398,7 @@ struct NewFileItem : Codable {
     let icon: String
     let title: String
     let fileType: NewFileType
-    
+
     init(fileType: NewFileType, title: String = "") {
         self.fileType = fileType
         self.isEnabled = true

@@ -3130,6 +3130,9 @@
         }
       }
     },
+    "在iCloud、One Drive文件夹中显示菜单" : {
+
+    },
     "在主菜单显示" : {
       "comment" : "Show in main menu label",
       "localizations" : {
@@ -3331,6 +3334,9 @@
           }
         }
       }
+    },
+    "如果第一次启动用户拒绝授权，导致功能无法使用；因此可能需要手动设置权限" : {
+
     },
     "如果需要更换设备请点击上方更换设备按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定" : {
       "comment" : "Device change tip",
@@ -3635,6 +3641,9 @@
         }
       }
     },
+    "已授权辅助功能权限" : {
+
+    },
     "已经购买过的用户，请单击恢复购买" : {
       "comment" : "Bottom info text"
     },
@@ -3842,6 +3851,15 @@
           }
         }
       }
+    },
+    "常规" : {
+
+    },
+    "开启/关闭" : {
+
+    },
+    "开机自动启动" : {
+
     },
     "录屏保存到文件夹" : {
       "comment" : "Screen recording to folder menu item",
@@ -6095,6 +6113,9 @@
         }
       }
     },
+    "授权自动化权限" : {
+
+    },
     "授权邮箱：" : {
       "comment" : "License email label",
       "localizations" : {
@@ -6916,6 +6937,9 @@
         }
       }
     },
+    "显示菜单栏图标" : {
+
+    },
     "更多免费Apps" : {
       "comment" : "Main menu button - More free apps",
       "localizations" : {
@@ -7016,6 +7040,9 @@
           }
         }
       }
+    },
+    "权限" : {
+
     },
     "根据文件名新建文件夹" : {
       "comment" : "Create folder from filename menu item",
@@ -8031,6 +8058,9 @@
           }
         }
       }
+    },
+    "点击查看如何设置权限" : {
+
     },
     "点击设置录屏与截屏存储路径" : {
       "comment" : "Click to set screen recording and screenshot storage path button title",
@@ -9550,6 +9580,9 @@
         }
       }
     },
+    "自动检查更新" : {
+
+    },
     "自动检测更新" : {
       "comment" : "Auto check for updates menu item",
       "localizations" : {
@@ -9758,6 +9791,9 @@
     },
     "订阅将自动续费" : {
       "comment" : "Subscription will auto-renew"
+    },
+    "语言" : {
+
     },
     "请在Screenshot.app中点击停止按钮结束录制" : {
       "comment" : "Stop screen recording instruction",
