@@ -402,10 +402,11 @@ struct NewFileItem : Codable {
     init(fileType: NewFileType, title: String = "") {
         self.fileType = fileType
         self.isEnabled = true
+    
         switch fileType {
         case .newFile:
             self.icon = "icon_newviawindow"
-            self.title = NSLocalizedString("通过窗口新建文件", comment: "Create new file via window")
+            self.title = "通过窗口新建文件"//NSLocalizedString("通过窗口新建文件", comment: "Create new file via window")
         case .TXT:
             self.icon = "icon_txt"
             self.title = "TXT"
@@ -423,10 +424,10 @@ struct NewFileItem : Codable {
             self.title = "PPT"
         case .WPS_Word:
             self.icon = "icon_wps_word"
-            self.title = NSLocalizedString("WPS 文字", comment: "WPS Word")
+            self.title = "WPS 文字" //NSLocalizedString("WPS 文字", comment: "WPS Word")
         case .WPS_Excel:
             self.icon = "icon_wps_excel"
-            self.title = NSLocalizedString("WPS 表格", comment: "WPS Excel")
+            self.title = "WPS 表格" //NSLocalizedString("WPS 表格", comment: "WPS Excel")
         case .WPS_PPT:
             self.icon = "icon_wps_ppt"
             self.title = "WPS PPT"

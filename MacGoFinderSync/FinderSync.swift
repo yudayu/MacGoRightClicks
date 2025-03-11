@@ -19,6 +19,92 @@ class FinderSync: FIFinderSync {
     private var quickLaunchItems: [QuickLaunchItem] = []
     private var copyAndMoveItems: [CopyAndMoveItem] = []
     private var newFileItems: [NewFileItem] = []
+
+    //TODO: 字典 以下路径到 本地化名称的映射：
+    //["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
+    private lazy var pathLocalizations: [String: String] = {
+        var localizations: [String: String] = [:]
+        
+        // 获取用户主目录的绝对路径
+        if let pw = getpwuid(getuid()) {
+            let homeDir = String(cString: pw.pointee.pw_dir)
+            
+            // 定义需要获取本地化名称的路径
+            let paths = [
+                ("~/Downloads", "Downloads"),
+                ("~/Pictures", "Pictures"),
+                ("~/Music", "Music"),
+                ("~/Movies", "Movies"),
+                ("~/Documents", "Documents"),
+                ("~/Desktop", "Desktop"),
+                ("/Applications", "Applications")
+            ]
+            
+            // 获取每个路径的本地化名称
+            for (shortPath, folderName) in paths {
+                let absolutePath: String
+                if shortPath.hasPrefix("~/") {
+                    absolutePath = (homeDir as NSString).appendingPathComponent(folderName)
+                } else {
+                    absolutePath = shortPath
+                }
+                
+                if let url = URL(fileURLWithPath: absolutePath) as NSURL? {
+                    var displayName: AnyObject?
+                    try? url.getResourceValue(&displayName, forKey: .localizedNameKey)
+                    if let name = displayName as? String {
+                        localizations[shortPath] = name
+                    }
+                }
+            }
+        }
+        
+        return localizations
+    }()
+
+    //TODO: app 的本地化title 字典
+    //实现成了可变字典。传入app路径查找字典，字典中已经有本地化名称就返回，如果没有就生成并存在字典中
+    private var appLocalizations: [String: String] = [:]
+    
+    private func getAppLocalizedName(_ path: String) -> String {
+        // 如果缓存中已有该应用的本地化名称，直接返回
+        if let cachedName = appLocalizations[path] {
+            return cachedName
+        }
+        
+        // 将带波浪号的路径转换为绝对路径
+        let absolutePath: String
+        if path.hasPrefix("~/") {
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+            } else {
+                absolutePath = path
+                NSLog("无法获取用户主目录")
+            }
+        } else {
+            absolutePath = path
+        }
+        
+        // 获取应用程序的本地化名称
+        let url = URL(fileURLWithPath: absolutePath)
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+            if let localizedName = resourceValues.localizedName {
+                // 将新获取的本地化名称存入缓存
+                appLocalizations[path] = localizedName
+                return localizedName
+            }
+        } catch {
+            NSLog("获取应用本地化名称失败: \(error)")
+        }
+        
+        // 如果获取失败，返回原始路径的最后一个组件（去掉.app后缀）
+        let fallbackName = (path as NSString).lastPathComponent.replacingOccurrences(of: ".app", with: "")
+        appLocalizations[path] = fallbackName
+        return fallbackName
+    }
     
     static let mainAppBundleId = "dayu.MacGoRightClicks" // 主应用 Bundle ID
     
@@ -883,10 +969,14 @@ class FinderSync: FIFinderSync {
         let copySubmenu = NSMenu()
         let moveSubmenu = NSMenu()
         for item in copyAndMoveItems {
-            let copyMenuItem = NSMenuItem(title: item.title,
+            var title = item.title
+            if let localizedTitle = pathLocalizations[item.path] {
+                title = localizedTitle
+            }
+            let copyMenuItem = NSMenuItem(title: title,
                                       action: #selector(copyTo(_:)),
                                       keyEquivalent: "")
-            let moveMenuItem = NSMenuItem(title: item.title,
+            let moveMenuItem = NSMenuItem(title: title,
                                       action: #selector(moveTo(_:)),
                                       keyEquivalent: "")
             // 将路径保存在 representedObject 中，以便在处理时使用
@@ -919,7 +1009,8 @@ class FinderSync: FIFinderSync {
         let quickLaunchMenu = NSMenuItem(title: "快速启动", action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for item in quickLaunchItems where item.isEnabled {
-            let menuItem = NSMenuItem(title: item.title,
+            let localizedTitle =  getAppLocalizedName(item.path)
+            let menuItem = NSMenuItem(title: localizedTitle,
                                       action: #selector(quickLauch(_:)),
                                       keyEquivalent: "")
             
@@ -949,7 +1040,11 @@ class FinderSync: FIFinderSync {
         let quickAccessMenu = NSMenuItem(title: "快速访问", action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for item in quickAccessItems {
-            let menuItem = NSMenuItem(title: item.title,
+            var title = item.title
+            if let localizedTitle = pathLocalizations[item.path] {
+                title = localizedTitle
+            }
+            let menuItem = NSMenuItem(title: title,
                                       action: #selector(quickAccess(_:)),
                                       keyEquivalent: "")
             // 将路径保存在 representedObject 中，以便在处理时使用
@@ -978,7 +1073,9 @@ class FinderSync: FIFinderSync {
         let newFileMenu = NSMenuItem(title: "新建文件", action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for item in newFileItems {
-            let menuItem = NSMenuItem(title: item.title,
+            let title = NSLocalizedString(item.title, comment: "")
+            print(title)
+            let menuItem = NSMenuItem(title: title,
                                       action: #selector(newFile(_:)),
                                       keyEquivalent: "")
             
