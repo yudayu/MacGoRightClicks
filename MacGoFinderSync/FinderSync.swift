@@ -364,30 +364,10 @@ class FinderSync: FIFinderSync {
                             menuItem.submenu = subMenu
                         }
                     } else {
-                        menuItem = NSMenuItem(title: item.title,
+                        menuItem = NSMenuItem(title: NSLocalizedString(item.title, comment: item.comment),
                                                   action: #selector(sampleAction(_:)),
                                                   keyEquivalent: "")
                     }
-                    
-//                    if item.type != .withSubMenu {
-//                        menuItem = NSMenuItem(title: item.title,
-//                                                  action: #selector(sampleAction(_:)),
-//                                                  keyEquivalent: "")
-//                    } else {
-//                        //item.type = .withSubMenu
-//                        menuItem = NSMenuItem(title: item.title, action: nil, keyEquivalent: "")
-//                        if let subMenuItems = item.subMenuItems {
-//                            let subMenu = NSMenu()
-//                            for subMenuItems in subMenuItems {
-//                                let menuItem = NSMenuItem(title: subMenuItems.title,
-//                                                          action: #selector(fileInfo(_:)), //fileInfo
-//                                                          keyEquivalent: "")
-//                                subMenu.addItem(menuItem)
-//                            }
-//                            menuItem.submenu = subMenu
-//                        }
-//                        
-//                    }
                     if showIcon, let image = NSImage(named: item.icon) {
                         menuItem.image = image
                     }
@@ -464,10 +444,10 @@ class FinderSync: FIFinderSync {
             return
         }
         
-        // 找到对应的 MenuItem
-        if let menuItemData = menuItems.first(where: { $0.title == menuItem.title }) {
-            // 执行对应的动作
-            ActionManager.shared.handle(actionType: menuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
+        // 找到对应的 MenuIte
+        if let actionType = MenuItemActionType(rawValue: menuItem.tag),
+            let menuItemData = menuItems.first(where: { $0.actionType.rawValue == menuItem.tag }){
+            ActionManager.shared.handle(actionType: actionType, target:target, urls: items, menuItem: menuItemData)
         }
     }
     
@@ -478,50 +458,28 @@ class FinderSync: FIFinderSync {
             return
         }
         
-        if menuItem.title == "MD5" {
+        if menuItem.tag == MenuItemActionType.md5Hash.rawValue {
             FinderSync.ensureMainAppRunning(withCommand:.MD5 , urls: items)
             return
         }
-        if menuItem.title == "SHA1" {
+        if menuItem.tag == MenuItemActionType.sha1Hash.rawValue {
             FinderSync.ensureMainAppRunning(withCommand:.SHA1 , urls: items)
             return
         }
-        if menuItem.title == "SHA256" {
+        if menuItem.tag == MenuItemActionType.sha256Hash.rawValue {
             FinderSync.ensureMainAppRunning(withCommand:.SHA256 , urls: items)
             return
         }
-        if menuItem.title == "SHA512" {
+        if menuItem.tag == MenuItemActionType.sha512Hash.rawValue {
             FinderSync.ensureMainAppRunning(withCommand:.SHA512 , urls: items)
             return
         }
         
-        if let menuItemData = menuItems.first(where: { $0.title == "录屏截屏" }){
-            
-            let subMenuItem = sender as! NSMenuItem
-            if subMenuItem.title == "截图保存到剪贴板" {
-                if let subMenuItemData = menuItemData.subMenuItems?[0] {
-                    ActionManager.shared.handle(actionType: subMenuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
-                }
-                return
-            }
-            if menuItem.title == "截图保存到桌面" {
-                if let subMenuItemData = menuItemData.subMenuItems?[1]{
-                    ActionManager.shared.handle(actionType: subMenuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
-                }
-                return
-            }
-            if menuItem.title == "截图保存到文件夹" {
-                if let subMenuItemData = menuItemData.subMenuItems?[2]{
-                    ActionManager.shared.handle(actionType: subMenuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
-                }
-                return
-            }
-            if menuItem.title == "录屏保存到文件夹" {
-                if let subMenuItemData = menuItemData.subMenuItems?[3]{
-                    ActionManager.shared.handle(actionType: subMenuItemData.actionType, target:target, urls: items, menuItem: menuItemData)
-                }
-                return
-            }
+        //if let menuItemData = menuItems.first(where: { $0.title == "录屏截屏" }){
+        
+        let subMenuItem = sender as! NSMenuItem
+        if let actionType = MenuItemActionType(rawValue: subMenuItem.tag){
+            ActionManager.shared.handle(actionType:actionType, target:target, urls: items, menuItem: nil)
         }
     }
     

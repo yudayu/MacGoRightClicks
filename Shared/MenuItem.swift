@@ -50,6 +50,9 @@ struct UserDefaultsKeys {
     
     static let screencapturePath = "com.macgo.rightclicks.screencapturePath"
     static let screenRecordingPath = "com.macgo.rightclicks.screenRecordingPath"
+    
+    static let cutOption = "com.macgo.rightclicks.cutOption"
+    static let deleteOption = "com.macgo.rightclicks.deleteOption"
 }
 
 enum MainAppCommand: String {
@@ -74,44 +77,44 @@ enum MenuItemType: String, Codable {
 
 
 // 定义动作处理器类型
-typealias ActionHandler = (URL, [URL], MenuItem) -> Void
+typealias ActionHandler = (URL, [URL], MenuItem?) -> Void
 
-enum MenuItemActionType: String, Codable {
-    case sendToDesktop = "sendToDesktop"
-    case airdrop = "airdrop"
-    case fileInfo = "fileInfo"
-    case screencapture = "screencapture"
-    case copyName = "copyName"
-    case createFolder = "createFolder"
-    case cut = "cut"
-    case paste = "paste"
-    case copyPath = "copyPath"
-    case addToQuickAccess = "addToQuickAccess"
-    case delete = "delete"
-    case authorize = "authorize"
-    case showHiddenFiles = "showHiddenFiles"
-    case hideFiles = "hideFiles"
-    case openTerminal = "openTerminal"
-    case convertToJPG = "convertToJPG"
-    case convertToHEIC = "convertToHEIC"
-    case convertToPNG = "convertToPNG"
-    case convertToICNS = "convertToICNS"
-    case convertToMacIconSet = "convertToMacIconSet"
-    case convertToIOSIconSet = "convertToIOSIconSet"
-    case compressTo7z = "compressTo7z"
-    case compressToZip = "compressToZip"
-    case extract = "extract"
-    case convertToQR = "convertToQR"
-    case md5Hash = "md5Hash"
-    case sha1Hash = "sha1Hash"
-    case sha256Hash = "sha256Hash"
-    case sha512Hash = "sha512Hash"
-    case openWith = "openWith"
-    case screenshot2clipboard = "screenshot2clipboard"
-    case screenshot2desktop = "screenshot2desktop"
-    case screenshot2folder = "screenshot2folder"
-    case video2folder = "video2folder"
-    case none = "none"
+enum MenuItemActionType: Int, Codable {
+    case none
+    case sendToDesktop
+    case airdrop
+    case fileInfo
+    case screencapture
+    case copyName
+    case createFolder
+    case cut
+    case paste
+    case copyPath
+    case addToQuickAccess
+    case delete
+    case authorize
+    case showHiddenFiles
+    case hideFiles
+    case openTerminal
+    case convertToJPG
+    case convertToHEIC
+    case convertToPNG
+    case convertToICNS
+    case convertToMacIconSet
+    case convertToIOSIconSet
+    case compressTo7z
+    case compressToZip
+    case extract
+    case convertToQR
+    case md5Hash
+    case sha1Hash
+    case sha256Hash
+    case sha512Hash
+    case openWith
+    case screenshot2clipboard
+    case screenshot2desktop
+    case screenshot2folder
+    case video2folder
 }
 
 enum ImageFormat {
@@ -186,8 +189,10 @@ struct MenuItem: Codable {
     var dropdownSeletedIndex: Int?
     let displayConditions: Set<MenuItemDisplayCondition>
     let subMenuItems: [SubMenuItem]?
+    let comment: String
+    let tag: Int
     
-    init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSeletedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>, subMenuItems: [SubMenuItem]? = nil) {
+    init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSeletedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>, subMenuItems: [SubMenuItem]? = nil, comment: String = "") {
         self.icon = icon.name() ?? ""
         self.title = title
         self.isEnabled = isEnabled
@@ -198,6 +203,8 @@ struct MenuItem: Codable {
         self.actionType = actionType
         self.displayConditions = displayConditions
         self.subMenuItems = subMenuItems
+        self.comment = comment
+        self.tag = actionType.rawValue
     }
 }
 
@@ -207,6 +214,18 @@ struct SubMenuItem: Codable {
     let title: String
     let actionType: MenuItemActionType
     var isEnabled: Bool
+    let comment: String
+    let tag:Int
+    
+    init(icon: String?, title: String, actionType: MenuItemActionType, isEnabled: Bool, comment: String = "", tag: Int = 0) {
+        self.icon = icon
+        self.title = title
+        self.actionType = actionType
+        self.isEnabled = isEnabled
+        self.comment = comment
+        self.tag = actionType.rawValue
+    }
+    
 }
 
 struct QuickLaunchItem : Codable {
@@ -216,7 +235,7 @@ struct QuickLaunchItem : Codable {
     var isEnabled: Bool    // 是否启用
     var isShowInMainMenu: Bool  // 是否在主菜单显示
     
-    init(icon: String, title: String, path: String, isEnabled: Bool = true, isShowInMainMenu: Bool = true) {
+    init(icon: String, title: String, path: String, isEnabled: Bool = true, isShowInMainMenu: Bool = false) {
         self.icon = icon
         self.title = title
         self.path = path

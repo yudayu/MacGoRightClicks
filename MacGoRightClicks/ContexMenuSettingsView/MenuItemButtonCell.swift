@@ -79,7 +79,7 @@ class MenuItemButtonCell: MenuItemCell, NSComboBoxDelegate {
     
     override func configure(_ item: MenuItem) {
         iconImageView.image = NSImage(named: item.icon)
-        titleLabel.stringValue = item.title
+        titleLabel.stringValue = NSLocalizedString(item.title, comment: item.comment)
         enableSwitch.state = item.isEnabled ? .on : .off
         
         button.title = NSLocalizedString("点击设置录屏与截屏存储路径", comment: "Click to set screen recording and screenshot storage path button title")

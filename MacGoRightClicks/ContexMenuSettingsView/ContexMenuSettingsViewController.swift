@@ -346,6 +346,14 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
         if indexPath >= 0 {
             menuItems[indexPath].dropdownSeletedIndex = index
             ContexMenuItems.saveMenuItems(menuItems)
+            let menuItem = menuItems[indexPath]
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                if menuItem.actionType == .cut {
+                    sharedDefaults.set(menuItem.dropdownSeletedIndex, forKey: UserDefaultsKeys.cutOption)
+                } else if  menuItem.actionType == .delete {
+                    sharedDefaults.set(menuItem.dropdownSeletedIndex, forKey: UserDefaultsKeys.deleteOption)
+                }
+            }
         }
     }
 }

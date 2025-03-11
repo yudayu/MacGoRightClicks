@@ -81,7 +81,8 @@ class MenuItemCell: NSTableCellView {
     
     func configure(_ item: MenuItem) {
         iconImageView.image = NSImage(named: item.icon)
-        titleLabel.stringValue = item.title
+        titleLabel.stringValue = NSLocalizedString(item.title, comment: item.comment)
+        
         enableSwitch.state = item.isEnabled ? .on : .off
     }
     

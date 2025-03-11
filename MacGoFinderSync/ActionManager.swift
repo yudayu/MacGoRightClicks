@@ -580,9 +580,13 @@ class ActionManager {
             }
         }
         
-        actionHandlers[.cut] = { [weak self] _, urls, menuItem in
+        actionHandlers[.cut] = { [weak self] _, urls, _ in
             guard let self = self else { return }
-            let shouldHide = (menuItem.dropdownSeletedIndex == 1)
+            
+            var cutOption = 0
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                cutOption = sharedDefaults.integer(forKey: UserDefaultsKeys.cutOption)
+            }
             
             // 如果有之前剪切的文件，现在恢复它们的可见性
             if !self.cutFiles.isEmpty {
@@ -593,7 +597,7 @@ class ActionManager {
             self.cutFiles = urls
             
             // 如果需要隐藏文件，则隐藏它们
-            if shouldHide {
+            if cutOption == 1 {
                 self.hideFiles(urls)
             }
             
@@ -776,9 +780,13 @@ class ActionManager {
             }
         }
         
-        actionHandlers[.delete] = { _, urls, menuItem in
+        actionHandlers[.delete] = { _, urls, _ in
             // 根据下拉选项决定是否显示确认删除对话框
-            if menuItem.dropdownSeletedIndex == 0 {
+            var deleteOption = 0
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                deleteOption = sharedDefaults.integer(forKey: UserDefaultsKeys.deleteOption)
+            }
+            if deleteOption == 0 {
                 //在主App中删除文件
                 FinderSync.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
             }  else {
@@ -888,7 +896,7 @@ class ActionManager {
             }
         }
             
-        actionHandlers[.convertToJPG] = { _, urls, menuItem in
+        actionHandlers[.convertToJPG] = { _, urls, _ in
             guard let picURL = urls.first else { return }
             
             // 获取文件路径
@@ -938,7 +946,7 @@ class ActionManager {
             }
         }
         
-        actionHandlers[.convertToPNG] = { _, urls, menuItem in
+        actionHandlers[.convertToPNG] = { _, urls, _ in
             guard let picURL = urls.first else { return }
             
             // 获取文件路径
@@ -988,7 +996,7 @@ class ActionManager {
             }
         }
         
-        actionHandlers[.convertToHEIC] = { _, urls, menuItem in
+        actionHandlers[.convertToHEIC] = { _, urls, _ in
             guard let picURL = urls.first else { return }
             
             // 获取文件路径
@@ -1039,14 +1047,14 @@ class ActionManager {
         }
     }
     
-    func handle(actionType: MenuItemActionType, target:URL, urls: [URL], menuItem: MenuItem) {
+    func handle(actionType: MenuItemActionType, target:URL, urls: [URL], menuItem: MenuItem?) {
         if let handler = actionHandlers[actionType] {
             handler(target, urls, menuItem)
         }
     }
     
     private func getDropdownSelection(for actionType: MenuItemActionType) -> Int {
-        // 从 UserDefaults 获取下拉选项的选择
+        //TODO: 从 UserDefaults 获取下拉选项的选择
         return 0
     }
     
