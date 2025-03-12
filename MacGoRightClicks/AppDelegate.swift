@@ -28,8 +28,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // 初始化IAP管理器
-        initializeIAPManager()
         
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
@@ -44,9 +42,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                                                selector: #selector(openContexMenuSetting),
                                                name: Notification.Name("OpenContexMenuSetting"),
                                                object: nil)
-        
+#if APP_STORE
         // 监听IAP相关通知
         setupIAPNotifications()
+        // 初始化IAP管理器
+        initializeIAPManager()
+#endif
         
         // 创建窗口
         let windowSize = NSSize(width: 206.0, height: 660.0) // 窗口大小与左视图一致
@@ -115,21 +116,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let quitItem = NSMenuItem(title: NSLocalizedString("退出", comment: "Quit menu item"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         appMenu.addItem(quitItem)
-        
-//        checkMountedVolumes()
-//        NSWorkspace.shared.notificationCenter.addObserver(
-//            self,
-//            selector: #selector(handleVolumeMounted(_:)),
-//            name: NSWorkspace.didMountNotification,
-//            object: nil
-//        )
-//        
-//        NSWorkspace.shared.notificationCenter.addObserver(
-//            self,
-//            selector: #selector(handleVolumeUnmounted(_:)),
-//            name: NSWorkspace.didUnmountNotification,
-//            object: nil
-//        )
     }
     
     @objc private func openContexMenuSetting() {
@@ -338,19 +324,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     
     /// 初始化IAP管理器
     private func initializeIAPManager() {
-#if APP_STORE
-        // 初始化IAP管理器
-        _ = IAPManager.shared
-        
-        // 初始化IAP通知管理器
-//        _ = IAPNotificationManager.shared
-
-        // 加载IAP产品
-//        IAPManager.shared.fetchProducts { _ in
-//            // 产品加载完成
-//            print("IAP products loaded")
-//        }
-#endif
     }
     
     /// 设置IAP相关通知

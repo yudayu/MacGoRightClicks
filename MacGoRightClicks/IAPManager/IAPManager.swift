@@ -60,30 +60,113 @@ final class IAPManager: NSObject {
     private var purchaseHandler: ((IAPPurchaseResult) -> Void)?
     private var isProcessingPurchase = false
     private var productsRequestCompletion: CheckedContinuation<[SKProduct], Error>?
+    private var isSetup = false
+    private var setupRetryCount = 0
+    private var setupTask: Task<Void, Never>?
     
     private(set) var purchasedProducts: Set<String> = []
     
     private override init() {
         super.init()
-        setupPaymentQueue()
         loadPurchasedProducts()
     }
     
     deinit {
-        SKPaymentQueue.default().remove(self)
+        setupTask?.cancel()
+        if isSetup {
+            SKPaymentQueue.default().remove(self)
+        }
     }
     
     // MARK: - 公共方法
     
+    /// 初始化StoreKit
+    func setup() async {
+        guard !isSetup else { return }
+        
+        // 取消之前的设置任务（如果存在）
+        setupTask?.cancel()
+        
+        setupTask = Task {
+            // 最多重试5次，每次间隔增加
+            while !isSetup && setupRetryCount < 5 && !Task.isCancelled {
+                do {
+                    // 等待一段时间后再重试，时间随重试次数增加
+                    if setupRetryCount > 0 {
+                        try? await Task.sleep(nanoseconds: UInt64(setupRetryCount * 1_000_000_000))
+                    }
+                    
+                    print("正在初始化StoreKit... 尝试次数: \(setupRetryCount + 1)")
+                    
+                    // 确保在主线程上执行
+                    await MainActor.run {
+                        SKPaymentQueue.default().add(self)
+                    }
+                    
+                    // 尝试预热StoreKit，通过发送一个空的产品请求
+                    let request = SKProductsRequest(productIdentifiers: Set())
+                    request.delegate = self
+                    request.start()
+                    
+                    // 等待一小段时间让StoreKit初始化
+                    try? await Task.sleep(nanoseconds: 500_000_000) // 0.5秒
+                    
+                    isSetup = true
+                    print("StoreKit初始化成功")
+                    break
+                } catch {
+                    setupRetryCount += 1
+                    print("StoreKit初始化失败: \(error.localizedDescription)")
+                }
+            }
+            
+            if !isSetup {
+                print("StoreKit初始化失败，已达到最大重试次数")
+            }
+        }
+        
+        await setupTask?.value
+    }
+    
     /// 加载产品信息
     func loadProducts() async throws -> [SKProduct] {
-        let productIdentifiers = Set(IAPProduct.allCases.map(\.rawValue))
-        return try await withCheckedThrowingContinuation { continuation in
-            let request = SKProductsRequest(productIdentifiers: productIdentifiers)
-            request.delegate = self
-            self.productsRequestCompletion = continuation
-            request.start()
+        // 确保已经初始化
+        await setup()
+        
+        // 如果已经加载过产品且不为空，直接返回
+        if !products.isEmpty {
+            return products
         }
+        
+        let productIdentifiers = Set(IAPProduct.allCases.map(\.rawValue))
+        
+        // 添加重试逻辑
+        for attempt in 1...3 {
+            do {
+                print("正在加载产品信息... 尝试次数: \(attempt)")
+                
+                let products = try await withCheckedThrowingContinuation { continuation in
+                    let request = SKProductsRequest(productIdentifiers: productIdentifiers)
+                    request.delegate = self
+                    self.productsRequestCompletion = continuation
+                    request.start()
+                }
+                
+                if !products.isEmpty {
+                    return products
+                }
+                
+                print("产品列表为空，将重试...")
+            } catch {
+                print("加载产品失败，尝试次数: \(attempt), 错误: \(error.localizedDescription)")
+                if attempt == 3 {
+                    throw error
+                }
+                try await Task.sleep(nanoseconds: UInt64(2_000_000_000)) // 等待2秒后重试
+            }
+        }
+        
+        throw IAPError.productNotFound
     }
     
     /// 购买产品
@@ -137,10 +220,6 @@ final class IAPManager: NSObject {
     }
     
     // MARK: - 私有方法
-    
-    private func setupPaymentQueue() {
-        SKPaymentQueue.default().add(self)
-    }
     
     private func loadPurchasedProducts() {
         if let savedProducts = UserDefaults.standard.array(forKey: "IAPPurchasedProducts") as? [String] {
@@ -238,21 +317,38 @@ final class IAPManager: NSObject {
 // MARK: - SKProductsRequestDelegate
 extension IAPManager: SKProductsRequestDelegate {
     func productsRequest(_ request: SKProductsRequest, didReceive response: SKProductsResponse) {
-        self.products = response.products
+        let validProducts = response.products
+        self.products = validProducts
         
-        for product in response.products {
-            print("加载产品: \(product.productIdentifier), 价格: \(product.price), 标题: \(product.localizedTitle)")
+        // 详细的日志输出
+        print("===== IAP产品加载结果 =====")
+        if validProducts.isEmpty {
+            print("没有找到有效的产品")
+        } else {
+            print("找到 \(validProducts.count) 个有效产品:")
+            for product in validProducts {
+                print("- 产品ID: \(product.productIdentifier)")
+                print("  标题: \(product.localizedTitle)")
+                print("  描述: \(product.localizedDescription)")
+                print("  价格: \(formattedPrice(for: product))")
+                print("  ----")
+            }
         }
         
         if !response.invalidProductIdentifiers.isEmpty {
-            print("无效产品ID: \(response.invalidProductIdentifiers)")
+            print("无效的产品ID:")
+            for invalidId in response.invalidProductIdentifiers {
+                print("- \(invalidId)")
+            }
         }
+        print("========================")
         
-        productsRequestCompletion?.resume(returning: response.products)
+        productsRequestCompletion?.resume(returning: validProducts)
         productsRequestCompletion = nil
     }
     
     func request(_ request: SKRequest, didFailWithError error: Error) {
+        print("产品请求失败: \(error.localizedDescription)")
         productsRequestCompletion?.resume(throwing: error)
         productsRequestCompletion = nil
     }

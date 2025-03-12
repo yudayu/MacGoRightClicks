@@ -312,7 +312,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		6914A91D2D66119400A4A8BA /* Debug */ = {
+		6914A91D2D66119400A4A8BA /* AppStoreDebug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
@@ -322,7 +322,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MacGoFinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MacGoFinderSync;
@@ -335,17 +335,123 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.0.4;
+				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.MacGoFinderSync;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = Debug;
+			name = AppStoreDebug;
 		};
-		6914A91E2D66119400A4A8BA /* Release */ = {
+		694F71912D81280400B0ACCF /* StandaloneDebug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
+			baseConfigurationReference = 69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = StandaloneDebug;
+		};
+		694F71922D81280400B0ACCF /* StandaloneDebug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/Standalone.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 20250310;
+				DEVELOPMENT_TEAM = 32PM2B225A;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"STANDALONE=1",
+					"$(inherited)",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "MacGo---Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSBackgroundOnly = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MARKETING_VERSION = 1.04;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.Standalone;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "STANDALONE $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = StandaloneDebug;
+		};
+		694F71932D81280400B0ACCF /* StandaloneDebug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = MacGoFinderSync/MacGoFinderSync.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -353,7 +459,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MacGoFinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MacGoFinderSync;
@@ -366,15 +472,16 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.0.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.MacGoFinderSync;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.Standalone.MacGoFinderSync;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = Release;
+			name = StandaloneDebug;
 		};
-		69820EC12D7D8F41006E9ED9 /* Standalone */ = {
+		69820EC12D7D8F41006E9ED9 /* StandaloneRelease */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */;
 			buildSettings = {
@@ -431,9 +538,9 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
-			name = Standalone;
+			name = StandaloneRelease;
 		};
-		69820EC22D7D8F41006E9ED9 /* Standalone */ = {
+		69820EC22D7D8F41006E9ED9 /* StandaloneRelease */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */;
 			buildSettings = {
@@ -445,7 +552,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
@@ -459,15 +566,16 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.04;
+				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.Standalone;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = Standalone;
+			name = StandaloneRelease;
 		};
-		69820EC32D7D8F41006E9ED9 /* Standalone */ = {
+		69820EC32D7D8F41006E9ED9 /* StandaloneRelease */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */;
 			buildSettings = {
@@ -477,7 +585,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MacGoFinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MacGoFinderSync;
@@ -490,15 +598,16 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.0.4;
+				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.Standalone.MacGoFinderSync;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = Standalone;
+			name = StandaloneRelease;
 		};
-		69820EC42D7D8F46006E9ED9 /* AppStore */ = {
+		69820EC42D7D8F46006E9ED9 /* AppStoreRelease */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
@@ -555,9 +664,9 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
-			name = AppStore;
+			name = AppStoreRelease;
 		};
-		69820EC52D7D8F46006E9ED9 /* AppStore */ = {
+		69820EC52D7D8F46006E9ED9 /* AppStoreRelease */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
@@ -569,7 +678,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
@@ -583,15 +692,16 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.04;
+				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = AppStore;
+			name = AppStoreRelease;
 		};
-		69820EC62D7D8F46006E9ED9 /* AppStore */ = {
+		69820EC62D7D8F46006E9ED9 /* AppStoreRelease */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
@@ -601,7 +711,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MacGoFinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MacGoFinderSync;
@@ -614,15 +724,16 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.0.4;
+				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.MacGoFinderSync;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = AppStore;
+			name = AppStoreRelease;
 		};
-		698B77972D5F24A400298FA7 /* Debug */ = {
+		698B77972D5F24A400298FA7 /* AppStoreDebug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
@@ -685,78 +796,25 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
-			name = Debug;
+			name = AppStoreDebug;
 		};
-		698B77982D5F24A400298FA7 /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 15.2;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				SDKROOT = macosx;
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-			};
-			name = Release;
-		};
-		698B779A2D5F24A400298FA7 /* Debug */ = {
+		698B779A2D5F24A400298FA7 /* AppStoreDebug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/MacGoRightClicks.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/AppStore.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"APP_STORE=1",
+					"$(inherited)",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
@@ -770,47 +828,15 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.04;
+				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "APP_STORE $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
-			name = Debug;
-		};
-		698B779B2D5F24A400298FA7 /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "MacGo右键Release.entitlements";
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20250310;
-				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MacGo---Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_LSBackgroundOnly = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.04;
-				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
+			name = AppStoreDebug;
 		};
 /* End XCBuildConfiguration section */
 
@@ -818,35 +844,35 @@
 		6914A91C2D66119400A4A8BA /* Build configuration list for PBXNativeTarget "MacGoFinderSync" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				6914A91D2D66119400A4A8BA /* Debug */,
-				6914A91E2D66119400A4A8BA /* Release */,
-				69820EC62D7D8F46006E9ED9 /* AppStore */,
-				69820EC32D7D8F41006E9ED9 /* Standalone */,
+				6914A91D2D66119400A4A8BA /* AppStoreDebug */,
+				694F71932D81280400B0ACCF /* StandaloneDebug */,
+				69820EC62D7D8F46006E9ED9 /* AppStoreRelease */,
+				69820EC32D7D8F41006E9ED9 /* StandaloneRelease */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = AppStore;
+			defaultConfigurationName = AppStoreRelease;
 		};
 		698B77852D5F24A200298FA7 /* Build configuration list for PBXProject "MacGoRightClicks" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				698B77972D5F24A400298FA7 /* Debug */,
-				698B77982D5F24A400298FA7 /* Release */,
-				69820EC42D7D8F46006E9ED9 /* AppStore */,
-				69820EC12D7D8F41006E9ED9 /* Standalone */,
+				698B77972D5F24A400298FA7 /* AppStoreDebug */,
+				694F71912D81280400B0ACCF /* StandaloneDebug */,
+				69820EC42D7D8F46006E9ED9 /* AppStoreRelease */,
+				69820EC12D7D8F41006E9ED9 /* StandaloneRelease */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = AppStore;
+			defaultConfigurationName = AppStoreRelease;
 		};
 		698B77992D5F24A400298FA7 /* Build configuration list for PBXNativeTarget "MacGo右键" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				698B779A2D5F24A400298FA7 /* Debug */,
-				698B779B2D5F24A400298FA7 /* Release */,
-				69820EC52D7D8F46006E9ED9 /* AppStore */,
-				69820EC22D7D8F41006E9ED9 /* Standalone */,
+				698B779A2D5F24A400298FA7 /* AppStoreDebug */,
+				694F71922D81280400B0ACCF /* StandaloneDebug */,
+				69820EC52D7D8F46006E9ED9 /* AppStoreRelease */,
+				69820EC22D7D8F41006E9ED9 /* StandaloneRelease */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = AppStore;
+			defaultConfigurationName = AppStoreRelease;
 		};
 /* End XCConfigurationList section */
 	};

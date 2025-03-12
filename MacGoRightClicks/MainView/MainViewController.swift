@@ -68,6 +68,11 @@ class MainViewController: NSViewController {
             NetworkService.shared.checkActivationCode(code: code){ success, message, date in
             }
         }
+        
+#if APP_STORE
+        // 初始化IAP管理器
+        _ = IAPManager.shared
+#endif
     }
     
     private func setupUIControls() {
