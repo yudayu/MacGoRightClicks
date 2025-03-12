@@ -10,8 +10,6 @@
 	</array>
 	<key>com.apple.security.files.desktop.read-write</key>
 	<true/>
-	<key>com.apple.security.files.downloads.read-write</key>
-	<true/>
 	<key>com.apple.security.files.home-relative-path.read-write</key>
 	<array>
 		<string>/Desktop</string>

@@ -15,7 +15,7 @@ class IAPSuccessViewController: NSViewController {
     var dismissHandler: (() -> Void)?
     
     // 是否显示终身使用权信息
-    private var isLifetimeAccess: Bool = true
+    public var isLifetimeAccess: Bool = true
     
     // MARK: - 初始化
     

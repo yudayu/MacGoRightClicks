@@ -9,10 +9,10 @@
 /* Begin PBXBuildFile section */
 		6901D0DF2D7EA02500FFF392 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
 		6901D0E02D7EA02500FFF392 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
-		6901D1992D7EF4E100FFF392 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6901D1982D7EF4E100FFF392 /* StoreKit.framework */; };
 		6914A91A2D66119400A4A8BA /* MacGoFinderSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
 		6914A9242D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
+		694F71692D807EE200B0ACCF /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 694F71682D807EE200B0ACCF /* StoreKit.framework */; };
 		696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		69636A282D6F467B00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		69820E272D7C7131006E9ED9 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
@@ -57,10 +57,10 @@
 
 /* Begin PBXFileReference section */
 		6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		6901D1982D7EF4E100FFF392 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		6914A9122D66119400A4A8BA /* MacGoFinderSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MacGoFinderSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		69269A2F2D733F5000CC9912 /* TrialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialManager.swift; sourceTree = "<group>"; };
+		694F71682D807EE200B0ACCF /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContexMenuItems.swift; sourceTree = "<group>"; };
 		69820E262D7C7131006E9ED9 /* ActivationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivationManager.swift; sourceTree = "<group>"; };
 		69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
@@ -77,6 +77,13 @@
 			);
 			target = 6914A9112D66119400A4A8BA /* MacGoFinderSync */;
 		};
+		694F716B2D808ABB00B0ACCF /* Exceptions for "MacGoRightClicks" folder in "MacGo右键" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				IAPManager/IAPFeatureCheck.swift,
+			);
+			target = 698B77892D5F24A200298FA7 /* MacGo右键 */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -90,6 +97,9 @@
 		};
 		698B778C2D5F24A200298FA7 /* MacGoRightClicks */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				694F716B2D808ABB00B0ACCF /* Exceptions for "MacGoRightClicks" folder in "MacGo右键" target */,
+			);
 			path = MacGoRightClicks;
 			sourceTree = "<group>";
 		};
@@ -107,7 +117,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6901D1992D7EF4E100FFF392 /* StoreKit.framework in Frameworks */,
+				694F71692D807EE200B0ACCF /* StoreKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -117,7 +127,7 @@
 		6901D1972D7EF4E100FFF392 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				6901D1982D7EF4E100FFF392 /* StoreKit.framework */,
+				694F71682D807EE200B0ACCF /* StoreKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -304,6 +314,7 @@
 /* Begin XCBuildConfiguration section */
 		6914A91D2D66119400A4A8BA /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = MacGoFinderSync/MacGoFinderSync.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -311,7 +322,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MacGoFinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MacGoFinderSync;
@@ -334,6 +345,7 @@
 		};
 		6914A91E2D66119400A4A8BA /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = MacGoFinderSync/MacGoFinderSync.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -341,7 +353,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MacGoFinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MacGoFinderSync;
@@ -433,7 +445,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
@@ -465,7 +477,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MacGoFinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MacGoFinderSync;
@@ -553,13 +565,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/AppStore.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=macosx*]" = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = YES;
+				DEVELOPMENT_TEAM = 32PM2B225A;
+				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
@@ -576,7 +586,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = MacGoRightMenu;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -592,7 +601,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MacGoFinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MacGoFinderSync;
@@ -615,6 +624,7 @@
 		};
 		698B77972D5F24A400298FA7 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -679,6 +689,7 @@
 		};
 		698B77982D5F24A400298FA7 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -735,6 +746,7 @@
 		};
 		698B779A2D5F24A400298FA7 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -744,7 +756,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;
@@ -768,16 +780,17 @@
 		};
 		698B779B2D5F24A400298FA7 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/MacGoRightClicks.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "MacGo右键Release.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250310;
 				DEVELOPMENT_TEAM = 32PM2B225A;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "MacGo---Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LSBackgroundOnly;

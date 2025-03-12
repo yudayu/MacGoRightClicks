@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
-    "%@ is a premium feature. Would you like to upgrade to access this and all other premium features?" : {
-      "comment" : "Premium feature alert message"
-    },
     "©2021-2025 Guangzhou Huamai Digital Technology\nCo., Ltd. All Rights Reserved" : {
       "comment" : "Copyright text",
       "localizations" : {
@@ -105,24 +102,6 @@
         }
       }
     },
-    "Advanced File Management" : {
-      "comment" : "Feature name"
-    },
-    "Advanced file management tools for power users." : {
-      "comment" : "Feature description"
-    },
-    "Annual Subscription" : {
-      "comment" : "IAP product name"
-    },
-    "Automate repetitive tasks with custom scripts." : {
-      "comment" : "Feature description"
-    },
-    "Automation" : {
-      "comment" : "Feature name"
-    },
-    "Batch File Operations" : {
-      "comment" : "Feature name"
-    },
     "bilibili官方号" : {
       "comment" : "Bilibili official account label",
       "localizations" : {
@@ -223,30 +202,6 @@
           }
         }
       }
-    },
-    "Cancel" : {
-      "comment" : "Cancel button"
-    },
-    "Cloud Sync" : {
-      "comment" : "Feature name"
-    },
-    "Create custom keyboard shortcuts for your most used actions." : {
-      "comment" : "Feature description"
-    },
-    "Custom Right-Click Menu" : {
-      "comment" : "Feature name"
-    },
-    "Custom Shortcuts" : {
-      "comment" : "Feature name"
-    },
-    "Customize the app's appearance with different themes." : {
-      "comment" : "Feature description"
-    },
-    "Customize your right-click menu with your most used actions." : {
-      "comment" : "Feature description"
-    },
-    "Lifetime Access" : {
-      "comment" : "IAP product name"
     },
     "MacGo右键" : {
       "comment" : "App name",
@@ -355,32 +310,11 @@
     "OK" : {
       "comment" : "OK button"
     },
-    "Perform operations on multiple files at once." : {
-      "comment" : "Feature description"
-    },
-    "Premium Feature" : {
-      "comment" : "Premium feature alert title"
-    },
     "Premium Features Unlocked" : {
       "comment" : "Premium features unlocked title"
     },
-    "Quick Launch" : {
-      "comment" : "Feature name"
-    },
-    "Quickly launch your favorite apps and files." : {
-      "comment" : "Feature description"
-    },
-    "Sync your settings across multiple devices." : {
-      "comment" : "Feature description"
-    },
     "Thank you for your support! You now have access to all premium features." : {
       "comment" : "Premium features unlocked message"
-    },
-    "Themes" : {
-      "comment" : "Feature name"
-    },
-    "Upgrade" : {
-      "comment" : "Upgrade button"
     },
     "WPS 文字" : {
       "comment" : "WPS Word",
@@ -3644,6 +3578,9 @@
     "已授权辅助功能权限" : {
 
     },
+    "已有购买正在进行中" : {
+
+    },
     "已经购买过的用户，请单击恢复购买" : {
       "comment" : "Bottom info text"
     },
@@ -3854,6 +3791,9 @@
     },
     "常规" : {
 
+    },
+    "年度订阅" : {
+      "comment" : "IAP product name"
     },
     "开启/关闭" : {
 
@@ -4572,9 +4512,6 @@
     },
     "恢复购买" : {
       "comment" : "Restore purchase button"
-    },
-    "恢复购买失败" : {
-      "comment" : "Restore failed"
     },
     "您已经成功订阅该软件" : {
       "comment" : "Subscription message"
@@ -6217,9 +6154,6 @@
         }
       }
     },
-    "提示" : {
-      "comment" : "Notice"
-    },
     "文件信息" : {
       "comment" : "File info menu item",
       "extractionState" : "stale",
@@ -7041,6 +6975,12 @@
         }
       }
     },
+    "未找到产品信息" : {
+
+    },
+    "未知错误" : {
+
+    },
     "权限" : {
 
     },
@@ -7246,9 +7186,6 @@
           }
         }
       }
-    },
-    "没有可恢复的购买" : {
-      "comment" : "No purchases to restore"
     },
     "没有激活码？请点击下方链接前往购买" : {
       "comment" : "No activation code hint",
@@ -9479,6 +9416,12 @@
         }
       }
     },
+    "终身会员" : {
+      "comment" : "IAP product name\nLifetime access"
+    },
+    "网络连接错误" : {
+
+    },
     "联系我们" : {
       "comment" : "Main menu button - Contact us",
       "localizations" : {
@@ -9791,6 +9734,9 @@
     },
     "订阅将自动续费" : {
       "comment" : "Subscription will auto-renew"
+    },
+    "设备不支持应用内购买" : {
+
     },
     "语言" : {
 
@@ -10508,6 +10454,9 @@
         }
       }
     },
+    "购买凭证验证失败" : {
+
+    },
     "转为heic格式图片" : {
       "comment" : "Convert to HEIC menu item",
       "extractionState" : "stale",
@@ -11221,6 +11170,9 @@
           }
         }
       }
+    },
+    "连续包年" : {
+      "comment" : "Annual subscription"
     },
     "退出" : {
       "comment" : "Quit menu item",

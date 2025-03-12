@@ -13,25 +13,84 @@ class IAPInputViewController: NSViewController {
     // MARK: - 属性
     
     private var products: [SKProduct] = []
-    private var isLoading = true
-    private var loadingIndicator: NSProgressIndicator!
+    private var selectedProduct: IAPProduct = .annualSubscription
+    private var isLoading = false
     
-    // 订阅选项视图
-    private var annualSubscriptionView: NSView!
-    private var lifetimeAccessView: NSView!
+    // UI元素
+    private lazy var loadingIndicator: NSProgressIndicator = {
+        let indicator = NSProgressIndicator()
+        indicator.style = .spinning
+        indicator.controlSize = .regular
+        indicator.isIndeterminate = true
+        indicator.isHidden = true
+        return indicator
+    }()
     
-    // 选择状态
-    private var selectedProductIndex: Int = 0 // 默认选择第一个产品（年度订阅）
+    private lazy var titleLabel: NSTextField = {
+        let label = NSTextField(labelWithString: NSLocalizedString("订购", comment: "Purchase title"))
+        label.font = NSFont.systemFont(ofSize: 24, weight: .bold)
+        label.alignment = .center
+        return label
+    }()
     
-    // 按钮
-    private var purchaseButton: NSButton!
-    private var restorePurchaseButton: NSButton!
+    private lazy var annualSubscriptionView = createOptionView(
+        title: "¥ 18",
+        subtitle: NSLocalizedString("连续包年", comment: "Annual subscription"),
+        tag: 0
+    )
     
-    // 底部信息标签
-    private var bottomInfoLabel: NSTextField!
+    private lazy var lifetimeAccessView = createOptionView(
+        title: "¥ 68",
+        subtitle: NSLocalizedString("终身会员", comment: "Lifetime access"),
+        tag: 1
+    )
     
-    // 隐私政策和使用条款按钮
-    private var termsButton: NSButton!
+    private lazy var purchaseButton: NSButton = {
+        let button = NSButton(title: NSLocalizedString("购买", comment: "Purchase button"), 
+                            target: self, 
+                            action: #selector(purchaseButtonClicked))
+        button.bezelStyle = .regularSquare
+        button.wantsLayer = true
+        button.layer?.backgroundColor = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0).cgColor
+        button.layer?.cornerRadius = 5
+        button.font = NSFont.systemFont(ofSize: 16, weight: .medium)
+        return button
+    }()
+    
+    private lazy var restoreButton: NSButton = {
+        let button = NSButton(title: NSLocalizedString("恢复购买", comment: "Restore purchase button"), 
+                            target: self, 
+                            action: #selector(restoreButtonClicked))
+        button.bezelStyle = .regularSquare
+        button.wantsLayer = true
+        button.layer?.backgroundColor = NSColor(white: 0.2, alpha: 1.0).cgColor
+        button.layer?.cornerRadius = 5
+        button.font = NSFont.systemFont(ofSize: 16, weight: .medium)
+        button.contentTintColor = NSColor.white
+        return button
+    }()
+    
+    private lazy var bottomInfoLabel: NSTextField = {
+        let label = NSTextField(labelWithString: NSLocalizedString("已经购买过的用户，请单击恢复购买", comment: "Bottom info text"))
+        label.font = NSFont.systemFont(ofSize: 12)
+        label.textColor = NSColor.secondaryLabelColor
+        label.alignment = .center
+        label.isEditable = false
+        label.isBordered = false
+        label.backgroundColor = .clear
+        return label
+    }()
+    
+    private lazy var termsButton: NSButton = {
+        let button = NSButton(title: NSLocalizedString("隐私政策 & 使用条款", comment: "Terms button"), 
+                            target: self, 
+                            action: #selector(termsButtonClicked))
+        button.bezelStyle = .inline
+        button.isBordered = false
+        button.font = NSFont.systemFont(ofSize: 12)
+        button.contentTintColor = NSColor.secondaryLabelColor
+        return button
+    }()
     
     // 回调
     var purchaseCompletionHandler: ((Bool) -> Void)?
@@ -47,99 +106,26 @@ class IAPInputViewController: NSViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
         setupUI()
         loadProducts()
-        
-        // 判断用户是否已购买或订阅
-        updatePurchaseStatus()
-        
-        // 监听购买状态变化通知
-        setupNotifications()
     }
     
     // MARK: - UI设置
     
     private func setupUI() {
-        // 标题
-        let titleLabel = NSTextField(labelWithString: NSLocalizedString("订购", comment: "Purchase title"))
-        titleLabel.font = NSFont.systemFont(ofSize: 24, weight: .bold)
-        titleLabel.alignment = .center
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(titleLabel)
+        // 添加子视图
+        [titleLabel, loadingIndicator, annualSubscriptionView, lifetimeAccessView,
+         purchaseButton, restoreButton, bottomInfoLabel, termsButton].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview($0)
+        }
         
         // 创建选项容器
         let optionsContainer = NSView()
         optionsContainer.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(optionsContainer)
-        
-        // 创建年度订阅选项
-        annualSubscriptionView = createOptionView(
-            title: "¥ 18",
-            subtitle: "连续包年",
-            tag: 0
-        )
-        annualSubscriptionView.translatesAutoresizingMaskIntoConstraints = false
         optionsContainer.addSubview(annualSubscriptionView)
-        
-        // 创建终身会员选项
-        lifetimeAccessView = createOptionView(
-            title: "¥ 68",
-            subtitle: "终身会员",
-            tag: 1
-        )
-        lifetimeAccessView.translatesAutoresizingMaskIntoConstraints = false
         optionsContainer.addSubview(lifetimeAccessView)
-        
-        // 创建购买按钮
-        purchaseButton = NSButton(title: NSLocalizedString("购买", comment: "Purchase button"), target: self, action: #selector(purchaseButtonClicked))
-        purchaseButton.bezelStyle = .regularSquare
-        purchaseButton.wantsLayer = true
-        purchaseButton.layer?.backgroundColor = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0).cgColor
-        purchaseButton.layer?.cornerRadius = 5
-        purchaseButton.font = NSFont.systemFont(ofSize: 16, weight: .medium)
-        purchaseButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(purchaseButton)
-        
-        // 创建恢复购买按钮
-        restorePurchaseButton = NSButton(title: NSLocalizedString("恢复购买", comment: "Restore purchase button"), target: self, action: #selector(restorePurchaseButtonClicked))
-        restorePurchaseButton.bezelStyle = .regularSquare
-        restorePurchaseButton.wantsLayer = true
-        restorePurchaseButton.layer?.backgroundColor = NSColor(white: 0.2, alpha: 1.0).cgColor
-        restorePurchaseButton.layer?.cornerRadius = 5
-        restorePurchaseButton.font = NSFont.systemFont(ofSize: 16, weight: .medium)
-        restorePurchaseButton.contentTintColor = NSColor.white
-        restorePurchaseButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(restorePurchaseButton)
-        
-        // 底部信息标签
-        bottomInfoLabel = NSTextField(labelWithString: NSLocalizedString("已经购买过的用户，请单击恢复购买", comment: "Bottom info text"))
-        bottomInfoLabel.font = NSFont.systemFont(ofSize: 12)
-        bottomInfoLabel.textColor = NSColor.secondaryLabelColor
-        bottomInfoLabel.alignment = .center
-        bottomInfoLabel.isEditable = false
-        bottomInfoLabel.isBordered = false
-        bottomInfoLabel.backgroundColor = .clear
-        bottomInfoLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(bottomInfoLabel)
-        
-        // 隐私政策和使用条款按钮
-        termsButton = NSButton(title: NSLocalizedString("隐私政策 & 使用条款", comment: "Terms button"), target: self, action: #selector(termsButtonClicked))
-        termsButton.bezelStyle = .inline
-        termsButton.isBordered = false
-        termsButton.font = NSFont.systemFont(ofSize: 12)
-        termsButton.contentTintColor = NSColor.secondaryLabelColor
-        termsButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(termsButton)
-        
-        // 加载指示器
-        loadingIndicator = NSProgressIndicator()
-        loadingIndicator.style = .spinning
-        loadingIndicator.controlSize = .regular
-        loadingIndicator.isIndeterminate = true
-        loadingIndicator.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(loadingIndicator)
-        loadingIndicator.startAnimation(nil)
         
         // 布局约束
         NSLayoutConstraint.activate([
@@ -172,13 +158,13 @@ class IAPInputViewController: NSViewController {
             purchaseButton.heightAnchor.constraint(equalToConstant: 44),
             
             // 恢复购买按钮
-            restorePurchaseButton.topAnchor.constraint(equalTo: purchaseButton.bottomAnchor, constant: 20),
-            restorePurchaseButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
-            restorePurchaseButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -50),
-            restorePurchaseButton.heightAnchor.constraint(equalToConstant: 44),
+            restoreButton.topAnchor.constraint(equalTo: purchaseButton.bottomAnchor, constant: 20),
+            restoreButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
+            restoreButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -50),
+            restoreButton.heightAnchor.constraint(equalToConstant: 44),
             
             // 底部信息标签
-            bottomInfoLabel.topAnchor.constraint(equalTo: restorePurchaseButton.bottomAnchor, constant: 15),
+            bottomInfoLabel.topAnchor.constraint(equalTo: restoreButton.bottomAnchor, constant: 15),
             bottomInfoLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             bottomInfoLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             
@@ -267,109 +253,79 @@ class IAPInputViewController: NSViewController {
     // MARK: - 数据加载
     
     private func loadProducts() {
-        isLoading = true
+        showLoading(true)
         
-        IAPManager.shared.fetchProducts { [weak self] products in
-            guard let self = self else { return }
-            
-            self.products = products
-            self.isLoading = false
-            self.loadingIndicator.stopAnimation(nil)
-            self.loadingIndicator.isHidden = true
-            
-            // 更新UI显示产品价格
-            self.updateProductPrices()
+        Task {
+            do {
+                products = try await IAPManager.shared.loadProducts()
+                updateProductPrices()
+                updatePurchaseStatus()
+                showLoading(false)
+            } catch {
+                showError(error)
+                showLoading(false)
+            }
         }
     }
     
     private func updateProductPrices() {
-        guard !products.isEmpty else { return }
-        
-        // 查找年度订阅产品
-        if let annualProduct = products.first(where: { $0.productIdentifier == IAPProduct.annualSubscription.rawValue }) {
-            if let priceLabel = findPriceLabel(in: annualSubscriptionView) {
-                priceLabel.stringValue = "¥ \(IAPManager.shared.formattedPrice(for: annualProduct))"
-            }
+        // 更新年度订阅价格
+        if let annualProduct = products.first(where: { $0.productIdentifier == IAPProduct.annualSubscription.rawValue }),
+           let priceLabel = findPriceLabel(in: annualSubscriptionView) {
+            priceLabel.stringValue = IAPManager.shared.formattedPrice(for: annualProduct)
         }
         
-        // 查找终身会员产品
-        if let lifetimeProduct = products.first(where: { $0.productIdentifier == IAPProduct.lifetimeAccess.rawValue }) {
-            if let priceLabel = findPriceLabel(in: lifetimeAccessView) {
-                priceLabel.stringValue = "¥ \(IAPManager.shared.formattedPrice(for: lifetimeProduct))"
-            }
+        // 更新终身会员价格
+        if let lifetimeProduct = products.first(where: { $0.productIdentifier == IAPProduct.lifetimeAccess.rawValue }),
+           let priceLabel = findPriceLabel(in: lifetimeAccessView) {
+            priceLabel.stringValue = IAPManager.shared.formattedPrice(for: lifetimeProduct)
         }
     }
     
     private func findPriceLabel(in view: NSView) -> NSTextField? {
-        for subview in view.subviews {
-            if let textField = subview as? NSTextField, 
-               textField.stringValue.hasPrefix("¥") {
-                return textField
-            }
-        }
-        return nil
+        view.subviews.first { $0 is NSTextField && ($0 as? NSTextField)?.stringValue.hasPrefix("¥") == true } as? NSTextField
     }
     
-    // MARK: - 购买状态
+    // MARK: - UI更新
     
-    /// 设置通知监听
-    private func setupNotifications() {
-        // 监听购买成功通知
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handlePurchaseSucceeded),
-            name: .IAPPurchaseSucceeded,
-            object: nil
-        )
-        
-        // 监听恢复购买成功通知
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleRestoreSucceeded),
-            name: .IAPRestoreSucceeded,
-            object: nil
-        )
-    }
-    
-    /// 更新购买状态
-    private func updatePurchaseStatus() {
-        if IAPHelper.shared.hasPremiumAccess() {
-            // 用户已购买高级功能，显示已购买状态
-            purchaseButton.isEnabled = false
-            purchaseButton.title = NSLocalizedString("已购买", comment: "Already purchased")
+    private func showLoading(_ show: Bool) {
+        isLoading = show
+        loadingIndicator.isHidden = !show
+        if show {
+            loadingIndicator.startAnimation(nil)
         } else {
-            // 用户未购买高级功能
-            purchaseButton.isEnabled = true
-            purchaseButton.title = NSLocalizedString("购买", comment: "Purchase")
+            loadingIndicator.stopAnimation(nil)
         }
+    }
+    
+    private func updatePurchaseStatus() {
+        let hasAccess = products.contains { IAPManager.shared.isPurchased(productIdentifier: $0.productIdentifier) }
+        purchaseButton.isEnabled = !hasAccess
+        purchaseButton.title = hasAccess ? NSLocalizedString("已购买", comment: "Already purchased") : NSLocalizedString("购买", comment: "Purchase")
+    }
+    
+    private func updateSelectionUI() {
+        // 更新年度订阅选项UI
+        if let checkmarkView = annualSubscriptionView.viewWithTag(100) as? NSImageView {
+            checkmarkView.isHidden = selectedProduct != .annualSubscription
+        }
+        annualSubscriptionView.layer?.borderWidth = selectedProduct == .annualSubscription ? 2 : 0
+        annualSubscriptionView.layer?.borderColor = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0).cgColor
+        
+        // 更新终身会员选项UI
+        if let checkmarkView = lifetimeAccessView.viewWithTag(100) as? NSImageView {
+            checkmarkView.isHidden = selectedProduct != .lifetimeAccess
+        }
+        lifetimeAccessView.layer?.borderWidth = selectedProduct == .lifetimeAccess ? 2 : 0
+        lifetimeAccessView.layer?.borderColor = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0).cgColor
     }
     
     // MARK: - 事件处理
     
     @objc private func optionViewClicked(_ gesture: NSClickGestureRecognizer) {
         guard let optionView = gesture.view else { return }
-        
-        selectedProductIndex = optionView.tag
+        selectedProduct = optionView.tag == 0 ? .annualSubscription : .lifetimeAccess
         updateSelectionUI()
-    }
-    
-    private func updateSelectionUI() {
-        // 更新年度订阅选项UI
-        if let checkmarkView = annualSubscriptionView.viewWithTag(100) as? NSImageView {
-            checkmarkView.isHidden = selectedProductIndex != 0
-        }
-        
-        // 更新终身会员选项UI
-        if let checkmarkView = lifetimeAccessView.viewWithTag(100) as? NSImageView {
-            checkmarkView.isHidden = selectedProductIndex != 1
-        }
-        
-        // 添加选中边框
-        annualSubscriptionView.layer?.borderWidth = selectedProductIndex == 0 ? 2 : 0
-        annualSubscriptionView.layer?.borderColor = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0).cgColor
-        
-        lifetimeAccessView.layer?.borderWidth = selectedProductIndex == 1 ? 2 : 0
-        lifetimeAccessView.layer?.borderColor = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0).cgColor
     }
     
     @objc private func purchaseButtonClicked() {
@@ -379,108 +335,83 @@ class IAPInputViewController: NSViewController {
             return
         }
         
-        // 根据选择的索引获取产品
-        let productIdentifier = selectedProductIndex == 0 ? 
-            IAPProduct.annualSubscription.rawValue : 
-            IAPProduct.lifetimeAccess.rawValue
-        
-        guard let product = products.first(where: { $0.productIdentifier == productIdentifier }) else {
+        guard let product = products.first(where: { $0.productIdentifier == selectedProduct.rawValue }) else {
             showAlert(title: NSLocalizedString("错误", comment: "Error"), 
                      message: NSLocalizedString("无法找到所选产品", comment: "Cannot find selected product"))
             return
         }
         
-        // 显示加载指示器
-        loadingIndicator.isHidden = false
-        loadingIndicator.startAnimation(nil)
+        showLoading(true)
         
-        // 执行购买
-        IAPManager.shared.purchase(product: product) { [weak self] status in
-            guard let self = self else { return }
-            
-            self.loadingIndicator.stopAnimation(nil)
-            self.loadingIndicator.isHidden = true
-            
-            switch status {
-            case .purchased:
-                self.showAlert(title: NSLocalizedString("谢谢", comment: "Thank you"), 
-                              message: NSLocalizedString("您的购买已成功", comment: "Purchase successful"))
-                self.updatePurchaseStatus()
-                self.purchaseCompletionHandler?(true)
-                
-            case .failed(let error):
-                if let error = error as? SKError, error.code != .paymentCancelled {
-                    self.showAlert(title: NSLocalizedString("错误", comment: "Error"), 
-                                  message: error.localizedDescription)
-                }
-                self.purchaseCompletionHandler?(false)
-                
-            case .restored:
-                self.showAlert(title: NSLocalizedString("成功", comment: "Success"), 
-                              message: NSLocalizedString("您的购买已恢复", comment: "Purchase restored"))
-                self.updatePurchaseStatus()
-                self.purchaseCompletionHandler?(true)
-                
-            case .deferred:
-                self.showAlert(title: NSLocalizedString("等待中", comment: "Pending"), 
-                              message: NSLocalizedString("您的购买正在等待批准", comment: "Purchase pending"))
-                
-            default:
-                break
+        Task {
+            do {
+                let result = try await IAPManager.shared.purchase(product)
+                handlePurchaseResult(result)
+            } catch {
+                showError(error)
             }
+            showLoading(false)
         }
     }
     
-    @objc private func restorePurchaseButtonClicked() {
-        // 显示加载指示器
-        loadingIndicator.isHidden = false
-        loadingIndicator.startAnimation(nil)
+    @objc private func restoreButtonClicked() {
+        showLoading(true)
         
-        // 执行恢复购买
-        IAPManager.shared.restorePurchases { [weak self] status in
-            guard let self = self else { return }
-            
-            self.loadingIndicator.stopAnimation(nil)
-            self.loadingIndicator.isHidden = true
-            
-            switch status {
-            case .restored:
-                self.showAlert(title: NSLocalizedString("成功", comment: "Success"), 
-                              message: NSLocalizedString("您的购买已恢复", comment: "Purchase restored"))
-                self.updatePurchaseStatus()
-                self.purchaseCompletionHandler?(true)
-                
-            case .failed(let error):
-                self.showAlert(title: NSLocalizedString("错误", comment: "Error"), 
-                              message: error?.localizedDescription ?? NSLocalizedString("恢复购买失败", comment: "Restore failed"))
-                self.purchaseCompletionHandler?(false)
-                
-            default:
-                self.showAlert(title: NSLocalizedString("提示", comment: "Notice"), 
-                              message: NSLocalizedString("没有可恢复的购买", comment: "No purchases to restore"))
-                self.purchaseCompletionHandler?(false)
+        Task {
+            do {
+                let result = try await IAPManager.shared.restorePurchases()
+                handlePurchaseResult(result)
+            } catch {
+                showError(error)
             }
+            showLoading(false)
         }
     }
     
     @objc private func termsButtonClicked() {
-        // 打开隐私政策和使用条款页面
         if let url = URL(string: "https://macgo.cn/privacy") {
             NSWorkspace.shared.open(url)
         }
     }
     
-    // MARK: - 通知处理
-    
-    @objc private func handlePurchaseSucceeded() {
-        updatePurchaseStatus()
-    }
-    
-    @objc private func handleRestoreSucceeded() {
-        updatePurchaseStatus()
-    }
-    
     // MARK: - 辅助方法
+    
+    private func handlePurchaseResult(_ result: IAPPurchaseResult) {
+        switch result {
+        case .success:
+            showAlert(title: NSLocalizedString("谢谢", comment: "Thank you"), 
+                     message: NSLocalizedString("您的购买已成功", comment: "Purchase successful"))
+            updatePurchaseStatus()
+            purchaseCompletionHandler?(true)
+            
+        case .failure(let error):
+            if let error = error as? SKError, error.code != .paymentCancelled {
+                showError(error)
+            }
+            purchaseCompletionHandler?(false)
+            
+        case .restored:
+            showAlert(title: NSLocalizedString("成功", comment: "Success"), 
+                     message: NSLocalizedString("您的购买已恢复", comment: "Purchase restored"))
+            updatePurchaseStatus()
+            purchaseCompletionHandler?(true)
+            
+        case .deferred:
+            showAlert(title: NSLocalizedString("等待中", comment: "Pending"), 
+                     message: NSLocalizedString("您的购买正在等待批准", comment: "Purchase pending"))
+        }
+    }
+    
+    private func showError(_ error: Error) {
+        let message: String
+        if let iapError = error as? IAPError {
+            message = iapError.localizedDescription
+        } else {
+            message = error.localizedDescription
+        }
+        
+        showAlert(title: NSLocalizedString("错误", comment: "Error"), message: message)
+    }
     
     private func showAlert(title: String, message: String) {
         let alert = NSAlert()
