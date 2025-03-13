@@ -408,20 +408,14 @@ class MainViewController: NSViewController {
     }
     
     private func installEnableScript() {
-#if APP_STORE
+
         RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i com.MacGo.RightClicks.MacGoFinderSync")
-#else
-        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i com.MacGo.RightClicks.Standalone.MacGoFinderSync")
-#endif
         
     }
     
     private func installRestartScript() {
-#if APP_STORE
-        RightClickMenuKit.runShellScript(command: "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -kill -r -domain local -domain system -domain user;killall Finder;pluginkit -e 'use' -i com.MacGo.RightClicks.MacGoFinderSync;Killall Finde")
-#else
-        RightClickMenuKit.runShellScript(command: "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -kill -r -domain local -domain system -domain user;killall Finder;pluginkit -e 'use' -i com.MacGo.RightClicks.Standalone.MacGoFinderSync;Killall Finde")
-#endif
+
+        RightClickMenuKit.runShellScript(command: "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -kill -r -domain local -domain system -domain user;killall Finder;pluginkit -e 'use' -i com.MacGo.RightClicks.MacGoFinderSync")
     }
     
     private func runEnableScript() {

@@ -106,7 +106,7 @@ class FinderSync: FIFinderSync {
         return fallbackName
     }
     
-    static let mainAppBundleId = "dayu.MacGoRightClicks" // 主应用 Bundle ID
+    static let mainAppBundleId = "com.MacGo.RightClicks" // 主应用 Bundle ID//com.MacGo.RightClicks dayu.MacGoRightClicks
     
     override init() {
         super.init()
@@ -483,7 +483,7 @@ class FinderSync: FIFinderSync {
                 var menuItem: NSMenuItem
                 
                 if let subMenuItems = item.subMenuItems {
-                    menuItem = NSMenuItem(title: item.title, action: nil, keyEquivalent: "")
+                    menuItem = NSMenuItem(title: NSLocalizedString(item.title, comment: item.comment), action: nil, keyEquivalent: "")
                     if let subMenuItems = item.subMenuItems {
                         let subMenu = NSMenu()
                         for subMenuItem in subMenuItems {
@@ -500,7 +500,7 @@ class FinderSync: FIFinderSync {
                         menuItem.submenu = subMenu
                     }
                 } else {
-                    menuItem = NSMenuItem(title: item.title,
+                    menuItem = NSMenuItem(title: NSLocalizedString(item.title, comment: item.comment),
                                               action: #selector(sampleAction(_:)),
                                               keyEquivalent: "")
                     
@@ -519,7 +519,8 @@ class FinderSync: FIFinderSync {
             }
             
         case .toolbarItemMenu:
-            menu.addItem(withTitle: "工具栏菜单项", action: #selector(sampleAction(_:)), keyEquivalent: "")
+            //menu.addItem(withTitle: "工具栏菜单项", action: #selector(sampleAction(_:)), keyEquivalent: "")
+            break
         default:
             break
         }

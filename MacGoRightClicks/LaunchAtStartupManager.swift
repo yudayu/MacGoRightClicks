@@ -4,7 +4,7 @@ import ServiceManagement
 class LaunchAtStartupManager {
     static let shared = LaunchAtStartupManager()
     
-    private let launcherBundleIdentifier = "dayu.MacGoRightClicks"
+    private let launcherBundleIdentifier = "com.MacGo.RightClicks"
     
     var isEnabled: Bool {
         get {

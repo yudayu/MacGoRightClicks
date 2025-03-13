@@ -89,11 +89,8 @@ public enum RightClickMenuKit {
     }
     
     public static func checkIfFinderSyncInstalled() -> Bool {
-#if APP_STORE
+
         let bundleID = "com.MacGo.RightClicks.MacGoFinderSync"
-#else
-        let bundleID = "com.MacGo.RightClicks.Standalone.MacGoFinderSync"
-#endif
         
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
@@ -188,7 +185,7 @@ public enum RightClickMenuKit {
         pipe.fileHandleForReading.readabilityHandler = { fileHandle in
             let output = fileHandle.readDataToEndOfFile()
             if let outputString = String(data: output, encoding: .utf8) {
-//                print(outputString)  // 输出命令执行结果
+                print(outputString)  // 输出命令执行结果
 //                os_log(.info, "%@ output %@", command, outputString)
             }
         }
@@ -263,20 +260,13 @@ public enum SwiftyMenuScript: String {
     /// Workaround for system Finder Sync UI
     /// @seealso https://github.com/aonez/Keka/issues/1464
     /// @seealso https://forums.developer.apple.com/forums/thread/756711?answerId=812519022#812519022
-#if APP_STORE
+
     case enableExtension =
 
         """
         #!/bin/sh
         pluginkit -e "use" -i com.MacGo.RightClicks.MacGoFinderSync
         """
-#else
-    case enableExtension =
-        """
-        #!/bin/sh
-        pluginkit -e "use" -i com.MacGo.RightClicks.MacGoFinderSync
-        """
-#endif
 
     var scriptURL: URL {
         switch self {

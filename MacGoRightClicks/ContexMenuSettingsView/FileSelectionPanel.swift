@@ -25,7 +25,7 @@ class FileSelectionPanel: NSPanel {
     private var completion: ((NSApplication.ModalResponse, String, String) -> Void)?
     
     public convenience init() {
-        let panelSize = NSSize(width: 515, height: 236)
+        let panelSize = NSSize(width: 515, height: 169)
         let panelOrigin = NSPoint(
             x: 0,
             y: 0
@@ -94,6 +94,10 @@ class FileSelectionPanel: NSPanel {
         contentView.addSubview(screenButton)
         contentView.addSubview(confirmButton)
         contentView.addSubview(cancelButton)
+        
+        recordField.isHidden = true
+        recordLabel.isHidden = true
+        recordButton.isHidden = true
         
         // 配置输入框样式
         [recordField, screenField].forEach { field in
@@ -181,21 +185,7 @@ class FileSelectionPanel: NSPanel {
         // 设置布局约束
         NSLayoutConstraint.activate([
             // 录屏设置布局
-            recordLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),
-            recordLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 21),
-            
-            recordField.topAnchor.constraint(equalTo: recordLabel.bottomAnchor, constant: 10),
-            recordField.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 21),
-            recordField.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -21),
-            recordField.heightAnchor.constraint(equalToConstant: 30),
-            
-            recordButton.centerYAnchor.constraint(equalTo: recordField.centerYAnchor),
-            recordButton.trailingAnchor.constraint(equalTo: recordField.trailingAnchor, constant: -5),
-            recordButton.widthAnchor.constraint(equalToConstant: 60),
-            recordButton.heightAnchor.constraint(equalToConstant: 16),
-            
-            // 截屏设置布局
-            screenLabel.topAnchor.constraint(equalTo: recordField.bottomAnchor, constant: 10),
+            screenLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),
             screenLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 21),
             
             screenField.topAnchor.constraint(equalTo: screenLabel.bottomAnchor, constant: 10),
@@ -207,6 +197,20 @@ class FileSelectionPanel: NSPanel {
             screenButton.trailingAnchor.constraint(equalTo: screenField.trailingAnchor, constant: -5),
             screenButton.widthAnchor.constraint(equalToConstant: 60),
             screenButton.heightAnchor.constraint(equalToConstant: 16),
+            
+            // 截屏设置布局
+//            screenLabel.topAnchor.constraint(equalTo: recordField.bottomAnchor, constant: 10),
+//            screenLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 21),
+//            
+//            screenField.topAnchor.constraint(equalTo: screenLabel.bottomAnchor, constant: 10),
+//            screenField.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 21),
+//            screenField.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -21),
+//            screenField.heightAnchor.constraint(equalToConstant: 30),
+//            
+//            screenButton.centerYAnchor.constraint(equalTo: screenField.centerYAnchor),
+//            screenButton.trailingAnchor.constraint(equalTo: screenField.trailingAnchor, constant: -5),
+//            screenButton.widthAnchor.constraint(equalToConstant: 60),
+//            screenButton.heightAnchor.constraint(equalToConstant: 16),
             
             // 确认取消按钮布局
             confirmButton.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -27),
