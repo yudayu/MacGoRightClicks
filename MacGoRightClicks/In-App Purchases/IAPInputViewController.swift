@@ -28,7 +28,7 @@ class IAPInputViewController: NSViewController {
     
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("订购", comment: "Purchase title"))
-        label.font = NSFont.systemFont(ofSize: 24, weight: .bold)
+        label.font = NSFont.systemFont(ofSize: 14, weight: .medium)
         label.alignment = .center
         return label
     }()
@@ -49,30 +49,40 @@ class IAPInputViewController: NSViewController {
         let button = NSButton(title: NSLocalizedString("购买", comment: "Purchase button"), 
                             target: self, 
                             action: #selector(purchaseButtonClicked))
-        button.bezelStyle = .regularSquare
+        button.bezelStyle = .texturedRounded
+        button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0).cgColor
-        button.layer?.cornerRadius = 5
-        button.font = NSFont.systemFont(ofSize: 16, weight: .medium)
+        let layer = CAGradientLayer()
+        layer.colors = [NSColor(red: 0.831, green: 0.694, blue: 0.569, alpha: 1).cgColor,
+                         NSColor(red: 0.327, green: 0.263, blue: 0.204, alpha: 1).cgColor]
+        layer.locations = [0, 1]
+        layer.startPoint = CGPoint(x: -0.06, y: 1.08)  // Y 轴翻转
+        layer.endPoint = CGPoint(x: 0.97, y: -0.13)    // Y 轴翻转
+        
+        button.layer = layer
+        button.layer?.cornerRadius = 15
+        button.font = NSFont.systemFont(ofSize: 14, weight: .medium)
+        button.contentTintColor = NSColor.white
         return button
     }()
     
     private lazy var restoreButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("恢复购买", comment: "Restore purchase button"), 
-                            target: self, 
+        let button = NSButton(title: NSLocalizedString("恢复购买", comment: "Restore purchase button"), //恢复购买
+                            target: self,
                             action: #selector(restoreButtonClicked))
-        button.bezelStyle = .regularSquare
+        button.bezelStyle = .texturedRounded
+        button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(white: 0.2, alpha: 1.0).cgColor
-        button.layer?.cornerRadius = 5
-        button.font = NSFont.systemFont(ofSize: 16, weight: .medium)
+        button.layer?.backgroundColor = NSColor(red: 0.204, green: 0.204, blue: 0.204, alpha: 1.0).cgColor
+        button.layer?.cornerRadius = 15
+        button.font = NSFont.systemFont(ofSize: 14, weight: .medium)
         button.contentTintColor = NSColor.white
         return button
     }()
     
     private lazy var bottomInfoLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("已经购买过的用户，请单击恢复购买", comment: "Bottom info text"))
-        label.font = NSFont.systemFont(ofSize: 12)
+        label.font = NSFont.systemFont(ofSize: 10)
         label.textColor = NSColor.secondaryLabelColor
         label.alignment = .center
         label.isEditable = false
@@ -92,6 +102,17 @@ class IAPInputViewController: NSViewController {
         return button
     }()
     
+//    private lazy var termsButton: NSButton = {
+//        let button = NSButton(title: NSLocalizedString("隐私政策 & 使用条款", comment: "Terms button"),
+//                            target: self,
+//                            action: #selector(termsButtonClicked))
+//        button.bezelStyle = .inline
+//        button.isBordered = false
+//        button.font = NSFont.systemFont(ofSize: 12)
+//        button.contentTintColor = NSColor.secondaryLabelColor
+//        return button
+//    }()
+    
     // 回调
     var purchaseCompletionHandler: ((Bool) -> Void)?
     
@@ -100,8 +121,18 @@ class IAPInputViewController: NSViewController {
     override func loadView() {
         self.view = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 600))
         self.view.wantsLayer = true
-        self.view.layer?.backgroundColor = NSColor(calibratedWhite: 0.95, alpha: 1.0).cgColor
-        self.view.layer?.cornerRadius = 10
+        let gradientLayer = CAGradientLayer()
+        gradientLayer.frame = CGRect(x: 0, y: 0, width: 558, height: 660)
+        gradientLayer.cornerRadius = 8  // 渐变层也需要圆角
+        gradientLayer.colors = [
+            NSColor(red: 0.858, green: 0.897, blue: 0.946, alpha: 1).cgColor,
+            NSColor(red: 0.964, green: 0.938, blue: 0.926, alpha: 1).cgColor
+        ]
+        gradientLayer.locations = [0, 1]
+        gradientLayer.startPoint = CGPoint(x: -0.33, y: 0.03) // Y 轴翻转
+        gradientLayer.endPoint = CGPoint(x: 1.31, y: 1.0)     // Y 轴翻转
+        self.view.layer?.addSublayer(gradientLayer)
+        self.view.layer?.cornerRadius = 8
     }
     
     override func viewDidLoad() {
@@ -113,12 +144,16 @@ class IAPInputViewController: NSViewController {
     // MARK: - UI设置
     
     private func setupUI() {
+        
         // 添加子视图
         [titleLabel, loadingIndicator, annualSubscriptionView, lifetimeAccessView,
          purchaseButton, restoreButton, bottomInfoLabel, termsButton].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview($0)
         }
+        
+        annualSubscriptionView.state = .on
+        lifetimeAccessView.state = .off
         
         // 创建选项容器
         let optionsContainer = NSView()
@@ -130,46 +165,46 @@ class IAPInputViewController: NSViewController {
         // 布局约束
         NSLayoutConstraint.activate([
             // 标题
-            titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 30),
+            titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 16),
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             
             // 选项容器
-            optionsContainer.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 50),
-            optionsContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
-            optionsContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -50),
-            optionsContainer.heightAnchor.constraint(equalToConstant: 200),
+            optionsContainer.topAnchor.constraint(equalTo: view.topAnchor, constant: 137),
+            optionsContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 90),
+            optionsContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -90),
+            optionsContainer.heightAnchor.constraint(equalToConstant: 148),
             
             // 年度订阅选项
             annualSubscriptionView.leadingAnchor.constraint(equalTo: optionsContainer.leadingAnchor),
             annualSubscriptionView.topAnchor.constraint(equalTo: optionsContainer.topAnchor),
-            annualSubscriptionView.widthAnchor.constraint(equalTo: optionsContainer.widthAnchor, multiplier: 0.45),
-            annualSubscriptionView.heightAnchor.constraint(equalTo: optionsContainer.heightAnchor),
+            annualSubscriptionView.widthAnchor.constraint(equalToConstant: 148),
+            annualSubscriptionView.heightAnchor.constraint(equalToConstant: 148),
             
             // 终身会员选项
             lifetimeAccessView.trailingAnchor.constraint(equalTo: optionsContainer.trailingAnchor),
             lifetimeAccessView.topAnchor.constraint(equalTo: optionsContainer.topAnchor),
-            lifetimeAccessView.widthAnchor.constraint(equalTo: optionsContainer.widthAnchor, multiplier: 0.45),
-            lifetimeAccessView.heightAnchor.constraint(equalTo: optionsContainer.heightAnchor),
+            lifetimeAccessView.widthAnchor.constraint(equalToConstant: 148),
+            lifetimeAccessView.heightAnchor.constraint(equalToConstant: 148),
             
             // 购买按钮
-            purchaseButton.topAnchor.constraint(equalTo: optionsContainer.bottomAnchor, constant: 40),
-            purchaseButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
-            purchaseButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -50),
-            purchaseButton.heightAnchor.constraint(equalToConstant: 44),
+            purchaseButton.topAnchor.constraint(equalTo: view.topAnchor, constant: 354),
+            purchaseButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 90),
+            purchaseButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -90),
+            purchaseButton.heightAnchor.constraint(equalToConstant: 30),
             
             // 恢复购买按钮
-            restoreButton.topAnchor.constraint(equalTo: purchaseButton.bottomAnchor, constant: 20),
-            restoreButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
-            restoreButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -50),
-            restoreButton.heightAnchor.constraint(equalToConstant: 44),
+            restoreButton.topAnchor.constraint(equalTo: purchaseButton.bottomAnchor, constant: 24),
+            restoreButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 90),
+            restoreButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -90),
+            restoreButton.heightAnchor.constraint(equalToConstant: 30),
             
             // 底部信息标签
-            bottomInfoLabel.topAnchor.constraint(equalTo: restoreButton.bottomAnchor, constant: 15),
+            bottomInfoLabel.topAnchor.constraint(equalTo: restoreButton.bottomAnchor, constant: 13),
             bottomInfoLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             bottomInfoLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             
             // 隐私政策和使用条款按钮
-            termsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -20),
+            termsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
             termsButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             
             // 加载指示器
@@ -181,12 +216,26 @@ class IAPInputViewController: NSViewController {
         updateSelectionUI()
     }
     
-    private func createOptionView(title: String, subtitle: String, tag: Int) -> NSView {
-        let optionView = NSView()
-        optionView.wantsLayer = true
-        optionView.layer?.backgroundColor = NSColor(white: 0.3, alpha: 1.0).cgColor
-        optionView.layer?.cornerRadius = 10
+    private func createOptionView(title: String, subtitle: String, tag: Int) -> NSButton {
+        let button = NSButton(frame: CGRect(x: 0, y: 0, width: 148, height: 148))
+    
+        // 加载 PNG 图片
+        if let image = NSImage(named: "subscription_check_default") { //subscription_check_default
+            button.image = image
+            button.imageScaling = .scaleProportionallyUpOrDown // 保持图片比例
+        }
         
+        if let image = NSImage(named: "subscription_check_selected") {
+            button.alternateImage = image
+            button.imageScaling = .scaleProportionallyUpOrDown // 保持图片比例
+        }
+
+        // 移除默认样式，使按钮只显示图片
+        button.bezelStyle = .regularSquare
+        button.isBordered = false
+        button.bezelStyle = .shadowlessSquare
+        button.setButtonType(.toggle)
+       
         // 价格标签
         let priceLabel = NSTextField(labelWithString: title)
         priceLabel.font = NSFont.systemFont(ofSize: 36, weight: .bold)
@@ -196,13 +245,7 @@ class IAPInputViewController: NSViewController {
         priceLabel.isBordered = false
         priceLabel.backgroundColor = .clear
         priceLabel.translatesAutoresizingMaskIntoConstraints = false
-        optionView.addSubview(priceLabel)
-        
-        // 分隔线
-        let separator = NSBox()
-        separator.boxType = .separator
-        separator.translatesAutoresizingMaskIntoConstraints = false
-        optionView.addSubview(separator)
+        button.addSubview(priceLabel)
         
         // 副标题标签
         let subtitleLabel = NSTextField(labelWithString: subtitle)
@@ -213,7 +256,7 @@ class IAPInputViewController: NSViewController {
         subtitleLabel.isBordered = false
         subtitleLabel.backgroundColor = .clear
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
-        optionView.addSubview(subtitleLabel)
+        button.addSubview(subtitleLabel)
         
         // 选中标记
         let checkmarkView = NSImageView()
@@ -222,32 +265,32 @@ class IAPInputViewController: NSViewController {
         checkmarkView.isHidden = true
         checkmarkView.tag = 100 // 用于后续查找
         checkmarkView.translatesAutoresizingMaskIntoConstraints = false
-        optionView.addSubview(checkmarkView)
+        button.addSubview(checkmarkView)
         
         // 布局约束
         NSLayoutConstraint.activate([
-            priceLabel.topAnchor.constraint(equalTo: optionView.topAnchor, constant: 30),
-            priceLabel.centerXAnchor.constraint(equalTo: optionView.centerXAnchor),
+            priceLabel.topAnchor.constraint(equalTo: button.topAnchor, constant: 39),
+            priceLabel.centerXAnchor.constraint(equalTo: button.centerXAnchor),
             
-            separator.topAnchor.constraint(equalTo: optionView.centerYAnchor, constant: 10),
-            separator.leadingAnchor.constraint(equalTo: optionView.leadingAnchor, constant: 10),
-            separator.trailingAnchor.constraint(equalTo: optionView.trailingAnchor, constant: -10),
+            subtitleLabel.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -11),
+            subtitleLabel.centerXAnchor.constraint(equalTo: button.centerXAnchor),
             
-            subtitleLabel.topAnchor.constraint(equalTo: separator.bottomAnchor, constant: 10),
-            subtitleLabel.centerXAnchor.constraint(equalTo: optionView.centerXAnchor),
-            
-            checkmarkView.trailingAnchor.constraint(equalTo: optionView.trailingAnchor, constant: -10),
-            checkmarkView.bottomAnchor.constraint(equalTo: optionView.bottomAnchor, constant: -10),
+            checkmarkView.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -10),
+            checkmarkView.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -10),
             checkmarkView.widthAnchor.constraint(equalToConstant: 20),
             checkmarkView.heightAnchor.constraint(equalToConstant: 20)
         ])
         
         // 添加点击手势
-        let clickGesture = NSClickGestureRecognizer(target: self, action: #selector(optionViewClicked(_:)))
-        optionView.addGestureRecognizer(clickGesture)
-        //optionView.tag = tag
+//        let clickGesture = NSClickGestureRecognizer(target: self, action: #selector(optionViewClicked(_:)))
+//        optionView.addGestureRecognizer(clickGesture)
         
-        return optionView
+        button.target = self
+        button.action = #selector(optionViewClicked(_:))
+        
+        button.tag = tag
+        
+        return button
     }
     
     // MARK: - 数据加载
@@ -305,26 +348,14 @@ class IAPInputViewController: NSViewController {
     }
     
     private func updateSelectionUI() {
-        // 更新年度订阅选项UI
-        if let checkmarkView = annualSubscriptionView.viewWithTag(100) as? NSImageView {
-            checkmarkView.isHidden = selectedProduct != .annualSubscription
-        }
-        annualSubscriptionView.layer?.borderWidth = selectedProduct == .annualSubscription ? 2 : 0
-        annualSubscriptionView.layer?.borderColor = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0).cgColor
-        
-        // 更新终身会员选项UI
-        if let checkmarkView = lifetimeAccessView.viewWithTag(100) as? NSImageView {
-            checkmarkView.isHidden = selectedProduct != .lifetimeAccess
-        }
-        lifetimeAccessView.layer?.borderWidth = selectedProduct == .lifetimeAccess ? 2 : 0
-        lifetimeAccessView.layer?.borderColor = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0).cgColor
+        annualSubscriptionView.state = selectedProduct == .annualSubscription ? .on : .off
+        lifetimeAccessView.state = selectedProduct == .lifetimeAccess ? .on : .off
     }
     
     // MARK: - 事件处理
     
-    @objc private func optionViewClicked(_ gesture: NSClickGestureRecognizer) {
-        guard let optionView = gesture.view else { return }
-        selectedProduct = optionView.tag == 0 ? .annualSubscription : .lifetimeAccess
+    @objc private func optionViewClicked(_ sender: NSButton ) {
+        selectedProduct = sender.tag == 0 ? .annualSubscription : .lifetimeAccess
         updateSelectionUI()
     }
     

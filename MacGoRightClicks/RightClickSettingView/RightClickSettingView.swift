@@ -31,8 +31,8 @@ class RightClickSettingView: NSView {
             NSColor(red: 0.964, green: 0.938, blue: 0.926, alpha: 1).cgColor
         ]
         gradientLayer.locations = [0, 1]
-        gradientLayer.startPoint = CGPoint(x: -0.33, y: 0.97)
-        gradientLayer.endPoint = CGPoint(x: 1.31, y: 0)
+        gradientLayer.startPoint = CGPoint(x: -0.33, y: 0.03)
+        gradientLayer.endPoint = CGPoint(x: 1.31, y: 1.0)
         self.layer?.addSublayer(gradientLayer)
         
         // 添加frame变化通知

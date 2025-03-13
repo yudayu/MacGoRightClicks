@@ -3269,6 +3269,9 @@
         }
       }
     },
+    "复制文件到..." : {
+      "extractionState" : "manual"
+    },
     "如果第一次启动用户拒绝授权，导致功能无法使用；因此可能需要手动设置权限" : {
 
     },
@@ -4207,6 +4210,9 @@
         }
       }
     },
+    "快速启动" : {
+      "extractionState" : "manual"
+    },
     "快速启动应用程序设置" : {
       "comment" : "Quick launch app settings button title",
       "localizations" : {
@@ -4408,6 +4414,9 @@
           }
         }
       }
+    },
+    "快速访问" : {
+
     },
     "快速访问文件夹设置" : {
       "comment" : "Quick access folders settings button title",
@@ -6255,6 +6264,9 @@
           }
         }
       }
+    },
+    "新建文件" : {
+      "extractionState" : "manual"
     },
     "新建文件后自动打开" : {
       "comment" : "Auto open new file switch title",
@@ -9210,6 +9222,12 @@
           }
         }
       }
+    },
+    "移动文件到..." : {
+
+    },
+    "移动文件到…" : {
+      "extractionState" : "manual"
     },
     "移除" : {
       "comment" : "Remove button title",

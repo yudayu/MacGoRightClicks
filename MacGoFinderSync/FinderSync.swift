@@ -438,11 +438,11 @@ class FinderSync: FIFinderSync {
                     var menuItem: NSMenuItem
                     
                     if let subMenuItems = item.subMenuItems {
-                        menuItem = NSMenuItem(title: item.title, action: nil, keyEquivalent: "")
+                        menuItem = NSMenuItem(title: NSLocalizedString(item.title, comment: item.comment), action: nil, keyEquivalent: "")
                         if let subMenuItems = item.subMenuItems {
                             let subMenu = NSMenu()
                             for subMenuItem in subMenuItems {
-                                let menuItem = NSMenuItem(title: subMenuItem.title,
+                                let menuItem = NSMenuItem(title: NSLocalizedString(subMenuItem.title, comment: subMenuItem.comment),
                                                           action: #selector(fileInfo(_:)), //fileInfo
                                                           keyEquivalent: "")
                                 menuItem.tag = subMenuItem.actionType.rawValue
@@ -948,8 +948,8 @@ class FinderSync: FIFinderSync {
         }
         
         let isIconEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.copyAndMoveIconEnable)
-        let copyMenu = NSMenuItem(title: "复制文件到...", action: nil, keyEquivalent: "")
-        let moveMenu = NSMenuItem(title: "移动文件到...", action: nil, keyEquivalent: "")
+        let copyMenu = NSMenuItem(title: NSLocalizedString("复制文件到...", comment: ""), action: nil, keyEquivalent: "")
+        let moveMenu = NSMenuItem(title: NSLocalizedString("移动文件到...", comment: ""), action: nil, keyEquivalent: "")
         let copySubmenu = NSMenu()
         let moveSubmenu = NSMenu()
         for  (index, item) in copyAndMoveItems.enumerated() {
@@ -991,7 +991,7 @@ class FinderSync: FIFinderSync {
         }
         
         let isIconEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)
-        let quickLaunchMenu = NSMenuItem(title: "快速启动", action: nil, keyEquivalent: "")
+        let quickLaunchMenu = NSMenuItem(title: NSLocalizedString("快速启动", comment: ""), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for item in quickLaunchItems where item.isEnabled {
             let localizedTitle =  getAppLocalizedName(item.path)
@@ -1022,7 +1022,7 @@ class FinderSync: FIFinderSync {
         }
         
         let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessIconEnable)
-        let quickAccessMenu = NSMenuItem(title: "快速访问", action: nil, keyEquivalent: "")
+        let quickAccessMenu = NSMenuItem(title: NSLocalizedString("快速访问", comment: ""), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for (index,item) in quickAccessItems.enumerated() {
             var title = item.title
@@ -1055,7 +1055,7 @@ class FinderSync: FIFinderSync {
         }
         
         let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.newFileIconEnable)
-        let newFileMenu = NSMenuItem(title: "新建文件", action: nil, keyEquivalent: "")
+        let newFileMenu = NSMenuItem(title: NSLocalizedString("新建文件", comment: ""), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for item in newFileItems {
             let title = NSLocalizedString(item.title, comment: "")
