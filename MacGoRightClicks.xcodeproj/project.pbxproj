@@ -60,6 +60,7 @@
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		69269A2F2D733F5000CC9912 /* TrialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialManager.swift; sourceTree = "<group>"; };
 		696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContexMenuItems.swift; sourceTree = "<group>"; };
+		697ECBDD2D830EB500519D4F /* MacGo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MacGo.entitlements; sourceTree = "<group>"; };
 		69820E262D7C7131006E9ED9 /* ActivationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivationManager.swift; sourceTree = "<group>"; };
 		69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
 		69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Standalone.xcconfig; sourceTree = "<group>"; };
@@ -142,6 +143,7 @@
 		698B77812D5F24A200298FA7 = {
 			isa = PBXGroup;
 			children = (
+				697ECBDD2D830EB500519D4F /* MacGo.entitlements */,
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
 				6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */,
 				69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */,
@@ -312,8 +314,9 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = MacGoFinderSync/MacGoFinderSync.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MacGoFinderSync/MacGoFinderSyncAppStoreDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250313;
@@ -412,7 +415,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/MacGoRightClicks.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MacGo.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -544,7 +547,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/MacGoRightClicks.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MacGo.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -671,9 +674,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/MacGoRightClicks.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MacGo.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250313;
@@ -805,9 +807,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = MacGoRightClicks/MacGoRightClicks.entitlements;
+				CODE_SIGN_ENTITLEMENTS = MacGo.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 20250313;
