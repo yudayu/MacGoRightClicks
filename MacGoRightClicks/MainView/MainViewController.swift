@@ -53,7 +53,7 @@ class MainViewController: NSViewController {
         
         let isExtensionEnabled = RightClickMenuKit.checkExtensionEnabled()
         if isExtensionEnabled == true {
-            //self.installEnableScript()
+            self.installEnableScript()
             os_log(.info, "isExtensionEnabled")
         } else {
             self.installEnableScript()

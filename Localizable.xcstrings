@@ -4211,7 +4211,15 @@
       }
     },
     "快速启动" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick launch"
+          }
+        }
+      }
     },
     "快速启动应用程序设置" : {
       "comment" : "Quick launch app settings button title",
@@ -4416,7 +4424,14 @@
       }
     },
     "快速访问" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick access"
+          }
+        }
+      }
     },
     "快速访问文件夹设置" : {
       "comment" : "Quick access folders settings button title",
@@ -9232,10 +9247,25 @@
       }
     },
     "移动文件到..." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to …"
+          }
+        }
+      }
     },
     "移动文件到…" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy to…"
+          }
+        }
+      }
     },
     "移除" : {
       "comment" : "Remove button title",
