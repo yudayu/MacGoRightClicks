@@ -15,7 +15,11 @@ enum NetworkError: Error {
 class NetworkService {
     
     static let shared = NetworkService()
-    private let baseURL = "https://open.macgo.cn/api" // 替换为实际的基础URL
+    #if DEBUG
+    private let baseURL = "https://open.test.macgo.cn"
+    #else
+    private let baseURL = "https://open.macgo.cn"
+    #endif
     
     // 固定的认证信息
     private let appId = "114538025189"

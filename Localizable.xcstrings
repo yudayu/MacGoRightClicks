@@ -6266,7 +6266,15 @@
       }
     },
     "新建文件" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Document"
+          }
+        }
+      }
     },
     "新建文件后自动打开" : {
       "comment" : "Auto open new file switch title",
