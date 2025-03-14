@@ -326,8 +326,7 @@ class MainViewController: NSViewController {
         let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
         
         // 初始化新安装
-        //if savedVersion ==  "0.0.0" {
-        if true {
+        if savedVersion ==  "0.0.0" {
             LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
             LaunchAtStartupManager.shared.setContexMenuEnable(true)
             StatusBarManager.shared.isEnabled = true
