@@ -4424,6 +4424,7 @@
       }
     },
     "快速访问" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9247,6 +9248,7 @@
       }
     },
     "移动文件到..." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
