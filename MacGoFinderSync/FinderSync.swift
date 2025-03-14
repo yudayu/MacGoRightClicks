@@ -580,22 +580,23 @@ class FinderSync: FIFinderSync {
               let _ = FIFinderSyncController.default().selectedItemURLs() else {
             return
         }
-        if let menuItemData = quickLaunchItems.first(where: { $0.title == menuItem.title }) {
-            let appPath = menuItemData.path
-            
-            // 确保路径是绝对路径
-            let appURL = URL(fileURLWithPath: appPath)
-            
-            // 打印路径以调试
-            print("App Path: \(appURL.path)")
-            
-            // 使用 NSWorkspace 尝试打开应用
-            let workspace = NSWorkspace.shared
-            do {
-                try workspace.open(appURL)
-            } catch {
-                print("Failed to open app: \(error)")
-            }
+        
+        let menuItemData = quickLaunchItems[menuItem.tag]
+        
+        let appPath = menuItemData.path
+        
+        // 确保路径是绝对路径
+        let appURL = URL(fileURLWithPath: appPath)
+        
+        // 打印路径以调试
+        print("App Path: \(appURL.path)")
+        
+        // 使用 NSWorkspace 尝试打开应用
+        let workspace = NSWorkspace.shared
+        do {
+            try workspace.open(appURL)
+        } catch {
+            print("Failed to open app: \(error)")
         }
     }
     
@@ -993,11 +994,13 @@ class FinderSync: FIFinderSync {
         let isIconEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)
         let quickLaunchMenu = NSMenuItem(title: NSLocalizedString("快速启动", comment: ""), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
-        for item in quickLaunchItems where item.isEnabled {
+        for (index,item) in quickLaunchItems.enumerated() where item.isEnabled {
             let localizedTitle =  getAppLocalizedName(item.path)
             let menuItem = NSMenuItem(title: localizedTitle,
                                       action: #selector(quickLauch(_:)),
                                       keyEquivalent: "")
+            
+            menuItem.tag = index
             
             if isIconEnable, let image = NSImage(contentsOfFile: item.icon) {
                 menuItem.image = image
