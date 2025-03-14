@@ -8,4 +8,4 @@
 // Configuration settings file format documentation can be found at:
 // https://help.apple.com/xcode/#/dev745c5c974
 APP_VARIANT = APP_STORE
-PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks
+//PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks
