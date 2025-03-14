@@ -326,7 +326,8 @@ class MainViewController: NSViewController {
         let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
         
         // 初始化新安装
-        if savedVersion ==  "0.0.0" {
+        //if savedVersion ==  "0.0.0" {
+        if true {
             LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
             LaunchAtStartupManager.shared.setContexMenuEnable(true)
             StatusBarManager.shared.isEnabled = true
@@ -335,10 +336,16 @@ class MainViewController: NSViewController {
         
         if ContexMenuItems.checkSharedMenusAvailable() == false {
             ContexMenuItems.createDefaultMenuItems()
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
             os_log(.info, "createDefaultMenuItems")
         }
+        if ContexMenuItems.checkSharedQuickLaunchAvailable() == false {
+            ContexMenuItems.saveQuickLaunchItems(ContexMenuItems.defaultQuickLaunchItems())
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
+            os_log(.info, "createDefaultQuickLaunchItems")
+        }
+
         if ContexMenuItems.checkSharedQuickAccessAvailable() == false {
             ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
             sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickAccessEnable)

@@ -3270,7 +3270,15 @@
       }
     },
     "复制文件到..." : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy to …"
+          }
+        }
+      }
     },
     "如果第一次启动用户拒绝授权，导致功能无法使用；因此可能需要手动设置权限" : {
 
@@ -5771,7 +5779,7 @@
     },
     "拷贝文件（夹）名称" : {
       "comment" : "Copy file/folder name menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6181,7 +6189,7 @@
     },
     "文件信息" : {
       "comment" : "File info menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7022,7 +7030,7 @@
     },
     "根据文件名新建文件夹" : {
       "comment" : "Create folder from filename menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9248,7 +9256,7 @@
       }
     },
     "移动文件到..." : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
