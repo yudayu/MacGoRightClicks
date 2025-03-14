@@ -386,6 +386,7 @@ class MainViewController: NSViewController {
             ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
             ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
             ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
+            LaunchAtStartupManager.shared.setContexMenuEnable(true)
             
             // 保存新版本号
             defaults.set(currentVersion, forKey: "LastInitializedVersion")

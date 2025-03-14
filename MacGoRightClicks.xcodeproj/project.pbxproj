@@ -12,7 +12,7 @@
 		6960E2CC2D84442200B5C785 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
 		696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		69820E282D7C7131006E9ED9 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
-		69996DB92D8424600014D1F6 /* FinderSyncExit.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 69996DB12D8424600014D1F6 /* FinderSyncExit.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		69996DB92D8424600014D1F6 /* FinderSyncExt.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 69996DB12D8424600014D1F6 /* FinderSyncExt.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		69996DD32D8429970014D1F6 /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		69996DD42D8429970014D1F6 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
 		69996DD52D8429970014D1F6 /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
@@ -35,7 +35,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				69996DB92D8424600014D1F6 /* FinderSyncExit.appex in Embed Foundation Extensions */,
+				69996DB92D8424600014D1F6 /* FinderSyncExt.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -61,7 +61,7 @@
 		69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
 		69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Standalone.xcconfig; sourceTree = "<group>"; };
 		698B778A2D5F24A200298FA7 /* MacGo右键.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MacGo右键.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		69996DB12D8424600014D1F6 /* FinderSyncExit.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinderSyncExit.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		69996DB12D8424600014D1F6 /* FinderSyncExt.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinderSyncExt.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		69996DC42D8424A00014D1F6 /* FinderSyncExit2.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinderSyncExit2.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		69FDE12A2D6CA2D200C19EE3 /* MacGo---Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "MacGo---Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -74,13 +74,13 @@
 			);
 			target = 698B77892D5F24A200298FA7 /* MacGo右键 */;
 		};
-		69996DBF2D8424600014D1F6 /* Exceptions for "FinderSyncExit" folder in "FinderSyncExit" target */ = {
+		69996DBF2D8424600014D1F6 /* Exceptions for "FinderSyncExt" folder in "FinderSyncExt" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				FinderSync.swift,
 				Info.plist,
 			);
-			target = 69996DB02D8424600014D1F6 /* FinderSyncExit */;
+			target = 69996DB02D8424600014D1F6 /* FinderSyncExt */;
 		};
 		69996DD22D8424A00014D1F6 /* Exceptions for "FinderSyncExit2" folder in "FinderSyncExit2" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
@@ -89,7 +89,7 @@
 			);
 			target = 69996DC32D8424A00014D1F6 /* FinderSyncExit2 */;
 		};
-		69996DE32D8429AB0014D1F6 /* Exceptions for "MacGoFinderSync" folder in "FinderSyncExit" target */ = {
+		69996DE32D8429AB0014D1F6 /* Exceptions for "MacGoFinderSync" folder in "FinderSyncExt" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				ActionManager.swift,
@@ -109,7 +109,7 @@
 				Template/WPS.pptx,
 				Template/WPS.xlsx,
 			);
-			target = 69996DB02D8424600014D1F6 /* FinderSyncExit */;
+			target = 69996DB02D8424600014D1F6 /* FinderSyncExt */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -117,7 +117,7 @@
 		6914A9132D66119400A4A8BA /* MacGoFinderSync */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				69996DE32D8429AB0014D1F6 /* Exceptions for "MacGoFinderSync" folder in "FinderSyncExit" target */,
+				69996DE32D8429AB0014D1F6 /* Exceptions for "MacGoFinderSync" folder in "FinderSyncExt" target */,
 			);
 			path = MacGoFinderSync;
 			sourceTree = "<group>";
@@ -130,12 +130,12 @@
 			path = MacGoRightClicks;
 			sourceTree = "<group>";
 		};
-		69996DB22D8424600014D1F6 /* FinderSyncExit */ = {
+		69996DB22D8424600014D1F6 /* FinderSyncExt */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				69996DBF2D8424600014D1F6 /* Exceptions for "FinderSyncExit" folder in "FinderSyncExit" target */,
+				69996DBF2D8424600014D1F6 /* Exceptions for "FinderSyncExt" folder in "FinderSyncExt" target */,
 			);
-			path = FinderSyncExit;
+			path = FinderSyncExt;
 			sourceTree = "<group>";
 		};
 		69996DC52D8424A00014D1F6 /* FinderSyncExit2 */ = {
@@ -201,7 +201,7 @@
 				6914A9212D66AD5F00A4A8BA /* Shared */,
 				6914A9132D66119400A4A8BA /* MacGoFinderSync */,
 				69FDE12A2D6CA2D200C19EE3 /* MacGo---Info.plist */,
-				69996DB22D8424600014D1F6 /* FinderSyncExit */,
+				69996DB22D8424600014D1F6 /* FinderSyncExt */,
 				69996DC52D8424A00014D1F6 /* FinderSyncExit2 */,
 				6901D1972D7EF4E100FFF392 /* Frameworks */,
 				698B778B2D5F24A200298FA7 /* Products */,
@@ -212,7 +212,7 @@
 			isa = PBXGroup;
 			children = (
 				698B778A2D5F24A200298FA7 /* MacGo右键.app */,
-				69996DB12D8424600014D1F6 /* FinderSyncExit.appex */,
+				69996DB12D8424600014D1F6 /* FinderSyncExt.appex */,
 				69996DC42D8424A00014D1F6 /* FinderSyncExit2.appex */,
 			);
 			name = Products;
@@ -246,9 +246,9 @@
 			productReference = 698B778A2D5F24A200298FA7 /* MacGo右键.app */;
 			productType = "com.apple.product-type.application";
 		};
-		69996DB02D8424600014D1F6 /* FinderSyncExit */ = {
+		69996DB02D8424600014D1F6 /* FinderSyncExt */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 69996DBA2D8424600014D1F6 /* Build configuration list for PBXNativeTarget "FinderSyncExit" */;
+			buildConfigurationList = 69996DBA2D8424600014D1F6 /* Build configuration list for PBXNativeTarget "FinderSyncExt" */;
 			buildPhases = (
 				69996DAD2D8424600014D1F6 /* Sources */,
 				69996DAE2D8424600014D1F6 /* Frameworks */,
@@ -259,13 +259,13 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				69996DB22D8424600014D1F6 /* FinderSyncExit */,
+				69996DB22D8424600014D1F6 /* FinderSyncExt */,
 			);
-			name = FinderSyncExit;
+			name = FinderSyncExt;
 			packageProductDependencies = (
 			);
 			productName = FinderSyncExit;
-			productReference = 69996DB12D8424600014D1F6 /* FinderSyncExit.appex */;
+			productReference = 69996DB12D8424600014D1F6 /* FinderSyncExt.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 		69996DC32D8424A00014D1F6 /* FinderSyncExit2 */ = {
@@ -330,7 +330,7 @@
 			projectRoot = "";
 			targets = (
 				698B77892D5F24A200298FA7 /* MacGo右键 */,
-				69996DB02D8424600014D1F6 /* FinderSyncExit */,
+				69996DB02D8424600014D1F6 /* FinderSyncExt */,
 				69996DC32D8424A00014D1F6 /* FinderSyncExit2 */,
 			);
 		};
@@ -395,7 +395,7 @@
 /* Begin PBXTargetDependency section */
 		69996DB82D8424600014D1F6 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 69996DB02D8424600014D1F6 /* FinderSyncExit */;
+			target = 69996DB02D8424600014D1F6 /* FinderSyncExt */;
 			targetProxy = 69996DB72D8424600014D1F6 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -495,7 +495,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.10;
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -590,7 +590,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.10;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -684,7 +684,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.10;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -788,7 +788,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.10;
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -832,7 +832,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_ENTITLEMENTS = FinderSyncExit/FinderSyncExit.entitlements;
+				CODE_SIGN_ENTITLEMENTS = FinderSyncExt/FinderSyncExt.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -859,8 +859,9 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = FinderSyncExit/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExit;
+				INFOPLIST_FILE = FinderSyncExt/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExt;
+				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -869,11 +870,11 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.10;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.FinderSyncExit;
+				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.FinderSyncExt;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -917,7 +918,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_ENTITLEMENTS = FinderSyncExit/FinderSyncExit.entitlements;
+				CODE_SIGN_ENTITLEMENTS = FinderSyncExt/FinderSyncExt.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -938,8 +939,9 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = FinderSyncExit/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExit;
+				INFOPLIST_FILE = FinderSyncExt/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExt;
+				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -948,10 +950,10 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.10;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.FinderSyncExit;
+				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.FinderSyncExt;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -994,7 +996,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_ENTITLEMENTS = FinderSyncExit/FinderSyncExit.entitlements;
+				CODE_SIGN_ENTITLEMENTS = FinderSyncExt/FinderSyncExt.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -1015,8 +1017,9 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = FinderSyncExit/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExit;
+				INFOPLIST_FILE = FinderSyncExt/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExt;
+				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1025,10 +1028,10 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.10;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.FinderSyncExit;
+				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.FinderSyncExt;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1071,7 +1074,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_ENTITLEMENTS = FinderSyncExit/FinderSyncExit.entitlements;
+				CODE_SIGN_ENTITLEMENTS = FinderSyncExt/FinderSyncExt.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -1092,8 +1095,9 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = FinderSyncExit/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExit;
+				INFOPLIST_FILE = FinderSyncExt/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExt;
+				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1102,10 +1106,10 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.10;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.FinderSyncExit;
+				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks.FinderSyncExt;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1456,7 +1460,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = AppStoreRelease;
 		};
-		69996DBA2D8424600014D1F6 /* Build configuration list for PBXNativeTarget "FinderSyncExit" */ = {
+		69996DBA2D8424600014D1F6 /* Build configuration list for PBXNativeTarget "FinderSyncExt" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				69996DBB2D8424600014D1F6 /* AppStoreDebug */,

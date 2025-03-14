@@ -19,5 +19,7 @@
 		<string>/</string>
 		<string>/Volumes/</string>
 	</array>
+    <key>com.apple.security.files.documents.read-only</key>
+    <true/>
 </dict>
 </plist>

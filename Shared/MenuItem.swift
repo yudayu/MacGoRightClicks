@@ -24,7 +24,7 @@ extension Notification.Name {
 
 // 添加 UserDefaults keys
 struct UserDefaultsKeys {
-    static let appGroup = "group.32PM2B225A.RightMenu"
+    static let appGroup = "group.32PM2B225A.MacGo.RightMenu" //group.32PM2B225A.MacGo.RightMenu group.32PM2B225A.RightMenu
     
     static let contexMenuEnable = "com.macgo.rightclicks.contexMenuEnable"
     
