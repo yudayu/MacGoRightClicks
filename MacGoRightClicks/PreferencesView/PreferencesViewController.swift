@@ -333,4 +333,8 @@ class PreferencesViewController: NSViewController {
         // 处理权限按钮点击事件
         RightClickMenuKit.showExtensionPreferences()
     }
+    
+    deinit {
+        NSLog("PreferencesViewController deinit")
+    }
 }

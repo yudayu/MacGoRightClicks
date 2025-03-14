@@ -15,7 +15,7 @@ class RightClickSettingViewController: NSViewController {
         return view as! RightClickSettingView
     }
     
-    private weak var currentViewController: NSViewController?
+    private var currentViewController: NSViewController?
     
     // 添加 UI 元素属性
     private let rightClickSettingsButton: NSButton = {
@@ -235,7 +235,6 @@ class RightClickSettingViewController: NSViewController {
         if let currentVC = currentViewController {
             currentVC.view.removeFromSuperview()
             currentVC.removeFromParent()
-            self.currentViewController = nil
         }
         
         // 如果宽度为0，表示要隐藏视图，不需要添加新的视图控制器
@@ -243,9 +242,10 @@ class RightClickSettingViewController: NSViewController {
             // 更新窗口大小
             if let window = self.view.window, let customContentView = AppDelegate.getCustomContentView() {
                 let oldWidth = customContentView.bounds.size.width
-                let newWidth = oldWidth - width - 8.0
+                let newWidth = oldWidth - 412 - 8.0 //缩小窗口，实际上三级窗口都是宽度都是412
                 window.setContentSize(NSSize(width: newWidth, height: window.frame.height))
             }
+            self.currentViewController = nil
             return
         }
         
@@ -256,7 +256,8 @@ class RightClickSettingViewController: NSViewController {
         }
         
         // 更新窗口大小
-        if let window = self.view.window {
+        if  currentViewController == nil,
+            let window = self.view.window {
             let oldWidth = customContentView.bounds.size.width
             let newWidth = oldWidth + width + 8.0 // 导航栏宽度 + 内容宽度 + 间距
             window.setContentSize(NSSize(width: newWidth, height: window.frame.height))
@@ -335,5 +336,12 @@ class RightClickSettingViewController: NSViewController {
     
     deinit {
         children.forEach { $0.removeFromParent() }
+        if let currentViewController = currentViewController {
+            currentViewController.view.removeFromSuperview()
+            currentViewController.removeFromParent()
+        }
+        
+        NSLog("RightClickSettingViewController deinit")
     }
+
 }
