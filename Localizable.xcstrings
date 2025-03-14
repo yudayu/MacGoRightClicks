@@ -4211,7 +4211,15 @@
       }
     },
     "快速启动" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick lauch"
+          }
+        }
+      }
     },
     "快速启动应用程序设置" : {
       "comment" : "Quick launch app settings button title",
@@ -4416,7 +4424,14 @@
       }
     },
     "快速访问" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick access"
+          }
+        }
+      }
     },
     "快速访问文件夹设置" : {
       "comment" : "Quick access folders settings button title",
@@ -6266,7 +6281,15 @@
       }
     },
     "新建文件" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Document"
+          }
+        }
+      }
     },
     "新建文件后自动打开" : {
       "comment" : "Auto open new file switch title",
