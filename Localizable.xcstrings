@@ -4432,7 +4432,6 @@
       }
     },
     "快速访问" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
