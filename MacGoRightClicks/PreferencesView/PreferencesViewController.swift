@@ -118,10 +118,34 @@ class PreferencesViewController: NSViewController {
         return label
     }()
     
+    // 添加语言代码和显示名称的映射
+    private let languageMapping: [(code: String, name: String)] = [
+        ("zh-Hans", "简体中文"),
+        ("zh-Hant", "繁體中文"),
+        ("en", "English"),
+        ("ar", "العربية"),
+        ("de", "Deutsch"),
+        ("es", "Español"),
+        ("fr", "Français"),
+        ("hi", "हिन्दी"),
+        ("id", "Bahasa Indonesia"),
+        ("it", "Italiano"),
+        ("ja", "日本語"),
+        ("ko", "한국어"),
+        ("nl", "Nederlands"),
+        ("pt", "Português"),
+        ("ru", "Русский"),
+        ("ta", "தமிழ்"),
+        ("tr", "Türkçe")
+    ]
+
     private lazy var languagePopup: NSPopUpButton = {
         let popup = NSPopUpButton()
-        popup.addItems(withTitles: ["简体中文", "English"])
+        // 添加所有支持的语言
+        popup.addItems(withTitles: languageMapping.map { $0.name })
         popup.font = .systemFont(ofSize: 12)
+        popup.target = self
+        popup.action = #selector(languageChanged(_:))
         return popup
     }()
     
@@ -195,6 +219,9 @@ class PreferencesViewController: NSViewController {
         
         NotificationCenter.default.addObserver(self, selector: #selector(updateCheckbox), name: .contexMunuEnable, object: nil)
         
+        // 设置语言选择器的初始值
+        setupInitialLanguage()
+        
         // 添加IAP相关UI元素
 //        setupIAPUI()
     }
@@ -203,6 +230,48 @@ class PreferencesViewController: NSViewController {
             //let isEnabled = UserDefaults.standard.bool(forKey: UserDefaultsKeys.contexMenuEnable)
             enableContexMenuCheckbox.state = LaunchAtStartupManager.shared.isContexMenuEnabled ? .on : .off
         }
+    
+    private func setupInitialLanguage() {
+        if #available(macOS 13, *) {
+            let currentLanguage = UserDefaults.standard.string(forKey: "AppleLanguages") ?? Locale.current.language.languageCode?.identifier ?? "en"
+            if let index = languageMapping.firstIndex(where: { $0.code == currentLanguage }) {
+                languagePopup.selectItem(at: index)
+            }
+        } else {
+            // Fallback on earlier versions
+        }
+        
+    }
+
+    @objc private func languageChanged(_ sender: NSPopUpButton) {
+        let selectedLanguage = languageMapping[sender.indexOfSelectedItem].code
+        
+        // 保存用户选择的语言
+        UserDefaults.standard.set([selectedLanguage], forKey: "AppleLanguages")
+        UserDefaults.standard.synchronize()
+        
+        // 显示重启提示对话框
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("需要重启应用", comment: "")
+        alert.informativeText = NSLocalizedString("语言设置已更改，请重启应用以使更改生效。", comment: "")
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: NSLocalizedString("现在重启", comment: ""))
+        alert.addButton(withTitle: NSLocalizedString("稍后重启", comment: ""))
+        
+        alert.beginSheetModal(for: self.view.window!) { response in
+            if response == .alertFirstButtonReturn {
+                // 重启应用
+                let url = URL(fileURLWithPath: Bundle.main.resourcePath!)
+                let path = url.deletingLastPathComponent().deletingLastPathComponent().absoluteString
+                let task = Process()
+                task.launchPath = "/usr/bin/open"
+                task.arguments = [path]
+                task.launch()
+                
+                NSApplication.shared.terminate(nil)
+            }
+        }
+    }
     
     // MARK: - Private Methods
     private func setupUI() {
