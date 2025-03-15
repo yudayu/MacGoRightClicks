@@ -49,7 +49,7 @@ class IAPSuccessViewController: NSViewController {
     private func setupUI() {
         // 标题
         let titleLabel = NSTextField(labelWithString: NSLocalizedString("订购", comment: "Purchase title"))
-        titleLabel.font = NSFont.systemFont(ofSize: 24, weight: .bold)
+        titleLabel.font = NSFont.systemFont(ofSize: 14, weight: .bold)
         titleLabel.alignment = .center
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(titleLabel)
@@ -83,35 +83,37 @@ class IAPSuccessViewController: NSViewController {
         
         // 信息图标
         let infoImageView = NSImageView()
-        infoImageView.image = NSImage(named: "NSInfo")
-        infoImageView.contentTintColor = NSColor.secondaryLabelColor
+        infoImageView.image = NSImage(named: "info")
+//        infoImageView.contentTintColor = NSColor.secondaryLabelColor
         infoImageView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(infoImageView)
         
         // 布局约束
         NSLayoutConstraint.activate([
             // 标题
-            titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 30),
+            titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 16),
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             
-            // 成功信息 - 垂直居中
-            messageLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -20),
-            messageLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            messageLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            // 成功信息
+            messageLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 0),
+            messageLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 118),
+            messageLabel.widthAnchor.constraint(equalToConstant: 300),
+            messageLabel.heightAnchor.constraint(equalToConstant: 28),
             
             // 附加信息
-            additionalInfoLabel.topAnchor.constraint(equalTo: messageLabel.bottomAnchor, constant: 20),
-            additionalInfoLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            additionalInfoLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            additionalInfoLabel.topAnchor.constraint(equalTo: messageLabel.bottomAnchor, constant: 0),
+            additionalInfoLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 0),
+            messageLabel.widthAnchor.constraint(equalToConstant: 300),
+            messageLabel.heightAnchor.constraint(equalToConstant: 28),
             
             // 信息图标
-            infoImageView.bottomAnchor.constraint(equalTo: termsButton.topAnchor, constant: -5),
+            infoImageView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -71.6),
             infoImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            infoImageView.widthAnchor.constraint(equalToConstant: 20),
-            infoImageView.heightAnchor.constraint(equalToConstant: 20),
+            infoImageView.widthAnchor.constraint(equalToConstant: 14.41),
+            infoImageView.heightAnchor.constraint(equalToConstant: 14.4),
             
             // 隐私政策和使用条款按钮
-            termsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -20),
+            termsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
             termsButton.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
         

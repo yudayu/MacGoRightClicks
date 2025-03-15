@@ -3,8 +3,8 @@ import StoreKit
 
 // MARK: - 产品定义
 enum IAPProduct: String, CaseIterable {
-    case annualSubscription = "com.MacGo.RightMenu.AnnualSubscription"
-    case lifetimeAccess = "com.MacGo.RightMenu.LifetimeAccess"
+    case annualSubscription = "com.MacGo.RightClicks.AnnualSubscription"
+    case lifetimeAccess = "com.MacGo.RightClicks.LifetimeAccess"
     
     var localizedDescription: String {
         switch self {
@@ -50,6 +50,19 @@ enum IAPError: LocalizedError {
         }
     }
 }
+
+// MARK:  用户订购状态
+public enum IAPSubscriptionStatus {
+    /// 从未付费
+    case never
+    /// 终身会员
+    case lifetime
+    /// 订阅且在有效期内
+    case activeSubscription
+    /// 订阅已过期
+    case expiredSubscription
+}
+
 
 // MARK: - IAP管理器
 @MainActor
@@ -294,12 +307,19 @@ final class IAPManager: NSObject {
         }
         
         if let latestReceiptInfo = receiptInfo["latest_receipt_info"] as? [[String: Any]] {
+            var latestExpirationDate: Date?
+            
             for subscription in latestReceiptInfo {
                 if let productId = subscription["product_id"] as? String,
                    let expiresDateString = subscription["expires_date_ms"] as? String,
                    let expiresDateMs = Double(expiresDateString) {
                     
                     let expiresDate = Date(timeIntervalSince1970: expiresDateMs / 1000.0)
+                    
+                    // 更新最新的过期时间
+                    if latestExpirationDate == nil || expiresDate > latestExpirationDate! {
+                        latestExpirationDate = expiresDate
+                    }
                     
                     if expiresDate > Date() {
                         purchasedProducts.insert(productId)
@@ -308,10 +328,75 @@ final class IAPManager: NSObject {
                     }
                 }
             }
+            
+            // 更新订阅过期时间
+            subscriptionExpirationDate = latestExpirationDate
         }
         
         savePurchasedProducts()
     }
+    
+    // 添加订阅过期时间属性
+    private var subscriptionExpirationDate: Date? {
+        get {
+            UserDefaults.standard.object(forKey: "subscription_expiration_date") as? Date
+        }
+        set {
+            UserDefaults.standard.set(newValue, forKey: "subscription_expiration_date")
+        }
+    }
+    
+    /// 同步获取用户当前的订购状态
+       var subscriptionStatus: IAPSubscriptionStatus {
+           // 检查是否有终身会员权限
+           if purchasedProducts.contains(where: { $0 == IAPProduct.lifetimeAccess.rawValue }) {
+               return .lifetime
+           }
+           
+           // 检查是否有订阅记录
+           if let expirationDate = subscriptionExpirationDate {
+               // 检查订阅是否在有效期内
+               return expirationDate > Date() ? .activeSubscription : .expiredSubscription
+           }
+           
+           return .never
+       }
+    
+    /// 异步检查用户的订购状态（包含远程验证）
+        /// - Parameter completion: 回调闭包，返回用户订购状态
+    func checkSubscriptionStatus() async throws -> IAPSubscriptionStatus {
+        // 先检查本地状态
+        let localStatus = subscriptionStatus
+        
+        // 如果是终身会员，直接返回
+        if localStatus == .lifetime {
+            return .lifetime
+        }
+        
+        // 验证远程收据
+        do {
+            if let receiptURL = Bundle.main.appStoreReceiptURL,
+               FileManager.default.fileExists(atPath: receiptURL.path) {
+                let receiptData = try Data(contentsOf: receiptURL)
+                try await validateReceipt(receiptData)
+            }
+            return subscriptionStatus
+        } catch {
+            print("Receipt validation error: \(error.localizedDescription)")
+            throw error
+        }
+    }
+    
+    // 原有的 isPremiumUser 基于新接口实现
+        var isPremiumUser: Bool {
+            switch subscriptionStatus {
+            case .lifetime, .activeSubscription:
+                return true
+            case .never, .expiredSubscription:
+                return false
+            }
+        }
+    
 }
 
 // MARK: - SKProductsRequestDelegate

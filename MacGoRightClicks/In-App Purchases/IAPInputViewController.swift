@@ -161,6 +161,15 @@ class IAPInputViewController: NSViewController {
         view.addSubview(optionsContainer)
         optionsContainer.addSubview(annualSubscriptionView)
         optionsContainer.addSubview(lifetimeAccessView)
+        annualSubscriptionView.isHidden = true
+        lifetimeAccessView.isHidden = true
+        
+        // 信息图标
+        let infoImageView = NSImageView()
+        infoImageView.image = NSImage(named: "info")
+//        infoImageView.contentTintColor = NSColor.secondaryLabelColor
+        infoImageView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(infoImageView)
         
         // 布局约束
         NSLayoutConstraint.activate([
@@ -203,6 +212,13 @@ class IAPInputViewController: NSViewController {
             bottomInfoLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             bottomInfoLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             
+            // 信息图标
+            infoImageView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -71.6),
+            infoImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            infoImageView.widthAnchor.constraint(equalToConstant: 14.41),
+            infoImageView.heightAnchor.constraint(equalToConstant: 14.4),
+            
+            
             // 隐私政策和使用条款按钮
             termsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
             termsButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
@@ -236,10 +252,33 @@ class IAPInputViewController: NSViewController {
         button.bezelStyle = .shadowlessSquare
         button.setButtonType(.toggle)
        
-        // 价格标签
-        let priceLabel = NSTextField(labelWithString: title)
-        priceLabel.font = NSFont.systemFont(ofSize: 36, weight: .bold)
-        priceLabel.textColor = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0)
+        // 将价格标签拆分为货币符号和数字
+        let priceLabel = NSTextField(labelWithString: "")
+        let priceText = NSMutableAttributedString()
+        
+        // 添加货币符号（小号字体）
+        let currencyAttr = NSAttributedString(
+            string: "¥ ",
+            attributes: [
+                .font: NSFont.systemFont(ofSize: 17, weight: .medium),
+                .foregroundColor: NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0),
+                .baselineOffset: 8 // 调整基线，使其与大号数字对齐
+            ]
+        )
+        priceText.append(currencyAttr)
+        
+        // 添加价格数字（大号字体）
+        let priceNumber = title.replacingOccurrences(of: "¥ ", with: "")
+        let priceNumberAttr = NSAttributedString(
+            string: priceNumber,
+            attributes: [
+                .font: NSFont.systemFont(ofSize: 39, weight: .medium),
+                .foregroundColor: NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0)
+            ]
+        )
+        priceText.append(priceNumberAttr)
+        
+        priceLabel.attributedStringValue = priceText
         priceLabel.alignment = .center
         priceLabel.isEditable = false
         priceLabel.isBordered = false
@@ -257,16 +296,7 @@ class IAPInputViewController: NSViewController {
         subtitleLabel.backgroundColor = .clear
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
         button.addSubview(subtitleLabel)
-        
-        // 选中标记
-        let checkmarkView = NSImageView()
-        checkmarkView.image = NSImage(named: "NSMenuOnStateTemplate")
-        checkmarkView.contentTintColor = NSColor.white
-        checkmarkView.isHidden = true
-        checkmarkView.tag = 100 // 用于后续查找
-        checkmarkView.translatesAutoresizingMaskIntoConstraints = false
-        button.addSubview(checkmarkView)
-        
+                
         // 布局约束
         NSLayoutConstraint.activate([
             priceLabel.topAnchor.constraint(equalTo: button.topAnchor, constant: 39),
@@ -274,11 +304,6 @@ class IAPInputViewController: NSViewController {
             
             subtitleLabel.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -11),
             subtitleLabel.centerXAnchor.constraint(equalTo: button.centerXAnchor),
-            
-            checkmarkView.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -10),
-            checkmarkView.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -10),
-            checkmarkView.widthAnchor.constraint(equalToConstant: 20),
-            checkmarkView.heightAnchor.constraint(equalToConstant: 20)
         ])
         
         // 添加点击手势
@@ -315,18 +340,55 @@ class IAPInputViewController: NSViewController {
         // 更新年度订阅价格
         if let annualProduct = products.first(where: { $0.productIdentifier == IAPProduct.annualSubscription.rawValue }),
            let priceLabel = findPriceLabel(in: annualSubscriptionView) {
-            priceLabel.stringValue = IAPManager.shared.formattedPrice(for: annualProduct)
+            updateFormattedPrice(for: priceLabel, with: annualProduct)
+            annualSubscriptionView.isHidden = false
         }
         
         // 更新终身会员价格
         if let lifetimeProduct = products.first(where: { $0.productIdentifier == IAPProduct.lifetimeAccess.rawValue }),
            let priceLabel = findPriceLabel(in: lifetimeAccessView) {
-            priceLabel.stringValue = IAPManager.shared.formattedPrice(for: lifetimeProduct)
+            updateFormattedPrice(for: priceLabel, with: lifetimeProduct)
+            lifetimeAccessView.isHidden = false
         }
     }
     
     private func findPriceLabel(in view: NSView) -> NSTextField? {
         view.subviews.first { $0 is NSTextField && ($0 as? NSTextField)?.stringValue.hasPrefix("¥") == true } as? NSTextField
+    }
+    
+    private func updateFormattedPrice(for label: NSTextField, with product: SKProduct) {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.locale = product.priceLocale
+        
+        guard let price = formatter.string(from: product.price) else { return }
+        
+        let priceText = NSMutableAttributedString()
+        
+        // 添加货币符号（小号字体）
+        let currencySymbol = price.prefix(1)
+        let currencyAttr = NSAttributedString(
+            string: "\(currencySymbol) ",
+            attributes: [
+                .font: NSFont.systemFont(ofSize: 17, weight: .medium),
+                .foregroundColor: NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0),
+                .baselineOffset: 8
+            ]
+        )
+        priceText.append(currencyAttr)
+        
+        // 添加价格数字（大号字体）
+        let priceNumber = String(price.dropFirst())
+        let priceNumberAttr = NSAttributedString(
+            string: priceNumber,
+            attributes: [
+                .font: NSFont.systemFont(ofSize: 39, weight: .medium),
+                .foregroundColor: NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0)
+            ]
+        )
+        priceText.append(priceNumberAttr)
+        
+        label.attributedStringValue = priceText
     }
     
     // MARK: - UI更新
