@@ -620,6 +620,12 @@
         }
       }
     },
+    "会员已过期" : {
+      "comment" : "Expired subscription button"
+    },
+    "会员有效" : {
+      "comment" : "Active subscription button"
+    },
     "使用教程" : {
       "comment" : "Main menu button - Tutorial",
       "localizations" : {
@@ -9482,7 +9488,7 @@
       }
     },
     "终身会员" : {
-      "comment" : "IAP product name\nLifetime access"
+      "comment" : "IAP product name\nLifetime access\nLifetime member button"
     },
     "网络连接错误" : {
 

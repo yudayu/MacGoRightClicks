@@ -63,16 +63,24 @@ class MainViewController: NSViewController {
         // 添加通知观察者
         setupNotificationObservers()
         
-        let currentState = ActivationManager.shared.currentState
-        if currentState == .activeLifetime || currentState == .activeSubscription, let code = ActivationManager.shared.getActivationCode()  {
-            NetworkService.shared.checkActivationCode(code: code){ success, message, date in
+        #if APP_STORE
+        // 初始化IAP管理器并检查购买状态
+        Task {
+            await PurchaseManager.shared.initialize()
+            let purchaseStatus = await PurchaseManager.shared.getCurrentStatus()
+            await MainActor.run {
+                updateUIForPurchaseStatus(purchaseStatus)
             }
         }
-        
-#if APP_STORE
-        // 初始化IAP管理器
-        _ = IAPManager.shared
-#endif
+        #else
+        // 检查购买状态
+        Task {
+            let purchaseStatus = await PurchaseManager.shared.getCurrentStatus()
+            await MainActor.run {
+                updateUIForPurchaseStatus(purchaseStatus)
+            }
+        }
+        #endif
     }
     
     private func setupUIControls() {
@@ -450,5 +458,23 @@ class MainViewController: NSViewController {
     
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+    
+    // 添加新方法来更新UI
+    private func updateUIForPurchaseStatus(_ status: PurchaseStatus) {
+        switch status {
+        case .never:
+            activeAppButton.title = NSLocalizedString("激活软件", comment: "Activate software button")
+            activeAppButton.image = NSImage(named: "home_btn_vip_default")
+        case .lifetime:
+            activeAppButton.title = NSLocalizedString("终身会员", comment: "Lifetime member button")
+            activeAppButton.image = NSImage(named: "home_btn_vip_active")
+        case .activeSubscription:
+            activeAppButton.title = NSLocalizedString("会员有效", comment: "Active subscription button")
+            activeAppButton.image = NSImage(named: "home_btn_vip_active")
+        case .expiredSubscription:
+            activeAppButton.title = NSLocalizedString("会员已过期", comment: "Expired subscription button")
+            activeAppButton.image = NSImage(named: "home_btn_vip_default")
+        }
     }
 } 
