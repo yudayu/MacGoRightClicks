@@ -467,10 +467,10 @@ class MainViewController: NSViewController {
             activeAppButton.title = NSLocalizedString("激活软件", comment: "Activate software button")
             activeAppButton.image = NSImage(named: "home_btn_vip_default")
         case .lifetime:
-            activeAppButton.title = NSLocalizedString("终身会员", comment: "Lifetime member button")
+            activeAppButton.title = NSLocalizedString("专业版", comment: "Lifetime member button")
             activeAppButton.image = NSImage(named: "home_btn_vip_active")
         case .activeSubscription:
-            activeAppButton.title = NSLocalizedString("会员有效", comment: "Active subscription button")
+            activeAppButton.title = NSLocalizedString("专业版", comment: "Active subscription button")
             activeAppButton.image = NSImage(named: "home_btn_vip_active")
         case .expiredSubscription:
             activeAppButton.title = NSLocalizedString("已到期 请重新订购", comment: "Expired subscription button")
