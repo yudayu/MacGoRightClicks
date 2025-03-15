@@ -13,6 +13,8 @@ class PurchaseManager {
     static let shared = PurchaseManager()
     
     private var isInitialized = false
+    private var lastValidationTime: Date?
+    private let validationInterval: TimeInterval = 3600 // 1小时验证一次
     
     private init() {}
     
@@ -35,26 +37,32 @@ class PurchaseManager {
     
     /// 获取当前用户的购买状态
     func getCurrentStatus() async -> PurchaseStatus {
-        // 确保已经初始化
         await initialize()
         
         #if APP_STORE
-        // App Store 版本通过 IAPManager 获取状态
-        do {
-            let status = try await IAPManager.shared.checkSubscriptionStatus()
-            switch status {
-            case .never:
-                return .never
-            case .lifetime:
-                return .lifetime
-            case .activeSubscription:
-                return .activeSubscription
-            case .expiredSubscription:
-                return .expiredSubscription
+        // 检查是否需要进行在线验证
+        let shouldValidate = lastValidationTime == nil || 
+            Date().timeIntervalSince(lastValidationTime!) >= validationInterval
+        
+        if shouldValidate {
+            do {
+                let status = try await IAPManager.shared.checkSubscriptionStatus()
+                lastValidationTime = Date()
+                switch status {
+                case .never:
+                    return .never
+                case .lifetime:
+                    return .lifetime
+                case .activeSubscription:
+                    return .activeSubscription
+                case .expiredSubscription:
+                    return .expiredSubscription
+                }
+            } catch {
+                print("在线验证失败: \(error)，使用本地状态")
+                return currentStatus
             }
-        } catch {
-            // 如果远程验证失败，回退到本地状态
-            print("检查 IAP 状态失败: \(error)，使用本地状态")
+        } else {
             return currentStatus
         }
         #else

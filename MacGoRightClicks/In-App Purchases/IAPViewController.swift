@@ -17,6 +17,10 @@ class IAPViewController: NSViewController {
     
     // MARK: - 生命周期
     
+    override func loadView() {
+        self.view = IAPView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         checkPurchaseStatus()
@@ -25,21 +29,20 @@ class IAPViewController: NSViewController {
     // MARK: - 私有方法
     
     private func checkPurchaseStatus() {
-        // 检查是否购买了终身会员
-        let hasLifetimeAccess = IAPManager.shared.isPurchased(productIdentifier: IAPProduct.lifetimeAccess.rawValue)
-        
-        // 检查是否有有效的年度订阅
-        let hasSubscription = IAPManager.shared.isPurchased(productIdentifier: IAPProduct.annualSubscription.rawValue)
-        
-        if hasLifetimeAccess || hasSubscription {
-            // 用户已购买或订阅，显示成功视图
-            showSuccessViewController(isLifetimeAccess: hasLifetimeAccess)
-        } else {
-            // 用户未购买，显示输入视图
-            showInputViewController()
+        Task {
+            let status = await PurchaseManager.shared.getCurrentStatus()
+            switch status {
+            case .lifetime:
+                showSuccessViewController(isLifetimeAccess: true)
+            case .activeSubscription:
+                showSuccessViewController(isLifetimeAccess: false)
+            case .never, .expiredSubscription:
+                showInputViewController()
+            }
         }
     }
     
+    @MainActor
     private func showSuccessViewController(isLifetimeAccess: Bool) {
         // 移除当前视图控制器
         currentViewController?.removeFromParent()
@@ -65,6 +68,7 @@ class IAPViewController: NSViewController {
         currentViewController = successVC
     }
     
+    @MainActor
     private func showInputViewController() {
         // 移除当前视图控制器
         currentViewController?.removeFromParent()

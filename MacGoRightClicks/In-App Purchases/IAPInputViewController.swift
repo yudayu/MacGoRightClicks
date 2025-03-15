@@ -261,7 +261,7 @@ class IAPInputViewController: NSViewController {
             string: "¥ ",
             attributes: [
                 .font: NSFont.systemFont(ofSize: 17, weight: .medium),
-                .foregroundColor: NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0),
+                .foregroundColor: NSColor(red: 0.833, green: 0.696, blue: 0.568, alpha: 1),
                 .baselineOffset: 8 // 调整基线，使其与大号数字对齐
             ]
         )
@@ -273,7 +273,7 @@ class IAPInputViewController: NSViewController {
             string: priceNumber,
             attributes: [
                 .font: NSFont.systemFont(ofSize: 39, weight: .medium),
-                .foregroundColor: NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0)
+                .foregroundColor: NSColor(red: 0.833, green: 0.696, blue: 0.568, alpha: 1)
             ]
         )
         priceText.append(priceNumberAttr)
@@ -289,7 +289,7 @@ class IAPInputViewController: NSViewController {
         // 副标题标签
         let subtitleLabel = NSTextField(labelWithString: subtitle)
         subtitleLabel.font = NSFont.systemFont(ofSize: 14)
-        subtitleLabel.textColor = NSColor.white
+        subtitleLabel.textColor = NSColor(red: 0.833, green: 0.696, blue: 0.568, alpha: 1)
         subtitleLabel.alignment = .center
         subtitleLabel.isEditable = false
         subtitleLabel.isBordered = false
@@ -404,9 +404,25 @@ class IAPInputViewController: NSViewController {
     }
     
     private func updatePurchaseStatus() {
-        let hasAccess = products.contains { IAPManager.shared.isPurchased(productIdentifier: $0.productIdentifier) }
-        purchaseButton.isEnabled = !hasAccess
-        purchaseButton.title = hasAccess ? NSLocalizedString("已购买", comment: "Already purchased") : NSLocalizedString("购买", comment: "Purchase")
+        Task {
+            let status = await PurchaseManager.shared.getCurrentStatus()
+            await MainActor.run {
+                switch status {
+                case .lifetime:
+                    purchaseButton.isEnabled = false
+                    purchaseButton.title = NSLocalizedString("已购买终身会员", comment: "Lifetime member")
+                case .activeSubscription:
+                    purchaseButton.isEnabled = false
+                    purchaseButton.title = NSLocalizedString("订阅有效", comment: "Active subscription")
+                case .expiredSubscription:
+                    purchaseButton.isEnabled = true
+                    purchaseButton.title = NSLocalizedString("续订", comment: "Renew subscription")
+                case .never:
+                    purchaseButton.isEnabled = true
+                    purchaseButton.title = NSLocalizedString("购买", comment: "Purchase")
+                }
+            }
+        }
     }
     
     private func updateSelectionUI() {
@@ -453,7 +469,37 @@ class IAPInputViewController: NSViewController {
         Task {
             do {
                 let result = try await IAPManager.shared.restorePurchases()
-                handlePurchaseResult(result)
+                switch result {
+                case .restored:
+                    showAlert(title: NSLocalizedString("成功", comment: "Success"), 
+                             message: NSLocalizedString("您的购买已恢复", comment: "Purchase restored"))
+                    updatePurchaseStatus()
+                    purchaseCompletionHandler?(true)
+                    
+                case .failure(let error):
+                    if let error = error as? SKError, error.code != .paymentCancelled {
+                        showError(error)
+                    }
+                    purchaseCompletionHandler?(false)
+                    
+                case .success:
+                    showAlert(title: NSLocalizedString("成功", comment: "Success"), 
+                             message: NSLocalizedString("您的购买已恢复", comment: "Purchase restored"))
+                    updatePurchaseStatus()
+                    purchaseCompletionHandler?(true)
+                    
+                case .deferred:
+                    showAlert(title: NSLocalizedString("等待中", comment: "Pending"), 
+                             message: NSLocalizedString("您的购买正在等待批准", comment: "Purchase pending"))
+                }
+                
+                // 如果没有找到任何可恢复的购买，显示提示
+                let status = await PurchaseManager.shared.getCurrentStatus()
+                if case .never = status {
+                    showAlert(title: NSLocalizedString("提示", comment: "Notice"), 
+                             message: NSLocalizedString("未找到可恢复的购买记录", comment: "No purchases to restore"))
+                }
+                
             } catch {
                 showError(error)
             }

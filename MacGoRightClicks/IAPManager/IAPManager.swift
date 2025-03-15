@@ -238,7 +238,7 @@ final class IAPManager: NSObject {
         if let savedProducts = UserDefaults.standard.array(forKey: "IAPPurchasedProducts") as? [String] {
             purchasedProducts = Set(savedProducts)
         }
-        verifyReceipt()
+//        verifyReceipt()
     }
     
     private func savePurchasedProducts() {
@@ -268,6 +268,10 @@ final class IAPManager: NSObject {
     }
     
     private func validateReceipt(_ receiptData: Data) async throws {
+        // 从配置文件获取共享密钥
+        let sharedSecret = "7574d11815664d489fadff76d8a756cd"//Configuration.iapSharedSecret
+        
+        // 根据环境选择验证服务器
         let verificationURL = URL(string: ProcessInfo.processInfo.environment["DEBUG"] != nil
                                 ? "https://sandbox.itunes.apple.com/verifyReceipt"
                                 : "https://buy.itunes.apple.com/verifyReceipt")!
@@ -276,41 +280,74 @@ final class IAPManager: NSObject {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
-        let requestBody = ["receipt-data": receiptData.base64EncodedString(),
-                          "password": ""] // 您的共享密钥
+        let requestBody = [
+            "receipt-data": receiptData.base64EncodedString(),
+            "password": sharedSecret,
+            "exclude-old-transactions": true // 只获取最新的交易记录
+        ] as [String : Any]
         
         request.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
         
-        let (data, _) = try await URLSession.shared.data(for: request)
-        
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let status = json["status"] as? Int else {
-            throw IAPError.receiptValidationFailed
-        }
-        
-        if status == 0 {
-            try await processValidReceipt(json)
-        } else {
-            throw IAPError.receiptValidationFailed
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            
+            // 检查 HTTP 状态码
+            if let httpResponse = response as? HTTPURLResponse,
+               !(200...299).contains(httpResponse.statusCode) {
+                throw IAPError.networkError
+            }
+            
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let status = json["status"] as? Int else {
+                throw IAPError.receiptValidationFailed
+            }
+            
+            switch status {
+            case 0: // 成功
+                try await processValidReceipt(json)
+            case 21007: // 这是一个 Sandbox 收据，但发送到了生产环境
+                // 重试使用 Sandbox 环境
+                let sandboxURL = URL(string: "https://sandbox.itunes.apple.com/verifyReceipt")!
+                request.url = sandboxURL
+                let (sandboxData, _) = try await URLSession.shared.data(for: request)
+                if let sandboxJson = try JSONSerialization.jsonObject(with: sandboxData) as? [String: Any] {
+                    try await processValidReceipt(sandboxJson)
+                } else {
+                    throw IAPError.receiptValidationFailed
+                }
+            default:
+                throw IAPError.receiptValidationFailed
+            }
+        } catch {
+            throw IAPError.networkError
         }
     }
     
     private func processValidReceipt(_ receiptInfo: [String: Any]) async throws {
+        // 清除之前的购买记录，重新处理
+        purchasedProducts.removeAll()
+        
+        // 处理非订阅类型的购买（比如终身会员）
         if let receipts = receiptInfo["receipt"] as? [String: Any],
            let inApp = receipts["in_app"] as? [[String: Any]] {
-            
             for purchase in inApp {
                 if let productId = purchase["product_id"] as? String {
-                    purchasedProducts.insert(productId)
+                    // 如果是终身会员产品，直接添加
+                    if productId == IAPProduct.lifetimeAccess.rawValue {
+                        purchasedProducts.insert(productId)
+                    }
                 }
             }
         }
         
+        // 处理订阅类型的购买
         if let latestReceiptInfo = receiptInfo["latest_receipt_info"] as? [[String: Any]] {
             var latestExpirationDate: Date?
+            var hasActiveSubscription = false
             
             for subscription in latestReceiptInfo {
                 if let productId = subscription["product_id"] as? String,
+                   productId == IAPProduct.annualSubscription.rawValue,  // 确保是我们的订阅产品
                    let expiresDateString = subscription["expires_date_ms"] as? String,
                    let expiresDateMs = Double(expiresDateString) {
                     
@@ -321,16 +358,22 @@ final class IAPManager: NSObject {
                         latestExpirationDate = expiresDate
                     }
                     
+                    // 检查订阅是否仍然有效
                     if expiresDate > Date() {
+                        hasActiveSubscription = true
                         purchasedProducts.insert(productId)
-                    } else {
-                        purchasedProducts.remove(productId)
                     }
                 }
             }
             
-            // 更新订阅过期时间
+            // 保存订阅过期时间
             subscriptionExpirationDate = latestExpirationDate
+            
+            // 如果有过期时间但订阅已过期，记录这个状态
+            if let expirationDate = latestExpirationDate,
+               expirationDate <= Date() {
+                UserDefaults.standard.set(true, forKey: "HasExpiredSubscription")
+            }
         }
         
         savePurchasedProducts()
@@ -346,21 +389,27 @@ final class IAPManager: NSObject {
         }
     }
     
-    /// 同步获取用户当前的订购状态
-       var subscriptionStatus: IAPSubscriptionStatus {
-           // 检查是否有终身会员权限
-           if purchasedProducts.contains(where: { $0 == IAPProduct.lifetimeAccess.rawValue }) {
-               return .lifetime
-           }
-           
-           // 检查是否有订阅记录
-           if let expirationDate = subscriptionExpirationDate {
-               // 检查订阅是否在有效期内
-               return expirationDate > Date() ? .activeSubscription : .expiredSubscription
-           }
-           
-           return .never
-       }
+    /// 检查订阅状态
+    var subscriptionStatus: IAPSubscriptionStatus {
+        // 首先检查是否是终身会员
+        if isPurchased(productIdentifier: IAPProduct.lifetimeAccess.rawValue) {
+            return .lifetime
+        }
+        
+        // 检查订阅状态
+        if isPurchased(productIdentifier: IAPProduct.annualSubscription.rawValue) {
+            if let expirationDate = subscriptionExpirationDate {
+                return expirationDate > Date() ? .activeSubscription : .expiredSubscription
+            }
+        }
+        
+        // 检查是否有过期的订阅记录
+        if UserDefaults.standard.bool(forKey: "HasExpiredSubscription") {
+            return .expiredSubscription
+        }
+        
+        return .never
+    }
     
     /// 异步检查用户的订购状态（包含远程验证）
         /// - Parameter completion: 回调闭包，返回用户订购状态

@@ -620,9 +620,6 @@
         }
       }
     },
-    "会员已过期" : {
-      "comment" : "Expired subscription button"
-    },
     "会员有效" : {
       "comment" : "Active subscription button"
     },
@@ -3592,6 +3589,9 @@
         }
       }
     },
+    "已到期 请重新订购" : {
+      "comment" : "Expired subscription button"
+    },
     "已授权辅助功能权限" : {
 
     },
@@ -3702,8 +3702,8 @@
         }
       }
     },
-    "已购买" : {
-      "comment" : "Already purchased"
+    "已购买终身会员" : {
+      "comment" : "Lifetime member"
     },
     "已过期" : {
       "comment" : "Trial has expired",
@@ -6192,6 +6192,9 @@
         }
       }
     },
+    "提示" : {
+      "comment" : "Notice"
+    },
     "文件信息" : {
       "comment" : "File info menu item",
       "extractionState" : "manual",
@@ -7026,6 +7029,9 @@
     },
     "未找到产品信息" : {
 
+    },
+    "未找到可恢复的购买记录" : {
+      "comment" : "No purchases to restore"
     },
     "未知错误" : {
 
@@ -9490,6 +9496,9 @@
     "终身会员" : {
       "comment" : "IAP product name\nLifetime access\nLifetime member button"
     },
+    "续订" : {
+      "comment" : "Renew subscription"
+    },
     "网络连接错误" : {
 
     },
@@ -9805,6 +9814,9 @@
     },
     "订阅将自动续费" : {
       "comment" : "Subscription will auto-renew"
+    },
+    "订阅有效" : {
+      "comment" : "Active subscription"
     },
     "设备不支持应用内购买" : {
 
