@@ -334,34 +334,18 @@ class FinderSync: FIFinderSync {
     
     @objc private func languageChanged(_ notification: Notification) {
         if let language = notification.userInfo?["language"] as? String {
-            // 更新 UserDefaults 中的语言设置（使用数组）
-            let languageSettings = [language]
-            UserDefaults.standard.set(languageSettings, forKey: "AppleLanguages")
-            UserDefaults.standard.synchronize()
+            // 设置本地化管理器的语言
+            LocalizationManager.shared.setLanguage(language)
             
             // 清除本地化缓存
-            pathLocalizations = [:]  // 清除路径本地化缓存
-            appLocalizations = [:]   // 清除应用名称本地化缓存
-            
-            // 重新加载所有菜单项以更新本地化文本
-//            loadMenuItems()
-//            loadQuickAccessItems()
-//            loadQuickLaunchItems()
-//            loadCopyAndMoveItems()
-//            loadNewFileItems()
-//            
-            // 重新初始化路径本地化
-            initializePathLocalizations()
+            pathLocalizations = [:]
+            appLocalizations = [:]
             
             // 强制刷新 Finder 菜单
             DispatchQueue.main.async {
-                // 先移除所有监控的目录
                 FIFinderSyncController.default().directoryURLs.removeAll()
-                
-                // 重新添加监控目录
                 self.addAllMountPoint()
                 
-                // 通知 Finder 重新加载扩展
                 DistributedNotificationCenter.default().post(
                     name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
                     object: nil
@@ -534,7 +518,9 @@ class FinderSync: FIFinderSync {
                             menuItem.submenu = subMenu
                         }
                     } else {
-                        menuItem = NSMenuItem(title: NSLocalizedString(item.title, comment: item.comment),
+                        // 使用自定义本地化管理器
+                        let localizedTitle = LocalizationManager.shared.localizedString(item.title, comment: item.comment)
+                        menuItem = NSMenuItem(title: localizedTitle,
                                                   action: #selector(sampleAction(_:)),
                                                   keyEquivalent: "")
                         menuItem.tag = item.actionType.rawValue
@@ -583,7 +569,9 @@ class FinderSync: FIFinderSync {
                         menuItem.submenu = subMenu
                     }
                 } else {
-                    menuItem = NSMenuItem(title: NSLocalizedString(item.title, comment: item.comment),
+                    // 使用自定义本地化管理器
+                    let localizedTitle = LocalizationManager.shared.localizedString(item.title, comment: item.comment)
+                    menuItem = NSMenuItem(title: localizedTitle,
                                               action: #selector(sampleAction(_:)),
                                               keyEquivalent: "")
                     
