@@ -362,10 +362,10 @@ class FinderSync: FIFinderSync {
         }
     }
     
-    private func updateMenuItems() {
-        // 重新创建菜单项以更新本地化文本
-        // 这里需要根据你的具体实现来刷新菜单项
-    }
+//    private func updateMenuItems() {
+//        // 重新创建菜单项以更新本地化文本
+//        // 这里需要根据你的具体实现来刷新菜单项
+//    }
     
     @objc private func handleMenuItemsUpdate(_ notification: Notification) {
         NSLog("收到菜单项更新通知")

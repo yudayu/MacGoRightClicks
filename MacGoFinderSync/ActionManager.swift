@@ -742,8 +742,9 @@ class ActionManager {
                     let isAppBundle = urls[0].originalPathExtension.lowercased() == "app"
                     
                     if isAppBundle {
-                        // 对于 .app 文件，不使用 --keepParent 选项
-                        task.arguments = ["-c", "-k", "--sequesterRsrc", urls[0].originalPath, zipFileURL.originalPath]
+                        // 对于 .app 文件，需要进入 app 包内部进行压缩
+                        task.currentDirectoryPath = urls[0].deletingLastPathComponent().originalPath
+                        task.arguments = ["-c", "-k", "--sequesterRsrc", urls[0].originalLastPathComponent, zipFileURL.originalPath]
                     } else {
                         // 对于其他单个文件，保持原来的逻辑
                         task.arguments = ["-c", "-k", "--sequesterRsrc", urls[0].originalPath, zipFileURL.originalPath]

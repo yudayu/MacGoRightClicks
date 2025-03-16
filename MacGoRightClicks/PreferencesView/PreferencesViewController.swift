@@ -288,7 +288,7 @@ class PreferencesViewController: NSViewController {
             DistributedNotificationCenter.default().postNotificationName(
                 .languageChanged,
                 object: nil,
-                userInfo: ["language": selectedLanguage],
+                userInfo: ["language": selectedLanguage as NSString],
                 deliverImmediately: true
             )
         }
