@@ -75,7 +75,6 @@
 		69996DBF2D8424600014D1F6 /* Exceptions for "FinderSyncExt" folder in "FinderSyncExt" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				FinderSync.swift,
 				Info.plist,
 			);
 			target = 69996DB02D8424600014D1F6 /* FinderSyncExt */;

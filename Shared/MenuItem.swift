@@ -15,6 +15,9 @@ extension Notification.Name {
     static let quickAccessItemsUpdated = Notification.Name("quickAccessItemsUpdated")
     static let copyAndMoveItemsUpdated = Notification.Name("copyAndMoveItemsUpdated")
     static let newFileItemsUpdated = Notification.Name("newFileItemsUpdated")
+    
+    //语言切换事件
+    static let languageChanged = Notification.Name("languageChanged")
     //外置硬盘挂接事件
     static let observeVolumePath = Notification.Name("observeVolumePath")
     static let stopObserveVolumePath = Notification.Name("stopObserveVolumePath")

@@ -232,23 +232,66 @@ class PreferencesViewController: NSViewController {
         }
     
     private func setupInitialLanguage() {
-        if #available(macOS 13, *) {
-            let currentLanguage = UserDefaults.standard.string(forKey: "AppleLanguages") ?? Locale.current.language.languageCode?.identifier ?? "en"
-            if let index = languageMapping.firstIndex(where: { $0.code == currentLanguage }) {
-                languagePopup.selectItem(at: index)
-            }
+        // 获取当前语言设置
+        let currentLanguage: String
+    
+        // 首先检查用户是否已经设置了语言偏好
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let languages = sharedDefaults.array(forKey: "AppleLanguages") as? [String],
+           let userLanguage = languages.first {  // 修改这里，从数组中获取第一个语言
+            currentLanguage = userLanguage
         } else {
-            // Fallback on earlier versions
+            // 如果用户没有设置，则使用系统语言
+            if #available(macOS 13, *) {
+                currentLanguage = Locale.current.language.languageCode?.identifier ?? "en"
+            } else {
+                // 对于旧版本，使用 Locale.preferredLanguages
+                currentLanguage = Locale.preferredLanguages.first?.components(separatedBy: "-").first ?? "en"
+            }
         }
         
+        // 查找匹配的语言并设置选择器
+        if let index = languageMapping.firstIndex(where: { language in
+            if currentLanguage.contains("-") {
+                // 对于带地区的语言代码（如 zh-Hans），直接比较
+                return language.code == currentLanguage
+            } else {
+                // 对于不带地区的语言代码（如 zh），比较主要语言部分
+                return language.code.starts(with: currentLanguage)
+            }
+        }) {
+            languagePopup.selectItem(at: index)
+        } else {
+            // 如果没有找到匹配的语言，默认使用英语
+            if let englishIndex = languageMapping.firstIndex(where: { $0.code == "en" }) {
+                languagePopup.selectItem(at: englishIndex)
+            }
+        }
     }
 
     @objc private func languageChanged(_ sender: NSPopUpButton) {
         let selectedLanguage = languageMapping[sender.indexOfSelectedItem].code
+    
+        // 语言设置必须是数组
+        let languageSettings = [selectedLanguage]
         
-        // 保存用户选择的语言
-        UserDefaults.standard.set([selectedLanguage], forKey: "AppleLanguages")
+        // 保存到标准 UserDefaults
+        UserDefaults.standard.set(languageSettings, forKey: "AppleLanguages")
         UserDefaults.standard.synchronize()
+        
+        // 保存语言设置到共享的 App Group
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(languageSettings, forKey: "AppleLanguages")
+            sharedDefaults.synchronize()
+            
+            // 通知 Finder Sync Extension 更新语言
+            DistributedNotificationCenter.default().postNotificationName(
+                .languageChanged,
+                object: nil,
+                userInfo: ["language": selectedLanguage],
+                deliverImmediately: true
+            )
+        }
         
         // 显示重启提示对话框
         let alert = NSAlert()
@@ -261,14 +304,31 @@ class PreferencesViewController: NSViewController {
         alert.beginSheetModal(for: self.view.window!) { response in
             if response == .alertFirstButtonReturn {
                 // 重启应用
-                let url = URL(fileURLWithPath: Bundle.main.resourcePath!)
-                let path = url.deletingLastPathComponent().deletingLastPathComponent().absoluteString
-                let task = Process()
-                task.launchPath = "/usr/bin/open"
-                task.arguments = [path]
-                task.launch()
-                
-                NSApplication.shared.terminate(nil)
+                DispatchQueue.main.async {
+                    // 保存当前应用的 bundleIdentifier
+                    guard let bundleIdentifier = Bundle.main.bundleIdentifier else { return }
+                    
+                    // 获取应用的路径
+                    guard let appURL = NSRunningApplication.current.bundleURL else { return }
+                    
+                    // 创建一个新的进程来启动应用
+                    let configuration = NSWorkspace.OpenConfiguration()
+                    configuration.createsNewApplicationInstance = true // 创建新实例
+                    
+                    // 启动新的应用实例
+                    NSWorkspace.shared.openApplication(at: appURL, 
+                                                    configuration: configuration) { (app, error) in
+                        if let error = error {
+                            print("Failed to launch new instance: \(error)")
+                            return
+                        }
+                        
+                        // 等待新实例启动后再终止当前实例
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            NSApplication.shared.terminate(nil)
+                        }
+                    }
+                }
             }
         }
     }
