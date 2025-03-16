@@ -69,13 +69,15 @@ class PurchaseManager {
         // Standalone 版本通过 ActivationManager 获取状态
         let currentState = ActivationManager.shared.currentState
         switch currentState {
-        case .never:
+        case .trial:
+            return .never
+        case .trialExpired:
             return .never
         case .activeLifetime:
             return .lifetime
         case .activeSubscription:
             return .activeSubscription
-        case .expiredSubscription:
+        case .subscriptionExpired:
             return .expiredSubscription
         }
         #endif
@@ -98,13 +100,15 @@ class PurchaseManager {
         #else
         let currentState = ActivationManager.shared.currentState
         switch currentState {
-        case .never:
+        case .trial:
+            return .never
+        case .trialExpired:
             return .never
         case .activeLifetime:
             return .lifetime
         case .activeSubscription:
             return .activeSubscription
-        case .expiredSubscription:
+        case .subscriptionExpired:
             return .expiredSubscription
         }
         #endif

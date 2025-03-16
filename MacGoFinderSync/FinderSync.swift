@@ -22,14 +22,19 @@ class FinderSync: FIFinderSync {
 
     //TODO: 字典 以下路径到 本地化名称的映射：
     //["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
-    private lazy var pathLocalizations: [String: String] = {
-        var localizations: [String: String] = [:]
-        
-        // 获取用户主目录的绝对路径
+    private var pathLocalizations: [String: String] = [:] {
+        didSet {
+            // 当缓存被清除时重新初始化
+            if pathLocalizations.isEmpty {
+                initializePathLocalizations()
+            }
+        }
+    }
+
+    private func initializePathLocalizations() {
         if let pw = getpwuid(getuid()) {
             let homeDir = String(cString: pw.pointee.pw_dir)
             
-            // 定义需要获取本地化名称的路径
             let paths = [
                 ("~/Downloads", "Downloads"),
                 ("~/Pictures", "Pictures"),
@@ -40,7 +45,6 @@ class FinderSync: FIFinderSync {
                 ("/Applications", "Applications")
             ]
             
-            // 获取每个路径的本地化名称
             for (shortPath, folderName) in paths {
                 let absolutePath: String
                 if shortPath.hasPrefix("~/") {
@@ -53,14 +57,12 @@ class FinderSync: FIFinderSync {
                     var displayName: AnyObject?
                     try? url.getResourceValue(&displayName, forKey: .localizedNameKey)
                     if let name = displayName as? String {
-                        localizations[shortPath] = name
+                        pathLocalizations[shortPath] = name
                     }
                 }
             }
         }
-        
-        return localizations
-    }()
+    }
 
     //TODO: app 的本地化title 字典
     //实现成了可变字典。传入app路径查找字典，字典中已经有本地化名称就返回，如果没有就生成并存在字典中
@@ -111,6 +113,24 @@ class FinderSync: FIFinderSync {
     override init() {
         super.init()
         
+        // 初始化时从 App Group 读取语言设置
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let languages = sharedDefaults.array(forKey: "AppleLanguages") as? [String],
+           let language = languages.first {
+            // 设置语言（使用数组）
+            UserDefaults.standard.set([language], forKey: "AppleLanguages")
+            UserDefaults.standard.synchronize()
+            
+            // 重要：设置当前进程的首选语言
+            if Bundle.main.localizations.contains(language) {
+                UserDefaults.standard.set([language], forKey: "AppleLanguages")
+                UserDefaults.standard.synchronize()
+            }
+        }
+        
+        // 初始化 pathLocalizations
+        initializePathLocalizations()
+        
         // 初始加载菜单项
         loadMenuItems()
         loadQuickAccessItems()
@@ -144,6 +164,21 @@ class FinderSync: FIFinderSync {
             self,
             selector: #selector(handleCopyAndMoveItemsUpdate),
             name: .copyAndMoveItemsUpdated,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handlenewFileItemsUpdated),
+            name: .newFileItemsUpdated,
+            object: nil
+        )
+        
+        // 监听语言变更通知
+        DistributedNotificationCenter.default.addObserver(
+            self,
+            selector: #selector(languageChanged(_:)),
+            name: .languageChanged,
             object: nil
         )
         
@@ -297,6 +332,49 @@ class FinderSync: FIFinderSync {
         }
     }
     
+    @objc private func languageChanged(_ notification: Notification) {
+        if let language = notification.userInfo?["language"] as? String {
+            // 更新 UserDefaults 中的语言设置（使用数组）
+            let languageSettings = [language]
+            UserDefaults.standard.set(languageSettings, forKey: "AppleLanguages")
+            UserDefaults.standard.synchronize()
+            
+            // 清除本地化缓存
+            pathLocalizations = [:]  // 清除路径本地化缓存
+            appLocalizations = [:]   // 清除应用名称本地化缓存
+            
+            // 重新加载所有菜单项以更新本地化文本
+//            loadMenuItems()
+//            loadQuickAccessItems()
+//            loadQuickLaunchItems()
+//            loadCopyAndMoveItems()
+//            loadNewFileItems()
+//            
+            // 重新初始化路径本地化
+            initializePathLocalizations()
+            
+            // 强制刷新 Finder 菜单
+            DispatchQueue.main.async {
+                // 先移除所有监控的目录
+                FIFinderSyncController.default().directoryURLs.removeAll()
+                
+                // 重新添加监控目录
+                self.addAllMountPoint()
+                
+                // 通知 Finder 重新加载扩展
+                DistributedNotificationCenter.default().post(
+                    name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
+                    object: nil
+                )
+            }
+        }
+    }
+    
+    private func updateMenuItems() {
+        // 重新创建菜单项以更新本地化文本
+        // 这里需要根据你的具体实现来刷新菜单项
+    }
+    
     @objc private func handleMenuItemsUpdate(_ notification: Notification) {
         NSLog("收到菜单项更新通知")
         loadMenuItems()
@@ -316,7 +394,12 @@ class FinderSync: FIFinderSync {
         NSLog("收到快速启动更新通知")
         loadCopyAndMoveItems()
     }
-    
+
+    @objc private func handlenewFileItemsUpdated(_ notification: Notification) {
+        NSLog("收到新文件更新通知")
+        loadNewFileItems()
+    }
+
     @objc private func handleObserveVolumePath(_ notification: Notification) {
         print("FinderSync 收到 observeVolumePath 通知")
         guard let userInfo = notification.userInfo,
