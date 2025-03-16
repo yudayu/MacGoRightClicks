@@ -738,13 +738,20 @@ class ActionManager {
 
             do {
                 if urls.count == 1 {
-                    // 单个文件压缩，避免额外的文件夹
-                    //task.arguments = ["-c", "-k", "--sequesterRsrc"] + [urls[0].originalPath.escapedPath(), zipFileURL.originalPath.escapedPath()]
-                    task.arguments = ["-c", "-k", "--sequesterRsrc"] + [urls[0].originalPath, zipFileURL.originalPath]
+                    // 检查是否是 .app 文件
+                    let isAppBundle = urls[0].originalPathExtension.lowercased() == "app"
+                    
+                    if isAppBundle {
+                        // 对于 .app 文件，不使用 --keepParent 选项
+                        task.arguments = ["-c", "-k", "--sequesterRsrc", urls[0].originalPath, zipFileURL.originalPath]
+                    } else {
+                        // 对于其他单个文件，保持原来的逻辑
+                        task.arguments = ["-c", "-k", "--sequesterRsrc", urls[0].originalPath, zipFileURL.originalPath]
+                    }
                 } else {
                     // 创建临时目录 Archive_xxx
                     tempDirURL = parentDirectory.appendingPathComponent("Archive_\(UUID().uuidString)")
-                    let archiveDirURL = tempDirURL!.appendingPathComponent(archiveName) // 需要一个 Archive 文件夹
+                    let archiveDirURL = tempDirURL!.appendingPathComponent(archiveName)
                     
                     try fileManager.createDirectory(at: archiveDirURL, withIntermediateDirectories: true)
                     

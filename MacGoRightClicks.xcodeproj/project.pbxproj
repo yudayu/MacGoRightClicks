@@ -75,7 +75,6 @@
 		69996DBF2D8424600014D1F6 /* Exceptions for "FinderSyncExt" folder in "FinderSyncExt" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				FinderSync.swift,
 				Info.plist,
 			);
 			target = 69996DB02D8424600014D1F6 /* FinderSyncExt */;
@@ -129,11 +128,6 @@
 			path = FinderSyncExt;
 			sourceTree = "<group>";
 		};
-		69996DC52D8424A00014D1F6 /* FinderSyncExit2 */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = FinderSyncExit2;
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -183,7 +177,6 @@
 				6914A9132D66119400A4A8BA /* MacGoFinderSync */,
 				69FDE12A2D6CA2D200C19EE3 /* MacGo---Info.plist */,
 				69996DB22D8424600014D1F6 /* FinderSyncExt */,
-				69996DC52D8424A00014D1F6 /* FinderSyncExit2 */,
 				6901D1972D7EF4E100FFF392 /* Frameworks */,
 				698B778B2D5F24A200298FA7 /* Products */,
 			);

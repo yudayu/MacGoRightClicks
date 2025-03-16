@@ -620,8 +620,8 @@
         }
       }
     },
-    "会员有效" : {
-      "comment" : "Active subscription button"
+    "专业版" : {
+      "comment" : "Active subscription button\nLifetime member button"
     },
     "使用教程" : {
       "comment" : "Main menu button - Tutorial",
@@ -9494,7 +9494,7 @@
       }
     },
     "终身会员" : {
-      "comment" : "IAP product name\nLifetime access\nLifetime member button"
+      "comment" : "IAP product name\nLifetime access"
     },
     "续订" : {
       "comment" : "Renew subscription"

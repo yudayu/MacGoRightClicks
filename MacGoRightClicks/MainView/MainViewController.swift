@@ -182,6 +182,11 @@ class MainViewController: NSViewController {
             let buttonWidth = titleWidth + spacing + iconWidth
             
             let buttonBackView = buttonBackviews[index]
+            // 确保按钮始终可见
+            button.wantsLayer = true
+            button.layer?.zPosition = 1
+            buttonBackView.wantsLayer = true
+            buttonBackView.layer?.zPosition = 0
             
             NSLayoutConstraint.activate([
                 button.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 35),
