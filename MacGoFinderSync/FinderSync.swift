@@ -116,15 +116,20 @@ class FinderSync: FIFinderSync {
         // 初始化时从 App Group 读取语言设置
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
            let languages = sharedDefaults.array(forKey: "AppleLanguages") as? [String],
+           
            let language = languages.first {
+            // 获取基础语言代码（去掉地区标识）
+            let baseLanguage = language.components(separatedBy: "-").first ?? language
+            
             // 设置语言（使用数组）
             UserDefaults.standard.set([language], forKey: "AppleLanguages")
             UserDefaults.standard.synchronize()
             
             // 重要：设置当前进程的首选语言
-            if Bundle.main.localizations.contains(language) {
+            if Bundle.main.localizations.contains(baseLanguage) {
                 UserDefaults.standard.set([language], forKey: "AppleLanguages")
                 UserDefaults.standard.synchronize()
+                LocalizationManager.shared.setLanguage(baseLanguage)
             }
         }
         
@@ -334,8 +339,11 @@ class FinderSync: FIFinderSync {
     
     @objc private func languageChanged(_ notification: Notification) {
         if let language = notification.userInfo?["language"] as? String {
+            // 获取基础语言代码
+            let baseLanguage = language.components(separatedBy: "-").first ?? language
+            
             // 设置本地化管理器的语言
-            LocalizationManager.shared.setLanguage(language)
+            LocalizationManager.shared.setLanguage(baseLanguage)
             
             // 清除本地化缓存
             pathLocalizations = [:]
@@ -504,12 +512,14 @@ class FinderSync: FIFinderSync {
                 for item in currentmenuItems where item.isEnabled {
                     var menuItem: NSMenuItem
                     
-                    if let subMenuItems = item.subMenuItems {
-                        menuItem = NSMenuItem(title: NSLocalizedString(item.title, comment: item.comment), action: nil, keyEquivalent: "")
+                    if item.subMenuItems != nil {
+                        let localizedTitle = LocalizationManager.shared.localizedString(item.title, comment: item.comment)
+                        menuItem = NSMenuItem(title: localizedTitle, action: nil, keyEquivalent: "")
                         if let subMenuItems = item.subMenuItems {
                             let subMenu = NSMenu()
                             for subMenuItem in subMenuItems {
-                                let menuItem = NSMenuItem(title: NSLocalizedString(subMenuItem.title, comment: subMenuItem.comment),
+                                let localizedTitle = LocalizationManager.shared.localizedString(subMenuItem.title, comment: subMenuItem.comment)
+                                let menuItem = NSMenuItem(title: localizedTitle,
                                                           action: #selector(fileInfo(_:)), //fileInfo
                                                           keyEquivalent: "")
                                 menuItem.tag = subMenuItem.actionType.rawValue
@@ -552,7 +562,8 @@ class FinderSync: FIFinderSync {
                 var menuItem: NSMenuItem
                 
                 if let subMenuItems = item.subMenuItems {
-                    menuItem = NSMenuItem(title: NSLocalizedString(item.title, comment: item.comment), action: nil, keyEquivalent: "")
+                    let localizedTitle = LocalizationManager.shared.localizedString(item.title, comment: item.comment)
+                    menuItem = NSMenuItem(title: localizedTitle, action: nil, keyEquivalent: "")
                     if let subMenuItems = item.subMenuItems {
                         let subMenu = NSMenu()
                         for subMenuItem in subMenuItems {
@@ -1020,8 +1031,10 @@ class FinderSync: FIFinderSync {
         }
         
         let isIconEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.copyAndMoveIconEnable)
-        let copyMenu = NSMenuItem(title: NSLocalizedString("复制文件到...", comment: ""), action: nil, keyEquivalent: "")
-        let moveMenu = NSMenuItem(title: NSLocalizedString("移动文件到...", comment: ""), action: nil, keyEquivalent: "")
+        let localizedCopy = LocalizationManager.shared.localizedString("复制文件到...", comment: "")
+        let copyMenu = NSMenuItem(title: localizedCopy, action: nil, keyEquivalent: "")
+        let localizedMove = LocalizationManager.shared.localizedString("移动文件到...", comment: "")
+        let moveMenu = NSMenuItem(title: localizedMove, action: nil, keyEquivalent: "")
         let copySubmenu = NSMenu()
         let moveSubmenu = NSMenu()
         for  (index, item) in copyAndMoveItems.enumerated() {
@@ -1063,7 +1076,8 @@ class FinderSync: FIFinderSync {
         }
         
         let isIconEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)
-        let quickLaunchMenu = NSMenuItem(title: NSLocalizedString("快速启动", comment: ""), action: nil, keyEquivalent: "")
+        let localizedTitle = LocalizationManager.shared.localizedString("快速启动", comment: "")
+        let quickLaunchMenu = NSMenuItem(title: localizedTitle, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for (index,item) in quickLaunchItems.enumerated() where item.isEnabled {
             let localizedTitle =  getAppLocalizedName(item.path)
@@ -1096,7 +1110,8 @@ class FinderSync: FIFinderSync {
         }
         
         let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessIconEnable)
-        let quickAccessMenu = NSMenuItem(title: NSLocalizedString("快速访问", comment: ""), action: nil, keyEquivalent: "")
+        let localizedTitle = LocalizationManager.shared.localizedString("快速访问", comment: "")
+        let quickAccessMenu = NSMenuItem(title: localizedTitle, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for (index,item) in quickAccessItems.enumerated() {
             var title = item.title
@@ -1129,10 +1144,11 @@ class FinderSync: FIFinderSync {
         }
         
         let isIconEnable =  sharedDefaults.bool(forKey: UserDefaultsKeys.newFileIconEnable)
-        let newFileMenu = NSMenuItem(title: NSLocalizedString("新建文件", comment: ""), action: nil, keyEquivalent: "")
+        let title = LocalizationManager.shared.localizedString("新建文件", comment: "")
+        let newFileMenu = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for item in newFileItems {
-            let title = NSLocalizedString(item.title, comment: "")
+            let title = LocalizationManager.shared.localizedString(item.title, comment: "")
             let menuItem = NSMenuItem(title: title,
                                       action: #selector(newFile(_:)),
                                       keyEquivalent: "")

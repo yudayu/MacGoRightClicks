@@ -520,7 +520,7 @@
     },
     "不需要再次确认" : {
       "comment" : "No confirmation required",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1739,7 +1739,7 @@
     },
     "剪切时不隐藏选中的文件" : {
       "comment" : "Do not hide selected files when cutting",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1841,7 +1841,7 @@
     },
     "剪切时隐藏选中的文件" : {
       "comment" : "Hide selected files when cutting",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2044,7 +2044,7 @@
     },
     "压缩为zip" : {
       "comment" : "Compress to ZIP menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2146,7 +2146,7 @@
     },
     "发送快捷方式到桌面" : {
       "comment" : "Send shortcut to desktop menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2450,7 +2450,7 @@
     },
     "取消隐藏所有文件" : {
       "comment" : "Show all hidden files menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3826,7 +3826,7 @@
     },
     "录屏截屏" : {
       "comment" : "Screen capture menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3928,7 +3928,7 @@
     },
     "彻底删除" : {
       "comment" : "Delete permanently menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4144,6 +4144,7 @@
       "comment" : "Copy and move files settings button title"
     },
     "快速访问" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5085,7 +5086,7 @@
     },
     "打开方式" : {
       "comment" : "Open with menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5704,6 +5705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Document"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいドキュメント"
           }
         }
       }
@@ -6745,7 +6752,7 @@
     },
     "添加到快速访问" : {
       "comment" : "Add to quick access menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8919,7 +8926,7 @@
     },
     "解压到当前文件夹" : {
       "comment" : "Extract here menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9755,7 +9762,7 @@
     },
     "转为heic格式图片" : {
       "comment" : "Convert to HEIC menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9857,7 +9864,7 @@
     },
     "转为icns格式" : {
       "comment" : "Convert to ICNS menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9959,7 +9966,7 @@
     },
     "转为iOS的图标集" : {
       "comment" : "Convert to iOS icon set menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10061,7 +10068,7 @@
     },
     "转为Mac的图标集" : {
       "comment" : "Convert to Mac icon set menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10163,7 +10170,7 @@
     },
     "转为png格式图片" : {
       "comment" : "Convert to PNG menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10265,7 +10272,7 @@
     },
     "进入终端" : {
       "comment" : "Open terminal menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11386,7 +11393,7 @@
     },
     "隔空投送" : {
       "comment" : "AirDrop menu item",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11488,7 +11495,7 @@
     },
     "需要再次确认" : {
       "comment" : "Require confirmation",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11691,7 +11698,7 @@
     },
     "需要屏幕录制权限以保存屏幕录像" : {
       "comment" : "Requires screen recording permission to save screen recordings",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11793,7 +11800,7 @@
     },
     "需要获取网络信息用于软件激活" : {
       "comment" : "Requires network information for software activation",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
