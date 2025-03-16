@@ -22,44 +22,63 @@ class FinderSync: FIFinderSync {
 
     //TODO: 字典 以下路径到 本地化名称的映射：
     //["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
-    private var pathLocalizations: [String: String] = [:] {
-        didSet {
-            // 当缓存被清除时重新初始化
-            if pathLocalizations.isEmpty {
-                initializePathLocalizations()
+    private var pathLocalizations: [String: String] = [:]
+    
+    private func getFolderLocalizedName(_ path: String) -> String {
+        // 如果缓存中已有该应用的本地化名称，直接返回
+        if  pathLocalizations.count > 0 {
+            if let cachedName = pathLocalizations[path] {
+                return cachedName
+            } else {
+                return path
             }
         }
+        
+        initializePathLocalizations()
+        if let cachedName = pathLocalizations[path] {
+            return cachedName
+        } else {
+            return path
+        }
     }
+    
 
     private func initializePathLocalizations() {
-        if let pw = getpwuid(getuid()) {
-            let homeDir = String(cString: pw.pointee.pw_dir)
-            
-            let paths = [
-                ("~/Downloads", "Downloads"),
-                ("~/Pictures", "Pictures"),
-                ("~/Music", "Music"),
-                ("~/Movies", "Movies"),
-                ("~/Documents", "Documents"),
-                ("~/Desktop", "Desktop"),
-                ("/Applications", "Applications")
-            ]
-            
-            for (shortPath, folderName) in paths {
-                let absolutePath: String
-                if shortPath.hasPrefix("~/") {
-                    absolutePath = (homeDir as NSString).appendingPathComponent(folderName)
-                } else {
-                    absolutePath = shortPath
-                }
+        // 从 shared defaults 读取系统文件夹的本地化映射
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let savedMapping = sharedDefaults.dictionary(forKey: UserDefaultsKeys.forderLocalizedTitle) as? [String: String] {
+            pathLocalizations = savedMapping
+        } else {
+            // 如果没有保存的映射,使用原来的方法获取
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
                 
-                if let url = URL(fileURLWithPath: absolutePath) as NSURL? {
-                    var displayName: AnyObject?
-                    try? url.getResourceValue(&displayName, forKey: .localizedNameKey)
-                    if let name = displayName as? String {
-                        pathLocalizations[shortPath] = name
+                let paths = [
+                    ("~/Downloads", "Downloads"),
+                    ("~/Pictures", "Pictures"),
+                    ("~/Music", "Music"),
+                    ("~/Movies", "Movies"),
+                    ("~/Documents", "Documents"),
+                    ("~/Desktop", "Desktop"),
+                    ("/Applications", "Applications")
+                ]
+                
+                for (shortPath, folderName) in paths {
+                    let absolutePath: String
+                    if shortPath.hasPrefix("~/") {
+                        absolutePath = (homeDir as NSString).appendingPathComponent(folderName)
                     } else {
-                        pathLocalizations[shortPath] = shortPath
+                        absolutePath = shortPath
+                    }
+                
+                    if let url = URL(fileURLWithPath: absolutePath) as NSURL? {
+                        var displayName: AnyObject?
+                        try? url.getResourceValue(&displayName, forKey: .localizedNameKey)
+                        if let name = displayName as? String {
+                            pathLocalizations[shortPath] = name
+                        } else {
+                            pathLocalizations[shortPath] = shortPath
+                        }
                     }
                 }
             }
@@ -71,9 +90,19 @@ class FinderSync: FIFinderSync {
     private var appLocalizations: [String: String] = [:]
     
     private func getAppLocalizedName(_ path: String) -> String {
+        
         // 如果缓存中已有该应用的本地化名称，直接返回
         if let cachedName = appLocalizations[path] {
             return cachedName
+        }
+        
+        // 从 shared defaults 读取应用程序的本地化映射
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let savedMapping = sharedDefaults.dictionary(forKey: UserDefaultsKeys.appsLocalizedTitle) as? [String: String]{
+            appLocalizations = savedMapping
+            if let localizedName = appLocalizations[path]{
+                return localizedName
+            }
         }
         
         // 将带波浪号的路径转换为绝对路径
@@ -91,50 +120,10 @@ class FinderSync: FIFinderSync {
             absolutePath = path
         }
         
-        // 获取用户选择的语言
-//        let userSelectedLanguage: String?
-//        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-//            userSelectedLanguage = sharedDefaults.string(forKey: "selectedLanguage")
-//        } else {
-//            userSelectedLanguage = nil
-//        }
-        
         // 获取应用程序的本地化名称
         let url = URL(fileURLWithPath: absolutePath)
         
-        // 如果用户选择了语言，尝试使用该语言获取应用名称
-//        if false {
-//            let baseLanguage = language.components(separatedBy: "-").first ?? language
-//            
-//            // 保存原始语言设置
-//            let originalLanguages = UserDefaults.standard.object(forKey: "AppleLanguages")
-//            
-//            // 临时设置为用户选择的语言
-//            UserDefaults.standard.set([baseLanguage], forKey: "AppleLanguages")
-//            UserDefaults.standard.synchronize()
-//            
-//            // 使用临时语言设置获取应用名称
-//            var localizedName: String?
-//            
-//            do {
-//                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
-//                localizedName = resourceValues.localizedName
-//            } catch {
-//                NSLog("获取应用本地化名称失败: \(error)")
-//            }
-//            
-//            // 恢复原始语言设置
-//            UserDefaults.standard.set(originalLanguages, forKey: "AppleLanguages")
-//             UserDefaults.standard.synchronize()
-//            
-//            // 如果成功获取到本地化名称，返回它
-//            if let name = localizedName, !name.isEmpty {
-//                appLocalizations[path] = name
-//                return name
-//            }
-//        }
-        
-        // 如果无法获取特定语言的名称，则使用系统默认方法获取
+        // 使用系统默认方法获取
         do {
             let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
             if let localizedName = resourceValues.localizedName {
@@ -164,20 +153,13 @@ class FinderSync: FIFinderSync {
             
             // 获取用户选择的语言
             if let selectedLanguage = sharedDefaults.string(forKey: "selectedLanguage") {
-                // 获取基础语言代码（去掉地区标识）
-                let baseLanguage = selectedLanguage.components(separatedBy: "-").first ?? selectedLanguage
-                
                 // 设置本地化管理器的语言
-                LocalizationManager.shared.setLanguage(baseLanguage)
-                NSLog("初始化时设置语言为: \(baseLanguage)")
+                LocalizationManager.shared.setLanguage(selectedLanguage)
+                NSLog("初始化时设置语言为: \(selectedLanguage)")
             } else {
                 // 如果用户没有选择语言，则使用系统语言
-                if let languages = UserDefaults.standard.array(forKey: "AppleLanguages") as? [String],
-                   let systemLanguage = languages.first {
-                    let baseLanguage = systemLanguage.components(separatedBy: "-").first ?? systemLanguage
-                    LocalizationManager.shared.setLanguage(baseLanguage)
-                    NSLog("使用系统语言: \(baseLanguage)")
-                }
+                LocalizationManager.shared.setLanguage("")
+                NSLog("使用系统语言")
             }
         }
         
@@ -392,10 +374,10 @@ class FinderSync: FIFinderSync {
             
             if let language = sharedDefaults.string(forKey: "selectedLanguage") {
                 // 获取基础语言代码
-                let baseLanguage = language.components(separatedBy: "-").first ?? language
+//                let baseLanguage = language.components(separatedBy: "-").first ?? language
                 
                 // 设置本地化管理器的语言
-                LocalizationManager.shared.setLanguage(baseLanguage)
+                LocalizationManager.shared.setLanguage(language)
                 
                 // 清除本地化缓存
                 pathLocalizations = [:]
@@ -419,19 +401,19 @@ class FinderSync: FIFinderSync {
     private func syncLanguageSettings(from sharedDefaults: UserDefaults) {
         // 同步 AppleLanguages 设置
         if let languages = sharedDefaults.array(forKey: "AppleLanguages") {
-            UserDefaults.standard.set(["en"], forKey: "AppleLanguages")
+            UserDefaults.standard.set(languages, forKey: "AppleLanguages")
             UserDefaults.standard.synchronize()
             NSLog("已同步语言设置: \(languages)")
         }
         
         // 同步其他可能的语言相关设置
-        if let locale = sharedDefaults.string(forKey: "AppleLocale") {
-            UserDefaults.standard.set(locale, forKey: "AppleLocale")
-        }
-        
-        if let region = sharedDefaults.string(forKey: "AppleMetricUnits") {
-            UserDefaults.standard.set(region, forKey: "AppleMetricUnits")
-        }
+//        if let locale = sharedDefaults.string(forKey: "AppleLocale") {
+//            UserDefaults.standard.set(locale, forKey: "AppleLocale")
+//        }
+//        
+//        if let region = sharedDefaults.string(forKey: "AppleMetricUnits") {
+//            UserDefaults.standard.set(region, forKey: "AppleMetricUnits")
+//        }
         
         UserDefaults.standard.synchronize()
     }
@@ -1112,16 +1094,14 @@ class FinderSync: FIFinderSync {
         let copySubmenu = NSMenu()
         let moveSubmenu = NSMenu()
         for  (index, item) in copyAndMoveItems.enumerated() {
-            var title = item.title
+//            var title = item.title
             let p = item.path
             NSLog("path = \(p)")
-            if let localizedTitle = pathLocalizations[item.path] {
-                title = localizedTitle
-            }
-            let copyMenuItem = NSMenuItem(title: title,
+            let localizedTitle = getFolderLocalizedName(item.path)
+            let copyMenuItem = NSMenuItem(title: localizedTitle,
                                       action: #selector(copyTo(_:)),
                                       keyEquivalent: "")
-            let moveMenuItem = NSMenuItem(title: title,
+            let moveMenuItem = NSMenuItem(title: localizedTitle,
                                       action: #selector(moveTo(_:)),
                                       keyEquivalent: "")
             copyMenuItem.tag = index
@@ -1189,9 +1169,10 @@ class FinderSync: FIFinderSync {
         let submenu = NSMenu()
         for (index,item) in quickAccessItems.enumerated() {
             var title = item.title
-            if let localizedTitle = pathLocalizations[item.path] {
-                title = localizedTitle
+            if item.type != .webLink {
+                title = getFolderLocalizedName(item.path)
             }
+            
             let menuItem = NSMenuItem(title: title,
                                       action: #selector(quickAccess(_:)),
                                       keyEquivalent: "")

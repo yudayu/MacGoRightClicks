@@ -5596,6 +5596,9 @@
     "提示" : {
       "comment" : "Notice"
     },
+    "操作系统设置" : {
+      "comment" : "Language setting to follow system language"
+    },
     "文件信息" : {
       "comment" : "File info menu item",
       "extractionState" : "manual",

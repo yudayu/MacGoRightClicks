@@ -8,6 +8,11 @@ class LocalizationManager {
     func setLanguage(_ language: String) {
         NSLog("尝试设置语言: \(language)")
         
+        if language == "" {
+            currentBundle = Bundle.main
+            return
+        }
+        
         // 检查是否直接支持完整的语言代码
         if let bundlePath = Bundle.main.path(forResource: language, ofType: "lproj") {
             NSLog("找到完整语言代码的资源包: \(language)")
@@ -23,13 +28,13 @@ class LocalizationManager {
             return
         }
         
-        // 如果都不支持，回退到英语
-        if let bundlePath = Bundle.main.path(forResource: "en", ofType: "lproj") {
-            NSLog("使用默认英语资源包")
-            currentBundle = Bundle(path: bundlePath)
-        } else {
-            NSLog("无法找到任何语言资源包")
-        }
+        // 如果都不支持，回退系统缺省
+//        if let bundlePath = Bundle.main.path(forResource: "en", ofType: "lproj") {
+//            NSLog("使用默认英语资源包")
+//            currentBundle = Bundle(path: bundlePath)
+//        } else {
+//            NSLog("无法找到任何语言资源包")
+//        }
         
         currentBundle = Bundle.main
     }

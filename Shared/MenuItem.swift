@@ -54,6 +54,9 @@ struct UserDefaultsKeys {
     static let screencapturePath = "com.macgo.rightclicks.screencapturePath"
     static let screenRecordingPath = "com.macgo.rightclicks.screenRecordingPath"
     
+    static let appsLocalizedTitle = "com.macgo.rightclicks.appsLocalizedTitle"
+    static let forderLocalizedTitle = "com.macgo.rightclicks.forderLocalizedTitle"
+    
     static let cutOption = "com.macgo.rightclicks.cutOption"
     static let deleteOption = "com.macgo.rightclicks.deleteOption"
 }

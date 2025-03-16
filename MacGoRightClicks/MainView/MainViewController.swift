@@ -339,12 +339,26 @@ class MainViewController: NSViewController {
         let savedVersion = defaults.string(forKey: "LastInitializedVersion") ?? "0.0.0"
         let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
         
+        // 检查语言设置是否变更
+        let previousLanguageSetting = defaults.string(forKey: "PreviousLanguageSetting") ?? "system"
+        let currentLanguageSetting: String
+        
+        if let languages = defaults.array(forKey: "AppleLanguages") as? [String], 
+           let firstLanguage = languages.first {
+            currentLanguageSetting = firstLanguage
+        } else {
+            currentLanguageSetting = "system" // 表示使用系统设置
+        }
+        
         // 初始化新安装
         if savedVersion ==  "0.0.0" {
             LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
             LaunchAtStartupManager.shared.setContexMenuEnable(true)
             StatusBarManager.shared.isEnabled = true
             UserDefaults.standard.set(true, forKey: "autoUpdate")
+            
+            // 首次安装时保存当前语言设置
+            defaults.set(currentLanguageSetting, forKey: "PreviousLanguageSetting")
         }
         
         if ContexMenuItems.checkSharedMenusAvailable() == false {
@@ -406,6 +420,25 @@ class MainViewController: NSViewController {
             defaults.set(currentVersion, forKey: "LastInitializedVersion")
             os_log(.info, "Menu initialization completed for version %@", currentVersion)
         }
+        
+        // 如果语言设置发生变化，执行相应操作
+        if previousLanguageSetting != currentLanguageSetting {
+            NSLog("语言设置已变更: \(previousLanguageSetting) -> \(currentLanguageSetting)")
+            
+            // 保存当前语言设置以便下次比较
+            defaults.set(currentLanguageSetting, forKey: "PreviousLanguageSetting")
+            
+            if currentLanguageSetting == "system" {
+                // 如果切换到系统语言，删除本地化映射
+                sharedDefaults?.removeObject(forKey: UserDefaultsKeys.appsLocalizedTitle)
+                sharedDefaults?.removeObject(forKey: UserDefaultsKeys.forderLocalizedTitle)
+            } else {
+                // 更新快速启动应用程序和系统文件夹的本地化名称映射
+                updateQuickLaunchMapping()
+                updateSystemFolderMapping()
+            }
+        }
+        
     }
     
     private func compareVersions(_ version1: String, _ version2: String) -> ComparisonResult {
@@ -481,6 +514,88 @@ class MainViewController: NSViewController {
         case .expiredSubscription:
             activeAppButton.title = NSLocalizedString("已到期 请重新订购", comment: "Expired subscription button")
             activeAppButton.image = NSImage(named: "home_btn_vip_default")
+        }
+    }
+    
+    // 更新快速启动应用程序的本地化名称映射
+    private func updateQuickLaunchMapping() {
+        let quickLaunchItems = ContexMenuItems.loadQuickLaunchItems()
+        var appMapping: [String: String] = [:]
+        
+        for item in quickLaunchItems {
+            if item.path.hasSuffix(".app") {
+                // 获取应用程序的绝对路径
+                let absolutePath: String
+                if item.path.hasPrefix("~/") {
+                    if let pw = getpwuid(getuid()) {
+                        let homeDir = String(cString: pw.pointee.pw_dir)
+                        let relativePath = String(item.path.dropFirst(2))
+                        absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                    } else {
+                        absolutePath = item.path
+                        print("无法获取用户主目录")
+                        continue
+                    }
+                } else {
+                    absolutePath = item.path
+                }
+                
+                // 获取应用程序的本地化名称
+                let url = URL(fileURLWithPath: absolutePath)
+                do {
+                    let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                    if let localizedName = resourceValues.localizedName {
+                        appMapping[item.path] = localizedName
+                    }
+                } catch {
+                    print("Error getting localized name: \(error)")
+                }
+            }
+        }
+        
+        // 保存映射到 shared defaults
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(appMapping, forKey: UserDefaultsKeys.appsLocalizedTitle)
+        }
+    }
+    
+    // 更新系统文件夹的本地化名称映射
+    private func updateSystemFolderMapping() {
+        let systemFolderPaths = ["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
+        var folderMapping: [String: String] = [:]
+        
+        for path in systemFolderPaths {
+            // 获取文件夹的绝对路径
+            let absolutePath: String
+            if path.hasPrefix("~/") {
+                if let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relativePath = String(path.dropFirst(2))
+                    absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                } else {
+                    absolutePath = path
+                    print("无法获取用户主目录")
+                    continue
+                }
+            } else {
+                absolutePath = path
+            }
+            
+            // 获取文件夹的本地化名称
+            let url = URL(fileURLWithPath: absolutePath)
+            do {
+                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                if let localizedName = resourceValues.localizedName {
+                    folderMapping[path] = localizedName
+                }
+            } catch {
+                print("Error getting localized name: \(error)")
+            }
+        }
+        
+        // 保存映射到 shared defaults
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(folderMapping, forKey: UserDefaultsKeys.forderLocalizedTitle)
         }
     }
 } 
