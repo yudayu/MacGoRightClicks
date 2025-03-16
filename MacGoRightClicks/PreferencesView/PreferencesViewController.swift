@@ -282,13 +282,15 @@ class PreferencesViewController: NSViewController {
         // 保存语言设置到共享的 App Group
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             sharedDefaults.set(languageSettings, forKey: "AppleLanguages")
+            // 重要：单独保存用户选择的语言，这样 Finder Sync 可以直接使用
+            sharedDefaults.set(selectedLanguage, forKey: "selectedLanguage")
             sharedDefaults.synchronize()
             
             // 通知 Finder Sync Extension 更新语言
             DistributedNotificationCenter.default().postNotificationName(
                 .languageChanged,
                 object: nil,
-                userInfo: ["language": selectedLanguage as NSString],
+                userInfo: nil,  // 不需要传递语言信息，Finder Sync 会从 UserDefaults 读取
                 deliverImmediately: true
             )
         }

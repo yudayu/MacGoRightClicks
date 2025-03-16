@@ -58,6 +58,8 @@ class FinderSync: FIFinderSync {
                     try? url.getResourceValue(&displayName, forKey: .localizedNameKey)
                     if let name = displayName as? String {
                         pathLocalizations[shortPath] = name
+                    } else {
+                        pathLocalizations[shortPath] = shortPath
                     }
                 }
             }
@@ -89,8 +91,50 @@ class FinderSync: FIFinderSync {
             absolutePath = path
         }
         
+        // 获取用户选择的语言
+//        let userSelectedLanguage: String?
+//        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+//            userSelectedLanguage = sharedDefaults.string(forKey: "selectedLanguage")
+//        } else {
+//            userSelectedLanguage = nil
+//        }
+        
         // 获取应用程序的本地化名称
         let url = URL(fileURLWithPath: absolutePath)
+        
+        // 如果用户选择了语言，尝试使用该语言获取应用名称
+//        if false {
+//            let baseLanguage = language.components(separatedBy: "-").first ?? language
+//            
+//            // 保存原始语言设置
+//            let originalLanguages = UserDefaults.standard.object(forKey: "AppleLanguages")
+//            
+//            // 临时设置为用户选择的语言
+//            UserDefaults.standard.set([baseLanguage], forKey: "AppleLanguages")
+//            UserDefaults.standard.synchronize()
+//            
+//            // 使用临时语言设置获取应用名称
+//            var localizedName: String?
+//            
+//            do {
+//                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+//                localizedName = resourceValues.localizedName
+//            } catch {
+//                NSLog("获取应用本地化名称失败: \(error)")
+//            }
+//            
+//            // 恢复原始语言设置
+//            UserDefaults.standard.set(originalLanguages, forKey: "AppleLanguages")
+//             UserDefaults.standard.synchronize()
+//            
+//            // 如果成功获取到本地化名称，返回它
+//            if let name = localizedName, !name.isEmpty {
+//                appLocalizations[path] = name
+//                return name
+//            }
+//        }
+        
+        // 如果无法获取特定语言的名称，则使用系统默认方法获取
         do {
             let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
             if let localizedName = resourceValues.localizedName {
@@ -113,23 +157,27 @@ class FinderSync: FIFinderSync {
     override init() {
         super.init()
         
-        // 初始化时从 App Group 读取语言设置
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           let languages = sharedDefaults.array(forKey: "AppleLanguages") as? [String],
-           
-           let language = languages.first {
-            // 获取基础语言代码（去掉地区标识）
-            let baseLanguage = language.components(separatedBy: "-").first ?? language
+        // 初始化时从 App Group 读取用户选择的语言设置
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            // 同步语言设置
+            syncLanguageSettings(from: sharedDefaults)
             
-            // 设置语言（使用数组）
-            UserDefaults.standard.set([language], forKey: "AppleLanguages")
-            UserDefaults.standard.synchronize()
-            
-            // 重要：设置当前进程的首选语言
-            if Bundle.main.localizations.contains(baseLanguage) {
-                UserDefaults.standard.set([language], forKey: "AppleLanguages")
-                UserDefaults.standard.synchronize()
+            // 获取用户选择的语言
+            if let selectedLanguage = sharedDefaults.string(forKey: "selectedLanguage") {
+                // 获取基础语言代码（去掉地区标识）
+                let baseLanguage = selectedLanguage.components(separatedBy: "-").first ?? selectedLanguage
+                
+                // 设置本地化管理器的语言
                 LocalizationManager.shared.setLanguage(baseLanguage)
+                NSLog("初始化时设置语言为: \(baseLanguage)")
+            } else {
+                // 如果用户没有选择语言，则使用系统语言
+                if let languages = UserDefaults.standard.array(forKey: "AppleLanguages") as? [String],
+                   let systemLanguage = languages.first {
+                    let baseLanguage = systemLanguage.components(separatedBy: "-").first ?? systemLanguage
+                    LocalizationManager.shared.setLanguage(baseLanguage)
+                    NSLog("使用系统语言: \(baseLanguage)")
+                }
             }
         }
         
@@ -338,28 +386,54 @@ class FinderSync: FIFinderSync {
     }
     
     @objc private func languageChanged(_ notification: Notification) {
-        if let language = notification.userInfo?["language"] as? String {
-            // 获取基础语言代码
-            let baseLanguage = language.components(separatedBy: "-").first ?? language
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            // 同步语言设置
+            syncLanguageSettings(from: sharedDefaults)
             
-            // 设置本地化管理器的语言
-            LocalizationManager.shared.setLanguage(baseLanguage)
-            
-            // 清除本地化缓存
-            pathLocalizations = [:]
-            appLocalizations = [:]
-            
-            // 强制刷新 Finder 菜单
-            DispatchQueue.main.async {
-                FIFinderSyncController.default().directoryURLs.removeAll()
-                self.addAllMountPoint()
+            if let language = sharedDefaults.string(forKey: "selectedLanguage") {
+                // 获取基础语言代码
+                let baseLanguage = language.components(separatedBy: "-").first ?? language
                 
-                DistributedNotificationCenter.default().post(
-                    name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
-                    object: nil
-                )
+                // 设置本地化管理器的语言
+                LocalizationManager.shared.setLanguage(baseLanguage)
+                
+                // 清除本地化缓存
+                pathLocalizations = [:]
+                appLocalizations = [:]
+                
+                // 强制刷新 Finder 菜单
+                DispatchQueue.main.async {
+                    FIFinderSyncController.default().directoryURLs.removeAll()
+                    self.addAllMountPoint()
+                    
+                    DistributedNotificationCenter.default().post(
+                        name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
+                        object: nil
+                    )
+                }
             }
         }
+    }
+    
+    // 同步 App Group 中的语言设置到 UserDefaults.standard
+    private func syncLanguageSettings(from sharedDefaults: UserDefaults) {
+        // 同步 AppleLanguages 设置
+        if let languages = sharedDefaults.array(forKey: "AppleLanguages") {
+            UserDefaults.standard.set(["en"], forKey: "AppleLanguages")
+            UserDefaults.standard.synchronize()
+            NSLog("已同步语言设置: \(languages)")
+        }
+        
+        // 同步其他可能的语言相关设置
+        if let locale = sharedDefaults.string(forKey: "AppleLocale") {
+            UserDefaults.standard.set(locale, forKey: "AppleLocale")
+        }
+        
+        if let region = sharedDefaults.string(forKey: "AppleMetricUnits") {
+            UserDefaults.standard.set(region, forKey: "AppleMetricUnits")
+        }
+        
+        UserDefaults.standard.synchronize()
     }
     
 //    private func updateMenuItems() {
