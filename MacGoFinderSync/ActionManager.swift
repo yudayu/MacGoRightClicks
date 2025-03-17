@@ -742,9 +742,14 @@ class ActionManager {
                     let isAppBundle = urls[0].originalPathExtension.lowercased() == "app"
                     
                     if isAppBundle {
-                        // 对于 .app 文件，需要进入 app 包内部进行压缩
-                        task.currentDirectoryPath = urls[0].deletingLastPathComponent().originalPath
-                        task.arguments = ["-c", "-k", "--sequesterRsrc", urls[0].originalLastPathComponent, zipFileURL.originalPath]
+                        tempDirURL = parentDirectory.appendingPathComponent("Archive_\(UUID().uuidString)")
+                        let archiveDirURL = tempDirURL!.appendingPathComponent(archiveName)
+
+                        try fileManager.createDirectory(at: archiveDirURL, withIntermediateDirectories: true)
+                        let destinationURL = archiveDirURL.appendingPathComponent(urls[0].originalLastPathComponent)
+                        try fileManager.copyItem(at: urls[0], to: destinationURL)
+
+                        task.arguments = ["-c", "-k", "--sequesterRsrc", "--keepParent", archiveDirURL.originalPath, zipFileURL.originalPath]
                     } else {
                         // 对于其他单个文件，保持原来的逻辑
                         task.arguments = ["-c", "-k", "--sequesterRsrc", urls[0].originalPath, zipFileURL.originalPath]
@@ -860,8 +865,8 @@ class ActionManager {
             task.arguments = [
                 "-x",           // 解压
                 "-k",          // 处理 PKZip 格式
-                archiveURL.originalPath.escapedPath(),  // 源文件
-                finalExtractDirectory.originalPath.escapedPath()  // 目标目录
+                archiveURL.originalPath,  // 源文件
+                finalExtractDirectory.originalPath  // 目标目录
             ]
             
             let pipe = Pipe()

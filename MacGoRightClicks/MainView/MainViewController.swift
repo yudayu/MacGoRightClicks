@@ -364,6 +364,9 @@ class MainViewController: NSViewController {
             
             // 首次安装时保存当前语言设置
             defaults.set(currentLanguageSetting, forKey: "PreviousLanguageSetting")
+            
+            sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
+            sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
         }
         
         if ContexMenuItems.checkSharedMenusAvailable() == false {
@@ -420,6 +423,9 @@ class MainViewController: NSViewController {
             ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
             ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
             LaunchAtStartupManager.shared.setContexMenuEnable(true)
+            
+            sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
+            sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
             
             // 保存新版本号
             defaults.set(currentVersion, forKey: "LastInitializedVersion")
