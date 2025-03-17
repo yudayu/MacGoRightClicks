@@ -82,6 +82,11 @@ class MainViewController: NSViewController {
             }
         }
         #endif
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20.0) {
+            if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
+                appDelegate.echoFinderSync()
+            }
+        }
     }
     
     private func setupUIControls() {

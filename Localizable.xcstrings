@@ -203,6 +203,9 @@
         }
       }
     },
+    "Finder 扩展未响应" : {
+      "comment" : "Finder extension unresponsive title"
+    },
     "MacGo右键" : {
       "comment" : "App name",
       "localizations" : {
@@ -306,6 +309,9 @@
     },
     "MacGO右键" : {
       "comment" : "App name"
+    },
+    "MacGO右键的 Finder 扩展可能未正确加载。请前往偏好设置中的\"修复工具\"进行修复。" : {
+      "comment" : "Finder extension unresponsive message"
     },
     "OK" : {
       "comment" : "OK button"
@@ -5084,6 +5090,9 @@
         }
       }
     },
+    "打开偏好设置" : {
+      "comment" : "Open preferences button"
+    },
     "打开方式" : {
       "comment" : "Open with menu item",
       "extractionState" : "manual",
@@ -8605,6 +8614,9 @@
           }
         }
       }
+    },
+    "稍后处理" : {
+      "comment" : "Dismiss button"
     },
     "稍后重启" : {
 

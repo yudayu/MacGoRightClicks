@@ -23,6 +23,9 @@ extension Notification.Name {
     static let stopObserveVolumePath = Notification.Name("stopObserveVolumePath")
     
     static let contexMunuEnable = Notification.Name("contexMunuEnable")
+    
+    static let macGOEcho = Notification.Name("macGOEcho")
+    static let finderSyncEcho = Notification.Name("finderSyncEcho")
 }
 
 // 添加 UserDefaults keys

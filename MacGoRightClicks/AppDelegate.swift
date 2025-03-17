@@ -27,6 +27,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return NSApp.mainWindow?.contentViewController as? NSViewController
     }
 
+    // 添加属性来保存延时执行的工作项
+    private var unresponsiveAlertWorkItem: DispatchWorkItem?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         
         // 确保 StatusBarManager 被初始化
@@ -42,6 +45,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                                                selector: #selector(openContexMenuSetting),
                                                name: Notification.Name("OpenContexMenuSetting"),
                                                object: nil)
+        
+        DistributedNotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleFinderSyncEchoResponse(_:)),
+            name: .finderSyncEcho,
+            object: nil
+        )
+        
 #if APP_STORE
         // 监听IAP相关通知
         setupIAPNotifications()
@@ -117,6 +128,24 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         quitItem.target = self
         appMenu.addItem(quitItem)
     }
+    
+    public func echoFinderSync(){
+        DistributedNotificationCenter.default().postNotificationName(
+            .macGOEcho,
+            object: nil,
+            userInfo: nil,
+            deliverImmediately: true
+        )
+        
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.showFinderSyncUnresponsiveAlert()
+        }
+        self.unresponsiveAlertWorkItem = workItem
+        
+        // 延时执行工作项
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0, execute: workItem)
+    }
+    
     
     @objc private func openContexMenuSetting() {
         mainWindow.makeKeyAndOrderFront(nil)
@@ -350,8 +379,29 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         alert.beginSheetModal(for: mainWindow) { _ in }
     }
     
-    /// 显示IAP窗口
-//    @objc func showIAPWindow() {
-//        IAPHelper.shared.showIAPWindow()
-//    }
+    @objc private func handleFinderSyncEchoResponse(_ notification: Notification) {
+        NSLog("recv echo msg")
+        // 直接取消警告显示
+        unresponsiveAlertWorkItem?.cancel()
+        unresponsiveAlertWorkItem = nil
+    }
+
+    /// 当未收到 Finder Sync Extension 的响应时显示警告
+    public func showFinderSyncUnresponsiveAlert() {
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("Finder 扩展未响应", comment: "Finder extension unresponsive title")
+        alert.informativeText = NSLocalizedString("MacGO右键的 Finder 扩展可能未正确加载。请前往偏好设置中的\"修复工具\"进行修复。", comment: "Finder extension unresponsive message")
+        alert.alertStyle = .warning
+        
+        // 添加"打开偏好设置"按钮
+        alert.addButton(withTitle: NSLocalizedString("打开偏好设置", comment: "Open preferences button"))
+        alert.addButton(withTitle: NSLocalizedString("稍后处理", comment: "Dismiss button"))
+        
+        alert.beginSheetModal(for: mainWindow) { response in
+            if response == .alertFirstButtonReturn {
+                // 用户点击了"打开偏好设置"
+                self.openPreferences()
+            }
+        }
+    }
 }

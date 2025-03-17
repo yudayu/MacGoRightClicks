@@ -330,8 +330,7 @@ class QuickLaunchAppViewController: NSViewController {
                 //ContexMenuItems.addLaunchItems(item: newItem)
                 menuItems.append(newItem)
                 ContexMenuItems.saveQuickLaunchItems(menuItems);
-                
-                
+                self.updateQuickLaunchMapping()
                 
                 // 4. 更新UI
                 DispatchQueue.main.async {
@@ -467,6 +466,49 @@ extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSour
         ContexMenuItems.saveQuickLaunchItems(menuItems)
         
         return true
+    }
+    
+    
+    // 更新快速启动应用程序的本地化名称映射
+    private func updateQuickLaunchMapping() {
+        let quickLaunchItems = ContexMenuItems.loadQuickLaunchItems()
+        var appMapping: [String: String] = [:]
+        
+        for item in quickLaunchItems {
+            if item.path.hasSuffix(".app") {
+                // 获取应用程序的绝对路径
+                let absolutePath: String
+                if item.path.hasPrefix("~/") {
+                    if let pw = getpwuid(getuid()) {
+                        let homeDir = String(cString: pw.pointee.pw_dir)
+                        let relativePath = String(item.path.dropFirst(2))
+                        absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                    } else {
+                        absolutePath = item.path
+                        print("无法获取用户主目录")
+                        continue
+                    }
+                } else {
+                    absolutePath = item.path
+                }
+                
+                // 获取应用程序的本地化名称
+                let url = URL(fileURLWithPath: absolutePath)
+                do {
+                    let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                    if let localizedName = resourceValues.localizedName {
+                        appMapping[item.path] = localizedName
+                    }
+                } catch {
+                    print("Error getting localized name: \(error)")
+                }
+            }
+        }
+        
+        // 保存映射到 shared defaults
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(appMapping, forKey: UserDefaultsKeys.appsLocalizedTitle)
+        }
     }
 
 }

@@ -29,13 +29,7 @@ class LocalizationManager {
         }
         
         // 如果都不支持，回退系统缺省
-//        if let bundlePath = Bundle.main.path(forResource: "en", ofType: "lproj") {
-//            NSLog("使用默认英语资源包")
-//            currentBundle = Bundle(path: bundlePath)
-//        } else {
-//            NSLog("无法找到任何语言资源包")
-//        }
-        
+
         currentBundle = Bundle.main
     }
     

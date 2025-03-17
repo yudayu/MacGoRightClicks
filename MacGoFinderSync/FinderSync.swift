@@ -217,6 +217,13 @@ class FinderSync: FIFinderSync {
             object: nil
         )
         
+        DistributedNotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleAppEchoResponse(_:)),
+            name: .macGOEcho,
+            object: nil
+        )
+        
         // 检查 Bundle 信息
         if let bundleIdentifier = Bundle.main.bundleIdentifier {
             NSLog("Bundle ID: %@", bundleIdentifier)
@@ -397,6 +404,17 @@ class FinderSync: FIFinderSync {
         }
     }
     
+    @objc private func handleAppEchoResponse(_ notification: Notification) {
+        NSLog("finder sync recv echo msg")
+        
+        DistributedNotificationCenter.default().postNotificationName(
+            .finderSyncEcho,
+            object: nil,
+            userInfo: nil,
+            deliverImmediately: true
+        )
+    }
+    
     // 同步 App Group 中的语言设置到 UserDefaults.standard
     private func syncLanguageSettings(from sharedDefaults: UserDefaults) {
         // 同步 AppleLanguages 设置
@@ -431,10 +449,12 @@ class FinderSync: FIFinderSync {
     @objc private func handleQuickLaunchItemsUpdate(_ notification: Notification) {
         NSLog("收到快速启动更新通知")
         loadQuickLaunchItems()
+        
     }
     
     @objc private func handleQuickAccessItemsUpdate(_ notification: Notification) {
         NSLog("收到快速启动更新通知")
+        appLocalizations = [:]
         loadQuickAccessItems()
     }
     
