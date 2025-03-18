@@ -23,7 +23,7 @@ class MainViewController: NSViewController {
     let versionLabel = NSTextField()
     // 按钮数组
     var buttons: [NSButton] = []
-    var buttonBackviews: [NSImageView] = []
+//    var buttonBackviews: [NSImageView] = []
     // 激活软件按钮
     let activeAppButton = NSButton()
     
@@ -51,15 +51,15 @@ class MainViewController: NSViewController {
         
         // 检查并初始化菜单
         checkAndInitializeMenus()
-        
-        let isExtensionEnabled = RightClickMenuKit.checkExtensionEnabled()
-        if isExtensionEnabled == true {
-            self.installEnableScript()
-            os_log(.info, "isExtensionEnabled")
-        } else {
-            self.installEnableScript()
-            os_log(.info, "installEnableScript")
-        }
+//        DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) {
+//            let isExtensionEnabled = RightClickMenuKit.checkExtensionEnabled()
+//            if isExtensionEnabled == true {
+//                os_log(.info, "isExtensionEnabled")
+//            } else {
+//                self.installEnableScript()
+//                os_log(.info, "installEnableScript")
+//            }
+//        }
         
         // 添加通知观察者
         setupNotificationObservers()
@@ -120,11 +120,6 @@ class MainViewController: NSViewController {
     
         // 创建按钮
         for i in 0..<buttonTitles.count {
-            let backImageView = NSImageView(image: NSImage(named: "click_btn_nav_selected")!)
-            backImageView.isHidden = true
-            buttonBackviews.append(backImageView)
-            view.addSubview(backImageView)
-            
             let button = createButton(iconName: buttonIcons[i], title: buttonTitles[i])
             buttons.append(button)
             view.addSubview(button)
@@ -154,7 +149,6 @@ class MainViewController: NSViewController {
         textLabel.translatesAutoresizingMaskIntoConstraints = false
         versionLabel.translatesAutoresizingMaskIntoConstraints = false
         buttons.forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
-        buttonBackviews.forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
         activeAppButton.translatesAutoresizingMaskIntoConstraints = false
         
         // 设置约束
@@ -182,27 +176,15 @@ class MainViewController: NSViewController {
         
         // 按钮约束
         for (index, button) in buttons.enumerated() {
-            let titleWidth = (button.title as NSString).size(withAttributes: [NSAttributedString.Key.font: button.font!]).width
-            let iconWidth = button.image?.size.width ?? 0
-            let spacing: CGFloat = 20.0
-            let buttonWidth = titleWidth + spacing + iconWidth
             
-            let buttonBackView = buttonBackviews[index]
             // 确保按钮始终可见
             button.wantsLayer = true
             button.layer?.zPosition = 1
-            buttonBackView.wantsLayer = true
-            buttonBackView.layer?.zPosition = 0
             
             NSLayoutConstraint.activate([
-                button.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 35),
-                button.widthAnchor.constraint(equalToConstant: buttonWidth),
-                button.heightAnchor.constraint(equalToConstant: 24),
-                
-                buttonBackView.widthAnchor.constraint(equalToConstant: 190),
-                buttonBackView.heightAnchor.constraint(equalToConstant: 38),
-                buttonBackView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                buttonBackView.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+                button.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 0),
+                button.widthAnchor.constraint(equalToConstant: 190),
+                button.heightAnchor.constraint(equalToConstant: 39),
             ])
             
             if index == 0 {
@@ -254,75 +236,86 @@ class MainViewController: NSViewController {
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor.clear.cgColor
         button.contentTintColor = NSColor.white
+    
+        button.image = nil
+        button.alternateImage = NSImage(named: "click_btn_nav_selected")
+        button.imageScaling = .scaleProportionallyUpOrDown
         
-        if let icon = NSImage(named: iconName) {
-            button.image = icon
-            button.imagePosition = .imageLeft
-            button.imageScaling = .scaleProportionallyUpOrDown
-        }
+        let icon = NSImageView(image: NSImage(named: iconName)!)
+        button.addSubview(icon)
+        
+        let lable = NSTextField(labelWithString: title)
+        lable.textColor = .white
+        lable.font = NSFont.systemFont(ofSize: 15)
+        button.addSubview(lable)
+        
+        button.setButtonType(.toggle)
+        button.state = .off
+        
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        lable.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            icon.widthAnchor.constraint(equalToConstant: 24),
+            icon.heightAnchor.constraint(equalToConstant: 24),
+            icon.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 27),
+            icon.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            
+            lable.widthAnchor.constraint(equalToConstant: 120),
+            lable.heightAnchor.constraint(equalToConstant: 20),
+            lable.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 20),
+            lable.centerYAnchor.constraint(equalTo: icon.centerYAnchor),
+        ])
         
         return button
     }
     
     @objc private func activeAppButtonClicked(_ sender: NSButton) {
-        buttonBackviews[0].isHidden = true
-        buttonBackviews[1].isHidden = true
-        buttonBackviews[2].isHidden = true
-        buttonBackviews[3].isHidden = true
-        buttonBackviews[4].isHidden = true
-        
-        buttons.forEach { $0.isHidden = false }
-        
+        buttons.forEach { $0.state = .off }
         NotificationCenter.default.post(name: .activeAppClicked, object: nil)
     }
     
     @objc private func rightClickSettingClicked(_ sender: NSButton) {
-        buttonBackviews[0].isHidden = !buttonBackviews[0].isHidden
-        buttonBackviews[1].isHidden = true
-        buttonBackviews[2].isHidden = true
-        buttonBackviews[3].isHidden = true
-        buttonBackviews[4].isHidden = true
-        buttons.forEach { $0.isHidden = false }
+        buttons.enumerated().forEach { index, button in
+            if index != 0 {
+                button.state = .off
+            }
+        }
         NotificationCenter.default.post(name: .rightClickSettingClicked, object: nil)
     }
     
     @objc private func preferencesClicked(_ sender: NSButton) {
-        buttonBackviews[0].isHidden = true
-        buttonBackviews[1].isHidden = !buttonBackviews[1].isHidden
-        buttonBackviews[2].isHidden = true
-        buttonBackviews[3].isHidden = true
-        buttonBackviews[4].isHidden = true
-        buttons.forEach { $0.isHidden = false }
+        buttons.enumerated().forEach { index, button in
+            if index != 1 {
+                button.state = .off
+            }
+        }
         NotificationCenter.default.post(name: .preferencesClicked, object: nil)
     }
     
     @objc private func tutorialClicked(_ sender: NSButton) {
-        buttonBackviews[0].isHidden = true
-        buttonBackviews[1].isHidden = true
-        buttonBackviews[2].isHidden = !buttonBackviews[2].isHidden
-        buttonBackviews[3].isHidden = true
-        buttonBackviews[4].isHidden = true
-        buttons.forEach { $0.isHidden = false }
+        buttons.enumerated().forEach { index, button in
+            if index != 2 {
+                button.state = .off
+            }
+        }
         NotificationCenter.default.post(name: .tutorialClicked, object: nil)
     }
     
     @objc private func moreAppsClicked(_ sender: NSButton) {
-        buttonBackviews[0].isHidden = true
-        buttonBackviews[1].isHidden = true
-        buttonBackviews[2].isHidden = true
-        buttonBackviews[3].isHidden = !buttonBackviews[3].isHidden
-        buttonBackviews[4].isHidden = true
-        buttons.forEach { $0.isHidden = false }
+        buttons.enumerated().forEach { index, button in
+            if index != 3 {
+                button.state = .off
+            }
+        }
         NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
     }
     
     @objc private func contactUsClicked(_ sender: NSButton) {
-        buttonBackviews[0].isHidden = true
-        buttonBackviews[1].isHidden = true
-        buttonBackviews[2].isHidden = true
-        buttonBackviews[3].isHidden = true
-        buttonBackviews[4].isHidden = !buttonBackviews[4].isHidden
-        buttons.forEach { $0.isHidden = false }
+        buttons.enumerated().forEach { index, button in
+            if index != 4 {
+                button.state = .off
+            }
+        }
         NotificationCenter.default.post(name: .contactUsClicked, object: nil)
     }
     
@@ -356,7 +349,7 @@ class MainViewController: NSViewController {
         }
         
         // 初始化新安装
-        if savedVersion ==  "0.0.0" {
+        if savedVersion !=  "2.0.0" {
             LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
             LaunchAtStartupManager.shared.setContexMenuEnable(true)
             StatusBarManager.shared.isEnabled = true
@@ -367,7 +360,15 @@ class MainViewController: NSViewController {
             
             sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
             sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
+            
+            //激活 Finder Sync
+            if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
+                appDelegate.firstRunningPromptForExtension()
+            }
+            
+            
         }
+    
         
         if ContexMenuItems.checkSharedMenusAvailable() == false {
             ContexMenuItems.createDefaultMenuItems()
@@ -473,18 +474,18 @@ class MainViewController: NSViewController {
     }
     
     private func installEnableScript() {
-
-        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt")
-        
+//
+//        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt")
+//        
     }
     
     private func installRestartScript() {
-
-        RightClickMenuKit.runShellScript(command: "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -kill -r -domain local -domain system -domain user;killall Finder;pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt")
+//
+//        RightClickMenuKit.runShellScript(command: "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -kill -r -domain local -domain system -domain user;killall Finder;pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt")
     }
     
     private func runEnableScript() {
-        let enableURL = SwiftyMenuScript.enableExtension.scriptURL
+        let enableURL = MacGoScript.enableExtension.scriptURL
 
         let arguments = [
             "/bin/sh",

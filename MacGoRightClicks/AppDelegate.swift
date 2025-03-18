@@ -34,7 +34,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
-        
+
         // 监听打开偏好设置的通知
         NotificationCenter.default.addObserver(self,
                                                selector: #selector(openPreferences),
@@ -127,6 +127,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let quitItem = NSMenuItem(title: NSLocalizedString("退出", comment: "Quit menu item"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         appMenu.addItem(quitItem)
+        
+        
+        
+//        RightClickMenuKit.installScript(script: MacGoScript.enableExtension){success in
+//            if success{
+//                
+//            } else {
+//                
+//            }
+//        }
     }
     
     public func echoFinderSync(){
@@ -401,6 +411,39 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if response == .alertFirstButtonReturn {
                 // 用户点击了"打开偏好设置"
                 self.openPreferences()
+            }
+        }
+    }
+    
+    /*
+     第一次运行时候 通过一个提示框 提示用户需要通过系统设置激活右键菜单插件，用户点击确定后通过调用
+     RightClickMenuKit.showExtensionPreferences
+     */
+    public func firstRunningPromptForExtension() {
+        // 检查是否是第一次运行
+        
+        // 显示提示框
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("激活右键菜单插件", comment: "Activate extension title")
+        alert.informativeText = NSLocalizedString("为了使用MacGO右键菜单功能，您需要在系统设置中激活扩展。点击\"激活扩展\"按钮前往设置。", comment: "Activate extension message")
+        alert.alertStyle = .informational
+        
+        alert.addButton(withTitle: NSLocalizedString("激活扩展", comment: "Activate extension button"))
+        alert.addButton(withTitle: NSLocalizedString("稍后再说", comment: "Later button"))
+        
+        // 显示提示框
+        if let window = mainWindow {
+            alert.beginSheetModal(for: window) { response in
+                if response == .alertFirstButtonReturn {
+                    // 用户点击了"激活扩展"，调用系统设置界面
+                    RightClickMenuKit.showExtensionPreferences()
+                }
+            }
+        } else {
+            // 如果主窗口还没准备好，使用普通模态对话框
+            let response = alert.runModal()
+            if response == .alertFirstButtonReturn {
+                RightClickMenuKit.showExtensionPreferences()
             }
         }
     }

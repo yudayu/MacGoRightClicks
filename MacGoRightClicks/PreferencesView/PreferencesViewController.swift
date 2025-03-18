@@ -213,6 +213,11 @@ class PreferencesViewController: NSViewController {
         super.viewDidLoad()
         setupUI()
         
+        let isExtensionEnabled = RightClickMenuKit.checkExtensionEnabled()
+        if isExtensionEnabled == false {
+            RightClickMenuKit.runEnableScript()  //command: "pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt")
+        }
+        
         // 设置复选框初始状态
         launchAtStartupCheckbox.state = LaunchAtStartupManager.shared.isEnabled ? .on : .off
         showMenuBarIconCheckbox.state = StatusBarManager.shared.isEnabled ? .on : .off

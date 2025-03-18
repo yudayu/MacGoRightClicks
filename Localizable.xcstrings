@@ -629,6 +629,9 @@
     "专业版" : {
       "comment" : "Active subscription button\nLifetime member button"
     },
+    "为了使用MacGO右键菜单功能，您需要在系统设置中激活扩展。点击\"激活扩展\"按钮前往设置。" : {
+      "comment" : "Activate extension message"
+    },
     "使用教程" : {
       "comment" : "Main menu button - Tutorial",
       "localizations" : {
@@ -7268,6 +7271,12 @@
         }
       }
     },
+    "激活右键菜单插件" : {
+      "comment" : "Activate extension title"
+    },
+    "激活扩展" : {
+      "comment" : "Activate extension button"
+    },
     "激活码：" : {
       "comment" : "Activation code label",
       "localizations" : {
@@ -8614,6 +8623,9 @@
           }
         }
       }
+    },
+    "稍后再说" : {
+      "comment" : "Later button"
     },
     "稍后处理" : {
       "comment" : "Dismiss button"

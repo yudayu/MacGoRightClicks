@@ -36,93 +36,46 @@ public enum RightClickMenuKit {
     }()
 
     public static func installScript(
-        script: SwiftyMenuScript,
+        script: MacGoScript,
         completionHandler: @escaping (Bool) -> Void
     ) {
-        let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = true
-        panel.canCreateDirectories = false
-        panel.canChooseFiles = false
-        panel.directoryURL = script.dir
-        panel.begin { response in
-            guard
-                response == .OK,
-                let url = panel.url,
-                script.dir.path.hasPrefix(url.path)
-            else {
-                completionHandler(false)
-                return
+        do {
+            if !FileManager.default.fileExists(atPath: script.dir.path) {
+                try FileManager.default.createDirectory(
+                    at: script.dir,
+                    withIntermediateDirectories: false,
+                    attributes: nil
+                )
             }
-
-            // Create the subfolder
-
-            do {
-                if !FileManager.default.fileExists(atPath: script.dir.path) {
-                    try FileManager.default.createDirectory(
-                        at: script.dir,
-                        withIntermediateDirectories: false,
-                        attributes: nil
-                    )
-                }
-            } catch {
-                os_log(.debug, "Failed to create script folder %@", error.localizedDescription)
-                completionHandler(false)
-                return
-            }
-
-            let data = script.rawValue.data(using: .utf8)
-
-            if !FileManager.default.fileExists(atPath: script.scriptURL.path) {
-                // It requires 0700 to execute
-                if FileManager.default.createFile(atPath: script.scriptURL.path, contents: data, attributes: [
-                    FileAttributeKey.posixPermissions: 0o755,
-                ]) {
-                    completionHandler(true)
-                } else {
-                    completionHandler(false)
-                }
-            } else {
+        } catch {
+            os_log(.debug, "Failed to create script folder %@", error.localizedDescription)
+            completionHandler(false)
+            return
+        }
+        
+        let data = script.rawValue.data(using: .utf8)
+        
+        if !FileManager.default.fileExists(atPath: script.scriptURL.path) {
+            // It requires 0700 to execute
+            if FileManager.default.createFile(atPath: script.scriptURL.path, contents: data, attributes: [
+                FileAttributeKey.posixPermissions: 0o755,
+            ]) {
+                // Clear the quarantine attribute
+                let process = Process()
+                process.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
+                process.arguments = ["-c", script.scriptURL.path]
+                try? process.run()
+                process.waitUntilExit()
+                
                 completionHandler(true)
+            } else {
+                completionHandler(false)
             }
+        } else {
+            completionHandler(true)
         }
     }
     
-    public static func checkIfFinderSyncInstalled() -> Bool {
-
-        let bundleID = "com.MacGo.RightClicks.FinderSyncExt"
-        
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
-        task.arguments = ["-m"]  // 列出所有已安装的扩展
-
-        let pipe = Pipe()
-        task.standardOutput = pipe
-        task.standardError = pipe
-
-        var result = false
-
-        // 读取命令输出
-        pipe.fileHandleForReading.readabilityHandler = { fileHandle in
-            let output = fileHandle.readDataToEndOfFile()
-            if let outputString = String(data: output, encoding: .utf8) {
-                // 检查是否有指定的 Bundle ID
-                if outputString.contains(bundleID) {
-                    result = true
-                }
-            }
-        }
-
-        do {
-            try task.run()
-            task.waitUntilExit()  // 等待命令执行完成
-        } catch {
-            print("执行命令时发生错误: \(error)")
-        }
-
-        return result
-    }
-
     public static func checkExtensionEnabled() -> Bool {
         return FIFinderSyncController.isExtensionEnabled
     }
@@ -131,7 +84,7 @@ public enum RightClickMenuKit {
         FIFinderSyncController.showExtensionManagementInterface()
     }
 
-    public static func checkScriptInstallation(script: SwiftyMenuScript) -> Bool {
+    public static func checkScriptInstallation(script: MacGoScript) -> Bool {
         do {
             if FileManager.default.fileExists(atPath: script.scriptURL.path) {
                 if try FileManager.default.attributesOfItem(atPath: script.scriptURL.path)
@@ -172,31 +125,28 @@ public enum RightClickMenuKit {
         )
     }
     
-    public static func runShellScript(command: String) {
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/bin/zsh")  // 或者你可以使用 /bin/bash
-        task.arguments = ["-c", command]  // -c 允许你执行传入的命令
+    public static func runEnableScript() {
+        let enableURL = MacGoScript.enableExtension.scriptURL
 
-        let pipe = Pipe()
-        task.standardOutput = pipe
-        task.standardError = pipe
-
-        // 捕获命令输出
-        pipe.fileHandleForReading.readabilityHandler = { fileHandle in
-            let output = fileHandle.readDataToEndOfFile()
-            if let outputString = String(data: output, encoding: .utf8) {
-                print(outputString)  // 输出命令执行结果
-//                os_log(.info, "%@ output %@", command, outputString)
-            }
-        }
+        let arguments = [
+            "/bin/sh",
+            enableURL.path,
+            "",
+        ]
 
         do {
-            try task.run()
-            task.waitUntilExit()  // 等待命令执行完成
+            let task = try NSUserUnixTask(url: enableURL)
+
+            task.execute(withArguments: arguments) { error in
+                error.map { os_log(.debug, "%@", $0.localizedDescription) }
+                os_log(.debug, "complete")
+            }
         } catch {
-            os_log(.info, "执行命令时发生错误: \(error)")
+            os_log(.debug, "%@", error.localizedDescription)
         }
     }
+
+    
 
     
     public static func showDebugAlert(message: String) {
@@ -247,7 +197,7 @@ extension Bundle {
 
 }
 
-public enum SwiftyMenuScript: String {
+public enum MacGoScript: String {
 
     case runner = """
         #!/bin/sh
@@ -291,6 +241,9 @@ public enum SwiftyMenuScript: String {
         }
     }
 }
+
+
+
 
 
 
