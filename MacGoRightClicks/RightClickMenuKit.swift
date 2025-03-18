@@ -291,3 +291,13 @@ public enum SwiftyMenuScript: String {
         }
     }
 }
+
+
+
+/*
+ 列出所有安装的 finder sync
+ pluginkit -mAD -p com.apple.FinderSync -vv
+ 
+ 
+ 
+ */
