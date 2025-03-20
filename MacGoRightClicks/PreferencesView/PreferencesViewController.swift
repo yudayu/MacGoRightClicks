@@ -175,14 +175,26 @@ class PreferencesViewController: NSViewController {
         return button
     }()
     
-    private lazy var howToLabel: NSTextField = {
+    private lazy var enableFinderSynButton: NSButton = {
+        let button = NSButton(title: NSLocalizedString("授权访达扩展", comment: ""), target: self, action: #selector(enableFinderSyncClicked(_:)))
+        button.font = .systemFont(ofSize: 12)
+        return button
+    }()
+    
+    private lazy var grantFullDiskAccessButton: NSButton = {
+        let button = NSButton(title: NSLocalizedString("授权完全磁盘访问权限", comment: ""), target: self, action: #selector(grantFullDiskAccessClicked(_:)))
+        button.font = .systemFont(ofSize: 12)
+        return button
+    }()
+    
+    private lazy var permissionsLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("权限", comment: ""))
         label.font = .systemFont(ofSize: 16)
         return label
     }()
     
     private lazy var descriptionLabel: NSTextField = {
-        let label = NSTextField(labelWithString: NSLocalizedString("如果第一次启动用户拒绝授权，导致功能无法使用；因此可能需要手动设置权限", comment: ""))
+        let label = NSTextField(labelWithString: NSLocalizedString("为了更好的使用右键功能，需要授权以下权限", comment: ""))
         label.font = .systemFont(ofSize: 12)
         return label
     }()
@@ -212,11 +224,6 @@ class PreferencesViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
-        
-        let isExtensionEnabled = RightClickMenuKit.checkExtensionEnabled()
-        if isExtensionEnabled == false {
-            RightClickMenuKit.runEnableScript()  //command: "pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt")
-        }
         
         // 设置复选框初始状态
         launchAtStartupCheckbox.state = LaunchAtStartupManager.shared.isEnabled ? .on : .off
@@ -360,7 +367,7 @@ class PreferencesViewController: NSViewController {
         // Add subviews
         [topIcon, titleLabel, generalLabel, launchAtStartupCheckbox, enableContexMenuCheckbox, showMenuBarIconCheckbox,
          autoCheckUpdateCheckbox, languageLabel, languagePopup, cloudLabel,
-         permissionLabel, accessibilityButton, automationButton, howToLabel, descriptionLabel, howToButton,].forEach {
+         permissionLabel, accessibilityButton, automationButton, permissionsLabel, descriptionLabel, howToButton,enableFinderSynButton, grantFullDiskAccessButton].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -393,8 +400,8 @@ class PreferencesViewController: NSViewController {
             // 常规设置
             generalLabel.widthAnchor.constraint(equalToConstant:32),
             generalLabel.heightAnchor.constraint(equalToConstant: 22),
-            generalLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 86),
-            generalLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 86),
+            generalLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 68),
+            generalLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 69),
             
             // 复选框组
             launchAtStartupCheckbox.widthAnchor.constraint(equalToConstant: launchButtonWidth),
@@ -402,20 +409,20 @@ class PreferencesViewController: NSViewController {
             launchAtStartupCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
             
             showMenuBarIconCheckbox.widthAnchor.constraint(equalToConstant: showMenuButtonWidth),
-            showMenuBarIconCheckbox.topAnchor.constraint(equalTo: launchAtStartupCheckbox.bottomAnchor, constant: 17),
+            showMenuBarIconCheckbox.topAnchor.constraint(equalTo: launchAtStartupCheckbox.bottomAnchor, constant: 18),
             showMenuBarIconCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
             
             enableContexMenuCheckbox.widthAnchor.constraint(equalToConstant: showContexMenuButtonWidth),
-            enableContexMenuCheckbox.topAnchor.constraint(equalTo: showMenuBarIconCheckbox.bottomAnchor, constant: 17),
+            enableContexMenuCheckbox.topAnchor.constraint(equalTo: showMenuBarIconCheckbox.bottomAnchor, constant: 18),
             enableContexMenuCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
             
             autoCheckUpdateCheckbox.widthAnchor.constraint(equalToConstant: autoCheckUpdateButtonWidth),
-            autoCheckUpdateCheckbox.topAnchor.constraint(equalTo: enableContexMenuCheckbox.bottomAnchor, constant: 17),
+            autoCheckUpdateCheckbox.topAnchor.constraint(equalTo: enableContexMenuCheckbox.bottomAnchor, constant: 18),
             autoCheckUpdateCheckbox.leadingAnchor.constraint(equalTo: enableContexMenuCheckbox.leadingAnchor,constant: 0),
             
             // 语言设置
-            languageLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 259),
-            languageLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 86),
+            languageLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 252),
+            languageLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 69),
             
             languagePopup.topAnchor.constraint(equalTo: languageLabel.bottomAnchor, constant: 8.2),
             languagePopup.leadingAnchor.constraint(equalTo: languageLabel.leadingAnchor, constant: 0),
@@ -440,21 +447,39 @@ class PreferencesViewController: NSViewController {
             automationButton.widthAnchor.constraint(equalToConstant: 130),
             automationButton.heightAnchor.constraint(equalToConstant: 18),
             
-            howToLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 498),
-            howToLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 86),
+            permissionsLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 321),
+            permissionsLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 69),
             
-            descriptionLabel.topAnchor.constraint(equalTo: howToLabel.bottomAnchor, constant: 16),
-            descriptionLabel.leadingAnchor.constraint(equalTo: howToLabel.leadingAnchor, constant: 0),
+            descriptionLabel.topAnchor.constraint(equalTo: permissionsLabel.bottomAnchor, constant: 16),
+            descriptionLabel.leadingAnchor.constraint(equalTo: permissionsLabel.leadingAnchor, constant: 0),
             
-            howToButton.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 10),
+            howToButton.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 5.6),
             howToButton.leadingAnchor.constraint(equalTo: descriptionLabel.leadingAnchor, constant: 0),
+            
+            enableFinderSynButton.widthAnchor.constraint(equalToConstant: 93),
+            enableFinderSynButton.heightAnchor.constraint(equalToConstant: 18),
+            enableFinderSynButton.topAnchor.constraint(equalTo: howToButton.bottomAnchor, constant: 11.2),
+            enableFinderSynButton.leadingAnchor.constraint(equalTo: howToButton.leadingAnchor, constant: 0),
+            
+            grantFullDiskAccessButton.widthAnchor.constraint(equalToConstant: 130),
+            grantFullDiskAccessButton.heightAnchor.constraint(equalToConstant: 18),
+            grantFullDiskAccessButton.topAnchor.constraint(equalTo: enableFinderSynButton.topAnchor, constant: 0),
+            grantFullDiskAccessButton.leadingAnchor.constraint(equalTo: enableFinderSynButton.trailingAnchor, constant: 18),
         ])
+        
+        permissionLabel.isHidden = true
+        accessibilityButton.isHidden = true
+        cloudLabel.isHidden = true
+    
         
         // 设置按钮样式
         [accessibilityButton, automationButton].forEach { button in
             button.bezelStyle = .rounded
             button.setButtonType(.momentaryPushIn)
+            
         }
+        accessibilityButton.isHidden = true
+        automationButton.isHidden = true
     }
     
     // MARK: - Actions
@@ -483,6 +508,28 @@ class PreferencesViewController: NSViewController {
     @objc private func automationClicked(_ sender: NSButton) {
         // 处理权限按钮点击事件
         RightClickMenuKit.showExtensionPreferences()
+    }
+    
+    @objc private func enableFinderSyncClicked(_ sender: NSButton) {
+        // 处理权限按钮点击事件
+#if APP_STORE
+        RightClickMenuKit.showExtensionPreferences()
+#else
+        RightClickMenuKit.runEnableScript()
+#endif
+    }
+    
+    @objc private func grantFullDiskAccessClicked(_ sender: NSButton) {
+        let osVersion = ProcessInfo.processInfo.operatingSystemVersion
+        if osVersion.majorVersion >= 13 { // macOS Ventura 及更新
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                NSWorkspace.shared.open(url)
+            }
+        } else { // macOS Monterey 及更早版本
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy") {
+                NSWorkspace.shared.open(url)
+            }
+        }
     }
     
     deinit {

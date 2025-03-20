@@ -128,15 +128,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         quitItem.target = self
         appMenu.addItem(quitItem)
         
-        
-        
-//        RightClickMenuKit.installScript(script: MacGoScript.enableExtension){success in
-//            if success{
-//                
-//            } else {
-//                
-//            }
-//        }
+#if STANDALONE
+        ActivationManager.shared.checkActivation()
+#endif
     }
     
     public func echoFinderSync(){
@@ -414,14 +408,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
         }
     }
-    
-    /*
-     第一次运行时候 通过一个提示框 提示用户需要通过系统设置激活右键菜单插件，用户点击确定后通过调用
-     RightClickMenuKit.showExtensionPreferences
-     */
-    public func firstRunningPromptForExtension() {
-        // 检查是否是第一次运行
-        
+
+    public func firstRunningPromptForExtension(_ window: NSWindow) {
         // 显示提示框
         let alert = NSAlert()
         alert.messageText = NSLocalizedString("激活右键菜单插件", comment: "Activate extension title")
@@ -432,11 +420,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         alert.addButton(withTitle: NSLocalizedString("稍后再说", comment: "Later button"))
         
         // 显示提示框
-        if let window = mainWindow {
+        if  window != nil  {
             alert.beginSheetModal(for: window) { response in
                 if response == .alertFirstButtonReturn {
-                    // 用户点击了"激活扩展"，调用系统设置界面
-                    RightClickMenuKit.showExtensionPreferences()
+                // 用户点击了"激活扩展"，调用系统设置界面
+                    
+                    RightClickMenuKit.installScript(script: MacGoScript.enableExtension){ _ in}
+                    // 调用系统设置界面
+                    //RightClickMenuKit.showExtensionPreferences()
                 }
             }
         } else {

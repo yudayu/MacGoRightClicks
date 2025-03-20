@@ -70,7 +70,7 @@ class ActivationManager {
                 return .activeLifetime
             case .subscription:
                 guard let expirationDate = getExpirationDate() else {
-                    return .subscriptionExpired
+                    return .activeLifetime
                 }
                 return Date() < expirationDate ? .activeSubscription : .subscriptionExpired
             }
@@ -120,6 +120,12 @@ class ActivationManager {
         deleteFromKeychain(key: activationEmailKey)
         deleteFromKeychain(key: expirationDateKey)
         deleteFromKeychain(key: licenseTypeKey)
+    }
+    
+    func checkActivation() {
+        if let code = self.getActivationCode() {
+            NetworkService.shared.productCheck(code){_ in }
+        }
     }
     
     // MARK: - 获取激活信息
@@ -172,8 +178,12 @@ class ActivationManager {
         }
         
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        return formatter.date(from: dateString)
+        formatter.dateFormat = "yyyy-MM-dd"
+        if let date = formatter.date(from: dateString) {
+            return Calendar.current.date(byAdding: .day, value: 1, to: date)
+        } else {
+            return nil
+        }
     }
     
     // MARK: - Keychain 操作
@@ -189,6 +199,8 @@ class ActivationManager {
         SecItemDelete(query as CFDictionary)
         SecItemAdd(query as CFDictionary, nil)
     }
+    
+    
     
     private func getFromKeychain(key: String) -> String? {
         let query: [CFString: Any] = [

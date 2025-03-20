@@ -23,7 +23,7 @@ class MainViewController: NSViewController {
     let versionLabel = NSTextField()
     // 按钮数组
     var buttons: [NSButton] = []
-//    var buttonBackviews: [NSImageView] = []
+
     // 激活软件按钮
     let activeAppButton = NSButton()
     
@@ -260,7 +260,7 @@ class MainViewController: NSViewController {
             icon.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 27),
             icon.centerYAnchor.constraint(equalTo: button.centerYAnchor),
             
-            lable.widthAnchor.constraint(equalToConstant: 120),
+            lable.widthAnchor.constraint(equalToConstant: 100),
             lable.heightAnchor.constraint(equalToConstant: 20),
             lable.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 20),
             lable.centerYAnchor.constraint(equalTo: icon.centerYAnchor),
@@ -349,7 +349,7 @@ class MainViewController: NSViewController {
         }
         
         // 初始化新安装
-        if savedVersion !=  "2.0.0" {
+        if savedVersion !=  "0.0.0" {
             LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
             LaunchAtStartupManager.shared.setContexMenuEnable(true)
             StatusBarManager.shared.isEnabled = true
@@ -362,9 +362,11 @@ class MainViewController: NSViewController {
             sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
             
             //激活 Finder Sync
-            if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
-                appDelegate.firstRunningPromptForExtension()
-            }
+//            if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
+//                
+//                appDelegate.firstRunningPromptForExtension(appDelegate.mainWindow)
+//                
+//            }
             
             
         }
@@ -476,7 +478,7 @@ class MainViewController: NSViewController {
     private func installEnableScript() {
 //
 //        RightClickMenuKit.runShellScript(command: "pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt")
-//        
+//
     }
     
     private func installRestartScript() {

@@ -39,43 +39,37 @@ public enum RightClickMenuKit {
         script: MacGoScript,
         completionHandler: @escaping (Bool) -> Void
     ) {
-        do {
-            if !FileManager.default.fileExists(atPath: script.dir.path) {
-                try FileManager.default.createDirectory(
-                    at: script.dir,
-                    withIntermediateDirectories: false,
-                    attributes: nil
-                )
-            }
-        } catch {
-            os_log(.debug, "Failed to create script folder %@", error.localizedDescription)
-            completionHandler(false)
-            return
-        }
-        
-        let data = script.rawValue.data(using: .utf8)
-        
-        if !FileManager.default.fileExists(atPath: script.scriptURL.path) {
-            // It requires 0700 to execute
-            if FileManager.default.createFile(atPath: script.scriptURL.path, contents: data, attributes: [
-                FileAttributeKey.posixPermissions: 0o755,
-            ]) {
-                // Clear the quarantine attribute
-                let process = Process()
-                process.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
-                process.arguments = ["-c", script.scriptURL.path]
-                try? process.run()
-                process.waitUntilExit()
-                
-                completionHandler(true)
-            } else {
+            do {
+                if !FileManager.default.fileExists(atPath: script.dir.path) {
+                    try FileManager.default.createDirectory(
+                        at: script.dir,
+                        withIntermediateDirectories: false,
+                        attributes: nil
+                    )
+                }
+            } catch {
+                os_log(.debug, "Failed to create script folder %@", error.localizedDescription)
                 completionHandler(false)
+                return
             }
-        } else {
-            completionHandler(true)
-        }
+
+            let data = script.rawValue.data(using: .utf8)
+
+            if !FileManager.default.fileExists(atPath: script.scriptURL.path) {
+                // It requires 0700 to execute
+                if FileManager.default.createFile(atPath: script.scriptURL.path, contents: data, attributes: [
+                    FileAttributeKey.posixPermissions: 0o755,
+                ]) {
+                    completionHandler(true)
+                } else {
+                    completionHandler(false)
+                }
+            } else {
+                completionHandler(true)
+            }
+//        }
     }
-    
+
     public static func checkExtensionEnabled() -> Bool {
         return FIFinderSyncController.isExtensionEnabled
     }
@@ -217,7 +211,8 @@ public enum MacGoScript: String {
         #!/bin/sh
         pluginkit -e "use" -i com.MacGo.RightClicks.FinderSyncExt
         """
-
+//pluginkit -e "use" -i com.MacGo.RightClicks.FinderSyncExt
+//osascript -e "do shell script \"pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt\" with administrator privileges"
     var scriptURL: URL {
         switch self {
         case .runner:

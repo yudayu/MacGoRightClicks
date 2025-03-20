@@ -68,7 +68,7 @@ class NetworkService {
     
     // MARK: - 激活相关接口
     func productActive(_ code: String, email: String, completion: @escaping (Result<ApiResponse<ActivationData>, NetworkError>) -> Void) {
-        let endpoint = "/product/active"
+        let endpoint = "/api/product/active"
         let parameters: [String: Any] = [
             "code": code,
             "email": email,
@@ -100,7 +100,7 @@ class NetworkService {
     ///   - code: 激活码
     ///   - completion: 完成回调
     func productCheck(_ code: String, completion: @escaping (Result<ApiResponse<ActivationData>, NetworkError>) -> Void) {
-        let endpoint = "/product/check"
+        let endpoint = "/api/product/check"
         let parameters: [String: Any] = [
             "code": code
         ]
@@ -123,7 +123,7 @@ class NetworkService {
     ///   - code: 激活码
     ///   - completion: 完成回调
     func productCancel(_ code: String, completion: @escaping (Result<ApiResponse<EmptyData>, NetworkError>) -> Void) {
-        let endpoint = "/product/cancel"
+        let endpoint = "/api/product/cancel"
         let parameters: [String: Any] = [
             "code": code,
             "deviceNo": getDeviceIdentifier()
@@ -147,7 +147,7 @@ class NetworkService {
     ///   - currentVersion: 当前版本号
     ///   - completion: 完成回调
     func versionCheck(currentVersion: String, completion: @escaping (Result<ApiResponse<VersionData>, NetworkError>) -> Void) {
-        let endpoint = "/version/check"
+        let endpoint = "/api/version/check"
         let parameters: [String: Any] = [
             "appVersion": currentVersion
         ]
