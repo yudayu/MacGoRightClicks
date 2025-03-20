@@ -11,6 +11,7 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     private let showMenuBarIconKey = "showMenuBarIcon"
     
     private var trialMenuItem: NSMenuItem?
+    private var purchaseMenuItem: NSMenuItem?
     private var enableContexMenuItem: NSMenuItem?
     private var updateTrialTimer: Timer?
     
@@ -36,7 +37,7 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
         enableContexMenuItem = NSMenuItem(title: isContexMenuEnabled ? NSLocalizedString("禁用右键菜单", comment: "Disable right-click menu") : NSLocalizedString("启用右键菜单", comment: "Enable right-click menu"), action: #selector(toggleContexMenuEnabled), keyEquivalent: "")
         statusBarMenu.addItem(enableContexMenuItem!)
-        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("自动检测更新", comment: "Auto check for updates menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
+        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("检测更新", comment: "check for updates menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
         statusBarMenu.addItem(NSMenuItem.separator())
         statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("问题反馈", comment: "Feedback menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
         statusBarMenu.addItem(NSMenuItem.separator())
@@ -47,7 +48,9 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         trialMenuItem?.isEnabled = true
         statusBarMenu.addItem(trialMenuItem!)
         
-        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("购买MacGo右键", comment: "Purchase menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
+        purchaseMenuItem = NSMenuItem(title: NSLocalizedString("购买MacGo右键", comment: "Purchase menu item"), action: #selector(checkForUpdates), keyEquivalent: "")
+        statusBarMenu.addItem(purchaseMenuItem!)
+        
         statusBarMenu.addItem(NSMenuItem.separator())
         statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("退出", comment: "Quit menu item"), action: #selector(quit), keyEquivalent: "q"))
         
@@ -56,9 +59,8 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
             item.target = self
         }
         
-        // 启动定时器，每分钟更新一次试用时间
         startTrialTimeUpdate()
-    
+        
         statusBarMenu.delegate = self
     }
     
@@ -103,7 +105,9 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     }
     
     @objc private func checkForUpdates() {
-        // 实现检查更新逻辑
+        if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
+            appDelegate.checkNewVersion()
+        }
     }
     
     @objc private func quit() {
@@ -113,11 +117,6 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     private func startTrialTimeUpdate() {
         // 立即更新一次
         updateTrialTimeDisplay()
-        
-        // 设置定时器每分钟更新一次
-//        updateTrialTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
-//            self?.updateTrialTimeDisplay()
-//        }
     }
     
     private func updateTrialTimeDisplay() {
@@ -167,16 +166,21 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         case .trial:
             updateTrialTimeDisplay()
             trialMenuItem?.isHidden = false
+            purchaseMenuItem?.isHidden = false
         case .trialExpired:
             trialMenuItem?.title = NSLocalizedString("已经过期", comment: "Trial has expired")
             trialMenuItem?.isHidden = false
+            purchaseMenuItem?.isHidden = false
         case .activeSubscription:
             trialMenuItem?.isHidden = true
+            purchaseMenuItem?.isHidden = true
         case .activeLifetime:
             trialMenuItem?.isHidden = true
+            purchaseMenuItem?.isHidden = true
         case .subscriptionExpired:
             trialMenuItem?.title = NSLocalizedString("已经过期", comment: "Trial has expired")
             trialMenuItem?.isHidden = false
+            purchaseMenuItem?.isHidden = false
         }
     }
     

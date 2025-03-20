@@ -87,6 +87,12 @@ class MainViewController: NSViewController {
                 appDelegate.echoFinderSync()
             }
         }
+        
+        // 添加激活状态变化的观察者
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleActivationStatusChange),
+                                               name: ActivationManager.activationStateDidChangeNotification,
+                                             object: nil)
     }
     
     private func setupUIControls() {
@@ -611,5 +617,10 @@ class MainViewController: NSViewController {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             sharedDefaults.set(folderMapping, forKey: UserDefaultsKeys.forderLocalizedTitle)
         }
+    }
+    
+    @objc private func handleActivationStatusChange() {
+        // 更新UI状态
+        updateUIForPurchaseStatus(PurchaseManager.shared.currentStatus) //(ActivationManager.shared.currentState)
     }
 } 

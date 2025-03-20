@@ -174,15 +174,17 @@ class ActivationSuccessViewController: NSViewController {
                 // 处理解绑逻辑
                 if let activationCode = ActivationManager.shared.getActivationCode() {
                     NetworkService.shared.cancelActivation(code: activationCode) { success, message in
-                        if success {
-                            self?.delegate?.cancelActivationDidSucceed()
-                        } else {
-                            self?.delegate?.showErrorAlert(message: message)
+                        DispatchQueue.main.async {
+                            if success {
+                                self?.delegate?.cancelActivationDidSucceed()
+                            } else {
+                                self?.delegate?.showErrorAlert(message: message)
+                            }
                         }
                     }
                 }
                 // 关闭当前窗口
-                self?.view.window?.close()
+//                self?.view.window?.close()
             }
         }
         

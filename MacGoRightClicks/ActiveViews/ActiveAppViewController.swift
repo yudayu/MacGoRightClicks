@@ -63,10 +63,16 @@ class ActiveAppViewController: NSViewController, ActivationDelegate {
     
     func activationDidSucceed() {
         switchToViewController(successVC)
+        Task {
+            let _ = await PurchaseManager.shared.getCurrentStatus()
+        }
     }
     
     func cancelActivationDidSucceed(){
         switchToViewController(activationVC)
+        Task {
+            let _ = await PurchaseManager.shared.getCurrentStatus()
+        }
     }
     
     func showErrorAlert(message: String) {

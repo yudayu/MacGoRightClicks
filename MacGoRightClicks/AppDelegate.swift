@@ -34,24 +34,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
-
-        // 监听打开偏好设置的通知
-        NotificationCenter.default.addObserver(self,
-                                               selector: #selector(openPreferences),
-                                               name: Notification.Name("OpenPreferences"),
-                                               object: nil)
-        
-        NotificationCenter.default.addObserver(self,
-                                               selector: #selector(openContexMenuSetting),
-                                               name: Notification.Name("OpenContexMenuSetting"),
-                                               object: nil)
-        
-        DistributedNotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleFinderSyncEchoResponse(_:)),
-            name: .finderSyncEcho,
-            object: nil
-        )
         
 #if APP_STORE
         // 监听IAP相关通知
@@ -60,74 +42,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         initializeIAPManager()
 #endif
         
-        // 创建窗口
-        let windowSize = NSSize(width: 206.0, height: 660.0) // 窗口大小与左视图一致
-        let windowRect = NSRect(origin: .zero, size: windowSize)
-        mainWindow = NSWindow(contentRect: windowRect, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false) // 初始化 mainWindow
-        
-        // 设置窗口背景为透明
-        mainWindow.isOpaque = false
-        mainWindow.backgroundColor = NSColor.clear
-        
-        // 设置窗口标题栏透明
-        mainWindow.titlebarAppearsTransparent = true
-        mainWindow.titleVisibility = .hidden
-        
-        // 初始化并设置内容视图控制器
-        contentViewController = CustomContentViewController()
-        mainWindow.contentViewController = contentViewController
-        
-        // 设置窗口居中并显示
-        if !isLaunchedByURLScheme {
-            mainWindow.center()
-            mainWindow.makeKeyAndOrderFront(nil)
-            
-            // 确保应用程序激活并成为前台应用
-            NSApp.setActivationPolicy(.regular)
-            NSApp.activate(ignoringOtherApps: true)
-        }
-        
-        mainWindow.delegate = self
+        setupNotificationObserver()
+        setupMmainWindow()
+        setupMmainMenu()
         
         //处理试用期时间：
         ActivationManager.shared.recordFirstLaunch()
         
-        // 创建主菜单
-        let mainMenu = NSMenu()
-        NSApp.mainMenu = mainMenu
-        
-        // 添加应用菜单
-        let appMenuItem = NSMenuItem()
-        mainMenu.addItem(appMenuItem)
-        
-        let appMenu = NSMenu(title: "App")
-        appMenuItem.submenu = appMenu
-        
-        // "关于"菜单项
-        let aboutItem = NSMenuItem(title: NSLocalizedString("关于MacGO右键", comment: "About menu item"), action: #selector(about), keyEquivalent: "")
-        aboutItem.target = self
-        appMenu.addItem(aboutItem)
-        
-        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
-        
-        let openPreferencesItem = NSMenuItem(title: NSLocalizedString("偏好设置", comment: "Preferences menu item"), action: #selector(openPreferences), keyEquivalent: "")
-        aboutItem.target = self
-        appMenu.addItem(openPreferencesItem)
-        
-        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
-        
-        //隐藏MacGO右键
-        let hidingItem = NSMenuItem(title: NSLocalizedString("隐藏MacGO右键", comment: "Hide menu item"), action: #selector(hiding), keyEquivalent: "")
-        aboutItem.target = self
-        appMenu.addItem(hidingItem)
-        
-        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
-        
-        // "退出"菜单项
-        let quitItem = NSMenuItem(title: NSLocalizedString("退出", comment: "Quit menu item"), action: #selector(quit), keyEquivalent: "q")
-        quitItem.target = self
-        appMenu.addItem(quitItem)
-        
+                
 #if STANDALONE
         ActivationManager.shared.checkActivation()
 #endif
@@ -436,6 +358,106 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if response == .alertFirstButtonReturn {
                 RightClickMenuKit.showExtensionPreferences()
             }
+        }
+    }
+    
+    //MARK: 初始化主界面
+    private func setupNotificationObserver(){
+        // 监听打开偏好设置的通知
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(openPreferences),
+                                               name: Notification.Name("OpenPreferences"),
+                                               object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(openContexMenuSetting),
+                                               name: Notification.Name("OpenContexMenuSetting"),
+                                               object: nil)
+        
+        DistributedNotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleFinderSyncEchoResponse(_:)),
+            name: .finderSyncEcho,
+            object: nil
+        )
+    }
+    
+    private func setupMmainWindow() {
+        // 创建窗口
+        let windowSize = NSSize(width: 206.0, height: 660.0) // 窗口大小与左视图一致
+        let windowRect = NSRect(origin: .zero, size: windowSize)
+        mainWindow = NSWindow(contentRect: windowRect, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false) // 初始化 mainWindow
+        
+        // 设置窗口背景为透明
+        mainWindow.isOpaque = false
+        mainWindow.backgroundColor = NSColor.clear
+        
+        // 设置窗口标题栏透明
+        mainWindow.titlebarAppearsTransparent = true
+        mainWindow.titleVisibility = .hidden
+        
+        // 初始化并设置内容视图控制器
+        contentViewController = CustomContentViewController()
+        mainWindow.contentViewController = contentViewController
+        
+        // 设置窗口居中并显示
+        if !isLaunchedByURLScheme {
+            mainWindow.center()
+            mainWindow.makeKeyAndOrderFront(nil)
+            
+            // 确保应用程序激活并成为前台应用
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        
+        mainWindow.delegate = self
+    }
+    
+    private func setupMmainMenu() {
+        // 创建主菜单
+        let mainMenu = NSMenu()
+        NSApp.mainMenu = mainMenu
+        
+        // 添加应用菜单
+        let appMenuItem = NSMenuItem()
+        mainMenu.addItem(appMenuItem)
+        
+        let appMenu = NSMenu(title: "App")
+        appMenuItem.submenu = appMenu
+        
+        // "关于"菜单项
+        let aboutItem = NSMenuItem(title: NSLocalizedString("关于MacGO右键", comment: "About menu item"), action: #selector(about), keyEquivalent: "")
+        aboutItem.target = self
+        appMenu.addItem(aboutItem)
+        
+        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
+        
+        let openPreferencesItem = NSMenuItem(title: NSLocalizedString("偏好设置", comment: "Preferences menu item"), action: #selector(openPreferences), keyEquivalent: "")
+        aboutItem.target = self
+        appMenu.addItem(openPreferencesItem)
+        
+        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
+        
+        //隐藏MacGO右键
+        let hidingItem = NSMenuItem(title: NSLocalizedString("隐藏MacGO右键", comment: "Hide menu item"), action: #selector(hiding), keyEquivalent: "")
+        aboutItem.target = self
+        appMenu.addItem(hidingItem)
+        
+        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
+        
+        // "退出"菜单项
+        let quitItem = NSMenuItem(title: NSLocalizedString("退出", comment: "Quit menu item"), action: #selector(quit), keyEquivalent: "q")
+        quitItem.target = self
+        appMenu.addItem(quitItem)
+    }
+    
+    // MARK: 检查更新
+    public func checkNewVersion() {
+        var version = "0.0.0"
+        if let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String{
+            version = ver
+        }
+        NetworkService.shared.checkForUpdates(currentVersion: version) { _,_,_ in
         }
     }
 }

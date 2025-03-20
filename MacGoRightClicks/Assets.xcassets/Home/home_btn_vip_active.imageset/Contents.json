@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "会员订阅框@1x.png",
+      "filename" : "subscription_btn_nav_pressd_pro@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "会员订阅框@2x.png",
+      "filename" : "subscription_btn_nav_pressd_pro@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },

@@ -25,6 +25,9 @@ class ActivationManager {
     // 定义通知名称
     static let activationStateDidChangeNotification = Notification.Name("ActivationStateDidChange")
     
+    // 添加通知名称
+//    public let activationStatusDidChangeNotification = NSNotification.Name("ActivationStatusDidChangeNotification")
+    
     private let activationCodeKey = "activationCode"
     private let activationEmailKey = "activationEmail"
     private let expirationDateKey = "expirationDate"
@@ -40,9 +43,8 @@ class ActivationManager {
     private let sharedFolderName = "com.macgo.RightMenu"
     private let activationFileName = "activation.data"
     private var sharedStorageURL: URL? {
-        let libraryDirectory = FileManager.default.urls(for: .libraryDirectory, in: .localDomainMask).first
-        return libraryDirectory?.appendingPathComponent("Application Support")
-                                .appendingPathComponent(sharedFolderName)
+        let sharedURL = URL(fileURLWithPath: "/Users/Shared")
+        return sharedURL.appendingPathComponent(sharedFolderName)
     }
     
     private init() {}
@@ -117,6 +119,9 @@ class ActivationManager {
         } else {
             deleteData(key: expirationDateKey)
         }
+        
+        // 发送通知
+//        NotificationCenter.default.post(name: activationStatusDidChangeNotification, object: nil)
     }
     
     func clearActivation() {
@@ -124,6 +129,9 @@ class ActivationManager {
         deleteData(key: activationEmailKey)
         deleteData(key: expirationDateKey)
         deleteData(key: licenseTypeKey)
+        
+        // 发送通知
+//        NotificationCenter.default.post(name: activationStatusDidChangeNotification, object: nil)
     }
     
     func checkActivation() {

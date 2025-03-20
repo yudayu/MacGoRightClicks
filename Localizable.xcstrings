@@ -6569,6 +6569,9 @@
         }
       }
     },
+    "检测更新" : {
+      "comment" : "check for updates menu item"
+    },
     "正在计算试用时间..." : {
       "comment" : "Calculating trial time menu item",
       "localizations" : {
@@ -8858,6 +8861,7 @@
     },
     "自动检测更新" : {
       "comment" : "Auto check for updates menu item",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
