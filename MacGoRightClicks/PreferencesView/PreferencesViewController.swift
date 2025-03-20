@@ -515,6 +515,9 @@ class PreferencesViewController: NSViewController {
 #if APP_STORE
         RightClickMenuKit.showExtensionPreferences()
 #else
+        if RightClickMenuKit.checkScriptInstallation(script: MacGoScript.enableExtension) == false {
+            RightClickMenuKit.installScript(script: MacGoScript.enableExtension){ _ in}
+        }
         RightClickMenuKit.runEnableScript()
 #endif
     }

@@ -25,7 +25,6 @@ class ActivationManager {
     // 定义通知名称
     static let activationStateDidChangeNotification = Notification.Name("ActivationStateDidChange")
     
-    private let keychainService = "dayu.macgo.activation"
     private let activationCodeKey = "activationCode"
     private let activationEmailKey = "activationEmail"
     private let expirationDateKey = "expirationDate"
@@ -36,6 +35,15 @@ class ActivationManager {
     private let trialDays = 7
     
     private var _currentState: ActivationState?
+    
+    // 修改存储相关属性
+    private let sharedFolderName = "com.macgo.RightMenu"
+    private let activationFileName = "activation.data"
+    private var sharedStorageURL: URL? {
+        let libraryDirectory = FileManager.default.urls(for: .libraryDirectory, in: .localDomainMask).first
+        return libraryDirectory?.appendingPathComponent("Application Support")
+                                .appendingPathComponent(sharedFolderName)
+    }
     
     private init() {}
     
@@ -98,28 +106,24 @@ class ActivationManager {
     
     // MARK: - 激活管理
     func saveActivation(code: String, email: String, expireTime: String, isLifetime: Bool) {
-        // 保存激活码
-        saveToKeychain(key: activationCodeKey, value: code)
-        // 保存邮箱
-        saveToKeychain(key: activationEmailKey, value: email)
-        // 保存许可证类型
-        let licenseType = isLifetime ? LicenseType.lifetime : LicenseType.subscription
-        saveToKeychain(key: licenseTypeKey, value: licenseType.rawValue)
+        saveData(key: activationCodeKey, value: code)
+        saveData(key: activationEmailKey, value: email)
         
-        // 只有订阅用户才保存过期时间
+        let licenseType = isLifetime ? LicenseType.lifetime : LicenseType.subscription
+        saveData(key: licenseTypeKey, value: licenseType.rawValue)
+        
         if !isLifetime {
-            saveToKeychain(key: expirationDateKey, value: expireTime)
+            saveData(key: expirationDateKey, value: expireTime)
         } else {
-            // 终身用户删除过期时间
-            deleteFromKeychain(key: expirationDateKey)
+            deleteData(key: expirationDateKey)
         }
     }
     
     func clearActivation() {
-        deleteFromKeychain(key: activationCodeKey)
-        deleteFromKeychain(key: activationEmailKey)
-        deleteFromKeychain(key: expirationDateKey)
-        deleteFromKeychain(key: licenseTypeKey)
+        deleteData(key: activationCodeKey)
+        deleteData(key: activationEmailKey)
+        deleteData(key: expirationDateKey)
+        deleteData(key: licenseTypeKey)
     }
     
     func checkActivation() {
@@ -130,7 +134,7 @@ class ActivationManager {
     
     // MARK: - 获取激活信息
     private func getLicenseType() -> LicenseType? {
-        guard let typeString = getFromKeychain(key: licenseTypeKey) else { return nil }
+        guard let typeString = getData(key: licenseTypeKey) else { return nil }
         return LicenseType(rawValue: typeString)
     }
     
@@ -145,15 +149,13 @@ class ActivationManager {
     
     // MARK: - 试用期管理
     func recordFirstLaunch() {
-        guard getFirstLaunchDate() == nil else { return }
-        
-        let createDate = Date()
-        let dateData = withUnsafeBytes(of: createDate.timeIntervalSince1970) { Data($0) }
-        saveToKeychain(key: firstLaunchKey, value: String(createDate.timeIntervalSince1970))
+        guard getData(key: firstLaunchKey) == nil else { return }
+        let timestamp = Date().timeIntervalSince1970
+        saveData(key: firstLaunchKey, value: String(timestamp))
     }
     
     func getFirstLaunchDate() -> Date? {
-        guard let timestampString = getFromKeychain(key: firstLaunchKey),
+        guard let timestampString = getData(key: firstLaunchKey),
               let timestamp = Double(timestampString) else {
             return nil
         }
@@ -162,18 +164,17 @@ class ActivationManager {
     
     // MARK: - 获取激活信息
     func getActivationCode() -> String? {
-        return getFromKeychain(key: activationCodeKey)
+        return getData(key: activationCodeKey)
     }
     
     func getActivationEmail() -> String? {
-        return getFromKeychain(key: activationEmailKey)
+        return getData(key: activationEmailKey)
     }
     
     func getExpirationDate() -> Date? {
-        // 如果是终身用户，直接返回 nil
         guard let licenseType = getLicenseType(),
               case .subscription = licenseType,
-              let dateString = getFromKeychain(key: expirationDateKey) else {
+              let dateString = getData(key: expirationDateKey) else {
             return nil
         }
         
@@ -181,55 +182,91 @@ class ActivationManager {
         formatter.dateFormat = "yyyy-MM-dd"
         if let date = formatter.date(from: dateString) {
             return Calendar.current.date(byAdding: .day, value: 1, to: date)
-        } else {
+        }
+        return nil
+    }
+    
+    // MARK: - 存储操作
+    private func saveData(key: String, value: String) {
+        guard let filePath = getSharedStoragePath() else { return }
+        
+        // 读取现有数据或创建新的数据字典
+        var dataDict = loadAllData() ?? [:]
+        dataDict[key] = value
+        
+        // 保存数据
+        if let jsonData = try? JSONSerialization.data(withJSONObject: dataDict) {
+            let encryptedData = encryptData(jsonData)
+            do {
+                try encryptedData.write(to: filePath)
+                try FileManager.default.setAttributes([.posixPermissions: 0o666], 
+                                                    ofItemAtPath: filePath.path)
+            } catch {
+                print("保存数据失败: \(error)")
+            }
+        }
+    }
+    
+    private func getData(key: String) -> String? {
+        return loadAllData()?[key]
+    }
+    
+    private func deleteData(key: String) {
+        guard var dataDict = loadAllData() else { return }
+        dataDict.removeValue(forKey: key)
+        
+        if let filePath = getSharedStoragePath(),
+           let jsonData = try? JSONSerialization.data(withJSONObject: dataDict) {
+            let encryptedData = encryptData(jsonData)
+            try? encryptedData.write(to: filePath)
+        }
+    }
+    
+    private func loadAllData() -> [String: String]? {
+        guard let filePath = getSharedStoragePath(),
+              FileManager.default.fileExists(atPath: filePath.path) else {
+            return nil
+        }
+        
+        do {
+            let encryptedData = try Data(contentsOf: filePath)
+            let decryptedData = decryptData(encryptedData)
+            return try JSONSerialization.jsonObject(with: decryptedData) as? [String: String]
+        } catch {
+            print("读取数据失败: \(error)")
             return nil
         }
     }
     
-    // MARK: - Keychain 操作
-    private func saveToKeychain(key: String, value: String) {
-        let query: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrService: keychainService,
-            kSecAttrAccount: key,
-            kSecValueData: value.data(using: .utf8)!,
-            kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        ]
+    private func getSharedStoragePath() -> URL? {
+        guard let sharedURL = sharedStorageURL else { return nil }
         
-        SecItemDelete(query as CFDictionary)
-        SecItemAdd(query as CFDictionary, nil)
-    }
-    
-    
-    
-    private func getFromKeychain(key: String) -> String? {
-        let query: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrService: keychainService,
-            kSecAttrAccount: key,
-            kSecReturnData: kCFBooleanTrue!,
-            kSecMatchLimit: kSecMatchLimitOne
-        ]
-        
-        var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        
-        guard status == errSecSuccess,
-              let data = result as? Data,
-              let value = String(data: data, encoding: .utf8) else {
-            return nil
+        // 确保目录存在
+        if !FileManager.default.fileExists(atPath: sharedURL.path) {
+            do {
+                try FileManager.default.createDirectory(at: sharedURL, 
+                                                      withIntermediateDirectories: true, 
+                                                      attributes: [.posixPermissions: 0o777])
+            } catch {
+                print("创建共享目录失败: \(error)")
+                return nil
+            }
         }
         
-        return value
+        return sharedURL.appendingPathComponent(activationFileName)
     }
     
-    private func deleteFromKeychain(key: String) {
-        let query: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrService: keychainService,
-            kSecAttrAccount: key
-        ]
-        
-        SecItemDelete(query as CFDictionary)
+    // 简单的加解密方法（建议在实际使用时采用更安全的加密方式）
+    private func encryptData(_ data: Data) -> Data {
+        let key: UInt8 = 0xAB
+        var encrypted = Data(count: data.count)
+        for i in 0..<data.count {
+            encrypted[i] = data[i] ^ key
+        }
+        return encrypted
+    }
+    
+    private func decryptData(_ data: Data) -> Data {
+        return encryptData(data)  // 异或加密的解密操作与加密相同
     }
 } 
