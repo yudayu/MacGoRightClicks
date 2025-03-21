@@ -164,8 +164,6 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
                 .foregroundColor: NSColor.red
             ]
             self?.trialMenuItem?.title = remainingTime
-//            self?.trialMenuItem?.attributedTitle = NSAttributedString(string: remainingTime, attributes: attributes)
-            //self?.trialMenuItem?.isAlternate = true
         }
     }
     

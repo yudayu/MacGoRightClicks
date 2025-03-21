@@ -15,10 +15,10 @@ class MoreAppsViewController: NSViewController {
     }
     
     private let appsInfo: [AppInfo] = [
-        AppInfo(icon: "macgo_barwizard", title: "MacGO菜单魔方", subtitle: "Mac 用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。"),
-        AppInfo(icon: "macgo_inputmethodswitching", title: "MacGO自动切换输入法", subtitle: "辅助应用可智能检测匹配设置好的应用自动切换输入法，提高打字效率，优化用户体验，适合多语言用户使用，操作简便。"),
-        AppInfo(icon:"mago_rec", title: "MacGO录屏", subtitle: "辅助应用可智能检测匹配设置好的应用自动切换输入法，提高打字效率，优化用户体验，适合多语言用户使用，操作简便。"),
-        AppInfo(icon:"macgo_zippro", title: "MacGO解压缩", subtitle: "功能齐全的Mac解压缩工具，支持大部分格式的压缩包处理，并可以压缩文件为指定格式，高效稳定，轻松应对各类文件压缩格式需求。")
+        AppInfo(icon: "macgo_barwizard", title: "MacGO菜单魔方", subtitle: "Mac 用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。", link: "http://www.macgo.cn/barwizard"),
+        AppInfo(icon: "macgo_inputmethodswitching", title: "MacGO自动切换输入法", subtitle: "辅助应用可智能检测匹配设置好的应用自动切换输入法，提高打字效率，优化用户体验，适合多语言用户使用，操作简便。", link: "http://www.macgo.cn/glideIme"),
+        AppInfo(icon:"mago_rec", title: "MacGO录屏", subtitle: "功能强大，操作简便。可高清录制屏幕内容，满足多种录屏需求，是Mac 用户的得力助手。", link: "http://www.macgo.cn/pixelhaven"),
+        AppInfo(icon:"macgo_zippro", title: "MacGO解压缩", subtitle: "功能齐全的Mac解压缩工具，支持大部分格式的压缩包处理，并可以压缩文件为指定格式，高效稳定，轻松应对各类文件压缩格式需求。", link: "http://www.macgo.cn/nexazippro")
     ]
     
     private let containerView: NSView = {
@@ -50,8 +50,8 @@ class MoreAppsViewController: NSViewController {
         table.translatesAutoresizingMaskIntoConstraints = false
         table.backgroundColor = .clear
         table.headerView = nil // 不显示表头
-        table.selectionHighlightStyle = .regular
-        table.rowHeight = 80 // 根据实际内容调整行高
+        table.selectionHighlightStyle = .none
+        table.rowHeight = 72 // 根据实际内容调整行高
         
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("AppColumn"))
         column.width = 508 // 与 containerView 宽度一致
@@ -117,8 +117,11 @@ class MoreAppsViewController: NSViewController {
         let row = sender.clickedRow
         guard row >= 0, row < appsInfo.count else { return }
         let appInfo = appsInfo[row]
-        // 处理点击事件，例如打开对应的应用链接
-        print("Clicked app: \(appInfo.title)")
+        
+        if let url = URL(string: appInfo.link) {
+            NSWorkspace.shared.open(url)
+        }
+        
     }
 }
 
@@ -144,7 +147,7 @@ extension MoreAppsViewController: NSTableViewDelegate, NSTableViewDataSource {
     }
     
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
-        return 80 // 根据实际内容调整行高
+        return 72 // 根据实际内容调整行高
     }
 }
 
@@ -152,4 +155,5 @@ struct AppInfo {
     let icon: String
     let title: String
     let subtitle: String
+    let link: String
 }
