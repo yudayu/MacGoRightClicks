@@ -87,6 +87,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NotificationCenter.default.post(name: .showPreferencesView, object: nil)
     }
     
+    @objc private func openActiveView() {
+        mainWindow.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        
+        NotificationCenter.default.post(name: .showActiveView, object: nil)
+    }
+    
     @objc private func hiding() {
         mainWindow.orderOut(nil)
     }
@@ -372,6 +379,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NotificationCenter.default.addObserver(self,
                                                selector: #selector(openContexMenuSetting),
                                                name: Notification.Name("OpenContexMenuSetting"),
+                                               object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(openActiveView),
+                                               name: Notification.Name("OpenActiveView"),
                                                object: nil)
         
         DistributedNotificationCenter.default.addObserver(

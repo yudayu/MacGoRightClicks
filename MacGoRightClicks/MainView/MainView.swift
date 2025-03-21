@@ -50,4 +50,5 @@ extension Notification.Name {
     
     static let showRightClickSettingView = Notification.Name("showRightClickSettingView")
     static let showPreferencesView = Notification.Name("showPreferencesView")
+    static let showActiveView = Notification.Name("showActiveView")
 }

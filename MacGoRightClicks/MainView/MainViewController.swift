@@ -231,6 +231,11 @@ class MainViewController: NSViewController {
                                              selector: #selector(showPreferencesView),
                                              name: .showPreferencesView,
                                              object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(showActiveView),
+                                               name: .showActiveView,
+                                             object: nil)
     }
     
     private func createButton(iconName: String, title: String) -> NSButton {
@@ -335,6 +340,12 @@ class MainViewController: NSViewController {
         guard buttons[1].state == .off else {return}
         buttons[1].state = .on
         self.preferencesClicked(buttons[1])
+    }
+    
+    @objc private func showActiveView(notification: Notification) {
+        guard activeAppButton.state == .off else {return}
+        activeAppButton.state = .on
+        self.activeAppButtonClicked(activeAppButton)
     }
     
     private func checkAndInitializeMenus() {

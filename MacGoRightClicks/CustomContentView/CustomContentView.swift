@@ -167,9 +167,7 @@ class CustomContentView: NSView {
             let viewController = IAPViewController()
             showViewController(viewController, width: 558)
         }
-#endif
-        
-#if STANDALONE
+#else
         if currentViewController is ActiveAppViewController {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {

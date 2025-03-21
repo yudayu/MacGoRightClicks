@@ -77,15 +77,7 @@ class ActivationSuccessViewController: NSViewController {
         button.layer?.backgroundColor = NSColor(red: 0.202, green: 0.202, blue: 0.202, alpha: 1.0).cgColor
         
         button.font = .systemFont(ofSize: 14)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: button.font as Any,
-            .foregroundColor: NSColor.white,
-            //.paragraphStyle: paragraphStyle
-        ]
-        let attributedTitle = NSAttributedString(string: NSLocalizedString("取消激活", comment: "Deactivate button title"), attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
+        button.contentTintColor = .white
         button.translatesAutoresizingMaskIntoConstraints = false
         
         return button

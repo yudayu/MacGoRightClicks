@@ -38,9 +38,11 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
         enableContexMenuItem = NSMenuItem(title: isContexMenuEnabled ? NSLocalizedString("禁用右键菜单", comment: "Disable right-click menu") : NSLocalizedString("启用右键菜单", comment: "Enable right-click menu"), action: #selector(toggleContexMenuEnabled), keyEquivalent: "")
         statusBarMenu.addItem(enableContexMenuItem!)
+#if STANDALONE
         statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("检测更新", comment: "check for updates menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
+#endif
         statusBarMenu.addItem(NSMenuItem.separator())
-        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("问题反馈", comment: "Feedback menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
+        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("问题反馈", comment: "Feedback menu item"), action: #selector(feedback), keyEquivalent: ""))
         statusBarMenu.addItem(NSMenuItem.separator())
         
         // 添加试用时间菜单项（禁用点击）
@@ -49,7 +51,7 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         trialMenuItem?.isEnabled = true
         statusBarMenu.addItem(trialMenuItem!)
         
-        purchaseMenuItem = NSMenuItem(title: NSLocalizedString("购买MacGo右键", comment: "Purchase menu item"), action: #selector(checkForUpdates), keyEquivalent: "")
+        purchaseMenuItem = NSMenuItem(title: NSLocalizedString("购买MacGo右键", comment: "Purchase menu item"), action: #selector(purchase), keyEquivalent: "")
         statusBarMenu.addItem(purchaseMenuItem!)
         
         statusBarMenu.addItem(NSMenuItem.separator())
@@ -135,6 +137,15 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         // 保存窗口引用
         self.updateWindow = window
     }
+    
+    @objc private func purchase() {
+        NSApp.activate(ignoringOtherApps: true)
+        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+    }
+    
+    @objc private func feedback() {
+        
+    }
 
     @objc private func quit() {
         NSApp.terminate(nil)
@@ -187,26 +198,22 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
         enableContexMenuItem?.title = isContexMenuEnabled ? NSLocalizedString("禁用右键菜单", comment: "Disable right-click menu") : NSLocalizedString("启用右键菜单", comment: "Enable right-click menu")
         
-        let currentState = ActivationManager.shared.currentState
+        let currentState = PurchaseManager.shared.currentStatus //ActivationManager.shared.currentState
         switch currentState{
-        case .trial:
+        case .never:
             updateTrialTimeDisplay()
             trialMenuItem?.isHidden = false
             purchaseMenuItem?.isHidden = false
-        case .trialExpired:
+        case .expiredSubscription:
             trialMenuItem?.title = NSLocalizedString("已经过期", comment: "Trial has expired")
             trialMenuItem?.isHidden = false
             purchaseMenuItem?.isHidden = false
         case .activeSubscription:
             trialMenuItem?.isHidden = true
             purchaseMenuItem?.isHidden = true
-        case .activeLifetime:
+        case .lifetime:
             trialMenuItem?.isHidden = true
             purchaseMenuItem?.isHidden = true
-        case .subscriptionExpired:
-            trialMenuItem?.title = NSLocalizedString("已经过期", comment: "Trial has expired")
-            trialMenuItem?.isHidden = false
-            purchaseMenuItem?.isHidden = false
         }
     }
     

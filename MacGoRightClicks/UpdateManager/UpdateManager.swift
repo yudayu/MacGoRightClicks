@@ -50,7 +50,7 @@ class UpdateManager {
                     }
                 } else {
                     // 检查失败
-                    self.onStatusChanged?(.error(info ?? "检查更新失败"))
+                    self.onStatusChanged?(.error(info))
                 }
             }
         }
