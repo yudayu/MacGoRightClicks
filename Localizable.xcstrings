@@ -7496,7 +7496,7 @@
     },
     "版本：%@" : {
       "comment" : "Version label format",
-      "localizations" : {
+        "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7509,15 +7509,15 @@
             "value" : "Version: %@"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
+            "en" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Version: %@"
-          }
-        },
+                }
+            },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Versión: %@"
           }
         },
@@ -7597,7 +7597,7 @@
     },
     "版本：1.0.0" : {
       "comment" : "Default version label",
-      "localizations" : {
+        "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7610,15 +7610,15 @@
             "value" : "Version: 1.0.0"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
+            "en" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Version: 1.0.0"
-          }
-        },
+                }
+            },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Versión: 1.0.0"
           }
         },
@@ -7999,112 +7999,112 @@
             "state" : "translated",
             "value" : "申請其他功能"
           }
+            }
         }
-      }
     },
     "确定" : {
-      "comment" : "Confirm button title\nOK"
+        "comment" : "Confirm button title\nOK"
     },
     "确定要删除%@吗？" : {
-      "comment" : "Confirm delete single item",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هل أنت متأكد أنك تريد حذف %@؟"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sind Sie sicher, dass Sie %@ löschen möchten?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Are you sure you want to delete %@?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Estás seguro de que quieres eliminar %@?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Êtes-vous sûr de vouloir supprimer %@ ?"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "क्या आप वाकई %@ को हटाना चाहते हैं?"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apakah Anda yakin ingin menghapus %@?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sei sicuro di voler eliminare %@?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@を削除してもよろしいですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@을(를) 삭제하시겠습니까?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weet u zeker dat u %@ wilt verwijderen?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tem certeza de que deseja excluir %@?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вы уверены, что хотите удалить %@?"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ஐ நிச்சயமாக நீக்க விரும்புகிறீர்களா?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ öğesini silmek istediğinizden emin misiniz?"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "確定要刪除%@嗎？"
-          }
+        "comment" : "Confirm delete single item",
+        "localizations" : {
+            "ar" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "هل أنت متأكد أنك تريد حذف %@؟"
+                }
+            },
+            "de" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Sind Sie sicher, dass Sie %@ löschen möchten?"
+                }
+            },
+            "en" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Are you sure you want to delete %@?"
+                }
+            },
+            "es" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "¿Estás seguro de que quieres eliminar %@?"
+                }
+            },
+            "fr" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Êtes-vous sûr de vouloir supprimer %@ ?"
+                }
+            },
+            "hi" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "क्या आप वाकई %@ को हटाना चाहते हैं?"
+                }
+            },
+            "id" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Apakah Anda yakin ingin menghapus %@?"
+                }
+            },
+            "it" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Sei sicuro di voler eliminare %@?"
+                }
+            },
+            "ja" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%@を削除してもよろしいですか？"
+                }
+            },
+            "ko" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%@을(를) 삭제하시겠습니까?"
+                }
+            },
+            "nl" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Weet u zeker dat u %@ wilt verwijderen?"
+                }
+            },
+            "pt" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Tem certeza de que deseja excluir %@?"
+                }
+            },
+            "ru" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Вы уверены, что хотите удалить %@?"
+                }
+            },
+            "ta" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%@ ஐ நிச்சயமாக நீக்க விரும்புகிறீர்களா?"
+                }
+            },
+            "tr" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%@ öğesini silmek istediğinizden emin misiniz?"
+                }
+            },
+            "zh-Hant" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "確定要刪除%@嗎？"
+                }
+            }
         }
-      }
     },
     "确定要删除这 %d 个项目吗？" : {
       "comment" : "Confirm delete multiple items",
@@ -11225,534 +11225,534 @@
     },
     "问题反馈" : {
       "comment" : "Feedback menu item",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
+        "localizations" : {
+            "ar" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "إرسال ملاحظات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "de" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Feedback senden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "en" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Submit feedback"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "es" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Enviar comentarios"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "fr" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Soumettre des commentaires"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "hi" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "प्रतिक्रिया भेजें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "id" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Kirim umpan balik"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "it" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Invia feedback"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ja" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "フィードバックを送信"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ko" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "피드백 제출"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "nl" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Feedback indienen"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "pt" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Enviar feedback"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ru" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Отправить отзыв"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ta" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "கருத்துகளைச் சமர்ப்பி"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "tr" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Geri bildirim gönder"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "zh-Hant" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "問題反饋"
-          }
+                }
+            }
         }
-      }
     },
     "隐私政策 & 使用条款" : {
       "comment" : "Terms button"
     },
     "隐藏MacGO右键" : {
       "comment" : "Hide menu item",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
+        "localizations" : {
+            "ar" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "إخفاء النقر بزر الماوس الأيمن لـ MacGO"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "de" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "MacGO Rechtsklick ausblenden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "en" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Hide MacGO right-click"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "es" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Ocultar clic derecho de MacGO"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "fr" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Masquer le clic droit de MacGO"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "hi" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "MacGO राइट-क्लिक छिपाएं"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "id" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Sembunyikan klik kanan MacGO"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "it" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Nascondi tasto destro di MacGO"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ja" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "MacGO右クリックを非表示"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ko" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "MacGO 오른쪽 클릭 숨기기"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "nl" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "MacGO Rechtsklik verbergen"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "pt" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Ocultar clique direito do MacGO"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ru" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "Скрыть правую кнопку MacGO"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ta" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "MacGO வலது கிளிக் மறை"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "tr" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "MacGO sağ tıklamayı gizle"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "zh-Hant" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "隱藏MacGO右鍵"
-          }
+                }
+            }
         }
-      }
     },
     "隔空投送" : {
       "comment" : "AirDrop menu item",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
+        "extractionState" : "manual",
+        "localizations" : {
+            "ar" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "إيردروب"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "de" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "en" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "es" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "fr" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "hi" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "एयरड्रॉप"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "id" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "it" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ja" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ko" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "nl" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "pt" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ru" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "ta" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "ஏர்ட்ராப்"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "tr" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "AirDrop"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
+                }
+            },
+            "zh-Hant" : {
+                "stringUnit" : {
+                    "state" : "translated",
             "value" : "隔空投送"
-          }
+                }
+            }
         }
-      }
     },
     "需要再次确认" : {
-      "comment" : "Require confirmation",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يتطلب التأكيد مرة أخرى"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erneute Bestätigung erforderlich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requires confirmation again"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requiere confirmación nuevamente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nécessite une confirmation à nouveau"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "फिर से पुष्टि की आवश्यकता है"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memerlukan konfirmasi lagi"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richiede conferma nuovamente"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再度確認が必要です"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 확인이 필요합니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opnieuw bevestiging vereist"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requer confirmação novamente"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Требуется подтверждение снова"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "மீண்டும் உறுதிப்படுத்தல் தேவை"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekrar onay gerekiyor"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要再次確認"
-          }
+        "comment" : "Require confirmation",
+        "extractionState" : "manual",
+        "localizations" : {
+            "ar" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "يتطلب التأكيد مرة أخرى"
+                }
+            },
+            "de" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Erneute Bestätigung erforderlich"
+                }
+            },
+            "en" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Requires confirmation again"
+                }
+            },
+            "es" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Requiere confirmación nuevamente"
+                }
+            },
+            "fr" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Nécessite une confirmation à nouveau"
+                }
+            },
+            "hi" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "फिर से पुष्टि की आवश्यकता है"
+                }
+            },
+            "id" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Memerlukan konfirmasi lagi"
+                }
+            },
+            "it" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Richiede conferma nuovamente"
+                }
+            },
+            "ja" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "再度確認が必要です"
+                }
+            },
+            "ko" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "다시 확인이 필요합니다"
+                }
+            },
+            "nl" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Opnieuw bevestiging vereist"
+                }
+            },
+            "pt" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Requer confirmação novamente"
+                }
+            },
+            "ru" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Требуется подтверждение снова"
+                }
+            },
+            "ta" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "மீண்டும் உறுதிப்படுத்தல் தேவை"
+                }
+            },
+            "tr" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Tekrar onay gerekiyor"
+                }
+            },
+            "zh-Hant" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "需要再次確認"
+                }
+            }
         }
-      }
     },
     "需要屏幕录制权限" : {
-      "comment" : "Screen recording permission required",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يتطلب إذن تسجيل الشاشة"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erfordert Bildschirmaufnahme-Berechtigung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requires screen recording permission"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requiere permiso de grabación de pantalla"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nécessite l'autorisation d'enregistrement d'écran"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "स्क्रीन रिकॉर्डिंग अनुमति की आवश्यकता है"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memerlukan izin rekaman layar"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richiede il permesso di registrazione dello schermo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "画面録画の許可が必要です"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "화면 녹화 권한이 필요합니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vereist schermopname toestemming"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requer permissão de gravação de tela"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Требуется разрешение на запись экрана"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "திரை பதிவு அனுமதி தேவை"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ekran kaydı izni gerekiyor"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要螢幕錄製權限"
-          }
+        "comment" : "Screen recording permission required",
+        "localizations" : {
+            "ar" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "يتطلب إذن تسجيل الشاشة"
+                }
+            },
+            "de" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Erfordert Bildschirmaufnahme-Berechtigung"
+                }
+            },
+            "en" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Requires screen recording permission"
+                }
+            },
+            "es" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Requiere permiso de grabación de pantalla"
+                }
+            },
+            "fr" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Nécessite l'autorisation d'enregistrement d'écran"
+                }
+            },
+            "hi" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "स्क्रीन रिकॉर्डिंग अनुमति की आवश्यकता है"
+                }
+            },
+            "id" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Memerlukan izin rekaman layar"
+                }
+            },
+            "it" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Richiede il permesso di registrazione dello schermo"
+                }
+            },
+            "ja" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "画面録画の許可が必要です"
+                }
+            },
+            "ko" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "화면 녹화 권한이 필요합니다"
+                }
+            },
+            "nl" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Vereist schermopname toestemming"
+                }
+            },
+            "pt" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Requer permissão de gravação de tela"
+                }
+            },
+            "ru" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Требуется разрешение на запись экрана"
+                }
+            },
+            "ta" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "திரை பதிவு அனுமதி தேவை"
+                }
+            },
+            "tr" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Ekran kaydı izni gerekiyor"
+                }
+            },
+            "zh-Hant" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "需要螢幕錄製權限"
+                }
+            }
         }
-      }
     },
     "需要屏幕录制权限以保存屏幕录像" : {
-      "comment" : "Requires screen recording permission to save screen recordings",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يتطلب إذن تسجيل الشاشة لحفظ التسجيلات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erfordert Bildschirmaufnahme-Berechtigung zum Speichern von Aufnahmen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requires screen recording permission to save recordings"
+        "comment" : "Requires screen recording permission to save screen recordings",
+        "extractionState" : "manual",
+        "localizations" : {
+            "ar" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "يتطلب إذن تسجيل الشاشة لحفظ التسجيلات"
+                }
+            },
+            "de" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Erfordert Bildschirmaufnahme-Berechtigung zum Speichern von Aufnahmen"
+                }
+            },
+            "en" : {
+                "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Requires screen recording permission to save recordings"
           }
         },
         "es" : {
