@@ -14,6 +14,7 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     private var purchaseMenuItem: NSMenuItem?
     private var enableContexMenuItem: NSMenuItem?
     private var updateTrialTimer: Timer?
+    private var updateWindow: NSWindow?
     
     var isEnabled: Bool {
         get { defaults.bool(forKey: showMenuBarIconKey) }
@@ -105,76 +106,36 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     }
     
     @objc private func checkForUpdates() {
-        let updateManager = UpdateManager.shared
-        
-        updateManager.onStatusChanged = { [weak self] status in
-            guard let self = self else { return }
-            
-            DispatchQueue.main.async {
-                switch status {
-                case .available(let version, let downloadURL, let remark):
-                    // 有新版本可用，显示通知
-                    self.showUpdateNotification(version: version, downloadURL: downloadURL, remark: remark)
-                    
-                case .notAvailable:
-                    // 当前已是最新版本
-                    let alert = NSAlert()
-                    alert.messageText = "当前已是最新版本"
-                    alert.informativeText = "您的应用已是最新版本。"
-                    alert.alertStyle = .informational
-                    alert.addButton(withTitle: "确定")
-                    alert.runModal()
-                    
-                case .error(let message):
-                    // 检查更新出错
-                    let alert = NSAlert()
-                    alert.messageText = "检查更新失败"
-                    alert.informativeText = message
-                    alert.alertStyle = .warning
-                    alert.addButton(withTitle: "确定")
-                    alert.runModal()
-                    
-                default:
-                    break
-                }
+        let updateVC = UpdateViewController()
+        updateVC.onCloseRequest = { [weak self] in
+            // 安全地关闭窗口
+            if let window = self?.updateWindow {
+                window.orderOut(nil)
+                self?.updateWindow = nil
             }
         }
         
-        // 开始检查更新
-        updateManager.checkForUpdates()
+        // 创建自定义窗口
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 200),
+            styleMask: [.borderless],  // 无边框窗口
+            backing: .buffered,
+            defer: false
+        )
+        
+        window.contentViewController = updateVC
+        window.isOpaque = false
+        window.backgroundColor = NSColor.clear
+        window.hasShadow = true
+        window.center()
+        window.level = .floating  // 使窗口浮在其他窗口之上
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        
+        // 保存窗口引用
+        self.updateWindow = window
     }
-    
-    private func showUpdateNotification(version: String, downloadURL: URL, remark: String?) {
-        let alert = NSAlert()
-        alert.messageText = "发现新版本"
-        
-        var infoText = "新版本 \(version) 已可用。您想现在更新吗？"
-        if let remark = remark, !remark.isEmpty {
-            infoText += "\n\n更新说明: \(remark)"
-        }
-        
-        alert.informativeText = infoText
-        alert.alertStyle = .informational
-        alert.addButton(withTitle: "立即更新")
-        alert.addButton(withTitle: "稍后提醒")
-        
-        if alert.runModal() == .alertFirstButtonReturn {
-            // 用户选择立即更新
-            let updateVC = UpdateViewController()
-            let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 400, height: 250),
-                styleMask: [.titled, .closable],
-                backing: .buffered,
-                defer: false
-            )
-            window.contentViewController = updateVC
-            window.title = "软件更新"
-            window.center()
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-        }
-    }
-    
+
     @objc private func quit() {
         NSApp.terminate(nil)
     }
