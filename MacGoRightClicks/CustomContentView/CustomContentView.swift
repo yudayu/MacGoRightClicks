@@ -136,7 +136,7 @@ class CustomContentView: NSView {
         if currentViewController is ContactUsViewController {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
-            let viewController = PreferencesViewController()
+            let viewController = ContactUsViewController()
             showViewController(viewController, width: 558)
         }
     }
@@ -145,7 +145,7 @@ class CustomContentView: NSView {
         if currentViewController is MoreAppsViewController {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
-            let viewController = PreferencesViewController()
+            let viewController = MoreAppsViewController()
             showViewController(viewController, width: 558)
         }
     }
