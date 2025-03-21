@@ -369,9 +369,13 @@ final class IAPManager: NSObject {
             // 保存订阅过期时间
             subscriptionExpirationDate = latestExpirationDate
             
-            // 如果有过期时间但订阅已过期，记录这个状态
-            if let expirationDate = latestExpirationDate,
-               expirationDate <= Date() {
+            // 更新过期状态记录
+            if hasActiveSubscription {
+                // 如果有活跃的订阅，清除过期状态
+                UserDefaults.standard.removeObject(forKey: "HasExpiredSubscription")
+            } else if let expirationDate = latestExpirationDate,
+                      expirationDate <= Date() {
+                // 只有在确实过期的情况下才设置过期状态
                 UserDefaults.standard.set(true, forKey: "HasExpiredSubscription")
             }
         }
@@ -399,16 +403,16 @@ final class IAPManager: NSObject {
             newState = .lifetime
         }
         
+        // 检查是否有过期的订阅记录
+        if UserDefaults.standard.bool(forKey: "HasExpiredSubscription") {
+            newState = .expiredSubscription
+        }
+        
         // 检查订阅状态
         if isPurchased(productIdentifier: IAPProduct.annualSubscription.rawValue) {
             if let expirationDate = subscriptionExpirationDate {
                 newState = expirationDate > Date() ? .activeSubscription : .expiredSubscription
             }
-        }
-        
-        // 检查是否有过期的订阅记录
-        if UserDefaults.standard.bool(forKey: "HasExpiredSubscription") {
-            newState = .expiredSubscription
         }
     
         if _currentState != newState {
@@ -509,6 +513,10 @@ extension IAPManager: SKPaymentTransactionObserver {
             case .purchased:
                 purchasedProducts.insert(transaction.payment.productIdentifier)
                 savePurchasedProducts()
+                // 如果是订阅产品，清除过期状态
+                if transaction.payment.productIdentifier == IAPProduct.annualSubscription.rawValue {
+                    UserDefaults.standard.removeObject(forKey: "HasExpiredSubscription")
+                }
                 queue.finishTransaction(transaction)
                 handlePurchaseResult(.success)
                 
@@ -519,6 +527,10 @@ extension IAPManager: SKPaymentTransactionObserver {
             case .restored:
                 purchasedProducts.insert(transaction.payment.productIdentifier)
                 savePurchasedProducts()
+                // 如果是订阅产品，清除过期状态
+                if transaction.payment.productIdentifier == IAPProduct.annualSubscription.rawValue {
+                    UserDefaults.standard.removeObject(forKey: "HasExpiredSubscription")
+                }
                 queue.finishTransaction(transaction)
                 handlePurchaseResult(.restored)
                 
