@@ -390,25 +390,38 @@ final class IAPManager: NSObject {
     }
     
     /// 检查订阅状态
+    private var _currentState: IAPSubscriptionStatus?
     var subscriptionStatus: IAPSubscriptionStatus {
+        var newState: IAPSubscriptionStatus = .never
+
         // 首先检查是否是终身会员
         if isPurchased(productIdentifier: IAPProduct.lifetimeAccess.rawValue) {
-            return .lifetime
+            newState = .lifetime
         }
         
         // 检查订阅状态
         if isPurchased(productIdentifier: IAPProduct.annualSubscription.rawValue) {
             if let expirationDate = subscriptionExpirationDate {
-                return expirationDate > Date() ? .activeSubscription : .expiredSubscription
+                newState = expirationDate > Date() ? .activeSubscription : .expiredSubscription
             }
         }
         
         // 检查是否有过期的订阅记录
         if UserDefaults.standard.bool(forKey: "HasExpiredSubscription") {
-            return .expiredSubscription
+            newState = .expiredSubscription
+        }
+    
+        if _currentState != newState {
+            _currentState = newState
+            NotificationCenter.default.post(
+                name: ActivationManager.activationStateDidChangeNotification,
+                object: self,
+                userInfo: ["state": newState]
+            )
         }
         
-        return .never
+        return newState
+        
     }
     
     /// 异步检查用户的订购状态（包含远程验证）
