@@ -33,7 +33,7 @@ class MainView: NSView {
             NSColor(red: 0.055, green: 0.192, blue: 0.376, alpha: 1).cgColor,
             NSColor(red: 0.071, green: 0.169, blue: 0.349, alpha: 1).cgColor,
         ]
-        gradientLayer.locations = [0, 0.41, 1]
+        gradientLayer.locations = [0, 0.59, 1]
         gradientLayer.startPoint = CGPoint(x: 0, y: 1)   // Y 轴翻转
         gradientLayer.endPoint = CGPoint(x: 0.86, y: 0)
         self.layer?.addSublayer(gradientLayer)

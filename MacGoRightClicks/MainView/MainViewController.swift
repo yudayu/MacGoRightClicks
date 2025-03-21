@@ -194,9 +194,9 @@ class MainViewController: NSViewController {
             ])
             
             if index == 0 {
-                button.topAnchor.constraint(equalTo: iconImageView.bottomAnchor, constant: 82.6).isActive = true
+                button.topAnchor.constraint(equalTo: view.topAnchor, constant: 189).isActive = true
             } else {
-                button.topAnchor.constraint(equalTo: buttons[index - 1].bottomAnchor, constant: 22).isActive = true
+                button.topAnchor.constraint(equalTo: buttons[index - 1].bottomAnchor, constant: 8).isActive = true
             }
         }
     }
@@ -366,15 +366,6 @@ class MainViewController: NSViewController {
             
             sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
             sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
-            
-            //激活 Finder Sync
-//            if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
-//                
-//                appDelegate.firstRunningPromptForExtension(appDelegate.mainWindow)
-//                
-//            }
-            
-            
         }
     
         
@@ -383,6 +374,7 @@ class MainViewController: NSViewController {
             sharedDefaults?.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
             os_log(.info, "createDefaultMenuItems")
         }
+        
         if ContexMenuItems.checkSharedQuickLaunchAvailable() == false {
             ContexMenuItems.saveQuickLaunchItems(ContexMenuItems.defaultQuickLaunchItems())
             sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchEnable)

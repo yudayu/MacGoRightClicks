@@ -20,7 +20,7 @@ class UpdateViewController: NSViewController {
     }()
     
     private lazy var titleLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "软件更新")
+        let label = NSTextField(labelWithString: NSLocalizedString("软件更新", comment: "Software update window title"))
         label.translatesAutoresizingMaskIntoConstraints = false
         label.alignment = .center
         label.font = NSFont.boldSystemFont(ofSize: 16)
@@ -28,7 +28,7 @@ class UpdateViewController: NSViewController {
     }()
     
     private lazy var statusLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "检查更新...")
+        let label = NSTextField(labelWithString: NSLocalizedString("检查更新...", comment: "Checking for updates status"))
         label.translatesAutoresizingMaskIntoConstraints = false
         label.alignment = .center
         return label
@@ -53,7 +53,7 @@ class UpdateViewController: NSViewController {
     }()
     
     private lazy var actionButton: NSButton = {
-        let button = NSButton(title: "检查更新", target: self, action: #selector(actionButtonClicked))
+        let button = NSButton(title: NSLocalizedString("检查更新", comment: "Check for updates button"), target: self, action: #selector(actionButtonClicked))
         button.translatesAutoresizingMaskIntoConstraints = false
         button.bezelStyle = .rounded
         button.isHidden = true
@@ -61,7 +61,7 @@ class UpdateViewController: NSViewController {
     }()
     
     private lazy var cancelButton: NSButton = {
-        let button = NSButton(title: "取消", target: self, action: #selector(cancelButtonClicked))
+        let button = NSButton(title: NSLocalizedString("取消", comment: "Cancel button"), target: self, action: #selector(cancelButtonClicked))
         button.translatesAutoresizingMaskIntoConstraints = false
         button.bezelStyle = .rounded
         button.isHidden = true
@@ -153,7 +153,7 @@ class UpdateViewController: NSViewController {
             
             switch status {
             case .checking:
-                self.statusLabel.stringValue = "正在检查更新..."
+                self.statusLabel.stringValue = NSLocalizedString("正在检查更新...", comment: "Checking for updates status")
                 self.remarkLabel.isHidden = true
                 self.progressBar.isIndeterminate = true
                 self.progressBar.startAnimation(nil)
@@ -164,10 +164,10 @@ class UpdateViewController: NSViewController {
             case .available(let version, let url, let remark):
                 self.downloadURL = url
                 self.updateRemark = remark
-                self.statusLabel.stringValue = "发现新版本: \(version)"
+                self.statusLabel.stringValue = NSLocalizedString("发现新版本: %@", comment: "New version found status").replacingOccurrences(of: "%@", with: version)
                 
                 if let remark = remark, !remark.isEmpty {
-                    self.remarkLabel.stringValue = "更新说明: \(remark)"
+                    self.remarkLabel.stringValue = NSLocalizedString("更新说明: %@", comment: "Update notes").replacingOccurrences(of: "%@", with: remark)
                     self.remarkLabel.isHidden = false
                 } else {
                     self.remarkLabel.isHidden = true
@@ -176,30 +176,31 @@ class UpdateViewController: NSViewController {
                 self.progressBar.isIndeterminate = false
                 self.progressBar.doubleValue = 0
                 self.progressBar.isHidden = false
-                self.actionButton.title = "下载更新"
+                self.actionButton.title = NSLocalizedString("下载更新", comment: "Download update button")
                 self.actionButton.isHidden = false
                 self.cancelButton.isHidden = false
                 
             case .notAvailable:
-                self.statusLabel.stringValue = "您的应用已是最新版本"
+                self.statusLabel.stringValue = NSLocalizedString("您的应用已是最新版本", comment: "App is up to date status")
                 self.remarkLabel.isHidden = true
                 self.progressBar.isHidden = true
                 self.progressBar.stopAnimation(nil)
-                self.actionButton.title = "关闭"
+                self.actionButton.title = NSLocalizedString("关闭", comment: "Close button")
                 self.actionButton.isHidden = false
-                self.cancelButton.isHidden = true
+                self.cancelButton.isHidden = false
                 
             case .error(let message):
-                self.statusLabel.stringValue = "错误: \(message)"
+                self.statusLabel.stringValue = NSLocalizedString("错误: %@", comment: "Error status").replacingOccurrences(of: "%@", with: message)
                 self.remarkLabel.isHidden = true
                 self.progressBar.isHidden = true
                 self.progressBar.stopAnimation(nil)
-                self.actionButton.title = "重试"
+                self.actionButton.title = NSLocalizedString("重试", comment: "Retry button")
                 self.actionButton.isHidden = false
                 self.cancelButton.isHidden = false
                 
             case .downloading(let progress):
-                self.statusLabel.stringValue = "正在下载更新... \(Int(progress * 100))%"
+                let percentage = Int(progress * 100)
+                self.statusLabel.stringValue = NSLocalizedString("正在下载更新... %d%%", comment: "Downloading update status").replacingOccurrences(of: "%d", with: "\(percentage)")
                 self.remarkLabel.isHidden = true
                 self.progressBar.isIndeterminate = false
                 self.progressBar.doubleValue = Double(progress * 100)
@@ -209,10 +210,10 @@ class UpdateViewController: NSViewController {
                 
             case .readyToInstall(let fileURL):
                 self.updateFileURL = fileURL
-                self.statusLabel.stringValue = "更新已下载，准备安装"
+                self.statusLabel.stringValue = NSLocalizedString("更新已下载，准备安装", comment: "Update ready to install status")
                 self.remarkLabel.isHidden = true
                 self.progressBar.isHidden = true
-                self.actionButton.title = "立即安装"
+                self.actionButton.title = NSLocalizedString("立即安装", comment: "Install now button")
                 self.actionButton.isHidden = false
                 self.cancelButton.isHidden = false
             }
@@ -221,30 +222,30 @@ class UpdateViewController: NSViewController {
     
     @objc private func actionButtonClicked() {
         switch actionButton.title {
-        case "下载更新":
+        case NSLocalizedString("下载更新", comment: "Download update button"):
             if let url = downloadURL {
                 updateManager.downloadUpdate(from: url)
             }
             
-        case "立即安装":
+        case NSLocalizedString("立即安装", comment: "Install now button"):
             if let fileURL = updateFileURL {
                 // 显示确认对话框
                 let alert = NSAlert()
-                alert.messageText = "安装更新"
-                alert.informativeText = "应用将关闭并安装更新。安装完成后，应用将自动重启。"
+                alert.messageText = NSLocalizedString("安装更新", comment: "Install update alert title")
+                alert.informativeText = NSLocalizedString("应用将关闭并安装更新。安装完成后，应用将自动重启。", comment: "Install update alert message")
                 alert.alertStyle = .informational
-                alert.addButton(withTitle: "安装")
-                alert.addButton(withTitle: "取消")
+                alert.addButton(withTitle: NSLocalizedString("安装", comment: "Install button"))
+                alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel button"))
                 
                 if alert.runModal() == .alertFirstButtonReturn {
                     updateManager.installUpdate(from: fileURL)
                 }
             }
             
-        case "重新检查", "重试":
+        case NSLocalizedString("重新检查", comment: "Check again button"), NSLocalizedString("重试", comment: "Retry button"):
             updateManager.checkForUpdates()
             
-        case "关闭":
+        case NSLocalizedString("关闭", comment: "Close button"):
             closeWindow()
             
         default:
@@ -254,13 +255,13 @@ class UpdateViewController: NSViewController {
     
     @objc private func cancelButtonClicked() {
         // 如果正在下载，则取消下载
-        if statusLabel.stringValue.contains("正在下载") {
+        if statusLabel.stringValue.contains(NSLocalizedString("正在下载", comment: "Downloading text")) {
             let alert = NSAlert()
-            alert.messageText = "取消下载"
-            alert.informativeText = "确定要取消当前的下载吗？"
+            alert.messageText = NSLocalizedString("取消下载", comment: "Cancel download alert title")
+            alert.informativeText = NSLocalizedString("确定要取消当前的下载吗？", comment: "Cancel download alert message")
             alert.alertStyle = .warning
-            alert.addButton(withTitle: "确定")
-            alert.addButton(withTitle: "继续下载")
+            alert.addButton(withTitle: NSLocalizedString("确定", comment: "Confirm button"))
+            alert.addButton(withTitle: NSLocalizedString("继续下载", comment: "Continue downloading button"))
             
             if alert.runModal() == .alertFirstButtonReturn {
                 // 用户确认取消
@@ -270,11 +271,11 @@ class UpdateViewController: NSViewController {
         } else {
             // 如果不是在下载状态，直接关闭窗口
             let alert = NSAlert()
-            alert.messageText = "关闭窗口"
-            alert.informativeText = "确定要关闭更新窗口吗？"
+            alert.messageText = NSLocalizedString("关闭窗口", comment: "Close window alert title")
+            alert.informativeText = NSLocalizedString("确定要关闭更新窗口吗？", comment: "Close window alert message")
             alert.alertStyle = .informational
-            alert.addButton(withTitle: "确定")
-            alert.addButton(withTitle: "取消")
+            alert.addButton(withTitle: NSLocalizedString("确定", comment: "Confirm button"))
+            alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel button"))
             
             if alert.runModal() == .alertFirstButtonReturn {
                 closeWindow()
