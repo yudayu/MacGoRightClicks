@@ -121,7 +121,6 @@ class MoreAppsViewController: NSViewController {
         if let url = URL(string: appInfo.link) {
             NSWorkspace.shared.open(url)
         }
-        
     }
 }
 
