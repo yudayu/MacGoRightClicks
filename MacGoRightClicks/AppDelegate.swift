@@ -71,7 +71,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         
         // 检查是否是通过登录项启动的
-        let isLaunchedAtLogin = NSWorkspace.shared.isLaunchedAtLogin
+        let isLaunchedAtLogin = NSWorkspace.shared.launchedAsLogInItem //isLaunchedAtLogin
         
         // 只有用户手动启动应用时才显示主窗口
         return !isLaunchedAtLogin
@@ -517,4 +517,12 @@ extension NSWorkspace {
         // 如果是通过 LaunchServices 启动且设置为登录项，则可能是登录时自动启动的
         return isLaunchedByLaunchServices && isLoginItem
     }
+    
+    var launchedAsLogInItem: Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent else { return false }
+        return
+            event.eventID == kAEOpenApplication &&
+            event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+    }
+    
 }
