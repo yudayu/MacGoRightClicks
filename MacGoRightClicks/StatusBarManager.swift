@@ -144,7 +144,9 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     }
     
     @objc private func feedback() {
-        
+        if let url = URL(string: "http://www.macgo.cn/contact") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     @objc private func quit() {

@@ -43,8 +43,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 #endif
         
         setupNotificationObserver()
-        setupMmainWindow()
-        setupMmainMenu()
+        setupMainWindow()
+        setupMainMenu()
         
         //处理试用期时间：
         ActivationManager.shared.recordFirstLaunch()
@@ -53,6 +53,28 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 #if STANDALONE
         ActivationManager.shared.checkActivation()
 #endif
+        
+//        // 判断启动方式并决定是否显示主窗口
+//        let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
+//        if shouldShowMainWindow {
+//            mainWindow.center()
+//            mainWindow.makeKeyAndOrderFront(nil)
+//            NSApp.activate(ignoringOtherApps: true)
+//        }
+    }
+    
+    // 判断是否应该在启动时显示主窗口
+    private func shouldShowMainWindowOnLaunch() -> Bool {
+        // 如果是通过 URL Scheme 启动的，不显示主窗口
+        if isLaunchedByURLScheme {
+            return false
+        }
+        
+        // 检查是否是通过登录项启动的
+        let isLaunchedAtLogin = NSWorkspace.shared.isLaunchedAtLogin
+        
+        // 只有用户手动启动应用时才显示主窗口
+        return !isLaunchedAtLogin
     }
     
     public func echoFinderSync(){
@@ -394,7 +416,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         )
     }
     
-    private func setupMmainWindow() {
+    private func setupMainWindow() {
         // 创建窗口
         let windowSize = NSSize(width: 206.0, height: 660.0) // 窗口大小与左视图一致
         let windowRect = NSRect(origin: .zero, size: windowSize)
@@ -413,7 +435,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         mainWindow.contentViewController = contentViewController
         
         // 设置窗口居中并显示
-        if !isLaunchedByURLScheme {
+        //if !isLaunchedByURLScheme {
+        let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
+        if shouldShowMainWindow {
             mainWindow.center()
             mainWindow.makeKeyAndOrderFront(nil)
             
@@ -425,7 +449,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         mainWindow.delegate = self
     }
     
-    private func setupMmainMenu() {
+    private func setupMainMenu() {
         // 创建主菜单
         let mainMenu = NSMenu()
         NSApp.mainMenu = mainMenu
@@ -471,5 +495,26 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         NetworkService.shared.checkForUpdates(currentVersion: version) { _,_,_ in
         }
+    }
+}
+
+extension NSWorkspace {
+    var isLaunchedAtLogin: Bool {
+        let bundleID = Bundle.main.bundleIdentifier ?? ""
+        
+        // 获取启动参数
+        let launchArgs = ProcessInfo.processInfo.arguments
+        
+        // 检查是否包含 -psn 参数，这通常表示应用是通过 Finder 或 Dock 启动的
+        let hasPSNArgument = launchArgs.contains { $0.hasPrefix("-psn") }
+        
+        // 检查是否是通过 LaunchServices 启动的
+        let isLaunchedByLaunchServices = !hasPSNArgument
+        
+        // 检查是否设置为登录项
+        let isLoginItem = LSCopyApplicationURLsForBundleIdentifier(bundleID as CFString, nil)?.takeRetainedValue() as? [URL] != nil
+        
+        // 如果是通过 LaunchServices 启动且设置为登录项，则可能是登录时自动启动的
+        return isLaunchedByLaunchServices && isLoginItem
     }
 }
