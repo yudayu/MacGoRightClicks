@@ -428,27 +428,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         contentViewController = CustomContentViewController()
         mainWindow.contentViewController = contentViewController
         
-        // 设置窗口居中并显示
-        //        let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
-        //        if shouldShowMainWindow {
-        //            mainWindow.center()
-        //            mainWindow.makeKeyAndOrderFront(nil)
-        //            
-        //            // 确保应用程序激活并成为前台应用
-        //            NSApp.setActivationPolicy(.regular)
-        //            NSApp.activate(ignoringOtherApps: true)
-        //        }
+        mainWindow.delegate = self
         
+        // 在显示主窗口之前，先显示试用提醒面板
         let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
         if shouldShowMainWindow {
-            showMainWindowWithDockIcon()
+            // 先显示试用提醒面板
+            TrialReminderPanel.show()
+            
+            // 延迟显示主窗口，给用户一些时间查看试用提醒
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                self?.showMainWindowWithDockIcon()
+            }
         } else {
             // 如果不显示主窗口，则设置为辅助应用（无Dock图标）
             NSApp.setActivationPolicy(.accessory)
         }
-        
-        
-        mainWindow.delegate = self
     }
     
     private func setupMainMenu() {
