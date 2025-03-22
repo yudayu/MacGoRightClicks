@@ -53,13 +53,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 #if STANDALONE
         ActivationManager.shared.checkActivation()
 #endif
-        
-//        // 判断启动方式并决定是否显示主窗口
+
+        // 判断启动方式并决定是否显示主窗口
 //        let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
 //        if shouldShowMainWindow {
-//            mainWindow.center()
-//            mainWindow.makeKeyAndOrderFront(nil)
-//            NSApp.activate(ignoringOtherApps: true)
+//            showMainWindowWithDockIcon()
+//        } else {
+//            // 如果不显示主窗口，则设置为辅助应用（无Dock图标）
+//            NSApp.setActivationPolicy(.accessory)
 //        }
     }
     
@@ -71,7 +72,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         
         // 检查是否是通过登录项启动的
-        let isLaunchedAtLogin = NSWorkspace.shared.launchedAsLogInItem //isLaunchedAtLogin
+        let isLaunchedAtLogin = NSWorkspace.shared.launchedAsLogInItem
         
         // 只有用户手动启动应用时才显示主窗口
         return !isLaunchedAtLogin
@@ -96,28 +97,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     
     
     @objc private func openContexMenuSetting() {
-        mainWindow.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-        
+        showMainWindowWithDockIcon()
         NotificationCenter.default.post(name: .showRightClickSettingView, object: nil)
     }
     
     @objc private func openPreferences() {
-        mainWindow.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-        
+        showMainWindowWithDockIcon()
         NotificationCenter.default.post(name: .showPreferencesView, object: nil)
     }
     
     @objc private func openActiveView() {
-        mainWindow.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-        
+        showMainWindowWithDockIcon()
         NotificationCenter.default.post(name: .showActiveView, object: nil)
     }
     
     @objc private func hiding() {
-        mainWindow.orderOut(nil)
+        hideMainWindowWithoutDockIcon()
     }
     
     @objc private func about() {
@@ -266,7 +261,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         guard sender == mainWindow else {return true}
-        sender.orderOut(nil) // 隐藏窗口
+        hideMainWindowWithoutDockIcon() // 隐藏窗口并隐藏Dock图标
         return false // 阻止实际关闭
     }
 
@@ -298,9 +293,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        // 如果窗口存在但被隐藏了，就重新显示
-        mainWindow.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        // 如果窗口存在但被隐藏了，就重新显示并显示Dock图标
+        showMainWindowWithDockIcon()
         return true
     }
     
@@ -435,16 +429,24 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         mainWindow.contentViewController = contentViewController
         
         // 设置窗口居中并显示
-        //if !isLaunchedByURLScheme {
+        //        let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
+        //        if shouldShowMainWindow {
+        //            mainWindow.center()
+        //            mainWindow.makeKeyAndOrderFront(nil)
+        //            
+        //            // 确保应用程序激活并成为前台应用
+        //            NSApp.setActivationPolicy(.regular)
+        //            NSApp.activate(ignoringOtherApps: true)
+        //        }
+        
         let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
         if shouldShowMainWindow {
-            mainWindow.center()
-            mainWindow.makeKeyAndOrderFront(nil)
-            
-            // 确保应用程序激活并成为前台应用
-            NSApp.setActivationPolicy(.regular)
-            NSApp.activate(ignoringOtherApps: true)
+            showMainWindowWithDockIcon()
+        } else {
+            // 如果不显示主窗口，则设置为辅助应用（无Dock图标）
+            NSApp.setActivationPolicy(.accessory)
         }
+        
         
         mainWindow.delegate = self
     }
@@ -496,28 +498,29 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NetworkService.shared.checkForUpdates(currentVersion: version) { _,_,_ in
         }
     }
+
+    // 显示主窗口并显示Dock图标
+    private func showMainWindowWithDockIcon() {
+        // 设置为常规应用（有Dock图标）
+        NSApp.setActivationPolicy(.regular)
+        
+        // 显示主窗口
+        mainWindow.center()
+        mainWindow.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    // 隐藏主窗口并隐藏Dock图标
+    private func hideMainWindowWithoutDockIcon() {
+        // 先隐藏窗口
+        mainWindow.orderOut(nil)
+        
+        // 设置为辅助应用（无Dock图标）
+        NSApp.setActivationPolicy(.accessory)
+    }
 }
 
 extension NSWorkspace {
-    var isLaunchedAtLogin: Bool {
-        let bundleID = Bundle.main.bundleIdentifier ?? ""
-        
-        // 获取启动参数
-        let launchArgs = ProcessInfo.processInfo.arguments
-        
-        // 检查是否包含 -psn 参数，这通常表示应用是通过 Finder 或 Dock 启动的
-        let hasPSNArgument = launchArgs.contains { $0.hasPrefix("-psn") }
-        
-        // 检查是否是通过 LaunchServices 启动的
-        let isLaunchedByLaunchServices = !hasPSNArgument
-        
-        // 检查是否设置为登录项
-        let isLoginItem = LSCopyApplicationURLsForBundleIdentifier(bundleID as CFString, nil)?.takeRetainedValue() as? [URL] != nil
-        
-        // 如果是通过 LaunchServices 启动且设置为登录项，则可能是登录时自动启动的
-        return isLaunchedByLaunchServices && isLoginItem
-    }
-    
     var launchedAsLogInItem: Bool {
         guard let event = NSAppleEventManager.shared().currentAppleEvent else { return false }
         return
