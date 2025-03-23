@@ -4,12 +4,16 @@ import StoreKit
 // MARK: - 产品定义
 enum IAPProduct: String, CaseIterable {
     case annualSubscription = "com.MacGo.RightClicks.AnnualSubscription"
+    case oneYear = "com.MacGo.RightClicks.OneYear"
     case lifetimeAccess = "com.MacGo.RightClicks.LifetimeAccess"
+    
     
     var localizedDescription: String {
         switch self {
         case .annualSubscription:
             return NSLocalizedString("年度订阅", comment: "IAP product name")
+        case .oneYear:
+            return NSLocalizedString("1年会员", comment: "IAP product name")
         case .lifetimeAccess:
             return NSLocalizedString("终身会员", comment: "IAP product name")
         }

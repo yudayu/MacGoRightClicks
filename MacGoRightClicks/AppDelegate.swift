@@ -424,18 +424,24 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 在显示主窗口之前，先显示试用提醒面板
         let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
         if shouldShowMainWindow {
-            if PurchaseManager.shared.currentStatus == .expiredSubscription ||
-                PurchaseManager.shared.currentStatus == .never {
-                // 显示试用提醒面板，并在用户点击继续后显示主窗口
-                TrialReminderPanel.show { [weak self] in
-                    self?.showMainWindowWithDockIcon()
-                }
-            } else {
-                self.showMainWindowWithDockIcon()
-            }
+            self.showMainWindowWithDockIcon()
+// TODO: 
+//            if PurchaseManager.shared.currentStatus == .expiredSubscription ||
+//                PurchaseManager.shared.currentStatus == .never {
+//                // 显示试用提醒面板，并在用户点击继续后显示主窗口
+//                TrialReminderPanel.show { [weak self] in
+//                    self?.showMainWindowWithDockIcon()
+//                }
+//            } else {
+//                self.showMainWindowWithDockIcon()
+//            }
         } else {
+            if NSWorkspace.shared.launchedAsLogInItem == true {
+                TrialReminderPanel.show{}
+            }
             // 如果不显示主窗口，则设置为辅助应用（无Dock图标）
             NSApp.setActivationPolicy(.accessory)
+                
         }
     }
     

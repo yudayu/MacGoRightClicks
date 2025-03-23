@@ -39,10 +39,16 @@ class IAPInputViewController: NSViewController {
         tag: 0
     )
     
+    private lazy var oneYearView = createOptionView(
+        title: "¥ 28",
+        subtitle: NSLocalizedString("1年会员", comment: "One year"),
+        tag: 1
+    )
+    
     private lazy var lifetimeAccessView = createOptionView(
         title: "¥ 68",
         subtitle: NSLocalizedString("终身会员", comment: "Lifetime access"),
-        tag: 1
+        tag: 2
     )
     
     private lazy var purchaseButton: NSButton = {
@@ -146,13 +152,14 @@ class IAPInputViewController: NSViewController {
     private func setupUI() {
         
         // 添加子视图
-        [titleLabel, loadingIndicator, annualSubscriptionView, lifetimeAccessView,
+        [titleLabel, loadingIndicator, annualSubscriptionView, oneYearView, lifetimeAccessView,
          purchaseButton, restoreButton, bottomInfoLabel, termsButton].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview($0)
         }
         
         annualSubscriptionView.state = .on
+        oneYearView.state = .off
         lifetimeAccessView.state = .off
         
         // 创建选项容器
@@ -160,8 +167,10 @@ class IAPInputViewController: NSViewController {
         optionsContainer.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(optionsContainer)
         optionsContainer.addSubview(annualSubscriptionView)
+        optionsContainer.addSubview(oneYearView)
         optionsContainer.addSubview(lifetimeAccessView)
         annualSubscriptionView.isHidden = true
+        oneYearView.isHidden = true
         lifetimeAccessView.isHidden = true
         
         // 信息图标
@@ -179,8 +188,8 @@ class IAPInputViewController: NSViewController {
             
             // 选项容器
             optionsContainer.topAnchor.constraint(equalTo: view.topAnchor, constant: 137),
-            optionsContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 90),
-            optionsContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -90),
+            optionsContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 40),
+            optionsContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -40),
             optionsContainer.heightAnchor.constraint(equalToConstant: 148),
             
             // 年度订阅选项
@@ -188,6 +197,12 @@ class IAPInputViewController: NSViewController {
             annualSubscriptionView.topAnchor.constraint(equalTo: optionsContainer.topAnchor),
             annualSubscriptionView.widthAnchor.constraint(equalToConstant: 148),
             annualSubscriptionView.heightAnchor.constraint(equalToConstant: 148),
+            
+            // 一年会员选项
+            oneYearView.centerXAnchor.constraint(equalTo: optionsContainer.centerXAnchor),
+            oneYearView.topAnchor.constraint(equalTo: optionsContainer.topAnchor),
+            oneYearView.widthAnchor.constraint(equalToConstant: 148),
+            oneYearView.heightAnchor.constraint(equalToConstant: 148),
             
             // 终身会员选项
             lifetimeAccessView.trailingAnchor.constraint(equalTo: optionsContainer.trailingAnchor),
@@ -344,6 +359,13 @@ class IAPInputViewController: NSViewController {
             annualSubscriptionView.isHidden = false
         }
         
+        // 更新一年会员价格
+        if let oneYearProduct = products.first(where: { $0.productIdentifier == IAPProduct.oneYear.rawValue }),
+           let priceLabel = findPriceLabel(in: oneYearView) {
+            updateFormattedPrice(for: priceLabel, with: oneYearProduct)
+            oneYearView.isHidden = false
+        }
+        
         // 更新终身会员价格
         if let lifetimeProduct = products.first(where: { $0.productIdentifier == IAPProduct.lifetimeAccess.rawValue }),
            let priceLabel = findPriceLabel(in: lifetimeAccessView) {
@@ -427,13 +449,19 @@ class IAPInputViewController: NSViewController {
     
     private func updateSelectionUI() {
         annualSubscriptionView.state = selectedProduct == .annualSubscription ? .on : .off
+        oneYearView.state = selectedProduct == .oneYear ? .on : .off
         lifetimeAccessView.state = selectedProduct == .lifetimeAccess ? .on : .off
     }
     
     // MARK: - 事件处理
     
-    @objc private func optionViewClicked(_ sender: NSButton ) {
-        selectedProduct = sender.tag == 0 ? .annualSubscription : .lifetimeAccess
+    @objc private func optionViewClicked(_ sender: NSButton) {
+        selectedProduct = switch sender.tag {
+            case 0: .annualSubscription
+            case 1: .oneYear
+            case 2: .lifetimeAccess
+            default: .annualSubscription
+        }
         updateSelectionUI()
     }
     

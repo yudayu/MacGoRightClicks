@@ -19,14 +19,14 @@ class TrialReminderPanel: NSPanel {
     }()
     
     private lazy var titleLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "感谢您下载并且使用MacGO右键!")
+        let label = NSTextField(labelWithString: NSLocalizedString("感谢您下载并且使用MacGO右键!", comment: "Thank you for downloading and using MacGO Right Click!"))
         label.font = .systemFont(ofSize: 16, weight: .regular)
         label.textColor = NSColor(red: 0.208, green: 0.208, blue: 0.208, alpha: 1)
         return label
     }()
     
     private lazy var subtitleLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "成为 pro 用户可使用全部功能")
+        let label = NSTextField(labelWithString: NSLocalizedString("成为 pro 用户可使用全部功能", comment: "Become a pro user to use all features"))
         label.font = .systemFont(ofSize: 12)
         label.textColor = NSColor(red: 0.208, green: 0.208, blue: 0.208, alpha: 1)
         return label
@@ -56,7 +56,7 @@ class TrialReminderPanel: NSPanel {
     }
     
     private lazy var continueButton: NSButton = {
-        let button = NSButton(title: "继续", target: self, action: #selector(continueButtonTapped))
+        let button = NSButton(title: NSLocalizedString("继续", comment: "Continue"), target: self, action: #selector(continueButtonTapped))
         button.bezelStyle = .rounded
         button.isBordered = false
         button.wantsLayer = true
@@ -69,7 +69,7 @@ class TrialReminderPanel: NSPanel {
     }()
     
     private lazy var activateButton: NSButton = {
-        let button = NSButton(title: "激活软件", target: self, action: #selector(activateButtonTapped))
+        let button = NSButton(title: NSLocalizedString("激活软件", comment: "Activate Software"), target: self, action: #selector(activateButtonTapped))
         button.bezelStyle = .rounded
         button.isBordered = false
         button.wantsLayer = true
@@ -82,7 +82,7 @@ class TrialReminderPanel: NSPanel {
     }()
     
     private lazy var purchaseButton: NSButton = {
-        let button = NSButton(title: "前往购买", target: self, action: #selector(purchaseButtonTapped))
+        let button = NSButton(title: NSLocalizedString("前往购买", comment: "Go to Purchase"), target: self, action: #selector(purchaseButtonTapped))
         button.bezelStyle = .rounded
         button.isBordered = false
         button.wantsLayer = true
@@ -280,7 +280,6 @@ class TrialReminderPanel: NSPanel {
 extension TrialReminderPanel {
     
     func updateRemainingTime() {
-        //timeLabel.stringValue = "您的试用时长还剩 \(days) 天 \(hours)小时"
         let trialPeriod: TimeInterval = TimeInterval(ActivationManager.shared.trialDays * 24 * 60 * 60) // trialDays 天（秒）
         
         guard let firstLaunchDate = ActivationManager.shared.getFirstLaunchDate() else {
@@ -294,16 +293,16 @@ extension TrialReminderPanel {
         if now >= trialEndDate {
             timeLabel.stringValue = NSLocalizedString("您的试用期已过", comment: "Trial has expired")
             remainingTime = TimeInterval(0)
-            continueButton.title = NSLocalizedString("关闭", comment: "Terminate the app")
+            continueButton.title = NSLocalizedString("关闭", comment: "Close")
         }
         
         let remainingDays = Int(remainingTime / (24 * 60 * 60))
         let remainingHours = Int((remainingTime.truncatingRemainder(dividingBy: 24 * 60 * 60)) / (60 * 60))
         
         if remainingHours == 0 {
-            timeLabel.stringValue = NSLocalizedString("您的试用时长还剩 \(remainingDays) 天", comment: "Trial time remaining: \(remainingDays) days")
+            timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %d 天", comment: "Trial time remaining: %d days"), remainingDays)
         } else {
-            timeLabel.stringValue = NSLocalizedString("您的试用时长还剩 \(remainingDays) 天 \(remainingHours) 小时", comment: "Trial time remaining: \(remainingDays) days \(remainingHours) hours")
+            timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %d 天 %d 小时", comment: "Trial time remaining: %d days %d hours"), remainingDays, remainingHours)
         }
         
         for (index, progressIndicator) in progressIndicators.enumerated() {

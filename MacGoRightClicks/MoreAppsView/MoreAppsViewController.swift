@@ -15,10 +15,22 @@ class MoreAppsViewController: NSViewController {
     }
     
     private let appsInfo: [AppInfo] = [
-        AppInfo(icon: "macgo_barwizard", title: "MacGO菜单魔方", subtitle: "Mac 用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。", link: "http://www.macgo.cn/barwizard"),
-        AppInfo(icon: "macgo_inputmethodswitching", title: "MacGO自动切换输入法", subtitle: "辅助应用可智能检测匹配设置好的应用自动切换输入法，提高打字效率，优化用户体验，适合多语言用户使用，操作简便。", link: "http://www.macgo.cn/glideIme"),
-        AppInfo(icon:"mago_rec", title: "MacGO录屏", subtitle: "功能强大，操作简便。可高清录制屏幕内容，满足多种录屏需求，是Mac 用户的得力助手。", link: "http://www.macgo.cn/pixelhaven"),
-        AppInfo(icon:"macgo_zippro", title: "MacGO解压缩", subtitle: "功能齐全的Mac解压缩工具，支持大部分格式的压缩包处理，并可以压缩文件为指定格式，高效稳定，轻松应对各类文件压缩格式需求。", link: "http://www.macgo.cn/nexazippro")
+        AppInfo(icon: "macgo_barwizard", 
+                title: NSLocalizedString("MacGO菜单魔方", comment: "MacGO Menu Wizard"), 
+                subtitle: NSLocalizedString("Mac 用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。", comment: "A powerful companion for Mac users. Integrates various functions in the menu bar, one-click quick operation, efficient system management, convenient control."), 
+                link: "http://www.macgo.cn/barwizard"),
+        AppInfo(icon: "macgo_inputmethodswitching", 
+                title: NSLocalizedString("MacGO自动切换输入法", comment: "MacGO Auto Input Method Switching"), 
+                subtitle: NSLocalizedString("辅助应用可智能检测匹配设置好的应用自动切换输入法，提高打字效率，优化用户体验，适合多语言用户使用，操作简便。", comment: "The assistant app can intelligently detect and match the set applications to automatically switch input methods, improve typing efficiency, optimize user experience, suitable for multilingual users, and is easy to operate."), 
+                link: "http://www.macgo.cn/glideIme"),
+        AppInfo(icon:"mago_rec", 
+                title: NSLocalizedString("MacGO录屏", comment: "MacGO Screen Recorder"), 
+                subtitle: NSLocalizedString("功能强大，操作简便。可高清录制屏幕内容，满足多种录屏需求，是Mac 用户的得力助手。", comment: "Powerful and easy to operate. It can record screen content in high definition, meet various screen recording needs, and is a powerful assistant for Mac users."), 
+                link: "http://www.macgo.cn/pixelhaven"),
+        AppInfo(icon:"macgo_zippro", 
+                title: NSLocalizedString("MacGO解压缩", comment: "MacGO Zip Pro"), 
+                subtitle: NSLocalizedString("功能齐全的Mac解压缩工具，支持大部分格式的压缩包处理，并可以压缩文件为指定格式，高效稳定，轻松应对各类文件压缩格式需求。", comment: "A full-featured Mac compression tool that supports the processing of most compressed package formats and can compress files into specified formats, efficient and stable, easily handling various file compression format requirements."), 
+                link: "http://www.macgo.cn/nexazippro")
     ]
     
     private let containerView: NSView = {
@@ -39,7 +51,7 @@ class MoreAppsViewController: NSViewController {
     }()
     
     private let titleLable: NSTextField = {
-        let lable = NSTextField(labelWithString: "强大易用的Mac软件，装机必备")
+        let lable = NSTextField(labelWithString: NSLocalizedString("强大易用的Mac软件，装机必备", comment: "Powerful and easy-to-use Mac software, essential for your computer"))
         lable.font = .systemFont(ofSize: 16)
         lable.translatesAutoresizingMaskIntoConstraints = false
         return lable
