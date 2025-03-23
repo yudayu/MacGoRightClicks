@@ -204,7 +204,7 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
             updateTrialTimeDisplay()
             trialMenuItem?.isHidden = false
             purchaseMenuItem?.isHidden = false
-        case .expiredSubscription:
+        case .expiredSubscription, .expiredTrial:
             trialMenuItem?.title = NSLocalizedString("已经过期", comment: "Trial has expired")
             trialMenuItem?.isHidden = false
             purchaseMenuItem?.isHidden = false

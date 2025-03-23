@@ -127,12 +127,13 @@ class FileSelectionPanel: NSPanel {
             button.layer?.backgroundColor =  NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
             button.layer?.cornerRadius = 4
             button.font = .systemFont(ofSize: 10)
+            button.contentTintColor = .white
             
-            let attributes: [NSAttributedString.Key: Any] = [
-                .foregroundColor: NSColor.white,
-                .font: NSFont.systemFont(ofSize: 10)
-            ]
-            button.attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//            let attributes: [NSAttributedString.Key: Any] = [
+//                .foregroundColor: NSColor.white,
+//                .font: NSFont.systemFont(ofSize: 10)
+//            ]
+//            button.attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         }
         
         recordButton.target = self
@@ -153,25 +154,29 @@ class FileSelectionPanel: NSPanel {
         confirmButton.bezelStyle = .regularSquare
         confirmButton.isBordered = false
         confirmButton.layer?.backgroundColor = NSColor.systemBlue.cgColor
+        confirmButton.font = NSFont.systemFont(ofSize: 10)
+        confirmButton.contentTintColor = .white
         
         cancelButton.wantsLayer = true
         cancelButton.layer?.cornerRadius = 4
         cancelButton.bezelStyle = .regularSquare
         cancelButton.isBordered = false
         cancelButton.layer?.backgroundColor =  NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
+        cancelButton.font = NSFont.systemFont(ofSize: 10)
+        cancelButton.contentTintColor = .white
         
         // 设置按钮文字颜色
-        let confirmAttributes: [NSAttributedString.Key: Any] = [
-            .foregroundColor: NSColor.white,
-            .font: NSFont.systemFont(ofSize: 10)
-        ]
-        confirmButton.attributedTitle = NSAttributedString(string: "确定", attributes: confirmAttributes)
+//        let confirmAttributes: [NSAttributedString.Key: Any] = [
+//            .foregroundColor: NSColor.white,
+//            .font: NSFont.systemFont(ofSize: 10)
+//        ]
+//        confirmButton.attributedTitle = NSAttributedString(string: "确定", attributes: confirmAttributes)
         
-        let cancelAttributes: [NSAttributedString.Key: Any] = [
-            .foregroundColor: NSColor.white,
-            .font: NSFont.systemFont(ofSize: 10)
-        ]
-        cancelButton.attributedTitle = NSAttributedString(string: "取消", attributes: cancelAttributes)
+//        let cancelAttributes: [NSAttributedString.Key: Any] = [
+//            .foregroundColor: NSColor.white,
+//            .font: NSFont.systemFont(ofSize: 10)
+//        ]
+//        cancelButton.attributedTitle = NSAttributedString(string: "取消", attributes: cancelAttributes)
         
         // 设置按钮动作
         confirmButton.target = self

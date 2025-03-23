@@ -56,13 +56,15 @@ class QuickAccessFoldersViewController: NSViewController {
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
+        button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 12)
-        let color = NSColor.black
+//        let font = NSFont.systemFont(ofSize: 12)
+//        let color = NSColor.black
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
+//            .font: font,
+//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -78,14 +80,16 @@ class QuickAccessFoldersViewController: NSViewController {
         button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.imagePosition = .imageLeft
+        button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
         
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 12)
-        let color = NSColor.black
+//        let font = NSFont.systemFont(ofSize: 12)
+//        let color = NSColor.black
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
+//            .font: font,
+//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -103,15 +107,16 @@ class QuickAccessFoldersViewController: NSViewController {
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
-        
+        button.contentTintColor = .white
+        button.font = .systemFont(ofSize: 10)
         
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .center
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
+//        let font = NSFont.systemFont(ofSize: 10)
+//        let color = NSColor.white
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
+//            .font: font,
+//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -129,15 +134,16 @@ class QuickAccessFoldersViewController: NSViewController {
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
-        
+        button.font = .systemFont(ofSize: 10)
+        button.contentTintColor = .white
         
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .center
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
+//        let font = NSFont.systemFont(ofSize: 10)
+//        let color = NSColor.white
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
+//            .font: font,
+//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -153,17 +159,20 @@ class QuickAccessFoldersViewController: NSViewController {
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
+        button.font = .systemFont(ofSize: 10)
+        button.contentTintColor = .white
         
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
+        
+//        let paragraphStyle = NSMutableParagraphStyle()
+//        paragraphStyle.alignment = .right
+//        let font = NSFont.systemFont(ofSize: 10)
+//        let color = NSColor.white
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: font,
+//            .foregroundColor: color,
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
         
         return button
     }()
@@ -177,17 +186,20 @@ class QuickAccessFoldersViewController: NSViewController {
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .left
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
-            //.paragraphStyle: paragraphStyle
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
+        button.font = .systemFont(ofSize: 10)
+        button.contentTintColor = .white
+        
+//        let paragraphStyle = NSMutableParagraphStyle()
+//        paragraphStyle.alignment = .left
+//        let font = NSFont.systemFont(ofSize: 10)
+//        let color = NSColor.white
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: font,
+//            .foregroundColor: color,
+//            //.paragraphStyle: paragraphStyle
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
         
         return button
     }()

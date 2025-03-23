@@ -525,7 +525,7 @@ class MainViewController: NSViewController {
     // 添加新方法来更新UI
     private func updateUIForPurchaseStatus(_ status: PurchaseStatus) {
         switch status {
-        case .never:
+        case .never, .expiredTrial:
             activeAppButton.title = NSLocalizedString("激活软件", comment: "Activate software button")
             activeAppButton.image = NSImage(named: "home_btn_vip_default")
         case .lifetime:

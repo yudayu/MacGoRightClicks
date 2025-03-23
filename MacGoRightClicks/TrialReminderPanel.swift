@@ -139,8 +139,9 @@ class TrialReminderPanel: NSPanel {
         
         if let screen = NSScreen.main {
             let screenRect = screen.visibleFrame
-            let x = 40.0
-            let y = screenRect.height - 40.0
+            let panelHeight = panel.frame.height
+            let x = 60.0
+            let y = screenRect.height -  panelHeight - 60.0
             panel.setFrameOrigin(NSPoint(x: x, y: y))
         }
         NSApp.activate(ignoringOtherApps: true)
@@ -247,6 +248,7 @@ class TrialReminderPanel: NSPanel {
     
     // MARK: - Button Actions
     @objc private func continueButtonTapped() {
+        NSApp.stopModal()
         self.close()
         if remainingTime <= 0 {
             NSApp.terminate(nil)
@@ -261,6 +263,7 @@ class TrialReminderPanel: NSPanel {
 #else
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
 #endif
+        NSApp.stopModal()
         self.close()
     }
     
@@ -272,6 +275,7 @@ class TrialReminderPanel: NSPanel {
             NSWorkspace.shared.open(url)
         }
 #endif
+        NSApp.stopModal()
         self.close()
     }
 }
@@ -305,8 +309,9 @@ extension TrialReminderPanel {
             timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %d 天 %d 小时", comment: "Trial time remaining: %d days %d hours"), remainingDays, remainingHours)
         }
         
+        let remaining = remainingDays + (remainingHours >= 12 ? 1 : 0)
         for (index, progressIndicator) in progressIndicators.enumerated() {
-            if index < remainingDays {
+            if index < remaining {
                 progressIndicator.layer?.backgroundColor = NSColor(red: 0.946, green: 0.477, blue: 0.477, alpha: 1).cgColor;
             } else {
                 progressIndicator.layer?.backgroundColor = NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1).cgColor;

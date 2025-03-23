@@ -35,7 +35,7 @@ class ActivationManager {
     private let licenseTypeKey = "licenseType"  // 新增：许可证类型
     
     // 试用期天数
-    let trialDays = 7
+    let trialDays = 0
     
     private var _currentState: ActivationState?
     
@@ -57,7 +57,7 @@ class ActivationManager {
     
     // MARK: - 激活状态管理
     var currentState: ActivationState {
-        let newState = calculateCurrentState() // 将原来的状态判断逻辑移到这个私有方法中
+        let newState = calculateCurrentState()
         
         // 如果状态发生变化，发送通知
         if _currentState != newState {
@@ -100,7 +100,7 @@ class ActivationManager {
     }
     
     // MARK: - 试用期状态
-    private var isInTrialPeriod: Bool {
+     public var isInTrialPeriod: Bool {
         guard let firstLaunchDate = getFirstLaunchDate() else { return true }
         let trialEndDate = Calendar.current.date(byAdding: .day, value: trialDays, to: firstLaunchDate)!
         return Date() < trialEndDate

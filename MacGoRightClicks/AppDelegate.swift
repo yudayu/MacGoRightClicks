@@ -35,19 +35,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
         
-#if APP_STORE
-        // 监听IAP相关通知
-        setupIAPNotifications()
-        // 初始化IAP管理器
-        initializeIAPManager()
-#endif
+        //处理试用期时间：
+        ActivationManager.shared.recordFirstLaunch()
+        
+        //如果是试用期/订阅过期 直接禁用右键功能
+        if PurchaseManager.shared.canUseApp == false {
+            LaunchAtStartupManager.shared.setContexMenuEnable(false)
+        }
         
         setupNotificationObserver()
         setupMainWindow()
         setupMainMenu()
-        
-        //处理试用期时间：
-        ActivationManager.shared.recordFirstLaunch()
         
                 
 #if STANDALONE
@@ -288,37 +286,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         showMainWindowWithDockIcon()
         return true
     }
-    
-    // MARK: - IAP相关方法
-    
-    /// 初始化IAP管理器
-    private func initializeIAPManager() {
-    }
-    
-    /// 设置IAP相关通知
-    private func setupIAPNotifications() {
-        // 监听高级功能解锁通知
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(premiumFeaturesUnlocked),
-            name: Notification.Name("PremiumFeaturesUnlocked"),
-            object: nil
-        )
-    }
-    
-    /// 高级功能解锁通知处理
-    @objc private func premiumFeaturesUnlocked() {
-        // 在这里处理高级功能解锁后的操作
-        // 例如，更新UI、启用高级功能等
-        
-        // 显示解锁成功提示
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Premium Features Unlocked", comment: "Premium features unlocked title")
-        alert.informativeText = NSLocalizedString("Thank you for your support! You now have access to all premium features.", comment: "Premium features unlocked message")
-        alert.addButton(withTitle: NSLocalizedString("OK", comment: "OK button"))
-        alert.beginSheetModal(for: mainWindow) { _ in }
-    }
-    
+
     @objc private func handleFinderSyncEchoResponse(_ notification: Notification) {
         NSLog("recv echo msg")
         // 直接取消警告显示
@@ -424,17 +392,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 在显示主窗口之前，先显示试用提醒面板
         let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
         if shouldShowMainWindow {
-            self.showMainWindowWithDockIcon()
+//            self.showMainWindowWithDockIcon()
 // TODO: 
-//            if PurchaseManager.shared.currentStatus == .expiredSubscription ||
-//                PurchaseManager.shared.currentStatus == .never {
-//                // 显示试用提醒面板，并在用户点击继续后显示主窗口
-//                TrialReminderPanel.show { [weak self] in
-//                    self?.showMainWindowWithDockIcon()
-//                }
-//            } else {
-//                self.showMainWindowWithDockIcon()
-//            }
+            if PurchaseManager.shared.currentStatus == .expiredSubscription ||
+                PurchaseManager.shared.currentStatus == .never {
+                // 显示试用提醒面板，并在用户点击继续后显示主窗口
+                TrialReminderPanel.show { [weak self] in
+                    self?.showMainWindowWithDockIcon()
+                }
+            } else {
+                self.showMainWindowWithDockIcon()
+            }
         } else {
             if NSWorkspace.shared.launchedAsLogInItem == true {
                 TrialReminderPanel.show{}

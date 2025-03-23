@@ -59,6 +59,8 @@ enum IAPError: LocalizedError {
 public enum IAPSubscriptionStatus {
     /// 从未付费
     case never
+    ///已过试用期
+    case expiredTrial
     /// 终身会员
     case lifetime
     /// 订阅且在有效期内
@@ -82,6 +84,9 @@ final class IAPManager: NSObject {
     private var setupTask: Task<Void, Never>?
     
     private(set) var purchasedProducts: Set<String> = []
+    
+    // 添加非续期订阅过期时间的存储键
+    private let oneYearExpirationKey = "one_year_expiration_date"
     
     private override init() {
         super.init()
@@ -394,6 +399,7 @@ final class IAPManager: NSObject {
         }
         set {
             UserDefaults.standard.set(newValue, forKey: "subscription_expiration_date")
+            UserDefaults.standard.synchronize()
         }
     }
     
@@ -406,17 +412,32 @@ final class IAPManager: NSObject {
         if isPurchased(productIdentifier: IAPProduct.lifetimeAccess.rawValue) {
             newState = .lifetime
         }
-        
-        // 检查是否有过期的订阅记录
-        if UserDefaults.standard.bool(forKey: "HasExpiredSubscription") {
-            newState = .expiredSubscription
+        // 检查一年会员状态
+        else if isPurchased(productIdentifier: IAPProduct.oneYear.rawValue) {
+            if let expirationDate = UserDefaults.standard.object(forKey: oneYearExpirationKey) as? Date {
+                if expirationDate > Date() {
+                    newState = .activeSubscription
+                } else {
+                    newState = .expiredSubscription
+                    // 过期后从已购买列表中移除
+                    purchasedProducts.remove(IAPProduct.oneYear.rawValue)
+                    savePurchasedProducts()
+                }
+            }
         }
-        
-        // 检查订阅状态
-        if isPurchased(productIdentifier: IAPProduct.annualSubscription.rawValue) {
+        // 检查自动续期订阅状态
+        else if isPurchased(productIdentifier: IAPProduct.annualSubscription.rawValue) {
             if let expirationDate = subscriptionExpirationDate {
                 newState = expirationDate > Date() ? .activeSubscription : .expiredSubscription
             }
+        }
+        // 检查是否有过期的订阅记录
+        else if UserDefaults.standard.bool(forKey: "HasExpiredSubscription") {
+            newState = .expiredSubscription
+        }
+        
+        if newState == .never && ActivationManager.shared.isInTrialPeriod == false {
+            newState = .expiredTrial
         }
     
         if _currentState != newState {
@@ -429,7 +450,6 @@ final class IAPManager: NSObject {
         }
         
         return newState
-        
     }
     
     /// 异步检查用户的订购状态（包含远程验证）
@@ -462,11 +482,80 @@ final class IAPManager: NSObject {
             switch subscriptionStatus {
             case .lifetime, .activeSubscription:
                 return true
-            case .never, .expiredSubscription:
+            case .never, .expiredSubscription, .expiredTrial:
                 return false
             }
         }
     
+    // 处理非续期订阅购买
+    private func handleNonRenewingPurchase(productId: String) {
+        if productId == IAPProduct.oneYear.rawValue {
+            // 设置一年后的过期时间
+            let expirationDate = Calendar.current.date(byAdding: .year, value: 1, to: Date()) ?? Date()
+            UserDefaults.standard.set(expirationDate, forKey: oneYearExpirationKey)
+        }
+    }
+    
+    // 修改现有的 paymentQueue(_:updatedTransactions:) 方法
+    func paymentQueue(_ queue: SKPaymentQueue, updatedTransactions transactions: [SKPaymentTransaction]) {
+        for transaction in transactions {
+            switch transaction.transactionState {
+            case .purchased:
+                purchasedProducts.insert(transaction.payment.productIdentifier)
+                savePurchasedProducts()
+                
+                // 处理非续期订阅
+                handleNonRenewingPurchase(productId: transaction.payment.productIdentifier)
+                
+                // 如果是订阅产品，清除过期状态
+                if transaction.payment.productIdentifier == IAPProduct.annualSubscription.rawValue {
+                    UserDefaults.standard.removeObject(forKey: "HasExpiredSubscription")
+                }
+                queue.finishTransaction(transaction)
+                handlePurchaseResult(.success)
+                
+            case .failed:
+                queue.finishTransaction(transaction)
+                handlePurchaseResult(.failure(transaction.error))
+                
+            case .restored:
+                handleRestoredTransaction(transaction)
+                
+            case .deferred:
+                handlePurchaseResult(.deferred)
+                
+            case .purchasing:
+                break
+                
+            @unknown default:
+                break
+            }
+        }
+    }
+    
+    // 修改恢复购买的处理
+    private func handleRestoredTransaction(_ transaction: SKPaymentTransaction) {
+        purchasedProducts.insert(transaction.payment.productIdentifier)
+        savePurchasedProducts()
+        
+        // 处理非续期订阅的恢复
+        if transaction.payment.productIdentifier == IAPProduct.oneYear.rawValue {
+            // 检查原始购买日期
+            if let originalTransaction = transaction.original,
+               let purchaseDate = originalTransaction.transactionDate {
+                let expirationDate = Calendar.current.date(byAdding: .year, value: 1, to: purchaseDate) ?? Date()
+                // 只有在未过期的情况下才恢复
+                if expirationDate > Date() {
+                    UserDefaults.standard.set(expirationDate, forKey: oneYearExpirationKey)
+                } else {
+                    // 如果已过期，从已购买列表中移除
+                    purchasedProducts.remove(transaction.payment.productIdentifier)
+                }
+            }
+        }
+        
+        savePurchasedProducts()
+    }
 }
 
 // MARK: - SKProductsRequestDelegate
@@ -511,45 +600,7 @@ extension IAPManager: SKProductsRequestDelegate {
 
 // MARK: - SKPaymentTransactionObserver
 extension IAPManager: SKPaymentTransactionObserver {
-    func paymentQueue(_ queue: SKPaymentQueue, updatedTransactions transactions: [SKPaymentTransaction]) {
-        for transaction in transactions {
-            switch transaction.transactionState {
-            case .purchased:
-                purchasedProducts.insert(transaction.payment.productIdentifier)
-                savePurchasedProducts()
-                // 如果是订阅产品，清除过期状态
-                if transaction.payment.productIdentifier == IAPProduct.annualSubscription.rawValue {
-                    UserDefaults.standard.removeObject(forKey: "HasExpiredSubscription")
-                }
-                queue.finishTransaction(transaction)
-                handlePurchaseResult(.success)
-                
-            case .failed:
-                queue.finishTransaction(transaction)
-                handlePurchaseResult(.failure(transaction.error))
-                
-            case .restored:
-                purchasedProducts.insert(transaction.payment.productIdentifier)
-                savePurchasedProducts()
-                // 如果是订阅产品，清除过期状态
-                if transaction.payment.productIdentifier == IAPProduct.annualSubscription.rawValue {
-                    UserDefaults.standard.removeObject(forKey: "HasExpiredSubscription")
-                }
-                queue.finishTransaction(transaction)
-                handlePurchaseResult(.restored)
-                
-            case .deferred:
-                handlePurchaseResult(.deferred)
-                
-            case .purchasing:
-                break
-                
-            @unknown default:
-                break
-            }
-        }
-    }
-    
+
     func paymentQueue(_ queue: SKPaymentQueue, restoreCompletedTransactionsFailedWithError error: Error) {
         handlePurchaseResult(.failure(error))
     }

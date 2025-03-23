@@ -3,6 +3,7 @@ import Foundation
 // 统一的购买状态枚举
 public enum PurchaseStatus {
     case never               // 从未购买
+    case expiredTrial         //已过试用期
     case lifetime           // 终身会员
     case activeSubscription // 有效订阅
     case expiredSubscription // 过期订阅
@@ -51,6 +52,8 @@ class PurchaseManager {
                 switch status {
                 case .never:
                     return .never
+                case .expiredTrial:
+                    return .expiredTrial
                 case .lifetime:
                     return .lifetime
                 case .activeSubscription:
@@ -90,6 +93,8 @@ class PurchaseManager {
         switch status {
         case .never:
             return .never
+        case .expiredTrial:
+            return .expiredTrial
         case .lifetime:
             return .lifetime
         case .activeSubscription:
@@ -118,6 +123,11 @@ class PurchaseManager {
     var isPremiumUser: Bool {
         let status = currentStatus
         return status == .lifetime || status == .activeSubscription
+    }
+    
+    var canUseApp: Bool {
+        let status = currentStatus
+        return status == .lifetime || status == .activeSubscription || status == .never
     }
     
     /// 非主线程使用的检查方法

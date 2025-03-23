@@ -85,7 +85,6 @@ class FinderSync: FIFinderSync {
         }
     }
 
-    //TODO: app 的本地化title 字典
     //实现成了可变字典。传入app路径查找字典，字典中已经有本地化名称就返回，如果没有就生成并存在字典中
     private var appLocalizations: [String: String] = [:]
     

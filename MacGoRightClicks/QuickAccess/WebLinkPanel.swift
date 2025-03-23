@@ -114,25 +114,29 @@ class WebLinkPanel: NSPanel {
         confirmButton.bezelStyle = .regularSquare
         confirmButton.isBordered = false
         confirmButton.layer?.backgroundColor = NSColor.systemBlue.cgColor
+        confirmButton.font = .systemFont(ofSize: 13)
+        confirmButton.contentTintColor = .white
         
         cancelButton.wantsLayer = true
         cancelButton.layer?.cornerRadius = 4
         cancelButton.bezelStyle = .regularSquare
         cancelButton.isBordered = false
         cancelButton.layer?.backgroundColor = NSColor.gray.withAlphaComponent(0.1).cgColor
-        
-        // 设置按钮文字颜色
-        let confirmAttributes: [NSAttributedString.Key: Any] = [
-            .foregroundColor: NSColor.white,
-            .font: NSFont.systemFont(ofSize: 13)
-        ]
-        confirmButton.attributedTitle = NSAttributedString(string: "确定", attributes: confirmAttributes)
-        
-        let cancelAttributes: [NSAttributedString.Key: Any] = [
-            .foregroundColor: NSColor.black,
-            .font: NSFont.systemFont(ofSize: 13)
-        ]
-        cancelButton.attributedTitle = NSAttributedString(string: "取消", attributes: cancelAttributes)
+        cancelButton.font = .systemFont(ofSize: 13)
+        cancelButton.contentTintColor = .black
+         
+//        // 设置按钮文字颜色
+//        let confirmAttributes: [NSAttributedString.Key: Any] = [
+//            .foregroundColor: NSColor.white,
+//            .font: NSFont.systemFont(ofSize: 13)
+//        ]
+//        confirmButton.attributedTitle = NSAttributedString(string: "确定", attributes: confirmAttributes)
+//        
+//        let cancelAttributes: [NSAttributedString.Key: Any] = [
+//            .foregroundColor: NSColor.black,
+//            .font: NSFont.systemFont(ofSize: 13)
+//        ]
+//        cancelButton.attributedTitle = NSAttributedString(string: "取消", attributes: cancelAttributes)
         
         // 调整文本框的内边距
         urlField.cell?.setAccessibilityFrame(NSRect(x: 8, y: 0, width: 0, height: 0))

@@ -36,7 +36,7 @@ class IAPViewController: NSViewController {
                 showSuccessViewController(isLifetimeAccess: true)
             case .activeSubscription:
                 showSuccessViewController(isLifetimeAccess: false)
-            case .never, .expiredSubscription:
+            case .never, .expiredSubscription, .expiredTrial:
                 showInputViewController()
             }
         }

@@ -32,12 +32,16 @@ class MenuItemButtonCell: MenuItemCell, NSComboBoxDelegate {
     lazy var button: NSButton = {
         let bt = NSButton()
         
-        bt.bezelStyle = .texturedRounded
-        bt.isBordered = true
+        bt.bezelStyle = .regularSquare
+        bt.isBordered = false
         bt.wantsLayer = true
         bt.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         bt.layer?.cornerRadius = 4
         bt.font = .systemFont(ofSize: 10)
+        bt.contentTintColor = .white
+        
+        bt.target = self
+        bt.action = #selector(buttonClicked(_:))
         
         return bt
     }()
@@ -83,17 +87,14 @@ class MenuItemButtonCell: MenuItemCell, NSComboBoxDelegate {
         enableSwitch.state = item.isEnabled ? .on : .off
         
         button.title = NSLocalizedString("设置截屏存储路径", comment: "Click to set screen recording and screenshot storage path button title")
-        // 设置文字颜色
-           let attributes: [NSAttributedString.Key: Any] = [
-               .foregroundColor: NSColor.white, // 设置文字颜色为白色
-               .font: button.font as Any  // 使用按钮的字体
-           ]
-           let attributedString = NSAttributedString(string: button.title, attributes: attributes)
-           
-        button.attributedTitle = attributedString
-        
-        button.target = self
-        button.action = #selector(buttonClicked(_:))
+//        // 设置文字颜色
+//           let attributes: [NSAttributedString.Key: Any] = [
+//               .foregroundColor: NSColor.white, // 设置文字颜色为白色
+//               .font: button.font as Any  // 使用按钮的字体
+//           ]
+//           let attributedString = NSAttributedString(string: button.title, attributes: attributes)
+//           
+//        button.attributedTitle = attributedString
     }
 
     @objc func buttonClicked(_ sender: NSButton) {

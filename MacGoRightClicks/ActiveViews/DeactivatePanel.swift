@@ -59,14 +59,15 @@ class DeactivatePanel: NSPanel {
         button.layer?.backgroundColor = NSColor(red: 0.202, green: 0.202, blue: 0.202, alpha: 1.0).cgColor
         
         button.font = .systemFont(ofSize: 14)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: button.font as Any,
-            .foregroundColor: NSColor.white,
-            //.paragraphStyle: paragraphStyle
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
+        button.contentTintColor = NSColor.white
+//        let color = NSColor.white
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: button.font as Any,
+//            .foregroundColor: NSColor.white,
+//            //.paragraphStyle: paragraphStyle
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
         
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
@@ -84,14 +85,15 @@ class DeactivatePanel: NSPanel {
         button.layer?.backgroundColor = NSColor(red: 0.202, green: 0.202, blue: 0.202, alpha: 0.0).cgColor
         
         button.font = .systemFont(ofSize: 14)
+        button.contentTintColor = NSColor.black
         
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: button.font as Any,
-            .foregroundColor: NSColor.black,
-            //.paragraphStyle: paragraphStyle
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: button.font as Any,
+//            .foregroundColor: NSColor.black,
+//            //.paragraphStyle: paragraphStyle
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
         
         button.translatesAutoresizingMaskIntoConstraints = false
         return button

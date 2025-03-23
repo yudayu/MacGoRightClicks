@@ -383,6 +383,7 @@
     },
     "OK" : {
       "comment" : "OK button",
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -394,6 +395,7 @@
     },
     "Premium Features Unlocked" : {
       "comment" : "Premium features unlocked title",
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -405,6 +407,7 @@
     },
     "Thank you for your support! You now have access to all premium features." : {
       "comment" : "Premium features unlocked message",
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {

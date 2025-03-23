@@ -77,14 +77,16 @@ class QuickLaunchAppViewController: NSViewController {
         button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
         button.imagePosition = .imageLeft
+        button.contentTintColor = .black
+        button.font = .systemFont(ofSize: 12)
         
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 12)
-        let color = NSColor.black
+//        let font = NSFont.systemFont(ofSize: 12)
+//        let color = NSColor.black
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
+//            .font: font,
+//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -114,15 +116,17 @@ class QuickLaunchAppViewController: NSViewController {
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
-        
+        button.font = .systemFont(ofSize: 10)
+        button.contentTintColor = .white
+//        
         
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .center
         let font = NSFont.systemFont(ofSize: 10)
         let color = NSColor.white
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
+//            .font: font,
+//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -138,17 +142,19 @@ class QuickLaunchAppViewController: NSViewController {
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
+        button.font = .systemFont(ofSize: 10)
+        button.contentTintColor = .white
         
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
+//        let paragraphStyle = NSMutableParagraphStyle()
+//        paragraphStyle.alignment = .right
+//        let font = NSFont.systemFont(ofSize: 10)
+//        let color = NSColor.white
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: font,
+//            .foregroundColor: color,
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
         
         return button
     }()
@@ -162,17 +168,19 @@ class QuickLaunchAppViewController: NSViewController {
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .left
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
-            //.paragraphStyle: paragraphStyle
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
+        button.font = .systemFont(ofSize: 10)
+        button.contentTintColor = .white
+//        let paragraphStyle = NSMutableParagraphStyle()
+//        paragraphStyle.alignment = .left
+//        let font = NSFont.systemFont(ofSize: 10)
+//        let color = NSColor.white
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: font,
+//            .foregroundColor: color,
+//            //.paragraphStyle: paragraphStyle
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
         
         return button
     }()

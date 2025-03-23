@@ -97,17 +97,19 @@ class ContexMenuSettingsViewController: NSViewController {
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
         
+        button.contentTintColor = .white
+        button.font = NSFont.systemFont(ofSize: 10)
         
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
-        ]
-        let attributedTitle = NSAttributedString(string: NSLocalizedString("重置", comment: "Reset button title"), attributes: attributes)
-        button.attributedTitle = attributedTitle
+//        let paragraphStyle = NSMutableParagraphStyle()
+//        paragraphStyle.alignment = .right
+//        let font = NSFont.systemFont(ofSize: 10)
+//        let color = NSColor.white
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: font,
+//            .foregroundColor: color,
+//        ]
+//        let attributedTitle = NSAttributedString(string: NSLocalizedString("重置", comment: "Reset button title"), attributes: attributes)
+//        button.attributedTitle = attributedTitle
         
         return button
     }()

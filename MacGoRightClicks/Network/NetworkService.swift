@@ -164,16 +164,16 @@ class NetworkService {
     /// 获取设备标识符
     private func getDeviceIdentifier() -> String {
         // 首先尝试从缓存获取
-        if let savedIdentifier = UserDefaults.standard.string(forKey: "DeviceIdentifier") {
-            return savedIdentifier
-        }
+//        if let savedIdentifier = UserDefaults.standard.string(forKey: "DeviceIdentifier") {
+//            return savedIdentifier
+//        }
         
         // 获取主网卡的MAC地址
-        let macAddress = getMacAddress()
-        let deviceId = "MAC-" + macAddress
+        let macAddress = getMacSerialNumber()// getMacAddress()
+        let deviceId = macAddress
         
         // 保存到缓存
-        UserDefaults.standard.set(deviceId, forKey: "DeviceIdentifier")
+//        UserDefaults.standard.set(deviceId, forKey: "DeviceIdentifier")
         return deviceId
     }
     
@@ -216,6 +216,26 @@ class NetworkService {
         
         // 如果获取失败,使用备用方案
         return fallbackDeviceIdentifier().replacingOccurrences(of: "MAC-", with: "")
+    }
+    
+    func getMacSerialNumber() -> String {
+        #if os(macOS)
+        let masterPort: mach_port_t = kIOMasterPortDefault // 兼容 macOS 12 之前的版本
+        let platformExpert = IOServiceGetMatchingService(masterPort, IOServiceMatching("IOPlatformExpertDevice"))
+
+        guard platformExpert != 0 else { return "Unknown" }
+
+        let serialNumberAsCFString = IORegistryEntryCreateCFProperty(platformExpert, "IOPlatformSerialNumber" as CFString, kCFAllocatorDefault, 0)
+        IOObjectRelease(platformExpert)
+
+        if let serialNumber = serialNumberAsCFString?.takeRetainedValue() as? String {
+            return serialNumber
+        } else {
+            return "Unknown"
+        }
+        #else
+        return "Unsupported platform"
+        #endif
     }
     
     /// 获取备用设备标识符

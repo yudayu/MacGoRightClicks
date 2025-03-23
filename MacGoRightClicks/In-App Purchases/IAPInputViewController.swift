@@ -439,7 +439,7 @@ class IAPInputViewController: NSViewController {
                 case .expiredSubscription:
                     purchaseButton.isEnabled = true
                     purchaseButton.title = NSLocalizedString("续订", comment: "Renew subscription")
-                case .never:
+                case .never, .expiredTrial:
                     purchaseButton.isEnabled = true
                     purchaseButton.title = NSLocalizedString("购买", comment: "Purchase")
                 }

@@ -16,6 +16,7 @@
 		69996DB92D8424600014D1F6 /* FinderSyncExt.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 69996DB12D8424600014D1F6 /* FinderSyncExt.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		69996DD32D8429970014D1F6 /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		69996DD52D8429970014D1F6 /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
+		69EBF7F72D902AFE00C49493 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -103,6 +104,13 @@
 			);
 			target = 69996DB02D8424600014D1F6 /* FinderSyncExt */;
 		};
+		69EBF7F92D902B5100C49493 /* Exceptions for "MacGoRightClicks" folder in "FinderSyncExt" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Network/NetworkService.swift,
+			);
+			target = 69996DB02D8424600014D1F6 /* FinderSyncExt */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -118,6 +126,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				694F716B2D808ABB00B0ACCF /* Exceptions for "MacGoRightClicks" folder in "MacGo右键" target */,
+				69EBF7F92D902B5100C49493 /* Exceptions for "MacGoRightClicks" folder in "FinderSyncExt" target */,
 			);
 			path = MacGoRightClicks;
 			sourceTree = "<group>";
@@ -323,6 +332,7 @@
 				69080BA82D86920800244A6D /* LocalizationManager.swift in Sources */,
 				69996DD32D8429970014D1F6 /* ContexMenuItems.swift in Sources */,
 				69996DD52D8429970014D1F6 /* MenuItem.swift in Sources */,
+				69EBF7F72D902AFE00C49493 /* ActivationManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
