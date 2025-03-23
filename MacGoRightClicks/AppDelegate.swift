@@ -53,15 +53,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 #if STANDALONE
         ActivationManager.shared.checkActivation()
 #endif
-
-        // 判断启动方式并决定是否显示主窗口
-//        let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
-//        if shouldShowMainWindow {
-//            showMainWindowWithDockIcon()
-//        } else {
-//            // 如果不显示主窗口，则设置为辅助应用（无Dock图标）
-//            NSApp.setActivationPolicy(.accessory)
-//        }
     }
     
     // 判断是否应该在启动时显示主窗口
@@ -410,11 +401,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         )
     }
     
-    private func setupMainWindow() {
+    @MainActor private func setupMainWindow() {
         // 创建窗口
-        let windowSize = NSSize(width: 206.0, height: 660.0) // 窗口大小与左视图一致
+        let windowSize = NSSize(width: 206.0, height: 660.0)
         let windowRect = NSRect(origin: .zero, size: windowSize)
-        mainWindow = NSWindow(contentRect: windowRect, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false) // 初始化 mainWindow
+        mainWindow = NSWindow(contentRect: windowRect, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         
         // 设置窗口背景为透明
         mainWindow.isOpaque = false
@@ -433,12 +424,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 在显示主窗口之前，先显示试用提醒面板
         let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
         if shouldShowMainWindow {
-            // 先显示试用提醒面板
-            TrialReminderPanel.show()
-            
-            // 延迟显示主窗口，给用户一些时间查看试用提醒
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                self?.showMainWindowWithDockIcon()
+            if PurchaseManager.shared.currentStatus == .expiredSubscription ||
+                PurchaseManager.shared.currentStatus == .never {
+                // 显示试用提醒面板，并在用户点击继续后显示主窗口
+                TrialReminderPanel.show { [weak self] in
+                    self?.showMainWindowWithDockIcon()
+                }
+            } else {
+                self.showMainWindowWithDockIcon()
             }
         } else {
             // 如果不显示主窗口，则设置为辅助应用（无Dock图标）

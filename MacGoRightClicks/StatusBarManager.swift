@@ -170,7 +170,7 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     }
     
     private func calculateRemainingTrialTime() -> String {
-        let trialPeriod: TimeInterval = 7 * 24 * 60 * 60 // 7 天（秒）
+        let trialPeriod: TimeInterval = TimeInterval(ActivationManager.shared.trialDays * 24 * 60 * 60) // trialDays 天（秒）
         
         guard let firstLaunchDate = ActivationManager.shared.getFirstLaunchDate() else {
             return NSLocalizedString("无法获取试用开始时间", comment: "Unable to get trial start time")

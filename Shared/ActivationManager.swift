@@ -35,7 +35,7 @@ class ActivationManager {
     private let licenseTypeKey = "licenseType"  // 新增：许可证类型
     
     // 试用期天数
-    private let trialDays = 7
+    let trialDays = 7
     
     private var _currentState: ActivationState?
     
