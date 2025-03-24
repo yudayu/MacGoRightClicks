@@ -112,7 +112,7 @@ class MainViewController: NSViewController {
         
         // 版本号标签
         if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
-            versionLabel.stringValue = String(format: NSLocalizedString("版本：%@", comment: "Version label format"), version)
+            versionLabel.stringValue = String(format: NSLocalizedString("版本:%@", comment: "Version label format"), version)
         } else {
             versionLabel.stringValue = NSLocalizedString("版本：1.0.0", comment: "Default version label")
         }

@@ -61,7 +61,7 @@ class MenuItemButtonCell: MenuItemCell, NSComboBoxDelegate {
         NSLayoutConstraint.activate([
             enableSwitch.widthAnchor.constraint(equalToConstant: 16),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
-            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 2),
+            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 4),
             enableSwitch.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: 0),
            
             iconImageView.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 15),
@@ -71,12 +71,12 @@ class MenuItemButtonCell: MenuItemCell, NSComboBoxDelegate {
             
             titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 16),
             titleLabel.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
-            titleLabel.widthAnchor.constraint(equalToConstant: 120),
+            titleLabel.widthAnchor.constraint(equalToConstant: 160),
             titleLabel.heightAnchor.constraint(equalToConstant: 14),
             
-            button.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 154),
+            button.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 0),
             button.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
-            button.widthAnchor.constraint(equalToConstant: 160),
+            button.widthAnchor.constraint(equalToConstant: 120),
             button.heightAnchor.constraint(equalToConstant: 18),
         ])
     }

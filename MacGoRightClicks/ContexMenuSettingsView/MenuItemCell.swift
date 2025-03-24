@@ -62,7 +62,7 @@ class MenuItemCell: NSTableCellView {
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         enableSwitch.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 2),
+            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 4),
             enableSwitch.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: 0),
             enableSwitch.widthAnchor.constraint(equalToConstant: 16),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
@@ -74,7 +74,7 @@ class MenuItemCell: NSTableCellView {
             
             titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 16),
             titleLabel.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
-            titleLabel.widthAnchor.constraint(equalToConstant: 140),
+            titleLabel.widthAnchor.constraint(equalToConstant: 160),
             titleLabel.heightAnchor.constraint(equalToConstant: 14),
         ])
     }

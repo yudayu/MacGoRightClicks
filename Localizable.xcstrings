@@ -325,6 +325,9 @@
         }
       }
     },
+    "Key" : {
+      "extractionState" : "manual"
+    },
     "Mac 用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。" : {
       "comment" : "A powerful companion for Mac users. Integrates various functions in the menu bar, one-click quick operation, efficient system management, convenient control."
     },
@@ -1414,6 +1417,17 @@
         }
       }
     },
+    "不隐藏" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不隐藏"
+          }
+        }
+      }
+    },
     "不需要再次确认" : {
       "comment" : "No need to confirm again",
       "extractionState" : "stale",
@@ -1433,7 +1447,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No need to confirm again"
+            "value" : "No confirmation"
           }
         },
         "es" : {
@@ -1518,6 +1532,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不需要再次確認"
+          }
+        }
+      }
+    },
+    "不需要确认" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No confirmation"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不需要确认"
           }
         }
       }
@@ -12586,108 +12617,107 @@
       }
     },
     "授权邮箱:" : {
-      "comment" : "Authorized email:",
-      "extractionState" : "stale",
+      "comment" : "License email label",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "البريد الإلكتروني"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "E-Mail:"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Email:"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Correo electrónico:"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Courriel:"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "ईमेल:"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Surel:"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Email:"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "メール:"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "이메일:"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "E-mail:"
           }
         },
         "pt" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "E-mail:"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Эл. почта:"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "மின்னஞ்சல்:"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "E-posta:"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "授权邮箱:"
+            "value" : "授权邮箱"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "授權郵箱:"
           }
         }
@@ -13345,103 +13375,103 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "إعدادات ملف فارغ جديد"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Einstellungen für neue leere Datei"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "New Blank File Settings"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Configuración de archivo vacío nuevo"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Paramètres de nouveau fichier vide"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "नया खाली फ़ाइल सेटिंग्स"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Pengaturan File Kosong Baru"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Impostazioni nuovo file vuoto"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "新しい空白ファイルの設定"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "새 빈 파일 설정"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Instellingen voor nieuwe lege bestanden"
           }
         },
         "pt" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Configurações de novo arquivo em branco"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Настройки нового пустого файла"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "புதிய வெற்று கோப்பு அமைப்புகள்"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Yeni Boş Dosya Ayarları"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ""
+            "value" : "新建空白文件设置"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "新建空白檔案設定"
           }
         }
@@ -16660,115 +16690,111 @@
       }
     },
     "激活码:" : {
-      "comment" : "Activation Code:",
-      "extractionState" : "stale",
+      "comment" : "Activation code label",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "ترخيص:"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Lizenz:"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "License:"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Licencia:"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Licence:"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "लाइसेंस:"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Lisensi:"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Licenza:"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "ライセンス:"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "라이선스:"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Licentie:"
           }
         },
         "pt" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Licença:"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Лицензия:"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "உரிமம்:"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Lisans:"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "激活码:"
+            "value" : "激活码"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "授權碼:"
           }
         }
       }
-    },
-    "激活码：" : {
-      "comment" : "Activation code label"
     },
     "激活软件" : {
       "comment" : "Activate Software\nActivate software button\nActivate software title",
@@ -17093,8 +17119,7 @@
       }
     },
     "版本:%@" : {
-      "comment" : "Version placeholder",
-      "extractionState" : "stale",
+      "comment" : "Version label format",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17199,9 +17224,6 @@
           }
         }
       }
-    },
-    "版本：%@" : {
-      "comment" : "Version label format"
     },
     "版本:1.0.0" : {
       "comment" : "Version number",
@@ -17426,8 +17448,7 @@
       "comment" : "Pro version label"
     },
     "版本:试用版" : {
-      "comment" : "Trial version",
-      "extractionState" : "stale",
+      "comment" : "Trial version label",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17532,9 +17553,6 @@
           }
         }
       }
-    },
-    "版本：试用版" : {
-      "comment" : "Trial version label"
     },
     "现在重启" : {
       "comment" : "Restart now",
@@ -25147,6 +25165,17 @@
         }
       }
     },
+    "隐藏" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏"
+          }
+        }
+      }
+    },
     "隐藏MacGO右键" : {
       "comment" : "Hide menu item",
       "localizations" : {
@@ -25489,7 +25518,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Secondary confirmation"
+            "value" : "Need confirmation"
           }
         },
         "es" : {
@@ -25789,6 +25818,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要螢幕錄製權限以保存螢幕錄像"
+          }
+        }
+      }
+    },
+    "需要确认" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Need confirmation"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要确认"
           }
         }
       }

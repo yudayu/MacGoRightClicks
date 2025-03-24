@@ -34,7 +34,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     }()
     
     private lazy var emailLabel: NSTextField = {
-        let label = NSTextField(labelWithString: NSLocalizedString("授权邮箱：", comment: "License email label"))
+        let label = NSTextField(labelWithString: NSLocalizedString("授权邮箱:", comment: "License email label"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
         return label
     }()
@@ -92,7 +92,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     }()
     
     private lazy var activationCodeLabel: NSTextField = {
-        let label = NSTextField(labelWithString: NSLocalizedString("激活码：", comment: "Activation code label"))
+        let label = NSTextField(labelWithString: NSLocalizedString("激活码:", comment: "Activation code label"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
         return label
     }()
@@ -199,7 +199,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     }()
     
     private lazy var versionLabel: NSTextField = {
-        let label = NSTextField(labelWithString: NSLocalizedString("版本：试用版", comment: "Trial version label"))
+        let label = NSTextField(labelWithString: NSLocalizedString("版本:试用版", comment: "Trial version label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
         label.textColor = .secondaryLabelColor
         label.alignment = .center

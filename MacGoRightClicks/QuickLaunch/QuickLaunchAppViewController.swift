@@ -54,14 +54,14 @@ class QuickLaunchAppViewController: NSViewController {
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
-        button.state = .on
+        button.state = .off
+        button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
+
         let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 12)
-        let color = NSColor.black
+        paragraphStyle.firstLineHeadIndent = 6
+        
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -75,18 +75,14 @@ class QuickLaunchAppViewController: NSViewController {
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
-        button.state = .on
-        button.imagePosition = .imageLeft
-        button.contentTintColor = .black
+        button.state = .off
         button.font = .systemFont(ofSize: 12)
-        
+        button.contentTintColor = .black
+
         let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-//        let font = NSFont.systemFont(ofSize: 12)
-//        let color = NSColor.black
+        paragraphStyle.firstLineHeadIndent = 6
+        
         let attributes: [NSAttributedString.Key: Any] = [
-//            .font: font,
-//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -246,30 +242,25 @@ class QuickLaunchAppViewController: NSViewController {
         tableView.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
+            enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-            enableSwitch.widthAnchor.constraint(equalToConstant: 16+6+96),
+            enableSwitch.widthAnchor.constraint(equalToConstant: 110),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
             
-            showIconSwitch.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 42),
+            showIconSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 139),
             showIconSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-            showIconSwitch.widthAnchor.constraint(equalToConstant: 70),
+            showIconSwitch.widthAnchor.constraint(equalToConstant: 110),
             showIconSwitch.heightAnchor.constraint(equalToConstant: 16),
             
             enableLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
             enableLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 56),
-            enableLabel.widthAnchor.constraint(equalToConstant: 24),
+            enableLabel.widthAnchor.constraint(equalToConstant: 44),
             enableLabel.heightAnchor.constraint(equalToConstant: 17),
             
             enableInMainMenuLabel.leadingAnchor.constraint(equalTo: enableLabel.trailingAnchor, constant: 42),
             enableInMainMenuLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 56),
             enableInMainMenuLabel.widthAnchor.constraint(equalToConstant: 72),
             enableInMainMenuLabel.heightAnchor.constraint(equalToConstant: 17),
-            
-            showIconSwitch.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 42),
-            showIconSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-            showIconSwitch.widthAnchor.constraint(equalToConstant: 70),
-            showIconSwitch.heightAnchor.constraint(equalToConstant: 16),
             
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 7),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -7),

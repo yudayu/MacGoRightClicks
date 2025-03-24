@@ -61,7 +61,7 @@ class NewFileCell: NSTableCellView {
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         enableSwitch.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 2),
+            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 4),
             enableSwitch.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: 0),
             enableSwitch.widthAnchor.constraint(equalToConstant: 16),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),

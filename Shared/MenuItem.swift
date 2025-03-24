@@ -433,10 +433,10 @@ struct NewFileItem : Codable {
             self.title = "PPT"
         case .WPS_Word:
             self.icon = "icon_wps_word"
-            self.title = "WPS 文字" //NSLocalizedString("WPS 文字", comment: "WPS Word")
+            self.title = NSLocalizedString("WPS 文字", comment: "WPS Word")
         case .WPS_Excel:
             self.icon = "icon_wps_excel"
-            self.title = "WPS 表格" //NSLocalizedString("WPS 表格", comment: "WPS Excel")
+            self.title = NSLocalizedString("WPS 表格", comment: "WPS Excel")
         case .WPS_PPT:
             self.icon = "icon_wps_ppt"
             self.title = "WPS PPT"

@@ -344,8 +344,10 @@ class ContexMenuItems {
                 selectedOption: nil,
                 type: .withDropdown,
                 dropdownOptions: [
-                    "剪切时不隐藏选中的文件",
-                    "剪切时隐藏选中的文件"
+                    "不隐藏",
+                    "隐藏",
+//                    NSLocalizedString("不隐藏", comment: ""),
+//                    NSLocalizedString("隐藏", comment: ""),
                 ],
                 dropdownSeletedIndex: 1,
                 displayConditions: [.file, .folder],
@@ -396,8 +398,10 @@ class ContexMenuItems {
                 selectedOption: nil,
                 type: .withDropdown,
                 dropdownOptions: [
-                    "需要再次确认",
-                    "不需要再次确认"
+                    "需要确认",
+                    "不需要确认"
+//                    NSLocalizedString("需要确认", comment: ""),
+//                    NSLocalizedString("不需要确认", comment: "")
                 ],
                 dropdownSeletedIndex: 0,
                 displayConditions: [.file, .folder, .multiple],

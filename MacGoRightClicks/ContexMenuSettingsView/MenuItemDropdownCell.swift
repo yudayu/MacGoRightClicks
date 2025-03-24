@@ -68,7 +68,7 @@ class MenuItemDropdownCell: MenuItemCell {
         NSLayoutConstraint.activate([
             enableSwitch.widthAnchor.constraint(equalToConstant: 16),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
-            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 2),
+            enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 4),
             enableSwitch.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: 0),
            
             iconImageView.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 15),
@@ -78,12 +78,12 @@ class MenuItemDropdownCell: MenuItemCell {
             
             titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 16),
             titleLabel.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
-            titleLabel.widthAnchor.constraint(equalToConstant: 120),
+            titleLabel.widthAnchor.constraint(equalToConstant: 160),
             titleLabel.heightAnchor.constraint(equalToConstant: 14),
             
-            dropdownSelecter.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 154),
+            dropdownSelecter.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 0),
             dropdownSelecter.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
-            dropdownSelecter.widthAnchor.constraint(equalToConstant: 160),
+            dropdownSelecter.widthAnchor.constraint(equalToConstant: 120),
             dropdownSelecter.heightAnchor.constraint(equalToConstant: 18),
         ])
     }

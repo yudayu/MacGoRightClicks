@@ -51,14 +51,14 @@ class ContexMenuSettingsViewController: NSViewController {
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
+        button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
+
         let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 12)
-        let color = NSColor.black
+        paragraphStyle.firstLineHeadIndent = 6
+        
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
-            //.paragraphStyle: paragraphStyle
+            .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
@@ -73,14 +73,13 @@ class ContexMenuSettingsViewController: NSViewController {
         button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.imagePosition = .imageLeft
+        button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
         
         let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 12)
-        let color = NSColor.black
+        paragraphStyle.firstLineHeadIndent = 6
+        
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -99,18 +98,7 @@ class ContexMenuSettingsViewController: NSViewController {
         
         button.contentTintColor = .white
         button.font = NSFont.systemFont(ofSize: 10)
-        
-//        let paragraphStyle = NSMutableParagraphStyle()
-//        paragraphStyle.alignment = .right
-//        let font = NSFont.systemFont(ofSize: 10)
-//        let color = NSColor.white
-//        let attributes: [NSAttributedString.Key: Any] = [
-//            .font: font,
-//            .foregroundColor: color,
-//        ]
-//        let attributedTitle = NSAttributedString(string: NSLocalizedString("重置", comment: "Reset button title"), attributes: attributes)
-//        button.attributedTitle = attributedTitle
-        
+
         return button
     }()
     
@@ -181,14 +169,14 @@ class ContexMenuSettingsViewController: NSViewController {
         requestMoreButton.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 18),
+            enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-            enableSwitch.widthAnchor.constraint(equalToConstant: 70),
+            enableSwitch.widthAnchor.constraint(equalToConstant: 110),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
             
-            showIconSwitch.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 42),
+            showIconSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 139),
             showIconSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-            showIconSwitch.widthAnchor.constraint(equalToConstant: 70),
+            showIconSwitch.widthAnchor.constraint(equalToConstant: 110),
             showIconSwitch.heightAnchor.constraint(equalToConstant: 16),
             
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 7),

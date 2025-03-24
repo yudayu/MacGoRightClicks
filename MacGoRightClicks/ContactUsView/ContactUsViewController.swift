@@ -214,7 +214,7 @@ class ContactUsViewController: NSViewController {
             titleLabel.centerYAnchor.constraint(equalTo: supportIconView.centerYAnchor, constant: 0),
             titleLabel.leadingAnchor.constraint(equalTo: supportIconView.trailingAnchor, constant: 10),
             titleLabel.heightAnchor.constraint(equalToConstant: 22),
-            titleLabel.widthAnchor.constraint(equalToConstant: 80),
+            titleLabel.widthAnchor.constraint(equalToConstant: 200),
             
             // 支持文本约束
             supportLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 48),

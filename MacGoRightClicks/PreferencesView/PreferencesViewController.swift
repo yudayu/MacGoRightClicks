@@ -396,9 +396,10 @@ class PreferencesViewController: NSViewController {
             
             titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 18),
             titleLabel.leadingAnchor.constraint(equalTo: topIcon.trailingAnchor, constant: 8),
+            titleLabel.widthAnchor.constraint(equalToConstant: 200),
             
             // 常规设置
-            generalLabel.widthAnchor.constraint(equalToConstant:32),
+            generalLabel.widthAnchor.constraint(equalToConstant:200),
             generalLabel.heightAnchor.constraint(equalToConstant: 22),
             generalLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 68),
             generalLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 69),
@@ -456,7 +457,7 @@ class PreferencesViewController: NSViewController {
             howToButton.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 5.6),
             howToButton.leadingAnchor.constraint(equalTo: descriptionLabel.leadingAnchor, constant: 0),
             
-            enableFinderSynButton.widthAnchor.constraint(equalToConstant: 93),
+            enableFinderSynButton.widthAnchor.constraint(equalToConstant: 130),
             enableFinderSynButton.heightAnchor.constraint(equalToConstant: 18),
             enableFinderSynButton.topAnchor.constraint(equalTo: howToButton.bottomAnchor, constant: 11.2),
             enableFinderSynButton.leadingAnchor.constraint(equalTo: howToButton.leadingAnchor, constant: 0),

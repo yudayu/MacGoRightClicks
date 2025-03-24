@@ -54,13 +54,14 @@ class NewFileViewController: NSViewController {
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
+        button.state = .off
+        button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
+
         let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 12)
-        let color = NSColor.black
+        paragraphStyle.firstLineHeadIndent = 6
+        
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -77,13 +78,13 @@ class NewFileViewController: NSViewController {
         button.state = .on
         button.imagePosition = .imageLeft
         
+        button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
+
         let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 12)
-        let color = NSColor.black
+        paragraphStyle.firstLineHeadIndent = 6
+        
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -100,13 +101,13 @@ class NewFileViewController: NSViewController {
         button.state = .on
         button.imagePosition = .imageLeft
         
+        button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
+
         let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 12)
-        let color = NSColor.black
+        paragraphStyle.firstLineHeadIndent = 6
+        
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -232,19 +233,19 @@ class NewFileViewController: NSViewController {
         deleteButton.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 18),
+            enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-            enableSwitch.widthAnchor.constraint(equalToConstant: 16+6+48),
+            enableSwitch.widthAnchor.constraint(equalToConstant: 110),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
             
-            showIconSwitch.leadingAnchor.constraint(equalTo: enableSwitch.trailingAnchor, constant: 42),
+            showIconSwitch.leadingAnchor.constraint(equalTo: view.trailingAnchor, constant: 139),
             showIconSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-            showIconSwitch.widthAnchor.constraint(equalToConstant: 70),
+            showIconSwitch.widthAnchor.constraint(equalToConstant: 110),
             showIconSwitch.heightAnchor.constraint(equalToConstant: 16),
             
-            autoOpenSwitch.leadingAnchor.constraint(equalTo: showIconSwitch.trailingAnchor, constant: 42),
+            autoOpenSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 252),
             autoOpenSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-            autoOpenSwitch.widthAnchor.constraint(equalToConstant: 16+6+108),
+            autoOpenSwitch.widthAnchor.constraint(equalToConstant: 110),
             autoOpenSwitch.heightAnchor.constraint(equalToConstant: 16),
             
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 7),
