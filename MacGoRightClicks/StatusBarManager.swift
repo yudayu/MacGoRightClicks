@@ -99,12 +99,12 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         NotificationCenter.default.post(name: Notification.Name("OpenContexMenuSetting"), object: nil)
     }
     
+    @MainActor
     @objc private func toggleContexMenuEnabled() {
         let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
         LaunchAtStartupManager.shared.setContexMenuEnable(!isContexMenuEnabled)
         
         NotificationCenter.default.post(name: .contexMunuEnable, object: nil)
-        
     }
     
     @objc private func checkForUpdates() {

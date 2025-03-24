@@ -493,13 +493,12 @@ class PreferencesViewController: NSViewController {
     
     //enableContexMenuClicked
     @objc private func enableContexMenuClicked(_ sender: NSButton) {
-        let canUseApp = PurchaseManager.shared.canUseApp
-        let isEnabled = sender.state == .on && !canUseApp
-        LaunchAtStartupManager.shared.setContexMenuEnable(isEnabled)
+        LaunchAtStartupManager.shared.setContexMenuEnable(sender.state == .on ? true : false)
         
-        if !canUseApp {
-            sender.state = .off
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            sender.state = LaunchAtStartupManager.shared.isContexMenuEnabled ? .on : .off
         }
+        
     }
 
     @objc private func autoCheckUpdateClicked(_ sender: NSButton) {

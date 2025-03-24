@@ -412,9 +412,9 @@
             filePath = "MacGoFinderSync/FinderSync.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "994"
-            endingLineNumber = "994"
-            landmarkName = "buildQuickLaunchMenuIfNeede(_:)"
+            startingLineNumber = "993"
+            endingLineNumber = "993"
+            landmarkName = "moveTo(_:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -428,9 +428,9 @@
             filePath = "MacGoFinderSync/FinderSync.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "1005"
-            endingLineNumber = "1005"
-            landmarkName = "buildQuickLaunchMenuIfNeede(_:)"
+            startingLineNumber = "1004"
+            endingLineNumber = "1004"
+            landmarkName = "moveTo(_:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -444,9 +444,9 @@
             filePath = "MacGoFinderSync/FinderSync.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "992"
-            endingLineNumber = "992"
-            landmarkName = "buildQuickLaunchMenuIfNeede(_:)"
+            startingLineNumber = "991"
+            endingLineNumber = "991"
+            landmarkName = "moveTo(_:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -482,12 +482,12 @@
             landmarkType = "7">
             <Locations>
                <Location
-                  uuid = "15ADD8D7-CF6F-4AED-9BEE-AE79175DBCB5 - 969bfd6bf80e7c07"
+                  uuid = "15ADD8D7-CF6F-4AED-9BEE-AE79175DBCB5 - 78f452b1ea75eac"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "closure #1 @Sendable (Swift.Optional&lt;Swift.Error&gt;) -&gt; () in static MacGo&#x53f3;&#x952e;.RightClickMenuKit.runEnableScript() -&gt; ()"
-                  moduleName = "MacGo&#x53f3;&#x952e;.debug.dylib"
+                  symbolName = "closure #1 @Sendable (Swift.Optional&lt;Swift.Error&gt;) -&gt; () in static RightFlow.RightClickMenuKit.runEnableScript() -&gt; ()"
+                  moduleName = "RightFlow.debug.dylib"
                   usesParentBreakpointCondition = "Yes"
                   urlString = "file:///Users/dayu/Local%20Documents/Coding/MacGoRightClicks/MacGoRightClicks/RightClickMenuKit.swift"
                   startingColumnNumber = "9223372036854775807"
@@ -496,12 +496,12 @@
                   endingLineNumber = "135">
                </Location>
                <Location
-                  uuid = "15ADD8D7-CF6F-4AED-9BEE-AE79175DBCB5 - 8c62627ef0c93337"
+                  uuid = "15ADD8D7-CF6F-4AED-9BEE-AE79175DBCB5 - f61aa10376a5cf62"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "closure #1 (Swift.Error) -&gt; () in closure #1 @Sendable (Swift.Optional&lt;Swift.Error&gt;) -&gt; () in static MacGo&#x53f3;&#x952e;.RightClickMenuKit.runEnableScript() -&gt; ()"
-                  moduleName = "MacGo&#x53f3;&#x952e;.debug.dylib"
+                  symbolName = "closure #1 (Swift.Error) -&gt; () in closure #1 @Sendable (Swift.Optional&lt;Swift.Error&gt;) -&gt; () in static RightFlow.RightClickMenuKit.runEnableScript() -&gt; ()"
+                  moduleName = "RightFlow.debug.dylib"
                   usesParentBreakpointCondition = "Yes"
                   urlString = "file:///Users/dayu/Local%20Documents/Coding/MacGoRightClicks/MacGoRightClicks/RightClickMenuKit.swift"
                   startingColumnNumber = "9223372036854775807"
@@ -531,22 +531,6 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "27871CC0-14DE-4B7F-9FED-F0472E741717"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "Shared/ActivationManager.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "199"
-            endingLineNumber = "199"
-            landmarkName = "saveData(key:value:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
             uuid = "05FCD5C8-AA3D-4C07-955D-886D77F02798"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"
@@ -570,8 +554,8 @@
             filePath = "MacGoRightClicks/Network/NetworkService.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "502"
-            endingLineNumber = "502"
+            startingLineNumber = "522"
+            endingLineNumber = "522"
             landmarkName = "checkForUpdates(currentVersion:completion:)"
             landmarkType = "7">
          </BreakpointContent>
@@ -589,22 +573,6 @@
             startingLineNumber = "38"
             endingLineNumber = "38"
             landmarkName = "checkForUpdates()"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "D7567B15-E284-4B15-9875-F675E9164B85"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "MacGoRightClicks/MainView/MainViewController.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "334"
-            endingLineNumber = "334"
-            landmarkName = "showRightClickSettingView(notification:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -636,24 +604,8 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "472"
             endingLineNumber = "472"
-            landmarkName = "restoreButtonClicked()"
+            landmarkName = "purchaseButtonClicked()"
             landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "6A525926-4170-4B60-B2A3-22C661613EB6"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "MacGoRightClicks/IAPManager/IAPManager.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "395"
-            endingLineNumber = "395"
-            landmarkName = "IAPManager"
-            landmarkType = "3">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -669,6 +621,54 @@
             startingLineNumber = "147"
             endingLineNumber = "147"
             landmarkName = "feedback()"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "7492B808-7166-4AB2-9939-31A572B43817"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "Shared/ActivationManager.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "199"
+            endingLineNumber = "199"
+            landmarkName = "saveData(key:value:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "65840983-EA1C-401D-B44C-1F77A78A307A"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "MacGoRightClicks/Network/NetworkService.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "176"
+            endingLineNumber = "176"
+            landmarkName = "getDeviceIdentifier()"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "2A3AD225-065B-45B1-B68D-DAC484C1AE2B"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "MacGoRightClicks/In-App Purchases/IAPInputViewController.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "588"
+            endingLineNumber = "588"
+            landmarkName = "showAlert(title:message:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

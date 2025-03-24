@@ -50,7 +50,7 @@ class CopyAndMoveFilesViewController: NSViewController {
     }()
     
     private lazy var enableSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: NSLocalizedString("启用快速移动/复制到目标文件夹", comment: "Enable quick move/copy to target folder switch title"), target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("全部启用", comment: "Enable quick move/copy to target folder switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")

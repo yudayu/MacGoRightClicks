@@ -62,18 +62,18 @@
 		69820E262D7C7131006E9ED9 /* ActivationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivationManager.swift; sourceTree = "<group>"; };
 		69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
 		69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Standalone.xcconfig; sourceTree = "<group>"; };
-		698B778A2D5F24A200298FA7 /* MacGo右键.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "MacGo右键.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		698B778A2D5F24A200298FA7 /* RightFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RightFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		69996DB12D8424600014D1F6 /* FinderSyncExt.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinderSyncExt.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		69FDE12A2D6CA2D200C19EE3 /* MacGo---Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "MacGo---Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		694F716B2D808ABB00B0ACCF /* Exceptions for "MacGoRightClicks" folder in "MacGo右键" target */ = {
+		694F716B2D808ABB00B0ACCF /* Exceptions for "MacGoRightClicks" folder in "RightFlow" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				IAPManager/IAPFeatureCheck.swift,
 			);
-			target = 698B77892D5F24A200298FA7 /* MacGo右键 */;
+			target = 698B77892D5F24A200298FA7 /* RightFlow */;
 		};
 		69996DBF2D8424600014D1F6 /* Exceptions for "FinderSyncExt" folder in "FinderSyncExt" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
@@ -125,7 +125,7 @@
 		698B778C2D5F24A200298FA7 /* MacGoRightClicks */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				694F716B2D808ABB00B0ACCF /* Exceptions for "MacGoRightClicks" folder in "MacGo右键" target */,
+				694F716B2D808ABB00B0ACCF /* Exceptions for "MacGoRightClicks" folder in "RightFlow" target */,
 				69EBF7F92D902B5100C49493 /* Exceptions for "MacGoRightClicks" folder in "FinderSyncExt" target */,
 			);
 			path = MacGoRightClicks;
@@ -197,7 +197,7 @@
 		698B778B2D5F24A200298FA7 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				698B778A2D5F24A200298FA7 /* MacGo右键.app */,
+				698B778A2D5F24A200298FA7 /* RightFlow.app */,
 				69996DB12D8424600014D1F6 /* FinderSyncExt.appex */,
 			);
 			name = Products;
@@ -206,9 +206,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		698B77892D5F24A200298FA7 /* MacGo右键 */ = {
+		698B77892D5F24A200298FA7 /* RightFlow */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 698B77992D5F24A400298FA7 /* Build configuration list for PBXNativeTarget "MacGo右键" */;
+			buildConfigurationList = 698B77992D5F24A400298FA7 /* Build configuration list for PBXNativeTarget "RightFlow" */;
 			buildPhases = (
 				698B77862D5F24A200298FA7 /* Sources */,
 				698B77872D5F24A200298FA7 /* Frameworks */,
@@ -224,11 +224,11 @@
 			fileSystemSynchronizedGroups = (
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
 			);
-			name = "MacGo右键";
+			name = RightFlow;
 			packageProductDependencies = (
 			);
 			productName = MacGoRightClicks;
-			productReference = 698B778A2D5F24A200298FA7 /* MacGo右键.app */;
+			productReference = 698B778A2D5F24A200298FA7 /* RightFlow.app */;
 			productType = "com.apple.product-type.application";
 		};
 		69996DB02D8424600014D1F6 /* FinderSyncExt */ = {
@@ -289,7 +289,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				698B77892D5F24A200298FA7 /* MacGo右键 */,
+				698B77892D5F24A200298FA7 /* RightFlow */,
 				69996DB02D8424600014D1F6 /* FinderSyncExt */,
 			);
 		};
@@ -1079,7 +1079,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = AppStoreRelease;
 		};
-		698B77992D5F24A400298FA7 /* Build configuration list for PBXNativeTarget "MacGo右键" */ = {
+		698B77992D5F24A400298FA7 /* Build configuration list for PBXNativeTarget "RightFlow" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				698B779A2D5F24A400298FA7 /* AppStoreDebug */,

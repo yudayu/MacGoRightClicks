@@ -585,7 +585,9 @@ class IAPInputViewController: NSViewController {
         alert.messageText = title
         alert.informativeText = message
         alert.addButton(withTitle: NSLocalizedString("确定", comment: "OK"))
-        alert.beginSheetModal(for: self.view.window!) { _ in }
+        if let window = self.view.window {
+            alert.beginSheetModal(for: window) { _ in }
+        }
     }
 }
 

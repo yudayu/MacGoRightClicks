@@ -393,9 +393,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
         if shouldShowMainWindow {
 //            self.showMainWindowWithDockIcon()
-// TODO: 
-            if PurchaseManager.shared.currentStatus == .expiredSubscription ||
-                PurchaseManager.shared.currentStatus == .never {
+// TODO:
+            let currentStatus = PurchaseManager.shared.currentStatus
+            if currentStatus == .expiredSubscription ||
+                currentStatus == .never || currentStatus == .expiredTrial  {
                 // 显示试用提醒面板，并在用户点击继续后显示主窗口
                 TrialReminderPanel.show { [weak self] in
                     self?.showMainWindowWithDockIcon()

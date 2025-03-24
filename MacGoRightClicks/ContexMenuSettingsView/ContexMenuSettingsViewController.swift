@@ -58,7 +58,7 @@ class ContexMenuSettingsViewController: NSViewController {
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: color,
-            .paragraphStyle: paragraphStyle
+            //.paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle

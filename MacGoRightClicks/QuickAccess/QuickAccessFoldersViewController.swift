@@ -51,7 +51,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var enableSwitch: NSButton = {
-        let button = NSButton(checkboxWithTitle: NSLocalizedString("启用快速访问", comment: "Enable quick access switch title"), target: self, action: #selector(toggleAll))
+        let button = NSButton(checkboxWithTitle: NSLocalizedString("全部启用", comment: "Enable quick access switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")

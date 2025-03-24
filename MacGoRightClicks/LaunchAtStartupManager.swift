@@ -40,9 +40,12 @@ class LaunchAtStartupManager {
         }
     }
     
+    @MainActor
     func setContexMenuEnable(_ enabled: Bool){
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return}
-        sharedDefaults.set(enabled, forKey: UserDefaultsKeys.contexMenuEnable)
+        let canUseApp = PurchaseManager.shared.canUseApp
+        let isEnabled = enabled && canUseApp
+        sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.contexMenuEnable)
         sharedDefaults.synchronize()
     }
     

@@ -14,7 +14,7 @@ class ContexMenuItems {
     // MARK: NewFile
     public static func defaultNewFileItems() -> [NewFileItem] {
         return [
-            NewFileItem(fileType: .newFile),
+            //NewFileItem(fileType: .newFile),
             NewFileItem(fileType: .TXT),
             NewFileItem(fileType: .RTF),
             NewFileItem(fileType: .Word),

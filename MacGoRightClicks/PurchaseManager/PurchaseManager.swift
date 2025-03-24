@@ -108,7 +108,7 @@ class PurchaseManager {
         case .trial:
             return .never
         case .trialExpired:
-            return .never
+            return .expiredTrial
         case .activeLifetime:
             return .lifetime
         case .activeSubscription:

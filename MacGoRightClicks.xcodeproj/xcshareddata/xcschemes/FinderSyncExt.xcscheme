@@ -31,8 +31,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "698B77892D5F24A200298FA7"
-               BuildableName = "MacGo&#x53f3;&#x952e;.app"
-               BlueprintName = "MacGo&#x53f3;&#x952e;"
+               BuildableName = "RightFlow.app"
+               BlueprintName = "RightFlow"
                ReferencedContainer = "container:MacGoRightClicks.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -66,8 +66,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "698B77892D5F24A200298FA7"
-            BuildableName = "MacGo&#x53f3;&#x952e;.app"
-            BlueprintName = "MacGo&#x53f3;&#x952e;"
+            BuildableName = "RightFlow.app"
+            BlueprintName = "RightFlow"
             ReferencedContainer = "container:MacGoRightClicks.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
@@ -85,8 +85,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "698B77892D5F24A200298FA7"
-            BuildableName = "MacGo&#x53f3;&#x952e;.app"
-            BlueprintName = "MacGo&#x53f3;&#x952e;"
+            BuildableName = "RightFlow.app"
+            BlueprintName = "RightFlow"
             ReferencedContainer = "container:MacGoRightClicks.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
