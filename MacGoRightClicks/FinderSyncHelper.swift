@@ -524,43 +524,80 @@ class FinderSyncHelper {
             let gradient = CAGradientLayer()
             gradient.frame = backgroundView.bounds
             gradient.colors = [
-                NSColor(red: 0.2, green: 0.4, blue: 0.8, alpha: 1.0).cgColor,
-                NSColor(red: 0.4, green: 0.2, blue: 0.8, alpha: 1.0).cgColor
+                NSColor(red: 0.95, green: 0.95, blue: 0.95, alpha: 1.0).cgColor,
+                NSColor(red: 1.0, green: 0.95, blue: 0.95, alpha: 1.0).cgColor
             ]
+            gradient.cornerRadius = 10
             gradient.startPoint = CGPoint(x: 0, y: 0)
             gradient.endPoint = CGPoint(x: 1, y: 1)
             backgroundView.layer?.addSublayer(gradient)
+            backgroundView.layer?.cornerRadius = 10
+            backgroundView.layer?.masksToBounds = true
             
-            // 创建提示文字标签
-            let label = NSTextField(frame: NSRect(x: 20, y: 100, width: 360, height: 60))
-            label.stringValue = "软件试用期已过或未正确激活\n请激活后继续使用"
-            label.alignment = .center
+            panel.isMovableByWindowBackground = true
+            panel.isOpaque = false
+            panel.backgroundColor = .clear
+            panel.hasShadow = true
+            panel.level = .floating
+            panel.contentView?.wantsLayer = true
+            panel.contentView?.layer?.cornerRadius = 10
+            panel.contentView?.layer?.masksToBounds = true
+            
+            
+            // 调整图标位置到左上角，与标签水平对齐
+            let imageView = NSImageView(frame: NSRect(x: 20, y: 110, width: 73, height: 73))
+            imageView.image = NSImage(named: "AppIcon")
+            imageView.imageScaling = .scaleProportionallyUpOrDown
+            
+            // 调整标签位置，使其在图标右侧
+            let label = NSTextField(frame: NSRect(x: 110, y: 120, width: 260, height: 60))
+            label.stringValue = NSLocalizedString("软件试用期已过或未正确激活\n请激活后继续使用", comment: "")
+            label.alignment = .left  // 改为左对齐，因为现在在图标右侧
             label.backgroundColor = .clear
             label.isBezeled = false
             label.isEditable = false
-            label.textColor = .white
+            label.textColor = .black
             label.font = .systemFont(ofSize: 16)
             
             // 创建按钮
-            let closeButton = NSButton(frame: NSRect(x: 20, y: 20, width: 100, height: 32))
-            closeButton.title = "关闭"
-            closeButton.bezelStyle = .rounded
+            let closeButton = NSButton(frame: NSRect(x: 20, y: 20, width: 103, height: 16))
+            closeButton.title = NSLocalizedString("关闭", comment: "")
+            closeButton.bezelStyle = .regularSquare
+            closeButton.isBordered = false
+            closeButton.contentTintColor = .white
+            closeButton.font = .systemFont(ofSize: 10)
+            closeButton.wantsLayer = true
+            closeButton.layer?.cornerRadius = 3
+            closeButton.layer?.backgroundColor = NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
             closeButton.target = panel
             closeButton.action = #selector(handleCloseButton)
             
-            let activateButton = NSButton(frame: NSRect(x: 150, y: 20, width: 100, height: 32))
-            activateButton.title = "激活"
-            activateButton.bezelStyle = .rounded
+            let activateButton = NSButton(frame: NSRect(x: 150, y: 20, width: 103, height: 16))
+            activateButton.title = NSLocalizedString("激活软件", comment: "Activate Software")
+            activateButton.bezelStyle = .regularSquare
+            activateButton.isBordered = false
+            activateButton.contentTintColor = .white
+            activateButton.font = .systemFont(ofSize: 10)
+            activateButton.wantsLayer = true
+            activateButton.layer?.cornerRadius = 3
+            activateButton.layer?.backgroundColor = NSColor(red: 0.008, green: 0.337, blue: 1, alpha: 1.0).cgColor
             activateButton.target = FinderSyncHelper.self
             activateButton.action = #selector(handleActivateButton)
             
-            let purchaseButton = NSButton(frame: NSRect(x: 280, y: 20, width: 100, height: 32))
-            purchaseButton.title = "购买"
-            purchaseButton.bezelStyle = .rounded
+            let purchaseButton = NSButton(frame: NSRect(x: 280, y: 20, width: 103, height: 16))
+            purchaseButton.title = NSLocalizedString("前往购买", comment: "Go to Purchase")
+            purchaseButton.bezelStyle = .regularSquare
+            purchaseButton.isBordered = false
+            purchaseButton.contentTintColor = .white
+            purchaseButton.font = .systemFont(ofSize: 10)
+            purchaseButton.wantsLayer = true
+            purchaseButton.layer?.cornerRadius = 3
+            purchaseButton.layer?.backgroundColor = NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
             purchaseButton.target = FinderSyncHelper.self
             purchaseButton.action = #selector(handlePurchaseButton)
             
             // 添加所有视图
+            backgroundView.addSubview(imageView)
             backgroundView.addSubview(label)
             backgroundView.addSubview(closeButton)
             backgroundView.addSubview(activateButton)

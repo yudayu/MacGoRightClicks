@@ -165,7 +165,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         contentView.addSubview(imageView)
         
         // 应用名称
-        let titleLabel = NSTextField(labelWithString: NSLocalizedString("MacGO右键", comment: "App name"))
+        let titleLabel = NSTextField(labelWithString: NSLocalizedString("MacGo右键", comment: "App name"))
         titleLabel.font = .systemFont(ofSize: 26, weight: .medium)
         titleLabel.frame = NSRect(x: 0, y: 214, width: 400, height: 36)
         titleLabel.alignment = .center
