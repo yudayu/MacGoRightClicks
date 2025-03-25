@@ -377,27 +377,28 @@ class FinderSync: FIFinderSync {
             // 同步语言设置
             syncLanguageSettings(from: sharedDefaults)
             
-            if let language = sharedDefaults.string(forKey: "selectedLanguage") {
-                // 获取基础语言代码
-//                let baseLanguage = language.components(separatedBy: "-").first ?? language
+            let language = sharedDefaults.string(forKey: "selectedLanguage") ?? ""
+            
+            
+            // 获取基础语言代码
+            //                let baseLanguage = language.components(separatedBy: "-").first ?? language
+            
+            // 设置本地化管理器的语言
+            LocalizationManager.shared.setLanguage(language)
+            
+            // 清除本地化缓存
+            pathLocalizations = [:]
+            appLocalizations = [:]
+            
+            // 强制刷新 Finder 菜单
+            DispatchQueue.main.async {
+                FIFinderSyncController.default().directoryURLs.removeAll()
+                self.addAllMountPoint()
                 
-                // 设置本地化管理器的语言
-                LocalizationManager.shared.setLanguage(language)
-                
-                // 清除本地化缓存
-                pathLocalizations = [:]
-                appLocalizations = [:]
-                
-                // 强制刷新 Finder 菜单
-                DispatchQueue.main.async {
-                    FIFinderSyncController.default().directoryURLs.removeAll()
-                    self.addAllMountPoint()
-                    
-                    DistributedNotificationCenter.default().post(
-                        name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
-                        object: nil
-                    )
-                }
+                DistributedNotificationCenter.default().post(
+                    name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
+                    object: nil
+                )
             }
         }
     }
