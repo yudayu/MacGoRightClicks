@@ -398,8 +398,8 @@ class ContexMenuItems {
                 selectedOption: nil,
                 type: .withDropdown,
                 dropdownOptions: [
-                    "需要确认",
-                    "不需要确认"
+                    "需要再次确认",
+                    "不需要再次确认"
 //                    NSLocalizedString("需要确认", comment: ""),
 //                    NSLocalizedString("不需要确认", comment: "")
                 ],

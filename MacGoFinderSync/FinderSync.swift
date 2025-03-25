@@ -20,7 +20,6 @@ class FinderSync: FIFinderSync {
     private var copyAndMoveItems: [CopyAndMoveItem] = []
     private var newFileItems: [NewFileItem] = []
 
-    //TODO: 字典 以下路径到 本地化名称的映射：
     //["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
     private var pathLocalizations: [String: String] = [:]
     
@@ -692,6 +691,13 @@ class FinderSync: FIFinderSync {
             return
         }
         
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: items)
+            return
+        }
+        
         // 找到对应的 MenuIte
         if let actionType = MenuItemActionType(rawValue: menuItem.tag),
             let menuItemData = menuItems.first(where: { $0.actionType.rawValue == menuItem.tag }){
@@ -703,6 +709,12 @@ class FinderSync: FIFinderSync {
         guard let menuItem = sender as? NSMenuItem,
               let target = FIFinderSyncController.default().targetedURL(),
               let items = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: items)
             return
         }
         
@@ -738,6 +750,12 @@ class FinderSync: FIFinderSync {
             return
         }
         
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: [])
+            return
+        }
+        
         let menuItemData = quickLaunchItems[menuItem.tag]
         
         let appPath = menuItemData.path
@@ -761,6 +779,12 @@ class FinderSync: FIFinderSync {
         guard let menuItem = sender as? NSMenuItem,
               let _ = FIFinderSyncController.default().targetedURL(),
               let _ = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: [])
             return
         }
         
@@ -811,6 +835,12 @@ class FinderSync: FIFinderSync {
               let URLs = FIFinderSyncController.default().selectedItemURLs() else {
             return
         }
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: [])
+            return
+        }
     
         let destPath = copyAndMoveItems[menuItem.tag].path
 
@@ -857,6 +887,12 @@ class FinderSync: FIFinderSync {
         guard let menuItem = sender as? NSMenuItem,
               let _ = FIFinderSyncController.default().targetedURL(),
               let URLs = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: [])
             return
         }
         
@@ -965,6 +1001,12 @@ class FinderSync: FIFinderSync {
         guard let menuItem = sender as? NSMenuItem,
               let _ = FIFinderSyncController.default().targetedURL(),
               let URLs = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: [])
             return
         }
     

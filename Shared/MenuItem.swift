@@ -33,6 +33,7 @@ struct UserDefaultsKeys {
     static let appGroup = "group.32PM2B225A.MacGo.RightMenu" //group.32PM2B225A.MacGo.RightMenu group.32PM2B225A.RightMenu
     
     static let contexMenuEnable = "com.macgo.rightclicks.contexMenuEnable"
+    static let appEnable = "com.macgo.rightclicks.appEnable"
     
     static let menuItems = "com.macgo.rightclicks.menuItems"
     static let menuItemIconEnable = "com.macgo.rightclicks.menuItemIconEnable"
@@ -75,6 +76,8 @@ enum MainAppCommand: String {
     case newFile = "newFile"
     case video2folder = "video2folder"
     case stopScreenRecording = "stopScreenRecording"
+    
+    case showTrialExpiredPanel = "showTrialExpiredPanel"
 }
 
 enum MenuItemType: String, Codable {

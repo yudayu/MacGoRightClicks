@@ -86,7 +86,7 @@ class MenuItemButtonCell: MenuItemCell, NSComboBoxDelegate {
         titleLabel.stringValue = NSLocalizedString(item.title, comment: item.comment)
         enableSwitch.state = item.isEnabled ? .on : .off
         
-        button.title = NSLocalizedString("设置截屏存储路径", comment: "Click to set screen recording and screenshot storage path button title")
+        button.title = NSLocalizedString("点击设置录屏与截屏存储路径", comment: "Click to set screen recording and screenshot storage path button title")
 //        // 设置文字颜色
 //           let attributes: [NSAttributedString.Key: Any] = [
 //               .foregroundColor: NSColor.white, // 设置文字颜色为白色

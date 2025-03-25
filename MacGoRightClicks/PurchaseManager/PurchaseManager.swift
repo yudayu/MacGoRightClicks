@@ -88,35 +88,41 @@ class PurchaseManager {
     
     /// 同步获取当前用户的购买状态（不进行远程验证）
     var currentStatus: PurchaseStatus {
+        var purchaseStatus: PurchaseStatus
         #if APP_STORE
         let status = IAPManager.shared.subscriptionStatus
         switch status {
         case .never:
-            return .never
+            purchaseStatus = .never
         case .expiredTrial:
-            return .expiredTrial
+            purchaseStatus = .expiredTrial
         case .lifetime:
-            return .lifetime
+            purchaseStatus = .lifetime
         case .activeSubscription:
-            return .activeSubscription
+            purchaseStatus = .activeSubscription
         case .expiredSubscription:
-            return .expiredSubscription
+            purchaseStatus = .expiredSubscription
         }
         #else
         let currentState = ActivationManager.shared.currentState
         switch currentState {
         case .trial:
-            return .never
+            purchaseStatus = .never
         case .trialExpired:
-            return .expiredTrial
+            purchaseStatus = .expiredTrial
         case .activeLifetime:
-            return .lifetime
+            purchaseStatus = .lifetime
         case .activeSubscription:
-            return .activeSubscription
+            purchaseStatus = .activeSubscription
         case .subscriptionExpired:
-            return .expiredSubscription
+            purchaseStatus = .expiredSubscription
         }
         #endif
+        
+        let canUse = purchaseStatus == .lifetime || purchaseStatus == .activeSubscription || purchaseStatus == .never
+        LaunchAtStartupManager.shared.setAppEnable(canUse)
+        
+        return purchaseStatus
     }
     
     /// 检查用户是否为高级用户（包含终身会员和有效订阅）
@@ -127,7 +133,9 @@ class PurchaseManager {
     
     var canUseApp: Bool {
         let status = currentStatus
-        return status == .lifetime || status == .activeSubscription || status == .never
+        let canUse = status == .lifetime || status == .activeSubscription || status == .never
+        LaunchAtStartupManager.shared.setAppEnable(canUse)
+        return canUse
     }
     
     /// 非主线程使用的检查方法

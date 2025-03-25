@@ -98,7 +98,8 @@ class MenuItemDropdownCell: MenuItemCell {
         
         // 添加新选项
         if let options = item.dropdownOptions {
-            dropdownSelecter.addItems(withTitles: options)
+            let localizedOptions = options.map { NSLocalizedString($0, comment: "") }
+            dropdownSelecter.addItems(withTitles: localizedOptions)
             
             // 设置选中项
             if let selectedIndex = item.dropdownSeletedIndex {

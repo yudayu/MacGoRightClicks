@@ -104,6 +104,7 @@ class ContactUsViewController: NSViewController {
     
     private let qqDescLabel: NSTextField = {
         let label = NSTextField(wrappingLabelWithString: NSLocalizedString("在QQ群内与其他Mac用户或者官方人员直接交流", comment: "Communicate directly with other Mac users or official staff in QQ group"))
+        label.isSelectable = false
         label.font = .systemFont(ofSize: 13, weight: .light)
         label.textColor = NSColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
         return label
@@ -126,6 +127,7 @@ class ContactUsViewController: NSViewController {
     
     private let wechatDescLabel: NSTextField = {
         let label = NSTextField(wrappingLabelWithString: NSLocalizedString("关注微信公众号第一时间获取最新资讯\n或者通过微信公众号给我们留言", comment: "Follow the WeChat official account to get the latest information immediately\nor leave us a message through the WeChat official account"))
+        label.isSelectable = false 
         label.font = .systemFont(ofSize: 14, weight: .light)
         label.textColor = NSColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
         return label

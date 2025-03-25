@@ -16,6 +16,9 @@ class FinderSyncHelper {
     // 添加一个静态变量来保存当前的录屏进程
     private static var currentScreenCaptureTask: Process?
     
+    // 添加一个静态变量来保存当前显示的面板
+    private static var currentTrialPanel: NSPanel?
+    
     private static let commandHandlers: [MainAppCommand: ([URL]) -> Void] = [
         .confirmDelete: { urls in
             confirmDelete(forURLs: urls)
@@ -46,6 +49,9 @@ class FinderSyncHelper {
         },
         .stopScreenRecording: { _ in
             stopScreenRecording()
+        },
+        .showTrialExpiredPanel: {_ in
+            showTrialExpiredPanel()
         }
     ]
     
@@ -496,5 +502,107 @@ class FinderSyncHelper {
                 pasteboard.setString(informativeText, forType: .string)
             }
         }
+    }
+    
+    // ... existing code ...
+
+    static func showTrialExpiredPanel() {
+        DispatchQueue.main.async {
+            let panel = NSPanel(
+                contentRect: NSRect(x: 0, y: 0, width: 400, height: 200),
+                styleMask: [.nonactivatingPanel, .fullSizeContentView],
+                backing: .buffered,
+                defer: false
+            )
+            
+            // 保存panel引用
+            currentTrialPanel = panel
+            
+            // 创建渐变背景视图
+            let backgroundView = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
+            backgroundView.wantsLayer = true
+            let gradient = CAGradientLayer()
+            gradient.frame = backgroundView.bounds
+            gradient.colors = [
+                NSColor(red: 0.2, green: 0.4, blue: 0.8, alpha: 1.0).cgColor,
+                NSColor(red: 0.4, green: 0.2, blue: 0.8, alpha: 1.0).cgColor
+            ]
+            gradient.startPoint = CGPoint(x: 0, y: 0)
+            gradient.endPoint = CGPoint(x: 1, y: 1)
+            backgroundView.layer?.addSublayer(gradient)
+            
+            // 创建提示文字标签
+            let label = NSTextField(frame: NSRect(x: 20, y: 100, width: 360, height: 60))
+            label.stringValue = "软件试用期已过或未正确激活\n请激活后继续使用"
+            label.alignment = .center
+            label.backgroundColor = .clear
+            label.isBezeled = false
+            label.isEditable = false
+            label.textColor = .white
+            label.font = .systemFont(ofSize: 16)
+            
+            // 创建按钮
+            let closeButton = NSButton(frame: NSRect(x: 20, y: 20, width: 100, height: 32))
+            closeButton.title = "关闭"
+            closeButton.bezelStyle = .rounded
+            closeButton.target = panel
+            closeButton.action = #selector(handleCloseButton)
+            
+            let activateButton = NSButton(frame: NSRect(x: 150, y: 20, width: 100, height: 32))
+            activateButton.title = "激活"
+            activateButton.bezelStyle = .rounded
+            activateButton.target = FinderSyncHelper.self
+            activateButton.action = #selector(handleActivateButton)
+            
+            let purchaseButton = NSButton(frame: NSRect(x: 280, y: 20, width: 100, height: 32))
+            purchaseButton.title = "购买"
+            purchaseButton.bezelStyle = .rounded
+            purchaseButton.target = FinderSyncHelper.self
+            purchaseButton.action = #selector(handlePurchaseButton)
+            
+            // 添加所有视图
+            backgroundView.addSubview(label)
+            backgroundView.addSubview(closeButton)
+            backgroundView.addSubview(activateButton)
+            backgroundView.addSubview(purchaseButton)
+            panel.contentView = backgroundView
+            
+            // 设置面板属性
+            panel.isFloatingPanel = true
+            panel.titlebarAppearsTransparent = true
+            panel.titleVisibility = .hidden
+            panel.center()
+            
+            // 显示面板
+            NSApp.activate(ignoringOtherApps: true)
+            panel.makeKeyAndOrderFront(nil)
+        }
+    }
+
+    @objc private static func handleCloseButton() {
+        NSApp.stopModal()
+        NSApp.terminate(nil)
+    }
+    
+    @objc private static func handleActivateButton() {
+#if APP_STOR
+        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+#else
+        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+#endif
+        NSApp.stopModal()
+        currentTrialPanel?.close()
+    }
+    
+    @objc private static func handlePurchaseButton() {
+#if APP_STOR
+        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+#else
+        if let url = URL(string: "http://www.macgo.cn/rightmenu/buy") {
+            NSWorkspace.shared.open(url)
+        }
+#endif
+        NSApp.stopModal()
+        currentTrialPanel?.close()
     }
 }

@@ -90,8 +90,8 @@ class ContexMenuSettingsViewController: NSViewController {
     
     private lazy var resetButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
-        button.bezelStyle = .texturedRounded
-        button.isBordered = true
+        button.bezelStyle = .regularSquare
+        button.isBordered = false
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4

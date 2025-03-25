@@ -40,7 +40,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         //如果是试用期/订阅过期 直接禁用右键功能
         if PurchaseManager.shared.canUseApp == false {
-            LaunchAtStartupManager.shared.setContexMenuEnable(false)
+//            LaunchAtStartupManager.shared.setAppEnable(false)
         }
         
         setupNotificationObserver()

@@ -29,6 +29,7 @@ class TutorialView: NSView {
         label.isEditable = false
         label.isBezeled = false
         label.backgroundColor = NSColor.clear
+        label.alignment = .center
         
         view.addSubview(label)
         
@@ -41,9 +42,9 @@ class TutorialView: NSView {
         // 设置约束
         NSLayoutConstraint.activate([
             // 图标约束
-            label.widthAnchor.constraint(equalToConstant: 84),
+            label.widthAnchor.constraint(equalToConstant: 200),
             label.heightAnchor.constraint(equalToConstant: 29),
-            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 188),
+            label.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 0),
             label.topAnchor.constraint(equalTo: view.topAnchor, constant: 48),
             
             toWeb.widthAnchor.constraint(equalToConstant: 20),
@@ -68,6 +69,7 @@ class TutorialView: NSView {
         label.isEditable = false
         label.isBezeled = false
         label.backgroundColor = NSColor.clear
+        label.alignment = .center
         
         view.addSubview(label)
         
@@ -87,9 +89,9 @@ class TutorialView: NSView {
             bili.topAnchor.constraint(equalTo: view.topAnchor, constant: 39),
             
             // 图标约束
-            label.widthAnchor.constraint(equalToConstant: 84),
+            label.widthAnchor.constraint(equalToConstant: 200),
             label.heightAnchor.constraint(equalToConstant: 29),
-            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 188),
+            label.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 0),
             label.topAnchor.constraint(equalTo: bili.bottomAnchor, constant: 1.6),
             
             toWeb.widthAnchor.constraint(equalToConstant: 20),
@@ -117,6 +119,7 @@ class TutorialView: NSView {
         tiktokLabel.isEditable = false
         tiktokLabel.isBezeled = false
         tiktokLabel.backgroundColor = NSColor.clear
+        tiktokLabel.alignment = .center
         view.addSubview(tiktokLabel)
         
         let biliLabel = NSTextField(labelWithString: NSLocalizedString("bilibili官方号", comment: "Bilibili official account label"))
@@ -125,6 +128,7 @@ class TutorialView: NSView {
         biliLabel.isEditable = false
         biliLabel.isBezeled = false
         biliLabel.backgroundColor = NSColor.clear
+        biliLabel.alignment = .center
         view.addSubview(biliLabel)
         
         tiktok.translatesAutoresizingMaskIntoConstraints = false
@@ -145,12 +149,12 @@ class TutorialView: NSView {
             biliQR.leadingAnchor.constraint(equalTo: tiktok.trailingAnchor, constant: 51),
             biliQR.topAnchor.constraint(equalTo: view.topAnchor, constant: 25),
             
-            tiktokLabel.widthAnchor.constraint(equalToConstant: 60),
+            tiktokLabel.widthAnchor.constraint(equalToConstant: 100),
             tiktokLabel.heightAnchor.constraint(equalToConstant: 17),
             tiktokLabel.centerXAnchor.constraint(equalTo: tiktok.centerXAnchor, constant: 0),
             tiktokLabel.topAnchor.constraint(equalTo: tiktok.bottomAnchor, constant: 7),
             
-            biliLabel.widthAnchor.constraint(equalToConstant: 68),
+            biliLabel.widthAnchor.constraint(equalToConstant: 100),
             biliLabel.heightAnchor.constraint(equalToConstant: 17),
             biliLabel.centerXAnchor.constraint(equalTo: biliQR.centerXAnchor, constant: 0),
             biliLabel.topAnchor.constraint(equalTo: biliQR.bottomAnchor, constant: 7),

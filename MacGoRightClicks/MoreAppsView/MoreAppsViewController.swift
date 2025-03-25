@@ -51,7 +51,7 @@ class MoreAppsViewController: NSViewController {
     }()
     
     private let titleLable: NSTextField = {
-        let lable = NSTextField(labelWithString: NSLocalizedString("强大易用的Mac软件，装机必备", comment: "Powerful and easy-to-use Mac software, essential for your computer"))
+        let lable = NSTextField(wrappingLabelWithString: NSLocalizedString("强大易用的Mac软件，装机必备", comment: "Powerful and easy-to-use Mac software, essential for your computer"))
         lable.font = .systemFont(ofSize: 16)
         lable.translatesAutoresizingMaskIntoConstraints = false
         return lable
@@ -119,8 +119,7 @@ class MoreAppsViewController: NSViewController {
             
             titleLable.centerYAnchor.constraint(equalTo: appsIcon.centerYAnchor),
             titleLable.leadingAnchor.constraint(equalTo: appsIcon.trailingAnchor, constant: 12),
-            titleLable.widthAnchor.constraint(equalToConstant: 430),
-            titleLable.heightAnchor.constraint(equalToConstant: 22),
+            titleLable.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant:  -24),
         ])
         
     }

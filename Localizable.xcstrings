@@ -325,11 +325,112 @@
         }
       }
     },
-    "Key" : {
-      "extractionState" : "manual"
-    },
     "Mac 用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。" : {
-      "comment" : "A powerful companion for Mac users. Integrates various functions in the menu bar, one-click quick operation, efficient system management, convenient control."
+      "comment" : "A powerful companion for Mac users. Integrates various functions in the menu bar, one-click quick operation, efficient system management, convenient control.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفيقك الأمثل لماك. ميزات متكاملة بشريط القوائم، تشغيل فوري، إدارة فعالة، تحكم مطلق بكفاءة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der perfekte Mac-Begleiter. Bündelt Funktionen in der Menüleiste, Ein-Klick-Bedienung, effiziente Systemsteuerung, intuitive Kontrolle."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your trusted Mac companion. Consolidates features in menu bar, one-click access, efficient system management, effortless control at your fingertips."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El aliado definitivo para Mac. Funciones integradas en la barra de menú, acceso con un clic, gestión eficiente y control total al alcance."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'outil essentiel pour Mac. Intègre des fonctions dans la barre de menus, accès instantané, gestion optimisée, contrôle intuitif en un geste."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैक उपयोगकर्ताओं का विश्वसनीय साथी। मेन्यू बार में समेकित कार्य, एक-क्लिक नियंत्रण, कुशल प्रबंधन, सहज संचालन।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partner andal pengguna Mac. Gabungkan fitur di menu bar, operasi satu klik, manajemen sistem efisien, kendali penuh dalam genggaman."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il compagno ideale per Mac. Funzioni integrate nella barra dei menu, accesso immediato, gestione efficiente e controllo totale a portata di clic."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macユーザーの最強ツール。メニューバーに多彩な機能を集約、ワンクリック操作でシステムを効率的に管理。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맥 사용자를 위한 완벽한 도구. 메뉴 바에 다양한 기능 통합, 원클릭 제어, 효율적인 시스템 관리, 손쉬운 조작."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De ultieme Mac-hulp. Functies gebundeld in menubalk, éénkliksbediening, efficiënt beheer en volledige controle binnen handbereik."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O parceiro essencial para Mac. Recursos integrados na barra de menus, acesso com um clique, gestão eficiente e controle total ao seu alcance."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Незаменимый помощник для пользователей Mac. Все функции в строке меню, управление в один клик, эффективный контроль над системой."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac பயனர்களுக்கான சிறந்த துணை. மெனு பட்டையில் ஒருங்கிணைந்த செயல்பாடுகள், ஒரே கிளிக் செயல்பாடு, திறமையான மேலாண்மை, எளிதான கட்டுப்பாடு."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac kullanıcılarının vazgeçilmez aracı. Menü çubuğunda entegre özellikler, tek tıkla erişim, verimli sistem yönetimi, tam kontrol."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac用户的得力伙伴。多样功能整合于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac使用者的最佳夥伴。功能整合於選單列，單擊快捷操作，高效管理系統，隨心掌控無礙。"
+          }
+        }
+      }
     },
     "MacGo右键" : {
       "comment" : "App name",
@@ -1418,12 +1519,11 @@
       }
     },
     "不隐藏" : {
-      "extractionState" : "manual",
       "localizations" : {
-        "zh-Hans" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不隐藏"
+            "value" : "Do not Hide"
           }
         }
       }
@@ -1435,91 +1535,91 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا حاجة للتأكيد مرة أخرى"
+            "value" : "No Confirmation"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine erneute Bestätigung erforderlich"
+            "value" : "No Confirmation"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No confirmation"
+            "value" : "No Confirmation"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No es necesario confirmar nuevamente"
+            "value" : "No Confirmation"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas besoin de confirmer à nouveau"
+            "value" : "No Confirmation"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "फिर से पुष्टि करने की आवश्यकता नहीं है"
+            "value" : "No Confirmation"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak perlu mengonfirmasi lagi"
+            "value" : "No Confirmation"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è necessario confermare di nuovo"
+            "value" : "No Confirmation"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再度確認する必要はありません"
+            "value" : "実行する"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다시 확인할 필요 없음"
+            "value" : "즉시 삭제"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niet opnieuw bevestigen"
+            "value" : "No Confirmation"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não é necessário confirmar novamente"
+            "value" : "No Confirmation"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не нужно подтверждать снова"
+            "value" : "No Confirmation"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "மீண்டும் உறுதிப்படுத்த தேவையில்லை"
+            "value" : "No Confirmation"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tekrar onaylamaya gerek yok"
+            "value" : "TNo Confirmation"
           }
         },
         "zh-Hans" : {
@@ -1537,21 +1637,7 @@
       }
     },
     "不需要确认" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No confirmation"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不需要确认"
-          }
-        }
-      }
+
     },
     "专业版" : {
       "comment" : "Active subscription button\nLifetime member button",
@@ -3382,49 +3468,49 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انتقل للشراء"
+            "value" : "Buy"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Kauf gehen"
+            "value" : "Buy"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go to Purchase"
+            "value" : "Buy"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ir a comprar"
+            "value" : "Buy"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accéder à l'achat"
+            "value" : "Buy"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खरीदारी पर जाएं"
+            "value" : "Buy"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pergi ke Pembelian"
+            "value" : "Buy"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vai all'acquisto"
+            "value" : "Buy"
           }
         },
         "ja" : {
@@ -3442,31 +3528,31 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naar aankoop gaan"
+            "value" : "Buy"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ir para compra"
+            "value" : "Buy"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перейти к покупке"
+            "value" : "Buy"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "வாங்கச் செல்"
+            "value" : "Buy"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satın Almaya Git"
+            "value" : "Buy"
           }
         },
         "zh-Hans" : {
@@ -3501,7 +3587,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go to purchase activation code"
+            "value" : "Purchase a Activation Code"
           }
         },
         "es" : {
@@ -5094,7 +5180,111 @@
       }
     },
     "右键功能设置" : {
-      "comment" : "Right-click settings button title"
+      "comment" : "Right-click settings button title",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعدادات خيارات القائمة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüoptionen-Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Options Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración de opciones de menú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paramètres des options du menu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेनू विकल्प सेटिंग्स"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengaturan Opsi Menu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni opzioni menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューオプション設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 옵션 설정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu-opties instellingen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurações de opções do menu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки параметров меню"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பட்டியல் விருப்பங்கள் அமைப்புகள்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü Seçenekleri Ayarları"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右键功能设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右鍵功能設置"
+          }
+        }
+      }
     },
     "右键菜单设置" : {
       "comment" : "Right-click menu settings menu item",
@@ -5435,7 +5625,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menu Options"
+            "value" : "Enable the RightFlow Menu"
           }
         },
         "es" : {
@@ -6619,7 +6809,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Official Website Support:"
+            "value" : "Technical Support"
           }
         },
         "es" : {
@@ -8120,7 +8310,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powerful yet easy-to-use Mac software, essential for your system"
+            "value" : "Powerful and easy-to-use apps, must-haves for every Mac."
           }
         },
         "es" : {
@@ -10918,7 +11108,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Screenshot saved to clipboard"
+            "value" : "Copy to Clipboard"
           }
         },
         "es" : {
@@ -11025,7 +11215,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Screenshot saved to folder"
+            "value" : "Save to Captures"
           }
         },
         "es" : {
@@ -11132,7 +11322,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Screenshot saved to desktop"
+            "value" : "Save to Desktop"
           }
         },
         "es" : {
@@ -11239,7 +11429,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Screenshot storage settings"
+            "value" : "Save Location"
           }
         },
         "es" : {
@@ -12621,103 +12811,103 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "البريد الإلكتروني"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "E-Mail:"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Email:"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Correo electrónico:"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Courriel:"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "ईमेल:"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Surel:"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Email:"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "メール:"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "이메일:"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "E-mail:"
           }
         },
         "pt" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "E-mail:"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Эл. почта:"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "மின்னஞ்சல்:"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "E-posta:"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "授权邮箱"
+            "value" : "授权邮箱:"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "授權郵箱:"
           }
         }
@@ -13375,91 +13565,91 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "إعدادات ملف فارغ جديد"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Einstellungen für neue leere Datei"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "New Blank File Settings"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Configuración de archivo vacío nuevo"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Paramètres de nouveau fichier vide"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "नया खाली फ़ाइल सेटिंग्स"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Pengaturan File Kosong Baru"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Impostazioni nuovo file vuoto"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "新しい空白ファイルの設定"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "새 빈 파일 설정"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Instellingen voor nieuwe lege bestanden"
           }
         },
         "pt" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Configurações de novo arquivo em branco"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Настройки нового пустого файла"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "புதிய வெற்று கோப்பு அமைப்புகள்"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Yeni Boş Dosya Ayarları"
           }
         },
@@ -13471,7 +13661,7 @@
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "新建空白檔案設定"
           }
         }
@@ -16694,103 +16884,103 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "ترخيص:"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lizenz:"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "License:"
+            "state" : "translated",
+            "value" : "Activation Code："
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Licencia:"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Licence:"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "लाइसेंस:"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lisensi:"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Licenza:"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "ライセンス:"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "라이선스:"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Licentie:"
           }
         },
         "pt" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Licença:"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Лицензия:"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "உரிமம்:"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lisans:"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "激活码"
+            "value" : "激活码:"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "授權碼:"
           }
         }
@@ -17011,8 +17201,7 @@
       }
     },
     "点击设置录屏与截屏存储路径" : {
-      "comment" : "Click to set screen recording and screenshot storage path",
-      "extractionState" : "stale",
+      "comment" : "Click to set screen recording and screenshot storage path button title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17029,7 +17218,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set Storage Path"
+            "value" : "Save Folder"
           }
         },
         "es" : {
@@ -19820,7 +20009,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resume"
+            "value" : "Continue"
           }
         },
         "es" : {
@@ -20552,114 +20741,6 @@
         }
       }
     },
-    "菜单选项设置" : {
-      "comment" : "Menu options settings",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إعدادات خيارات القائمة"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menüoptionen-Einstellungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menu Options Settings"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuración de opciones de menú"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paramètres des options du menu"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मेनू विकल्प सेटिंग्स"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pengaturan Opsi Menu"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impostazioni opzioni menu"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メニューオプション設定"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "메뉴 옵션 설정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menu-opties instellingen"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configurações de opções do menu"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Настройки параметров меню"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "பட்டியல் விருப்பங்கள் அமைப்புகள்"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menü Seçenekleri Ayarları"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右键功能设置"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "右鍵功能設置"
-          }
-        }
-      }
-    },
     "解压到当前文件夹" : {
       "comment" : "Extract to current folder",
       "extractionState" : "stale",
@@ -21198,6 +21279,7 @@
     },
     "设置截屏存储路径" : {
       "comment" : "Click to set screen recording and screenshot storage path button title",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22284,7 +22366,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Purchase"
+            "value" : "Buy"
           }
         },
         "es" : {
@@ -22350,7 +22432,7 @@
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "வாங்கு"
+            "value" : "வாங்க"
           }
         },
         "tr" : {
@@ -25166,12 +25248,11 @@
       }
     },
     "隐藏" : {
-      "extractionState" : "manual",
       "localizations" : {
-        "zh-Hans" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隐藏"
+            "value" : "Hide"
           }
         }
       }
@@ -25506,49 +25587,49 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تأكيد ثانوي"
+            "value" : "Need Confirmation"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zweite Bestätigung"
+            "value" : "Need Confirmation"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Need confirmation"
+            "value" : "Need Confirmation"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmación secundaria"
+            "value" : "Need Confirmation"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmation secondaire"
+            "value" : "Need Confirmation"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "द्वितीय पुष्टि"
+            "value" : "Need Confirmation"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konfirmasi kedua"
+            "value" : "Need Confirmation"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conferma secondaria"
+            "value" : "Need Confirmation"
           }
         },
         "ja" : {
@@ -25566,25 +25647,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Secundaire bevestiging"
+            "value" : "Need Confirmation"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmação secundária"
+            "value" : "Need Confirmation"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вторичное подтверждение"
+            "value" : "Need Confirmation"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "மீண்டும் உறுதிப்படுத்தல் தேவை"
+            "value" : "Need Confirmation"
           }
         },
         "tr" : {
@@ -25823,21 +25904,7 @@
       }
     },
     "需要确认" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Need confirmation"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要确认"
-          }
-        }
-      }
+
     },
     "需要获取网络信息用于软件激活" : {
       "comment" : "Requires network information for software activation",
