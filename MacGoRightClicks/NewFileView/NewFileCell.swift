@@ -80,7 +80,7 @@ class NewFileCell: NSTableCellView {
     
     func configure(_ item: NewFileItem) {
         iconImageView.image = NSImage(named: item.icon)
-        titleLabel.stringValue = item.title
+        titleLabel.stringValue = NSLocalizedString(item.title, comment: "")
         enableSwitch.state = item.isEnabled ? .on : .off
     }
     

@@ -326,111 +326,7 @@
       }
     },
     "Mac 用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。" : {
-      "comment" : "A powerful companion for Mac users. Integrates various functions in the menu bar, one-click quick operation, efficient system management, convenient control.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "رفيقك الأمثل لماك. ميزات متكاملة بشريط القوائم، تشغيل فوري، إدارة فعالة، تحكم مطلق بكفاءة."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der perfekte Mac-Begleiter. Bündelt Funktionen in der Menüleiste, Ein-Klick-Bedienung, effiziente Systemsteuerung, intuitive Kontrolle."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your trusted Mac companion. Consolidates features in menu bar, one-click access, efficient system management, effortless control at your fingertips."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El aliado definitivo para Mac. Funciones integradas en la barra de menú, acceso con un clic, gestión eficiente y control total al alcance."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'outil essentiel pour Mac. Intègre des fonctions dans la barre de menus, accès instantané, gestion optimisée, contrôle intuitif en un geste."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मैक उपयोगकर्ताओं का विश्वसनीय साथी। मेन्यू बार में समेकित कार्य, एक-क्लिक नियंत्रण, कुशल प्रबंधन, सहज संचालन।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partner andal pengguna Mac. Gabungkan fitur di menu bar, operasi satu klik, manajemen sistem efisien, kendali penuh dalam genggaman."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il compagno ideale per Mac. Funzioni integrate nella barra dei menu, accesso immediato, gestione efficiente e controllo totale a portata di clic."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Macユーザーの最強ツール。メニューバーに多彩な機能を集約、ワンクリック操作でシステムを効率的に管理。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "맥 사용자를 위한 완벽한 도구. 메뉴 바에 다양한 기능 통합, 원클릭 제어, 효율적인 시스템 관리, 손쉬운 조작."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De ultieme Mac-hulp. Functies gebundeld in menubalk, éénkliksbediening, efficiënt beheer en volledige controle binnen handbereik."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O parceiro essencial para Mac. Recursos integrados na barra de menus, acesso com um clique, gestão eficiente e controle total ao seu alcance."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Незаменимый помощник для пользователей Mac. Все функции в строке меню, управление в один клик, эффективный контроль над системой."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac பயனர்களுக்கான சிறந்த துணை. மெனு பட்டையில் ஒருங்கிணைந்த செயல்பாடுகள், ஒரே கிளிக் செயல்பாடு, திறமையான மேலாண்மை, எளிதான கட்டுப்பாடு."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac kullanıcılarının vazgeçilmez aracı. Menü çubuğunda entegre özellikler, tek tıkla erişim, verimli sistem yönetimi, tam kontrol."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac用户的得力伙伴。多样功能整合于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac使用者的最佳夥伴。功能整合於選單列，單擊快捷操作，高效管理系統，隨心掌控無礙。"
-          }
-        }
-      }
+      "comment" : "A powerful companion for Mac users. Integrates various functions in the menu bar, one-click quick operation, efficient system management, convenient control."
     },
     "MacGo右键" : {
       "comment" : "App name",
@@ -1516,14 +1412,7 @@
       }
     },
     "不隐藏" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do not Hide"
-          }
-        }
-      }
+
     },
     "不需要再次确认" : {
       "comment" : "No need to confirm again",
@@ -13653,7 +13542,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新建空白文件设置"
+            "value" : ""
           }
         },
         "zh-Hant" : {
@@ -18388,103 +18277,103 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هل تريد حذف %d؟"
+            "value" : "هل تريد بالتأكيد حذف %@؟"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d Elemente wirklich löschen?"
+            "value" : "Möchten Sie %@ wirklich löschen?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete %d items?"
+            "value" : "Are you sure you want to delete %@?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Eliminar %d elementos?"
+            "value" : "¿Estás seguro de eliminar %@?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer %d éléments ?"
+            "value" : "Voulez-vous vraiment supprimer %@ ?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "क्या %d आइटम हटाना चाहते हैं？"
+            "value" : "क्या आप वाकई %@ हटाना चाहते हैं?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hapus %d item?"
+            "value" : "Apakah Anda yakin ingin menghapus %@?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminare %d elementi?"
+            "value" : "Sei sicuro di voler eliminare %@?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d件を削除しますか？"
+            "value" : "%@を削除してもよろしいですか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d개를 삭제할까요?"
+            "value" : "%@을(를) 삭제할까요?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d items verwijderen?"
+            "value" : "Weet u zeker dat u %@ wilt verwijderen?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Excluir %d itens?"
+            "value" : "Tem certeza que deseja excluir %@?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить %d элементов?"
+            "value" : "Вы уверены, что хотите удалить %@?"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d உருப்படிகளை நீக்கவா?"
+            "value" : "%@ஐ நிச்சயமாக நீக்க வேண்டுமா?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d öğe silinsin mi?"
+            "value" : "%@ öğesini silmek istediğinizden emin misiniz?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "确定要删除这%d个项目吗？"
+            "value" : "确定要删除%@吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "確定要刪除%d嗎？"
+            "value" : "確定要刪除%@嗎？"
           }
         }
       }
@@ -21275,7 +21164,7 @@
       }
     },
     "设置截屏存储路径" : {
-      "comment" : "Click to set screen recording and screenshot storage path button title",
+      "comment" : "Storage directory settings",
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {
@@ -23529,7 +23418,111 @@
       }
     },
     "软件试用期已过或未正确激活，请激活后继续使用！" : {
-
+      "comment" : "Software activation reminder",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهت فترة تجربة البرنامج أو لم يتم تفعيله. يُرجى التفعيل للمتابعة!"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testphase abgelaufen oder nicht aktiviert. Bitte aktivieren Sie die Software zur weiteren Nutzung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trial expired or activation incomplete. Please activate to continue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Período de prueba finalizado o activación incorrecta. Active el software para continuar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Période d'essai expirée ou activation incorrecte. Veuillez activer le logiciel."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रायल समाप्त या सक्रियण अधूरा। जारी रखने के लिए सक्रिय करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa percobaan habis atau aktivasi gagal. Silakan aktivasi untuk melanjutkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodo di prova scaduto o attivazione non completata. Attivalo per continuare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用期間終了またはアクティベーション未完了。継続利用には認証が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체험 기간 만료 또는 활성화 미완료. 계속 사용하려면 활성화하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proefperiode verlopen of niet geactiveerd. Activeer om verder te gaan."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Período de testes expirado ou ativação incompleta. Ative para continuar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок пробной версии истёк или активация не завершена. Активируйте для продолжения."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஆய்வுக் காலம் முடிந்தது அல்லது செயல்படுத்தப்படவில்லை. தொடரச் செயல்படுத்தவும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneme süresi doldu veya etkinleştirilmedi. Devam etmek için etkinleştirin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "软件试用期已过或未正确激活，请激活后继续使用！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "軟體試用期已過或未正確啟用，請啟用後繼續使用！"
+          }
+        }
+      }
     },
     "辅助应用可智能检测匹配设置好的应用自动切换输入法，提高打字效率，优化用户体验，适合多语言用户使用，操作简便。" : {
       "comment" : "The assistant app can intelligently detect and match the set applications to automatically switch input methods, improve typing efficiency, optimize user experience, suitable for multilingual users, and is easy to operate.",
@@ -25248,14 +25241,7 @@
       }
     },
     "隐藏" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide"
-          }
-        }
-      }
+
     },
     "隐藏MacGO右键" : {
       "comment" : "Hide menu item",
