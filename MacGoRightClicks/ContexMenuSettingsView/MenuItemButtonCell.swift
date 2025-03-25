@@ -98,7 +98,6 @@ class MenuItemButtonCell: MenuItemCell, NSComboBoxDelegate {
     }
 
     @objc func buttonClicked(_ sender: NSButton) {
-        let selectedItem = Int(sender.intValue)
         delegate_?.menuItemButtonCellButtonClicked(self)
     }
 }

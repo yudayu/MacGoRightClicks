@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>MacGo右键</string>
+	<string>MacGO右键</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

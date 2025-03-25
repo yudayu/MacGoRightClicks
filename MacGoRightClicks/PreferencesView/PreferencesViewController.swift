@@ -548,6 +548,26 @@ class PreferencesViewController: NSViewController {
     }
     
     @objc private func enableFinderSyncClicked(_ sender: NSButton) {
+        
+        let openPanel = AuthorizationPanel()
+        if let window = self.view.window {
+            openPanel.beginSheetModal(for: window) { response in
+                guard response == .OK,
+                      let url = openPanel.url else { return }
+                
+                // 检查权限
+                if !openPanel.checkPermission(for: url) {
+                    // 显示权限获取提示
+                    //self.requestPermission(for: url)
+                } else {
+                    // 处理选中的目录
+                    //self.handleSelectedDirectory(url)
+                }
+            }
+        }
+        
+        return
+        
         // 处理权限按钮点击事件
 #if APP_STORE
         RightClickMenuKit.showExtensionPreferences()

@@ -325,9 +325,6 @@
         }
       }
     },
-    "Mac 用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。" : {
-      "comment" : "A powerful companion for Mac users. Integrates various functions in the menu bar, one-click quick operation, efficient system management, convenient control."
-    },
     "MacGo右键" : {
       "comment" : "App name",
       "localizations" : {
@@ -867,8 +864,7 @@
       }
     },
     "Mac用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。" : {
-      "comment" : "Product description for menu bar utility",
-      "extractionState" : "stale",
+      "comment" : "A powerful companion for Mac users. Integrates various functions in the menu bar, one-click quick operation, efficient system management, convenient control.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

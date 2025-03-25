@@ -17,7 +17,7 @@ class MoreAppsViewController: NSViewController {
     private let appsInfo: [AppInfo] = [
         AppInfo(icon: "macgo_barwizard", 
                 title: NSLocalizedString("MacGO菜单魔方", comment: "MacGO Menu Wizard"), 
-                subtitle: NSLocalizedString("Mac 用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。", comment: "A powerful companion for Mac users. Integrates various functions in the menu bar, one-click quick operation, efficient system management, convenient control."), 
+                subtitle: NSLocalizedString("Mac用户的得力伙伴。整合多样功能于菜单栏，一键快捷操作，高效管理系统，便捷随心掌控。", comment: "A powerful companion for Mac users. Integrates various functions in the menu bar, one-click quick operation, efficient system management, convenient control."), 
                 link: "http://www.macgo.cn/barwizard"),
         AppInfo(icon: "macgo_inputmethodswitching", 
                 title: NSLocalizedString("MacGO自动切换输入法", comment: "MacGO Auto Input Method Switching"), 
