@@ -59,6 +59,7 @@ class IAPSuccessViewController: NSViewController {
                                       NSLocalizedString("您已经购买该软件终身使用权", comment: "Lifetime access message") :
                                       NSLocalizedString("您已经成功订阅该软件", comment: "Subscription message"))
         messageLabel.font = NSFont.systemFont(ofSize: 20, weight: .medium)
+        messageLabel.textColor = .black
         messageLabel.alignment = .center
         messageLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(messageLabel)
@@ -68,6 +69,7 @@ class IAPSuccessViewController: NSViewController {
                                              NSLocalizedString("无需再次购买", comment: "No need to purchase again") :
                                              NSLocalizedString("订阅将自动续费", comment: "Subscription will auto-renew"))
         additionalInfoLabel.font = NSFont.systemFont(ofSize: 20, weight: .medium)
+        additionalInfoLabel.textColor = .black
         additionalInfoLabel.alignment = .center
         additionalInfoLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(additionalInfoLabel)
@@ -77,7 +79,7 @@ class IAPSuccessViewController: NSViewController {
         termsButton.bezelStyle = .inline
         termsButton.isBordered = false
         termsButton.font = NSFont.systemFont(ofSize: 12)
-        termsButton.contentTintColor = NSColor.secondaryLabelColor
+        termsButton.contentTintColor = NSColor.darkGray
         termsButton.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(termsButton)
         
@@ -131,7 +133,7 @@ class IAPSuccessViewController: NSViewController {
     
     @objc private func termsButtonClicked() {
         // 打开隐私政策和使用条款页面
-        if let url = URL(string: "https://macgo.cn/privacy") {
+        if let url = URL(string: "https://www.macgopro.com/protocol?key=privacy_policy") {
             NSWorkspace.shared.open(url)
         }
     }

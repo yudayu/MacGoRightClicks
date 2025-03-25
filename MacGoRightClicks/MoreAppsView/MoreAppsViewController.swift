@@ -50,11 +50,12 @@ class MoreAppsViewController: NSViewController {
         return view
     }()
     
-    private let titleLable: NSTextField = {
-        let lable = NSTextField(wrappingLabelWithString: NSLocalizedString("强大易用的Mac软件，装机必备", comment: "Powerful and easy-to-use Mac software, essential for your computer"))
-        lable.font = .systemFont(ofSize: 16)
-        lable.translatesAutoresizingMaskIntoConstraints = false
-        return lable
+    private let titleLabel: NSTextField = {
+        let label = NSTextField(wrappingLabelWithString: NSLocalizedString("强大易用的Mac软件，装机必备", comment: "Powerful and easy-to-use Mac software, essential for your computer"))
+        label.font = .systemFont(ofSize: 16)
+        label.textColor = .black
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
     }()
     
     private lazy var tableView: NSTableView = {
@@ -106,7 +107,7 @@ class MoreAppsViewController: NSViewController {
         containerView.addSubview(scrollView)
         
         self.view.addSubview(appsIcon)
-        self.view.addSubview(titleLable)
+        self.view.addSubview(titleLabel)
         
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: containerView.topAnchor),
@@ -117,9 +118,9 @@ class MoreAppsViewController: NSViewController {
             appsIcon.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 25),
             appsIcon.topAnchor.constraint(equalTo: view.topAnchor, constant: 30),
             
-            titleLable.centerYAnchor.constraint(equalTo: appsIcon.centerYAnchor),
-            titleLable.leadingAnchor.constraint(equalTo: appsIcon.trailingAnchor, constant: 12),
-            titleLable.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant:  -24),
+            titleLabel.centerYAnchor.constraint(equalTo: appsIcon.centerYAnchor),
+            titleLabel.leadingAnchor.constraint(equalTo: appsIcon.trailingAnchor, constant: 12),
+            titleLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant:  -24),
         ])
         
     }

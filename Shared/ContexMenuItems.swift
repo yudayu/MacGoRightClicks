@@ -723,7 +723,7 @@ class ContexMenuItems {
     
     public static func createDefaultMenuItems() {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
+//            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
             sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
             
             sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessEnable)

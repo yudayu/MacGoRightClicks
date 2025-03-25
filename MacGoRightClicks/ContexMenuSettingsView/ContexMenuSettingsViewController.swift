@@ -354,7 +354,7 @@ extension ContexMenuSettingsViewController: MenuItemButtonCellDelegate {
     func menuItemButtonCellButtonClicked(_ cell: MenuItemCell) {
         let panel = FileSelectionPanel()
         panel.center()
-        panel.begin { [weak self] (response: NSApplication.ModalResponse, recordPath: String, screenPath: String) in
+        panel.begin { (response: NSApplication.ModalResponse, recordPath: String, screenPath: String) in
             if response == .OK {
                 if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                     sharedDefaults.set(screenPath, forKey: UserDefaultsKeys.screencapturePath)

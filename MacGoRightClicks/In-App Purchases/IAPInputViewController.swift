@@ -29,6 +29,7 @@ class IAPInputViewController: NSViewController {
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("订购", comment: "Purchase title"))
         label.font = NSFont.systemFont(ofSize: 14, weight: .medium)
+        label.textColor = .black
         label.alignment = .center
         return label
     }()
@@ -89,7 +90,7 @@ class IAPInputViewController: NSViewController {
     private lazy var bottomInfoLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("已经购买过的用户，请单击恢复购买", comment: "Bottom info text"))
         label.font = NSFont.systemFont(ofSize: 10)
-        label.textColor = NSColor.secondaryLabelColor
+        label.textColor = NSColor.darkGray
         label.alignment = .center
         label.isEditable = false
         label.isBordered = false
@@ -104,7 +105,7 @@ class IAPInputViewController: NSViewController {
         button.bezelStyle = .inline
         button.isBordered = false
         button.font = NSFont.systemFont(ofSize: 12)
-        button.contentTintColor = NSColor.secondaryLabelColor
+        button.contentTintColor = NSColor.darkGray
         return button
     }()
     
@@ -536,7 +537,7 @@ class IAPInputViewController: NSViewController {
     }
     
     @objc private func termsButtonClicked() {
-        if let url = URL(string: "https://macgo.cn/privacy") {
+        if let url = URL(string: "https://www.macgopro.com/protocol?key=privacy_policy") {
             NSWorkspace.shared.open(url)
         }
     }

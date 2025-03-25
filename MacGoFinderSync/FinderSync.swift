@@ -1186,7 +1186,7 @@ class FinderSync: FIFinderSync {
     
     private func buildQuickLaunchMenuIfNeede(_ menu: NSMenu) {
         guard let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
-                ,sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchEnable)
+//                ,sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchEnable)
         else {
             return
         }

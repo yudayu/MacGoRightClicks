@@ -208,7 +208,7 @@ class QuickLaunchAppViewController: NSViewController {
         enableSwitch.state = .off
         showIconSwitch.state = .off
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-            enableSwitch.state = (sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchEnable)) == true ? .on : .off
+//            enableSwitch.state = (sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchEnable)) == true ? .on : .off
             showIconSwitch.state = (sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)) == true ? .on : .off
         }
         
@@ -367,10 +367,17 @@ class QuickLaunchAppViewController: NSViewController {
     
     @objc private func toggleAll(_ sender: NSButton) {
         let isEnabled = sender.state == .on
-        
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.quickLauchEnable)
+        menuItems = menuItems.map { item in
+            var newItem = item
+            newItem.isEnabled = isEnabled
+            return newItem
         }
+        ContexMenuItems.saveQuickLaunchItems(menuItems)
+        tableView.reloadData()
+        
+//        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+//            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.quickLauchEnable)
+//        }
     }
     
     @objc private func toggleShowQuickLaunchIcon(_ sender: NSButton) {

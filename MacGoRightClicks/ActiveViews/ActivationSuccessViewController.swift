@@ -16,6 +16,7 @@ class ActivationSuccessViewController: NSViewController {
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("激活软件", comment: "Activate software title"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.textColor = .black
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -28,6 +29,7 @@ class ActivationSuccessViewController: NSViewController {
         }
         let label = NSTextField(labelWithString: successTitle)
         label.font = .systemFont(ofSize: 20, weight: .regular)
+        label.textColor = .black
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -36,6 +38,7 @@ class ActivationSuccessViewController: NSViewController {
     private lazy var emailTitleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("授权邮箱：", comment: "License email label"))
         label.font = .systemFont(ofSize: 16, weight: .regular)
+        label.textColor = .black
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -45,6 +48,7 @@ class ActivationSuccessViewController: NSViewController {
         let email = ActivationManager.shared.getActivationEmail() ?? "yudayu@me.com"
         let label = NSTextField(labelWithString: email)
         label.font = .systemFont(ofSize: 16, weight: .regular)
+        label.textColor = .black
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -86,7 +90,7 @@ class ActivationSuccessViewController: NSViewController {
     private lazy var tipLabel: NSTextField = {
         let label = NSTextField(wrappingLabelWithString: NSLocalizedString("如果需要更换设备请点击上方更换设备按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定", comment: "Device change tip"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
-        label.textColor = .secondaryLabelColor
+        label.textColor = .darkGray
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -95,7 +99,7 @@ class ActivationSuccessViewController: NSViewController {
     private lazy var versionLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("版本：专业版", comment: "Pro version label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
-        label.textColor = .secondaryLabelColor
+        label.textColor = .darkGray
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label

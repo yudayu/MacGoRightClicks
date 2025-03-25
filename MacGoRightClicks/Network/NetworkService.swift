@@ -161,6 +161,20 @@ class NetworkService {
         post(endpoint: endpoint, parameters: parameters, completion: completion)
     }
     
+    /// 事件上报
+    /// - Parameters:
+    ///   - content: 事件内容
+    ///   - completion: 完成回调
+    func reportEvent(content: String, completion: @escaping (Result<ApiResponse<EmptyData>, NetworkError>) -> Void) {
+        let endpoint = "/api/event/report"
+        let parameters: [String: Any] = [
+            "content": content,
+            "deviceNo": getDeviceIdentifier()
+        ]
+        
+        post(endpoint: endpoint, parameters: parameters, completion: completion)
+    }
+    
     /// 获取设备标识符
     private func getDeviceIdentifier() -> String {
         // 首先尝试从缓存获取
@@ -543,6 +557,39 @@ extension NetworkService {
                     errorMessage = "服务器未返回数据"
                 }
                 completion(false, errorMessage, nil)
+            }
+        }
+    }
+}
+
+// MARK: - 事件上报接口
+extension NetworkService {
+    
+    // 事件上报的便捷方法
+    func reportEvent(content: String, completion: @escaping (Bool, String) -> Void) {
+        reportEvent(content: content) { result in
+            switch result {
+            case .success(let response):
+                if response.code == 200 {
+                    completion(true, "事件上报成功")
+                } else {
+                    completion(false, response.msg)
+                }
+            case .failure(let error):
+                let errorMessage: String
+                switch error {
+                case .serverError(let message):
+                    errorMessage = message
+                case .networkError:
+                    errorMessage = "网络连接错误，请检查您的网络连接"
+                case .decodingError:
+                    errorMessage = "数据解析错误"
+                case .invalidURL:
+                    errorMessage = "无效的请求地址"
+                case .noData:
+                    errorMessage = "服务器未返回数据"
+                }
+                completion(false, errorMessage)
             }
         }
     }

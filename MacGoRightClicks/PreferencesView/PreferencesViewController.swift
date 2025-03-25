@@ -23,12 +23,14 @@ class PreferencesViewController: NSViewController {
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString:  NSLocalizedString("偏好设置",comment: "") )
         label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.textColor = .black
         return label
     }()
     
     private lazy var generalLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("常规",comment: ""))
         label.font = .systemFont(ofSize: 16, weight: .regular)
+        label.textColor = .black
         return label
     }()
     
@@ -115,6 +117,7 @@ class PreferencesViewController: NSViewController {
     private lazy var languageLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("语言", comment: ""))
         label.font = .systemFont(ofSize: 16)
+        label.textColor = .black
         return label
     }()
     
@@ -145,7 +148,14 @@ class PreferencesViewController: NSViewController {
         popup.addItem(withTitle: NSLocalizedString("操作系统设置", comment: "Language setting to follow system language"))
         // 添加所有支持的语言
         popup.addItems(withTitles: languageMapping.map { $0.name })
+        
+        popup.wantsLayer = true
+        popup.layer?.backgroundColor = NSColor.white.cgColor
+        popup.layer?.cornerRadius = 4
+        popup.isBordered = false
+        
         popup.font = .systemFont(ofSize: 12)
+        popup.contentTintColor = .black
         popup.target = self
         popup.action = #selector(languageChanged(_:))
         return popup
@@ -154,6 +164,7 @@ class PreferencesViewController: NSViewController {
     private lazy var cloudLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("在iCloud、One Drive文件夹中显示菜单", comment: ""))
         label.font = .systemFont(ofSize: 16.8)
+        label.textColor = .black
         return label
     }()
     
@@ -166,36 +177,56 @@ class PreferencesViewController: NSViewController {
     private lazy var accessibilityButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("已授权辅助功能权限", comment: ""), target: self, action: #selector(accessibilityClicked(_:)))
         button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
         return button
     }()
     
     private lazy var automationButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("授权自动化权限", comment: ""), target: self, action: #selector(automationClicked(_:)))
         button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
         return button
     }()
     
     private lazy var enableFinderSynButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("授权访达扩展", comment: ""), target: self, action: #selector(enableFinderSyncClicked(_:)))
+        button.bezelStyle = .regularSquare
+        button.isBordered = false
         button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
+        
+        button.wantsLayer = true
+        button.layer?.backgroundColor = NSColor.white.cgColor
+        button.layer?.cornerRadius = 4
+    
         return button
     }()
     
     private lazy var grantFullDiskAccessButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("授权完全磁盘访问权限", comment: ""), target: self, action: #selector(grantFullDiskAccessClicked(_:)))
+        button.bezelStyle = .regularSquare
+        button.isBordered = false
         button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
+        
+        button.wantsLayer = true
+        button.layer?.backgroundColor = NSColor.white.cgColor
+        button.layer?.cornerRadius = 4
+        
         return button
     }()
     
     private lazy var permissionsLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("权限", comment: ""))
         label.font = .systemFont(ofSize: 16)
+        label.textColor = .black
         return label
     }()
     
     private lazy var descriptionLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("为了更好的使用右键功能，需要授权以下权限", comment: ""))
         label.font = .systemFont(ofSize: 12)
+        label.textColor = .black
         return label
     }()
     

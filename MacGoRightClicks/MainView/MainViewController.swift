@@ -366,7 +366,7 @@ class MainViewController: NSViewController {
         }
         
         // 初始化新安装
-        if savedVersion !=  currentVersion {
+        if savedVersion !=  "0.0.0" {
 //            LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
 //            LaunchAtStartupManager.shared.setContexMenuEnable(true)
             StatusBarManager.shared.isEnabled = true
@@ -377,6 +377,7 @@ class MainViewController: NSViewController {
             
             sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
             sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
+            
         }
     
         
@@ -388,7 +389,7 @@ class MainViewController: NSViewController {
         
         if ContexMenuItems.checkSharedQuickLaunchAvailable() == false {
             ContexMenuItems.saveQuickLaunchItems(ContexMenuItems.defaultQuickLaunchItems())
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
+//            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
             sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
             os_log(.info, "createDefaultQuickLaunchItems")
         }
@@ -417,7 +418,7 @@ class MainViewController: NSViewController {
             // 版本升级，强制初始化所有菜单
             os_log(.info, "Upgrading from version %@ to %@", savedVersion, currentVersion)
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup){
-                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
+//                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
                 sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
                 
                 sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
@@ -442,6 +443,7 @@ class MainViewController: NSViewController {
             // 保存新版本号
             defaults.set(currentVersion, forKey: "LastInitializedVersion")
             os_log(.info, "Menu initialization completed for version %@", currentVersion)
+            EventReporter.shared.reportSystemInfo()
         }
         
         // 如果语言设置发生变化，执行相应操作

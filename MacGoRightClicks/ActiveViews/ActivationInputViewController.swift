@@ -17,6 +17,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("激活软件", comment: "Activate software title"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.textColor = .black
         return label
     }()
     
@@ -29,6 +30,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         }
         let label = NSTextField(labelWithString: subtitle)
         label.font = .systemFont(ofSize: 20, weight: .medium)
+        label.textColor = .black
         label.alignment = .center
         return label
     }()
@@ -36,6 +38,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var emailLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("授权邮箱:", comment: "License email label"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.textColor = .black
         return label
     }()
     
@@ -94,6 +97,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var activationCodeLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("激活码:", comment: "Activation code label"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.textColor = .black
         return label
     }()
     
@@ -161,7 +165,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var purchaseHintLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("没有激活码？请点击下方链接前往购买", comment: "No activation code hint"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
-        label.textColor = .secondaryLabelColor
+        label.textColor = .darkGray
         label.alignment = .center
         return label
     }()
@@ -201,7 +205,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var versionLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("版本:试用版", comment: "Trial version label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
-        label.textColor = .secondaryLabelColor
+        label.textColor = .darkGray
         label.alignment = .center
         return label
     }()
