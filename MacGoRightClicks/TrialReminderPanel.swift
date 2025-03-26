@@ -288,6 +288,7 @@ extension TrialReminderPanel {
         
         guard let firstLaunchDate = ActivationManager.shared.getFirstLaunchDate() else {
             timeLabel.stringValue = NSLocalizedString("无法获取试用开始时间", comment: "Unable to get trial start time")
+            continueButton.title = NSLocalizedString("关闭", comment: "Close")
             return
         }
         

@@ -196,6 +196,9 @@ class ActivationManager {
     
     // MARK: - 存储操作
     private func saveData(key: String, value: String) {
+#if APP_STORE
+    UserDefaults.standard.set(value, forKey: key)
+#else
         guard let filePath = getSharedStoragePath() else { return }
         
         // 读取现有数据或创建新的数据字典
@@ -213,13 +216,21 @@ class ActivationManager {
                 print("保存数据失败: \(error)")
             }
         }
+#endif
     }
     
     private func getData(key: String) -> String? {
+#if APP_STORE
+    return UserDefaults.standard.string(forKey: key)
+#else
         return loadAllData()?[key]
+#endif
     }
     
     private func deleteData(key: String) {
+#if APP_STORE
+    UserDefaults.standard.removeObject(forKey: key)
+#else
         guard var dataDict = loadAllData() else { return }
         dataDict.removeValue(forKey: key)
         
@@ -228,9 +239,20 @@ class ActivationManager {
             let encryptedData = encryptData(jsonData)
             try? encryptedData.write(to: filePath)
         }
+#endif
     }
     
     private func loadAllData() -> [String: String]? {
+#if APP_STORE
+    let keys = [activationCodeKey, activationEmailKey, expirationDateKey, firstLaunchKey, licenseTypeKey]
+    var dataDict = [String: String]()
+    for key in keys {
+        if let value = UserDefaults.standard.string(forKey: key) {
+            dataDict[key] = value
+        }
+    }
+    return dataDict.isEmpty ? nil : dataDict
+#else
         guard let filePath = getSharedStoragePath(),
               FileManager.default.fileExists(atPath: filePath.path) else {
             return nil
@@ -244,8 +266,11 @@ class ActivationManager {
             print("读取数据失败: \(error)")
             return nil
         }
+#endif
     }
     
+#if APP_STORE
+#else
     private func getSharedStoragePath() -> URL? {
         guard let sharedURL = sharedStorageURL else { return nil }
         
@@ -263,6 +288,7 @@ class ActivationManager {
         
         return sharedURL.appendingPathComponent(activationFileName)
     }
+#endif
     
     // 简单的加解密方法（建议在实际使用时采用更安全的加密方式）
     private func encryptData(_ data: Data) -> Data {

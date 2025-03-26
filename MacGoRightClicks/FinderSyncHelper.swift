@@ -57,40 +57,6 @@ class FinderSyncHelper {
     
     static func md5(ofFile filePath: URL){
         let fileURL = filePath
-        if AuthorizationManager.shared.checkPermission(for: fileURL) == false {
-            let panel = AuthorizationPanel(for: fileURL)
-            panel.center()
-            panel.beginSheetModal(for: NSApp.mainWindow!) { response in
-//                if response == .OK {
-//                    // 权限授予后可以继续之前的操作
-//                    guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
-//                        print("无法读取文件")
-//                        return
-//                    }
-//                    
-//                    var context = CC_MD5_CTX()
-//                    CC_MD5_Init(&context)
-//                    
-//                    while let data = try? fileHandle.read(upToCount: 4096), !data.isEmpty {
-//                        data.withUnsafeBytes {
-//                            _ = CC_MD5_Update(&context, $0.baseAddress, CC_LONG(data.count))
-//                        }
-//                    }
-//                    
-//                    var hash = Data(count: Int(CC_MD5_DIGEST_LENGTH))
-//                    hash.withUnsafeMutableBytes {
-//                        _ = CC_MD5_Final($0.baseAddress, &context)
-//                    }
-//                    
-//                    showCopyableAlert(
-//                        messageText: "MD5",
-//                        informativeText: hash.map { String(format: "%02x", $0) }.joined()
-//                    )
-//                }
-            }
-            return
-        }
-        
         guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
             print("无法读取文件")
             return
@@ -388,6 +354,15 @@ class FinderSyncHelper {
     }
     
     static func handleCommand(_ command: MainAppCommand, forURLs urls: [URL]) {
+        if command != .showTrialExpiredPanel {
+            for url in urls {
+                if AuthorizationManager.shared.checkPermission(for: url) == false {
+                    let panel = AuthorizationPanel(for: url)
+                    panel.beginAuthorization {}
+                    return
+                }
+            }
+        }
         commandHandlers[command]?(urls)
     }
     

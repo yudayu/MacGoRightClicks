@@ -692,6 +692,11 @@ class FinderSync: FIFinderSync {
             return
         }
         
+        for url in items {
+            if FinderSyncAuthorization.shared.checkAndRestoreAccess(for: url) == false {
+                return
+            }
+        }
         
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
            sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {

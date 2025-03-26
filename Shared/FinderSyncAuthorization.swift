@@ -19,8 +19,59 @@ class FinderSyncAuthorization {
         return bookmarkKeyPrefix + url.path.replacingOccurrences(of: "/", with: "_")
     }
     
+    func checkPermission(for url: URL) -> Bool {
+        // 如果是文件，则获取其所在目录
+        let manager = FileManager.default
+        if manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path) {
+            return true
+        }
+        
+        let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
+        
+        
+        // 首先检查是否有保存的 bookmark
+        let key = FinderSyncAuthorization.shared.bookmarkKey(for: folderURL)
+        guard let bookmarkData = sharedDefaults.data(forKey: key) else {
+            return false
+        }
+        
+        do {
+            var isStale = false
+            let resolvedURL = try URL(
+                resolvingBookmarkData: bookmarkData,
+                options: .withSecurityScope,
+                relativeTo: nil,
+                bookmarkDataIsStale: &isStale
+            )
+            
+            if isStale {
+                return false
+            }
+            
+            // 尝试访问安全作用域
+            guard resolvedURL.startAccessingSecurityScopedResource() else {
+                return false
+            }
+//            resolvedURL.stopAccessingSecurityScopedResource()
+            
+            // 检查文件系统权限
+            let manager = FileManager.default
+            return manager.isWritableFile(atPath: url.path) &&
+                   manager.isReadableFile(atPath: url.path)
+            
+        } catch {
+            return false
+        }
+    }
+
+    
     // 检查指定文件夹的权限并尝试恢复访问
     func checkAndRestoreAccess(for folderURL: URL) -> Bool {
+        let manager = FileManager.default
+        if manager.isWritableFile(atPath: folderURL.path) && manager.isReadableFile(atPath: folderURL.path) {
+            return true
+        }
+
         let key = bookmarkKey(for: folderURL)
         guard let bookmarkData = sharedDefaults.data(forKey: key) else {
             requestAuthorizationFromMainApp(for: folderURL)

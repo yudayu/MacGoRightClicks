@@ -7,6 +7,7 @@
 
 
 import Cocoa
+import Foundation
 
 class AuthorizationManager {
     static let shared = AuthorizationManager()
@@ -18,8 +19,15 @@ class AuthorizationManager {
     
     // 检查指定URL的权限（包括安全作用域访问权限）
     func checkPermission(for url: URL) -> Bool {
+        // 如果是文件，则获取其所在目录
+        let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
+        let manager = FileManager.default
+        if manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path) {
+            return true
+        }
+        
         // 首先检查是否有保存的 bookmark
-        let key = FinderSyncAuthorization.shared.bookmarkKey(for: url)
+        let key = FinderSyncAuthorization.shared.bookmarkKey(for: folderURL)
         guard let bookmarkData = sharedDefaults.data(forKey: key) else {
             return false
         }
@@ -41,7 +49,7 @@ class AuthorizationManager {
             guard resolvedURL.startAccessingSecurityScopedResource() else {
                 return false
             }
-            resolvedURL.stopAccessingSecurityScopedResource()
+//            resolvedURL.stopAccessingSecurityScopedResource()
             
             // 检查文件系统权限
             let manager = FileManager.default
@@ -53,17 +61,36 @@ class AuthorizationManager {
         }
     }
     
-    // 保存文件夹访问权限
+    // 保存文件夹及其子目录的访问权限
+    func saveAccessRecursively(for url: URL) throws {
+        let fileManager = FileManager.default
+        let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
+        
+        // 创建书签并保存
+        try saveAccess(for: folderURL)
+        
+        // 递归处理子目录
+        let directoryEnumerator = fileManager.enumerator(at: folderURL, includingPropertiesForKeys: nil)
+        while let subURL = directoryEnumerator?.nextObject() as? URL {
+            if subURL.hasDirectoryPath {
+                try saveAccess(for: subURL)
+            }
+        }
+    }
+    
+    // 保存单个文件夹的访问权限
     func saveAccess(for url: URL) throws {
-        let bookmarkData = try url.bookmarkData(
+        let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
+        
+        let bookmarkData = try folderURL.bookmarkData(
             options: .withSecurityScope,
             includingResourceValuesForKeys: nil,
             relativeTo: nil
         )
         
         // 使用 FinderSyncAuthorization 保存权限
-        FinderSyncAuthorization.shared.saveAccess(for: url, bookmarkData: bookmarkData)
-        startAccessingSecurityScopedResource(for: url)
+        FinderSyncAuthorization.shared.saveAccess(for: folderURL, bookmarkData: bookmarkData)
+        startAccessingSecurityScopedResource(for: folderURL)
     }
     
     // 开始访问安全作用域资源

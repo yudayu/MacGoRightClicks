@@ -13,29 +13,40 @@ class AuthorizationPanel: NSOpenPanel {
     private var targetURL: URL?
     
     convenience init(for url: URL) {
-            self.init(contentRect: .zero, styleMask: .titled, backing: .buffered, defer: false)
+        self.init(contentRect: .zero, styleMask: .titled, backing: .buffered, defer: false)
+        
+        self.targetURL = url
+        
+        // 基础配置
+        self.canChooseFiles = false
+        self.canChooseDirectories = true
+        self.allowsMultipleSelection = false
+        self.canCreateDirectories = false
+        
+        // 设置初始目录为目标URL
+        self.directoryURL = url
+        
+        // 自定义标题和按钮
+        self.message = "请授权 MacGO 访问您的文件夹，以提供更流畅的使用体验"
+        self.prompt = "授权"
+        
+        // 添加自定义视图
+        setupCustomView()
+        
+        // 确保 accessoryView 默认展开
+        self.isAccessoryViewDisclosed = true
+    }
+    
+    func beginAuthorization(completion: @escaping () -> Void) {
+        self.begin() { [weak self] response in
+            guard let self = self,
+                  response == .OK,
+                  let selectedURL = self.url else { return }
             
-            self.targetURL = url
-            
-            // 基础配置
-            self.canChooseFiles = false
-            self.canChooseDirectories = true
-            self.allowsMultipleSelection = false
-            self.canCreateDirectories = false
-            
-            // 设置初始目录为目标URL
-            self.directoryURL = url
-            
-            // 自定义标题和按钮
-            self.message = "请授权 MacGO 访问您的文件夹，以提供更流畅的使用体验"
-            self.prompt = "授权"
-            
-            // 添加自定义视图
-            setupCustomView()
-            
-            // 确保 accessoryView 默认展开
-            self.isAccessoryViewDisclosed = true
+            self.handleFolderSelection(selectedURL)
+            completion()
         }
+    }
     
     private func setupCustomView() {
         let customView = NSView(frame: NSRect(x: 0, y: 0, width: 450, height: 80))
