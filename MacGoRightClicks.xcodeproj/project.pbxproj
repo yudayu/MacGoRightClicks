@@ -10,6 +10,8 @@
 		6901D0E02D7EA02500FFF392 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
 		69080BA82D86920800244A6D /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69080BA72D86920800244A6D /* LocalizationManager.swift */; };
 		6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
+		6955EE552D93E0D9002BE465 /* FinderSyncAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */; };
+		6955EE562D93E149002BE465 /* FinderSyncAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */; };
 		6960E2CC2D84442200B5C785 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
 		696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		69820E282D7C7131006E9ED9 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
@@ -58,6 +60,7 @@
 		69080BA72D86920800244A6D /* LocalizationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationManager.swift; sourceTree = "<group>"; };
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		69269A2F2D733F5000CC9912 /* TrialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialManager.swift; sourceTree = "<group>"; };
+		6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderSyncAuthorization.swift; sourceTree = "<group>"; };
 		696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContexMenuItems.swift; sourceTree = "<group>"; };
 		69820E262D7C7131006E9ED9 /* ActivationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivationManager.swift; sourceTree = "<group>"; };
 		69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
@@ -87,7 +90,6 @@
 				ActionManager.swift,
 				Assets.xcassets,
 				FinderSync.swift,
-				FinderSyncAuthorization.swift,
 				Template/EmptyTemplate.ai,
 				Template/EmptyTemplate.key,
 				Template/EmptyTemplate.numbers,
@@ -170,6 +172,7 @@
 		6914A9212D66AD5F00A4A8BA /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */,
 				69080BA72D86920800244A6D /* LocalizationManager.swift */,
 				69269A2F2D733F5000CC9912 /* TrialManager.swift */,
 				6914A9222D66ADAF00A4A8BA /* MenuItem.swift */,
@@ -322,6 +325,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */,
+				6955EE562D93E149002BE465 /* FinderSyncAuthorization.swift in Sources */,
 				69820E282D7C7131006E9ED9 /* ActivationManager.swift in Sources */,
 				6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */,
 			);
@@ -334,6 +338,7 @@
 				69080BA82D86920800244A6D /* LocalizationManager.swift in Sources */,
 				69996DD32D8429970014D1F6 /* ContexMenuItems.swift in Sources */,
 				69996DD52D8429970014D1F6 /* MenuItem.swift in Sources */,
+				6955EE552D93E0D9002BE465 /* FinderSyncAuthorization.swift in Sources */,
 				69EBF7F72D902AFE00C49493 /* ActivationManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -826,7 +831,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "FINDER_SYNC DEBUG $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -905,6 +910,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "FINDER_SYNC DEBUG $(inherited)";
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -983,6 +989,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "FINDER_SYNC APP_STORE";
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -1061,6 +1068,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "STANDALONE FINDER_SYNC";
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;

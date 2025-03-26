@@ -586,13 +586,13 @@ class PreferencesViewController: NSViewController {
                       let url = openPanel.url else { return }
                 
                 // 检查权限
-                if !openPanel.checkPermission(for: url) {
-                    // 显示权限获取提示
-                    //self.requestPermission(for: url)
-                } else {
-                    // 处理选中的目录
-                    //self.handleSelectedDirectory(url)
-                }
+//                if !openPanel.checkPermission(for: url) {
+//                    // 显示权限获取提示
+//                    //self.requestPermission(for: url)
+//                } else {
+//                    // 处理选中的目录
+//                    //self.handleSelectedDirectory(url)
+//                }
             }
         }
     }
