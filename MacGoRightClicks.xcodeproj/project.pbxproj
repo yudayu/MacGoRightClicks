@@ -10,7 +10,6 @@
 		6901D0E02D7EA02500FFF392 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
 		69080BA82D86920800244A6D /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69080BA72D86920800244A6D /* LocalizationManager.swift */; };
 		6914A9232D66ADCA00A4A8BA /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6914A9222D66ADAF00A4A8BA /* MenuItem.swift */; };
-		69477A462D927A34009F0C30 /* MacGo---Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 69477A432D927844009F0C30 /* MacGo---Info.plist */; };
 		6960E2CC2D84442200B5C785 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
 		696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		69820E282D7C7131006E9ED9 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
@@ -59,9 +58,6 @@
 		69080BA72D86920800244A6D /* LocalizationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationManager.swift; sourceTree = "<group>"; };
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		69269A2F2D733F5000CC9912 /* TrialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialManager.swift; sourceTree = "<group>"; };
-		69477A422D927844009F0C30 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "zh-Hans"; path = "zh-Hans.lproj/MacGo---Info.plist"; sourceTree = "<group>"; };
-		69477A442D927874009F0C30 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "zh-Hant"; path = "zh-Hant.lproj/MacGo---Info.plist"; sourceTree = "<group>"; };
-		69477A452D927903009F0C30 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = en; path = "en.lproj/MacGo---Info.plist"; sourceTree = "<group>"; };
 		696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContexMenuItems.swift; sourceTree = "<group>"; };
 		69820E262D7C7131006E9ED9 /* ActivationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivationManager.swift; sourceTree = "<group>"; };
 		69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
@@ -91,6 +87,7 @@
 				ActionManager.swift,
 				Assets.xcassets,
 				FinderSync.swift,
+				FinderSyncAuthorization.swift,
 				Template/EmptyTemplate.ai,
 				Template/EmptyTemplate.key,
 				Template/EmptyTemplate.numbers,
@@ -110,6 +107,7 @@
 		69EBF7F92D902B5100C49493 /* Exceptions for "MacGoRightClicks" folder in "FinderSyncExt" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				InfoPlist.xcstrings,
 				Network/NetworkService.swift,
 			);
 			target = 69996DB02D8424600014D1F6 /* FinderSyncExt */;
@@ -190,7 +188,6 @@
 				69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */,
 				6914A9212D66AD5F00A4A8BA /* Shared */,
 				6914A9132D66119400A4A8BA /* MacGoFinderSync */,
-				69477A432D927844009F0C30 /* MacGo---Info.plist */,
 				69996DB22D8424600014D1F6 /* FinderSyncExt */,
 				6901D1972D7EF4E100FFF392 /* Frameworks */,
 				698B778B2D5F24A200298FA7 /* Products */,
@@ -284,6 +281,8 @@
 				en,
 				"zh-Hans",
 				"zh-Hant",
+				ja,
+				es,
 			);
 			mainGroup = 698B77812D5F24A200298FA7;
 			minimizedProjectReferenceProxies = 1;
@@ -303,7 +302,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				69477A462D927A34009F0C30 /* MacGo---Info.plist in Resources */,
 				6901D0E02D7EA02500FFF392 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -349,19 +347,6 @@
 			targetProxy = 69996DB72D8424600014D1F6 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
-
-/* Begin PBXVariantGroup section */
-		69477A432D927844009F0C30 /* MacGo---Info.plist */ = {
-			isa = PBXVariantGroup;
-			children = (
-				69477A422D927844009F0C30 /* zh-Hans */,
-				69477A442D927874009F0C30 /* zh-Hant */,
-				69477A452D927903009F0C30 /* en */,
-			);
-			name = "MacGo---Info.plist";
-			sourceTree = "<group>";
-		};
-/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		694F71912D81280400B0ACCF /* StandaloneDebug */ = {
@@ -447,8 +432,8 @@
 					"$(inherited)",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MacGo---Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -542,8 +527,8 @@
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MacGo---Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -636,8 +621,8 @@
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MacGo---Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -740,8 +725,8 @@
 					"$(inherited)",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MacGo---Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";

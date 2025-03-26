@@ -218,6 +218,53 @@
         }
       }
     },
+    "CFBundleDisplayName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RightFlow"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO右键"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO右鍵"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "App Name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RightFlow"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO右键"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MacGO右键"
+          }
+        }
+      }
+    },
     "Finder 扩展未响应" : {
       "comment" : "Finder extension unresponsive title",
       "localizations" : {
@@ -12473,6 +12520,9 @@
           }
         }
       }
+    },
+    "授权文件夹权限" : {
+
     },
     "授权自动化权限" : {
       "comment" : "Grant automation permissions",

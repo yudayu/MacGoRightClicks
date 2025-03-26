@@ -78,6 +78,7 @@ enum MainAppCommand: String {
     case stopScreenRecording = "stopScreenRecording"
     
     case showTrialExpiredPanel = "showTrialExpiredPanel"
+    case requestAuthorization = "requestAuthorization"
 }
 
 enum MenuItemType: String, Codable {

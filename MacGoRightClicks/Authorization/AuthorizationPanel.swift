@@ -2,6 +2,10 @@ import Cocoa
 
 class AuthorizationPanel: NSOpenPanel {
     
+    // 修改为使用共享的 UserDefaults
+    private let sharedDefaults = UserDefaults(suiteName: "group.com.yourapp.macgo")!
+    private let bookmarkKey = "FolderAccessBookmark"
+    
     convenience init() {
         self.init(contentRect: .zero, styleMask: .titled, backing: .buffered, defer: false)
         
@@ -17,6 +21,15 @@ class AuthorizationPanel: NSOpenPanel {
         
         // 添加自定义视图
         setupCustomView()
+        
+        // 添加完成回调处理
+        self.beginSheetModal(for: NSApp.mainWindow!) { [weak self] response in
+            guard let self = self,
+                  response == .OK,
+                  let url = self.url else { return }
+            
+            self.handleFolderSelection(url)
+        }
     }
     
     private func setupCustomView() {
@@ -46,5 +59,72 @@ class AuthorizationPanel: NSOpenPanel {
         // 检查读写权限
         return manager.isWritableFile(atPath: url.path) && 
                manager.isReadableFile(atPath: url.path)
+    }
+    
+    // 处理文件夹选择和权限保存
+    private func handleFolderSelection(_ url: URL) {
+        do {
+            let bookmarkData = try url.bookmarkData(
+                options: .withSecurityScope,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            )
+            
+            // 使用共享的 UserDefaults 保存
+            sharedDefaults.set(bookmarkData, forKey: bookmarkKey)
+            startAccessingSecurityScopedResource(for: url)
+            
+        } catch {
+            // 处理错误
+            let alert = NSAlert()
+            alert.messageText = "权限授权失败"
+            alert.informativeText = "无法保存文件夹访问权限：\(error.localizedDescription)"
+            alert.alertStyle = .warning
+            alert.addButton(withTitle: "确定")
+            alert.runModal()
+        }
+    }
+    
+    // 开始访问安全作用域资源
+    private func startAccessingSecurityScopedResource(for url: URL) {
+        guard url.startAccessingSecurityScopedResource() else {
+            print("无法访问安全作用域资源：\(url.path)")
+            return
+        }
+    }
+    
+    // 修改静态方法使用共享的 UserDefaults
+    static func restoreSavedAccess() -> URL? {
+        let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)!
+        guard let bookmarkData = sharedDefaults.data(forKey: "FolderAccessBookmark") else {
+            return nil
+        }
+        
+        do {
+            var isStale = false
+            let url = try URL(
+                resolvingBookmarkData: bookmarkData,
+                options: .withSecurityScope,
+                relativeTo: nil,
+                bookmarkDataIsStale: &isStale
+            )
+            
+            if isStale {
+                // bookmark 已过期，需要重新授权
+                return nil
+            }
+            
+            return url
+            
+        } catch {
+            print("恢复保存的访问权限失败：\(error)")
+            return nil
+        }
+    }
+    
+    // 检查是否已有权限
+    static func hasStoredPermission() -> Bool {
+        let sharedDefaults = UserDefaults(suiteName: "group.com.yourapp.macgo")!
+        return sharedDefaults.data(forKey: "FolderAccessBookmark") != nil
     }
 } 

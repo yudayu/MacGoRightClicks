@@ -202,6 +202,20 @@ class PreferencesViewController: NSViewController {
         return button
     }()
     
+    private lazy var authFolderButton: NSButton = {
+        let button = NSButton(title: NSLocalizedString("授权文件夹权限", comment: ""), target: self, action: #selector(authFolderClicked(_:)))
+        button.bezelStyle = .regularSquare
+        button.isBordered = false
+        button.font = .systemFont(ofSize: 12)
+        button.contentTintColor = .black
+        
+        button.wantsLayer = true
+        button.layer?.backgroundColor = NSColor.white.cgColor
+        button.layer?.cornerRadius = 4
+    
+        return button
+    }()
+    
     private lazy var grantFullDiskAccessButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("授权完全磁盘访问权限", comment: ""), target: self, action: #selector(grantFullDiskAccessClicked(_:)))
         button.bezelStyle = .regularSquare
@@ -398,7 +412,7 @@ class PreferencesViewController: NSViewController {
         // Add subviews
         [topIcon, titleLabel, generalLabel, launchAtStartupCheckbox, enableContexMenuCheckbox, showMenuBarIconCheckbox,
          autoCheckUpdateCheckbox, languageLabel, languagePopup, cloudLabel,
-         permissionLabel, accessibilityButton, automationButton, permissionsLabel, descriptionLabel, howToButton,enableFinderSynButton, grantFullDiskAccessButton].forEach {
+         permissionLabel, accessibilityButton, automationButton, permissionsLabel, descriptionLabel, howToButton,enableFinderSynButton, grantFullDiskAccessButton, authFolderButton].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -497,6 +511,11 @@ class PreferencesViewController: NSViewController {
             grantFullDiskAccessButton.heightAnchor.constraint(equalToConstant: 18),
             grantFullDiskAccessButton.topAnchor.constraint(equalTo: enableFinderSynButton.topAnchor, constant: 0),
             grantFullDiskAccessButton.leadingAnchor.constraint(equalTo: enableFinderSynButton.trailingAnchor, constant: 18),
+            
+            authFolderButton.widthAnchor.constraint(equalToConstant: 130),
+            authFolderButton.heightAnchor.constraint(equalToConstant: 18),
+            authFolderButton.topAnchor.constraint(equalTo: enableFinderSynButton.bottomAnchor, constant: 8),
+            authFolderButton.leadingAnchor.constraint(equalTo: enableFinderSynButton.leadingAnchor, constant: 0),
         ])
         
         permissionLabel.isHidden = true
@@ -548,7 +567,18 @@ class PreferencesViewController: NSViewController {
     }
     
     @objc private func enableFinderSyncClicked(_ sender: NSButton) {
-        
+        // 处理权限按钮点击事件
+#if APP_STORE
+        RightClickMenuKit.showExtensionPreferences()
+#else
+        if RightClickMenuKit.checkScriptInstallation(script: MacGoScript.enableExtension) == false {
+            RightClickMenuKit.installScript(script: MacGoScript.enableExtension){ _ in}
+        }
+        RightClickMenuKit.runEnableScript()
+#endif
+    }
+    
+    @objc private func authFolderClicked(_ sender: NSButton) {
         let openPanel = AuthorizationPanel()
         if let window = self.view.window {
             openPanel.beginSheetModal(for: window) { response in
@@ -565,18 +595,6 @@ class PreferencesViewController: NSViewController {
                 }
             }
         }
-        
-        return
-        
-        // 处理权限按钮点击事件
-#if APP_STORE
-        RightClickMenuKit.showExtensionPreferences()
-#else
-        if RightClickMenuKit.checkScriptInstallation(script: MacGoScript.enableExtension) == false {
-            RightClickMenuKit.installScript(script: MacGoScript.enableExtension){ _ in}
-        }
-        RightClickMenuKit.runEnableScript()
-#endif
     }
     
     @objc private func grantFullDiskAccessClicked(_ sender: NSButton) {
