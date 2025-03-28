@@ -27,14 +27,19 @@ class AuthorizationPanel: NSOpenPanel {
         self.directoryURL = url
         
         // 自定义标题和按钮
-        self.message = "请授权 MacGO 访问您的文件夹，以提供更流畅的使用体验"
-        self.prompt = "授权"
+        self.message = NSLocalizedString("请授权 MacGO 访问您的文件夹以获得更流畅的体验", comment: "Authorization message")
+        self.prompt = NSLocalizedString("授权", comment: "Authorization button prompt")
         
         // 添加自定义视图
         setupCustomView()
         
         // 确保 accessoryView 默认展开
         self.isAccessoryViewDisclosed = true
+    }
+    
+    convenience init() {
+        let homeDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
+        self.init(for: homeDirectoryURL)
     }
     
     func beginAuthorization(completion: @escaping () -> Void) {
@@ -51,18 +56,23 @@ class AuthorizationPanel: NSOpenPanel {
     private func setupCustomView() {
         let customView = NSView(frame: NSRect(x: 0, y: 0, width: 450, height: 80))
         
-        // 添加提示文本
-        let label = NSTextField(wrappingLabelWithString: "为了提供更流畅的使用体验，MacGO 需要您的授权以访问整个文件系统。这样您无需反复授予权限，即可顺畅地管理文件。请放心，您的隐私和数据安全始终受到严格保护。")
-        label.isSelectable = false
-        label.frame = NSRect(x: 0, y: 10, width: 320, height: 50)
-        customView.addSubview(label)
-        
         let acceptButton = NSButton(frame: NSRect(x: 340, y: 16, width: 80, height: 20))
-        acceptButton.title = "同意"
+        acceptButton.title = NSLocalizedString("同意", comment: "Accept button title")
         acceptButton.target = self
         acceptButton.action = #selector(handleacceptClick)
         let button2 = NSButton(frame: NSRect(x: 340, y: 42, width: 80, height: 20))
-        button2.title = "了解更多"
+        button2.title = NSLocalizedString("了解更多", comment: "Learn more button title")
+        
+        var tipInfo = NSLocalizedString("MacGO 无法访问此文件夹，请点击“授权”。为避免重复提示，建议授权整个文件系统。", comment: "Tip information")
+        if self.directoryURL == URL(fileURLWithPath: "/") {
+            tipInfo = NSLocalizedString("请点击“授权”以允许 MacGO 访问整个文件系统。", comment: "Root directory tip information")
+            acceptButton.isHidden = true
+        }
+        
+        let label = NSTextField(wrappingLabelWithString: tipInfo)
+        label.isSelectable = false
+        label.frame = NSRect(x: 0, y: 10, width: 320, height: 50)
+        customView.addSubview(label)
         
         customView.addSubview(acceptButton)
         customView.addSubview(button2)
@@ -77,10 +87,10 @@ class AuthorizationPanel: NSOpenPanel {
             try AuthorizationManager.shared.saveAccess(for: url)
         } catch {
             let alert = NSAlert()
-            alert.messageText = "权限授权失败"
-            alert.informativeText = "无法保存文件夹访问权限：\(error.localizedDescription)"
+            alert.messageText = NSLocalizedString("授权失败", comment: "Authorization failure alert title")
+            alert.informativeText = String(format: NSLocalizedString("无法保存文件夹访问权限：%@", comment: "Authorization failure alert message"), error.localizedDescription)
             alert.alertStyle = .warning
-            alert.addButton(withTitle: "确定")
+            alert.addButton(withTitle: NSLocalizedString("确定", comment: "OK button title"))
             alert.runModal()
         }
     }
@@ -93,6 +103,8 @@ class AuthorizationPanel: NSOpenPanel {
             return
         }
         
-        self.directoryURL = rootURL
+        self.close()
+        let panel = AuthorizationPanel(for: rootURL)
+        panel.beginAuthorization {}
     }
 }

@@ -77,14 +77,7 @@
 			);
 			target = 698B77892D5F24A200298FA7 /* RightFlow */;
 		};
-		69996DBF2D8424600014D1F6 /* Exceptions for "FinderSyncExt" folder in "FinderSyncExt" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 69996DB02D8424600014D1F6 /* FinderSyncExt */;
-		};
-		69996DE32D8429AB0014D1F6 /* Exceptions for "MacGoFinderSync" folder in "FinderSyncExt" target */ = {
+		69996DE32D8429AB0014D1F6 /* Exceptions for "FinderSync" folder in "FinderSyncExt" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				ActionManager.swift,
@@ -117,12 +110,12 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		6914A9132D66119400A4A8BA /* MacGoFinderSync */ = {
+		6914A9132D66119400A4A8BA /* FinderSync */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				69996DE32D8429AB0014D1F6 /* Exceptions for "MacGoFinderSync" folder in "FinderSyncExt" target */,
+				69996DE32D8429AB0014D1F6 /* Exceptions for "FinderSync" folder in "FinderSyncExt" target */,
 			);
-			path = MacGoFinderSync;
+			path = FinderSync;
 			sourceTree = "<group>";
 		};
 		698B778C2D5F24A200298FA7 /* MacGoRightClicks */ = {
@@ -132,14 +125,6 @@
 				69EBF7F92D902B5100C49493 /* Exceptions for "MacGoRightClicks" folder in "FinderSyncExt" target */,
 			);
 			path = MacGoRightClicks;
-			sourceTree = "<group>";
-		};
-		69996DB22D8424600014D1F6 /* FinderSyncExt */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				69996DBF2D8424600014D1F6 /* Exceptions for "FinderSyncExt" folder in "FinderSyncExt" target */,
-			);
-			path = FinderSyncExt;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -190,8 +175,7 @@
 				69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */,
 				69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */,
 				6914A9212D66AD5F00A4A8BA /* Shared */,
-				6914A9132D66119400A4A8BA /* MacGoFinderSync */,
-				69996DB22D8424600014D1F6 /* FinderSyncExt */,
+				6914A9132D66119400A4A8BA /* FinderSync */,
 				6901D1972D7EF4E100FFF392 /* Frameworks */,
 				698B778B2D5F24A200298FA7 /* Products */,
 			);
@@ -245,9 +229,6 @@
 			buildRules = (
 			);
 			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				69996DB22D8424600014D1F6 /* FinderSyncExt */,
 			);
 			name = FinderSyncExt;
 			packageProductDependencies = (
@@ -785,7 +766,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_ENTITLEMENTS = FinderSyncExt/FinderSyncExt.entitlements;
+				CODE_SIGN_ENTITLEMENTS = FinderSync/AppStore.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -812,7 +793,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = FinderSyncExt/Info.plist;
+				INFOPLIST_FILE = FinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExt;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -871,7 +852,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_ENTITLEMENTS = FinderSyncExt/FinderSyncExt.entitlements;
+				CODE_SIGN_ENTITLEMENTS = FinderSync/StandAlone.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -892,7 +873,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = FinderSyncExt/Info.plist;
+				INFOPLIST_FILE = FinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExt;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -950,7 +931,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_ENTITLEMENTS = FinderSyncExt/FinderSyncExt.entitlements;
+				CODE_SIGN_ENTITLEMENTS = FinderSync/AppStore.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -971,7 +952,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = FinderSyncExt/Info.plist;
+				INFOPLIST_FILE = FinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExt;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -1029,7 +1010,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_ENTITLEMENTS = FinderSyncExt/FinderSyncExt.entitlements;
+				CODE_SIGN_ENTITLEMENTS = FinderSync/StandAlone.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -1050,7 +1031,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = FinderSyncExt/Info.plist;
+				INFOPLIST_FILE = FinderSync/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FinderSyncExt;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";

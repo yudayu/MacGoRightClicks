@@ -98,8 +98,19 @@ class IAPInputViewController: NSViewController {
         return label
     }()
     
+    private lazy var privacyPolicyButton: NSButton = {
+        let button = NSButton(title: NSLocalizedString("隐私政策", comment: "Privacy Policy button"), 
+                            target: self, 
+                            action: #selector(privacyPolicyButtonClicked))
+        button.bezelStyle = .inline
+        button.isBordered = false
+        button.font = NSFont.systemFont(ofSize: 12)
+        button.contentTintColor = NSColor.darkGray
+        return button
+    }()
+    
     private lazy var termsButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("隐私政策 & 使用条款", comment: "Terms button"), 
+        let button = NSButton(title: NSLocalizedString("使用条款", comment: "Terms button"), 
                             target: self, 
                             action: #selector(termsButtonClicked))
         button.bezelStyle = .inline
@@ -108,17 +119,6 @@ class IAPInputViewController: NSViewController {
         button.contentTintColor = NSColor.darkGray
         return button
     }()
-    
-//    private lazy var termsButton: NSButton = {
-//        let button = NSButton(title: NSLocalizedString("隐私政策 & 使用条款", comment: "Terms button"),
-//                            target: self,
-//                            action: #selector(termsButtonClicked))
-//        button.bezelStyle = .inline
-//        button.isBordered = false
-//        button.font = NSFont.systemFont(ofSize: 12)
-//        button.contentTintColor = NSColor.secondaryLabelColor
-//        return button
-//    }()
     
     // 回调
     var purchaseCompletionHandler: ((Bool) -> Void)?
@@ -154,7 +154,7 @@ class IAPInputViewController: NSViewController {
         
         // 添加子视图
         [titleLabel, loadingIndicator, annualSubscriptionView, oneYearView, lifetimeAccessView,
-         purchaseButton, restoreButton, bottomInfoLabel, termsButton].forEach {
+         purchaseButton, restoreButton, bottomInfoLabel, privacyPolicyButton, termsButton].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview($0)
         }
@@ -236,8 +236,12 @@ class IAPInputViewController: NSViewController {
             
             
             // 隐私政策和使用条款按钮
+            privacyPolicyButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
+            privacyPolicyButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 223),
+            
+            // 使用条款按钮
             termsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
-            termsButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            termsButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -223),
             
             // 加载指示器
             loadingIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor),
@@ -536,8 +540,16 @@ class IAPInputViewController: NSViewController {
         }
     }
     
-    @objc private func termsButtonClicked() {
+    @objc private func privacyPolicyButtonClicked() {
+        // Handle privacy policy button click
         if let url = URL(string: "https://www.macgopro.com/protocol?key=privacy_policy") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+    
+    @objc private func termsButtonClicked() {
+        //https://www.macgopro.com/protocol?key=license_agreement
+        if let url = URL(string: "https://www.macgopro.com/protocol?key=license_agreement") {
             NSWorkspace.shared.open(url)
         }
     }

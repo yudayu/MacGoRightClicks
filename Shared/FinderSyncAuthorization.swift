@@ -68,6 +68,8 @@ class FinderSyncAuthorization {
     // 检查指定文件夹的权限并尝试恢复访问
     func checkAndRestoreAccess(for folderURL: URL) -> Bool {
         let manager = FileManager.default
+        
+        // 检查完整磁盘访问权限
         if manager.isWritableFile(atPath: folderURL.path) && manager.isReadableFile(atPath: folderURL.path) {
             return true
         }
@@ -92,6 +94,7 @@ class FinderSyncAuthorization {
                 return false
             }
             
+            // 开始访问安全作用域资源
             return url.startAccessingSecurityScopedResource()
             
         } catch {

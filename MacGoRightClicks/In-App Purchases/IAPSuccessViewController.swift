@@ -75,7 +75,15 @@ class IAPSuccessViewController: NSViewController {
         view.addSubview(additionalInfoLabel)
         
         // 隐私政策和使用条款按钮
-        let termsButton = NSButton(title: NSLocalizedString("隐私政策 & 使用条款", comment: "Terms button"), target: self, action: #selector(termsButtonClicked))
+        let privacyPolicyButton = NSButton(title: NSLocalizedString("隐私政策", comment: "Privacy Policy button"), target: self, action: #selector(privacyPolicyButtonClicked))
+        privacyPolicyButton.bezelStyle = .inline
+        privacyPolicyButton.isBordered = false
+        privacyPolicyButton.font = NSFont.systemFont(ofSize: 12)
+        privacyPolicyButton.contentTintColor = NSColor.darkGray
+        privacyPolicyButton.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(privacyPolicyButton)
+        
+        let termsButton = NSButton(title: NSLocalizedString("使用条款", comment: "Terms button"), target: self, action: #selector(termsButtonClicked))
         termsButton.bezelStyle = .inline
         termsButton.isBordered = false
         termsButton.font = NSFont.systemFont(ofSize: 12)
@@ -115,8 +123,10 @@ class IAPSuccessViewController: NSViewController {
             infoImageView.heightAnchor.constraint(equalToConstant: 14.4),
             
             // 隐私政策和使用条款按钮
+            privacyPolicyButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
+            privacyPolicyButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 223),
             termsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
-            termsButton.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+            termsButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -223),
         ])
         
         // 添加点击手势以关闭视图
@@ -131,9 +141,17 @@ class IAPSuccessViewController: NSViewController {
         dismissHandler?()
     }
     
-    @objc private func termsButtonClicked() {
+    @objc private func privacyPolicyButtonClicked() {
         // 打开隐私政策和使用条款页面
         if let url = URL(string: "https://www.macgopro.com/protocol?key=privacy_policy") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+    
+    @objc private func termsButtonClicked() {
+        // Handle privacy policy button click
+        //https://www.macgopro.com/protocol?key=license_agreement
+        if let url = URL(string: "https://www.macgopro.com/protocol?key=license_agreement") {
             NSWorkspace.shared.open(url)
         }
     }

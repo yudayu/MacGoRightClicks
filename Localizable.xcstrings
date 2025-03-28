@@ -109,7 +109,15 @@
       }
     },
     "1年会员" : {
-      "comment" : "IAP product name\nOne year"
+      "comment" : "IAP product name\nOne year",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1-Year Membership"
+          }
+        }
+      }
     },
     "bilibili官方号" : {
       "comment" : "Bilibili official account label",
@@ -372,6 +380,17 @@
         }
       }
     },
+    "MacGO 无法访问此文件夹，请点击“授权”。为避免重复提示，建议授权整个文件系统。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO はこのフォルダにアクセスできません。「許可」をクリックしてください。繰り返しの確認を防ぐため、ファイルシステム全体を許可することをお勧めします。"
+          }
+        }
+      }
+    },
     "MacGo右键" : {
       "comment" : "App name",
       "localizations" : {
@@ -480,7 +499,27 @@
       }
     },
     "MacGO右键的 Finder 扩展可能未正确加载。请前往偏好设置中的\"修复工具\"进行修复。" : {
-      "comment" : "Finder extension unresponsive message"
+      "comment" : "Finder extension unresponsive message",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RightFlow cannot access this folder. Please click “Authorize.” To avoid repeated prompts, it is recommended to authorize the entire file system."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO はこのフォルダにアクセスできません。「許可」をクリックしてください。繰り返しの確認を防ぐため、ファイルシステム全体を許可することをお勧めします。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO 無法訪問此文件夾，請點擊“授權”。爲避免重複提示，建議授權整個文件系統。"
+          }
+        }
+      }
     },
     "MacGO录屏" : {
       "comment" : "MacGO Screen Recorder",
@@ -1889,6 +1928,9 @@
         }
       }
     },
+    "了解更多" : {
+      "comment" : "Learn more button title"
+    },
     "人工支持 >>" : {
       "comment" : "Manual support >>",
       "localizations" : {
@@ -2102,6 +2144,9 @@
           }
         }
       }
+    },
+    "使用条款" : {
+      "comment" : "Terms button"
     },
     "使用此应用程序打开所有这种类型的文稿" : {
       "comment" : "App selection panel checkbox title",
@@ -5322,6 +5367,23 @@
         }
       }
     },
+    "同意" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意"
+          }
+        }
+      }
+    },
     "名称" : {
       "comment" : "Name label",
       "localizations" : {
@@ -8330,6 +8392,7 @@
     },
     "录屏保存到文件夹" : {
       "comment" : "Screen recording to folder menu item",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10716,7 +10779,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thank you for downloading MacGO RightFlow!"
+            "value" : "Thank you for downloading RightFlow!"
           }
         },
         "es" : {
@@ -11021,6 +11084,7 @@
     },
     "截图保存到剪贴板" : {
       "comment" : "Screenshot to clipboard menu item",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11128,6 +11192,7 @@
     },
     "截图保存到文件夹" : {
       "comment" : "Screenshot to folder menu item",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11235,6 +11300,7 @@
     },
     "截图保存到桌面" : {
       "comment" : "Screenshot to desktop menu item",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12414,6 +12480,32 @@
         }
       }
     },
+    "授权" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authorize"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權"
+          }
+        }
+      }
+    },
+    "授权失败" : {
+      "comment" : "Authorization failure alert title"
+    },
     "授权完全磁盘访问权限" : {
       "comment" : "Full disk access authorization",
       "localizations" : {
@@ -12522,7 +12614,26 @@
       }
     },
     "授权文件夹权限" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authorize Folder Access"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダアクセスを許可"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權文件夾權限"
+          }
+        }
+      }
     },
     "授权自动化权限" : {
       "comment" : "Grant automation permissions",
@@ -12960,104 +13071,104 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "إعدادات نظام التشغيل"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Systemeinstellungen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Operating System Settings"
+            "value" : "System Language"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Configuración del sistema operativo"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Préférences système"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "ऑपरेटिंग सिस्टम सेटिंग्स"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Pengaturan Sistem Operasi"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Impostazioni del sistema operativo"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "システム環境設定"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "운영체제 설정"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Besturingssysteeminstellingen"
           }
         },
         "pt" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Configurações do sistema operacional"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Настройки операционной системы"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "இயக்க முறைமை அமைப்புகள்"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "İşletim Sistemi Ayarları"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "操作系统设置"
+            "value" : "系统语言"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "作業系統設定"
+            "value" : "系統語言"
           }
         }
       }
@@ -13598,6 +13709,9 @@
           }
         }
       }
+    },
+    "无法保存文件夹访问权限：%@" : {
+      "comment" : "Authorization failure alert message"
     },
     "无法加载产品信息，请稍后再试" : {
       "comment" : "Cannot load products",
@@ -18104,7 +18218,7 @@
       }
     },
     "确定" : {
-      "comment" : "Confirm button\nConfirm button title\nOK",
+      "comment" : "Confirm button\nConfirm button title\nOK\nOK button title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18870,7 +18984,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause RightFlow"
+            "value" : "Disable the RightFlow Menu"
           }
         },
         "es" : {
@@ -21848,6 +21962,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請在系統偏好設定 > 安全性與隱私 > 隱私 > 螢幕錄製中授予權限"
+          }
+        }
+      }
+    },
+    "请授权 MacGO 访问您的文件夹以获得更流畅的体验" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please authorize RightFlow to access your folder for a smoother experience."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よりスムーズな操作のために、MacGO にフォルダへのアクセスを許可してください。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請授權 MacGO 訪問您的文件夾，以獲得更流暢的體驗。"
+          }
+        }
+      }
+    },
+    "请点击“授权”以允许 MacGO 访问整个文件系统。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please click “Authorize” to allow RightFlow to access the entire file system."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「許可」をクリックして、MacG0 がファイルシステム全体にアクセスできるようにしてください。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請點擊「授權」以允許 MacG0 訪問整個文件系統。"
           }
         }
       }
@@ -25179,8 +25339,12 @@
         }
       }
     },
+    "隐私政策" : {
+      "comment" : "Privacy Policy button"
+    },
     "隐私政策 & 使用条款" : {
       "comment" : "Terms button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
