@@ -126,7 +126,7 @@ class FinderSyncAuthorization {
             }
             
             // 检查授权结果
-            let success = notification.userInfo?["success"] as? Bool ?? false
+            let success = true// notification.userInfo?["success"] as? Bool ?? false
             if success {
                 print("授权成功：\(folderURL.path)")
                 // 调用完成回调
@@ -199,4 +199,169 @@ class FinderSyncAuthorization {
             }
         }
     }
+    
+#if FINDER_SYNC
+    /// 封装文件系统授权和访问的方法（适用于 FinderSync 扩展）
+    /// - Parameters:
+    ///   - url: 需要访问的文件或文件夹URL
+    ///   - operation: 在获得权限后执行的操作闭包
+    ///   - completion: 完成回调，返回操作是否成功
+    func performWithFileAccess<T>(for url: URL, 
+                                operation: @escaping () throws -> T, 
+                                completion: @escaping (Result<T, Error>) -> Void) {
+        // 获取文件所在的文件夹URL
+        let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
+        
+        // 检查是否已有权限
+        if checkPermission(for: url) {
+            // 已有权限，确保开始访问安全作用域
+            let accessGranted = checkAndRestoreAccess(for: folderURL)
+            
+            do {
+                // 执行操作
+                let result = try operation()
+                
+                // 如果成功获取了安全作用域访问权限，则在操作完成后释放
+                if accessGranted {
+                    stopAccessing(for: folderURL)
+                }
+                
+                completion(.success(result))
+            } catch {
+                // 如果成功获取了安全作用域访问权限，则在操作失败后也要释放
+                if accessGranted {
+                    stopAccessing(for: folderURL)
+                }
+                
+                completion(.failure(error))
+            }
+        } else {
+            // 没有权限，需要通过主应用请求授权
+            // 创建一个唯一的通知标识符
+            let notificationName = UUID().uuidString
+            
+            // 设置通知观察者
+            let center = DistributedNotificationCenter.default()
+            
+            // 先创建观察者变量
+            var observer: NSObjectProtocol?
+            
+            // 然后在闭包中使用它
+            observer = center.addObserver(forName: NSNotification.Name(notificationName), 
+                                         object: nil, 
+                                         queue: .main) { [weak self] notification in
+                // 授权完成后的处理
+                if let observer = observer {
+                    center.removeObserver(observer)
+                }
+                
+                // 额外检查 AppGroup 中的结果
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    let appGroupSuccess = sharedDefaults.bool(forKey: "AuthResult_\(notificationName)")
+                    // 如果 AppGroup 中有结果，优先使用它
+                    if sharedDefaults.object(forKey: "AuthResult_\(notificationName)") != nil {
+                        // 使用 AppGroup 中的结果
+                        guard let self = self, appGroupSuccess else {
+                            completion(.failure(NSError(domain: "AuthorizationError", 
+                                                  code: 1, 
+                                                  userInfo: [NSLocalizedDescriptionKey: "用户拒绝授权"])))
+                            // 清理临时数据
+                            sharedDefaults.removeObject(forKey: "AuthResult_\(notificationName)")
+                            return
+                        }
+                        
+                        // 清理临时数据
+                        sharedDefaults.removeObject(forKey: "AuthResult_\(notificationName)")
+                        
+                        // 用户已授权，尝试访问文件
+                        let accessGranted = self.checkAndRestoreAccess(for: folderURL)
+                        
+                        do {
+                            // 执行操作
+                            let result = try operation()
+                            
+                            // 操作完成后释放安全作用域资源
+                            if accessGranted {
+                                self.stopAccessing(for: folderURL)
+                            }
+                            
+                            completion(.success(result))
+                        } catch {
+                            // 操作失败后也要释放安全作用域资源
+                            if accessGranted {
+                                self.stopAccessing(for: folderURL)
+                            }
+                            
+                            completion(.failure(error))
+                        }
+                    } else {
+                        // 如果 AppGroup 中没有结果，回退到使用通知对象
+                        guard let self = self, false else {
+                            completion(.failure(NSError(domain: "AuthorizationError",
+                                                  code: 1, 
+                                                  userInfo: [NSLocalizedDescriptionKey: "用户拒绝授权"])))
+                            return
+                        }
+                        
+                        // 用户已授权，尝试访问文件
+                        let accessGranted = self.checkAndRestoreAccess(for: folderURL)
+                        
+                        do {
+                            // 执行操作
+                            let result = try operation()
+                            
+                            // 操作完成后释放安全作用域资源
+                            if accessGranted {
+                                self.stopAccessing(for: folderURL)
+                            }
+                            
+                            completion(.success(result))
+                        } catch {
+                            // 操作失败后也要释放安全作用域资源
+                            if accessGranted {
+                                self.stopAccessing(for: folderURL)
+                            }
+                            
+                            completion(.failure(error))
+                        }
+                    }
+                } else {
+                    // 如果无法访问 AppGroup，回退到使用通知对象
+                    guard let self = self, false else {
+                        completion(.failure(NSError(domain: "AuthorizationError",
+                                                  code: 1, 
+                                                  userInfo: [NSLocalizedDescriptionKey: "用户拒绝授权"])))
+                        return
+                    }
+                    
+                    // 用户已授权，尝试访问文件
+                    let accessGranted = self.checkAndRestoreAccess(for: folderURL)
+                    
+                    do {
+                        // 执行操作
+                        let result = try operation()
+                        
+                        // 操作完成后释放安全作用域资源
+                        if accessGranted {
+                            self.stopAccessing(for: folderURL)
+                        }
+                        
+                        completion(.success(result))
+                    } catch {
+                        // 操作失败后也要释放安全作用域资源
+                        if accessGranted {
+                            self.stopAccessing(for: folderURL)
+                        }
+                        
+                        completion(.failure(error))
+                    }
+                }
+            }
+            
+            // 启动主应用并请求授权
+            FinderSync.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [folderURL], notificationName: notificationName)
+        }
+    }
+#endif
+    
 }

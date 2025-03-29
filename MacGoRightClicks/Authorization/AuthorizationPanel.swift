@@ -55,6 +55,22 @@ class AuthorizationPanel: NSOpenPanel {
         }
     }
     
+    /// 请求用户授权访问指定文件夹
+    /// - Parameter completion: 授权结果回调，成功为 true，失败为 false
+    func requestAccess(completion: @escaping (Bool) -> Void) {
+        self.begin { [weak self] response in
+            guard let self = self,
+                  response == .OK,
+                  let selectedURL = self.url else {
+                completion(false)
+                return
+            }
+            
+            let success = self.handleFolderSelection(selectedURL)
+            completion(success)
+        }
+    }
+    
     private func setupCustomView() {
         let customView = NSView(frame: NSRect(x: 0, y: 0, width: 450, height: 80))
         
@@ -101,11 +117,17 @@ class AuthorizationPanel: NSOpenPanel {
         
         // 发送授权完成通知
         if let notificationName = self.notificationName {
+            // 将授权结果保存到 AppGroup
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(success, forKey: "AuthResult_\(notificationName)")
+                sharedDefaults.synchronize()
+            }
+            
             // 发送通知
             let center = DistributedNotificationCenter.default()
-            center.postNotificationName(NSNotification.Name(notificationName), 
-                                       object: nil, 
-                                       userInfo: ["success": success], 
+            center.postNotificationName(NSNotification.Name(notificationName),
+                                       object: nil,
+                                       userInfo: nil,
                                        deliverImmediately: true)
         }
         

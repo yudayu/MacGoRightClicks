@@ -802,17 +802,17 @@ class ActionManager {
             if deleteOption == 0 {
                 //在主App中删除文件
                 FinderSync.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
-            }  else {
+            } else {
                 // 在FinderSync中删除文件
-                for url in urls {
-                    let task = Process()
-                    task.executableURL = URL(fileURLWithPath: "/bin/rm")
-                    task.arguments = ["-rf", url.originalPath]
-                    
-                    let pipe = Pipe()
-                    task.standardError = pipe
-                    
-                    do {
+                FinderSyncAuthorization.shared.performWithFileAccess(for: urls[0]) {
+                    for url in urls {
+                        let task = Process()
+                        task.executableURL = URL(fileURLWithPath: "/bin/rm")
+                        task.arguments = ["-rf", url.originalPath]
+                        
+                        let pipe = Pipe()
+                        task.standardError = pipe
+                        
                         try task.run()
                         task.waitUntilExit()
                         
@@ -822,14 +822,26 @@ class ActionManager {
                             let data = pipe.fileHandleForReading.readDataToEndOfFile()
                             if let error = String(data: data, encoding: .utf8) {
                                 NSLog("FinderSync: 删除失败：\(error)")
+                                throw NSError(domain: "DeleteError",
+                                              code: Int(task.terminationStatus),
+                                              userInfo: [NSLocalizedDescriptionKey: error])
                             }
                         }
-                    } catch {
+                    }
+                    
+                    return true // 返回一个值以满足泛型要求
+                } completion: { result in
+                    switch result {
+                    case .success:
+                        // 删除成功，不需要额外处理
+                        break
+                    case .failure(let error):
                         NSLog("FinderSync: 删除操作失败：\(error.localizedDescription)")
                     }
                 }
             }
         }
+        
         
         actionHandlers[.extract] = { _, urls, _ in
             guard let archiveURL = urls.first else { return }
