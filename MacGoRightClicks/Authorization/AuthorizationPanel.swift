@@ -11,6 +11,7 @@ import Cocoa
 class AuthorizationPanel: NSOpenPanel {
     
     private var targetURL: URL?
+    var notificationName: String?
     
     convenience init(for url: URL) {
         self.init(contentRect: .zero, styleMask: .titled, backing: .buffered, defer: false)
@@ -83,8 +84,11 @@ class AuthorizationPanel: NSOpenPanel {
     }
     
     private func handleFolderSelection(_ url: URL) {
+        var success = false
+        
         do {
             try AuthorizationManager.shared.saveAccess(for: url)
+            success = true
         } catch {
             let alert = NSAlert()
             alert.messageText = NSLocalizedString("授权失败", comment: "Authorization failure alert title")
@@ -92,6 +96,16 @@ class AuthorizationPanel: NSOpenPanel {
             alert.alertStyle = .warning
             alert.addButton(withTitle: NSLocalizedString("确定", comment: "OK button title"))
             alert.runModal()
+        }
+        
+        // 发送授权完成通知
+        if let notificationName = self.notificationName {
+            // 发送通知
+            let center = DistributedNotificationCenter.default()
+            center.postNotificationName(NSNotification.Name(notificationName), 
+                                       object: nil, 
+                                       userInfo: ["success": success], 
+                                       deliverImmediately: true)
         }
     }
     

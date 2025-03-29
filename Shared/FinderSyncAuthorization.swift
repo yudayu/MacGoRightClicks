@@ -107,7 +107,34 @@ class FinderSyncAuthorization {
     // 请求主应用进行指定文件夹的授权
     #if FINDER_SYNC
     private func requestAuthorizationFromMainApp(for folderURL: URL) {
-        FinderSync.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [folderURL])
+        // 创建一个唯一的通知标识符 - 使用 UUID
+        let notificationName = UUID().uuidString
+        
+        // 设置通知观察者
+        let center = DistributedNotificationCenter.default()
+        
+        // 先创建观察者变量
+        var observer: NSObjectProtocol?
+        
+        // 然后在闭包中使用它
+        observer = center.addObserver(forName: NSNotification.Name(notificationName), 
+                                     object: nil, 
+                                     queue: .main) { notification in
+            // 授权完成后的处理
+            if let observer = observer {
+                center.removeObserver(observer)
+            }
+            
+            // 检查授权结果
+            if let success = notification.userInfo?["success"] as? Bool, success {
+                print("授权成功：\(folderURL.path)")
+            } else {
+                print("授权失败或被拒绝：\(folderURL.path)")
+            }
+        }
+        
+        // 启动主应用并请求授权
+        FinderSync.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [folderURL], notificationName: notificationName)
     }
     #else
     private func requestAuthorizationFromMainApp(for folderURL: URL) {

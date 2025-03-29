@@ -255,30 +255,42 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        isLaunchedByURLScheme = true  // 设置标记
-        guard let url = urls.first,
-              url.scheme == "macgorightclicks",
-              let host = url.host,
-              let command = MainAppCommand(rawValue: host) else {
-            return
-        }
-         
-        // 从 URL 的查询参数中获取所有文件路径
-        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        if let queryItems = components?.queryItems {
-            // 收集所有 path 开头的参数值
-            let fileURLs = queryItems.compactMap { item -> URL? in
-                guard item.name.hasPrefix("path"),
-                      let path = item.value else {
-                    return nil
-                }
-                return URL(fileURLWithPath: path)
+        for url in urls {
+            guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                  let command = components.host.flatMap({ MainAppCommand(rawValue: $0) }) else {
+                continue
             }
             
-            if !fileURLs.isEmpty {
-                FinderSyncHelper.handleCommand(command, forURLs: fileURLs)
+            // 解析参数
+            let queryItems = components.queryItems ?? []
+            let pathsString = queryItems.first(where: { $0.name == "paths" })?.value ?? ""
+            let paths = pathsString.split(separator: ",").map { String($0) }
+            
+            // 获取通知名称
+            let notificationName = queryItems.first(where: { $0.name == "notification" })?.value
+            
+            // 处理命令
+            switch command {
+            case .requestAuthorization:
+                if let path = paths.first, !path.isEmpty {
+                    let folderURL = URL(fileURLWithPath: path)
+                    showAuthorizationPanel(for: folderURL, notificationName: notificationName)
+                }
+            // 其他命令处理...
+            default:
+                // 处理其他命令
+                if !paths.isEmpty {
+                    let urls = paths.map { URL(fileURLWithPath: $0) }
+                    FinderSyncHelper.handleCommand(command, forURLs: urls)
+                }
             }
         }
+    }
+
+    func showAuthorizationPanel(for url: URL, notificationName: String?) {
+        let panel = AuthorizationPanel(for: url)
+        panel.notificationName = notificationName // 传递通知名称
+        panel.beginAuthorization {}
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

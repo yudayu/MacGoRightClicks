@@ -1123,26 +1123,30 @@ class FinderSync: FIFinderSync {
         }
     }
     
-    public static func ensureMainAppRunning(withCommand command: MainAppCommand, urls: [URL]) {
-        // 检查主应用是否正在运行
-        let _ = NSWorkspace.shared.runningApplications.first { app in
-            return app.bundleIdentifier == mainAppBundleId
+    public static func ensureMainAppRunning(withCommand command: MainAppCommand, urls: [URL], notificationName: String? = nil) {
+        // 构建命令 URL
+        var urlComponents = URLComponents(string: "macgorightclicks://\(command.rawValue)")!
+        
+        // 添加 URL 参数
+        var queryItems: [URLQueryItem] = []
+        
+        // 添加文件路径参数
+        if !urls.isEmpty {
+            let pathsString = urls.map { $0.path }.joined(separator: ",")
+            queryItems.append(URLQueryItem(name: "paths", value: pathsString))
         }
         
-        // 构建 URL Scheme
-        var urlComponents = URLComponents()
-        urlComponents.scheme = "macgorightclicks"
-        urlComponents.host = command.rawValue
-        
-        // 将所有文件路径编码为查询参数
-        urlComponents.queryItems = urls.enumerated().map { index, url in
-            URLQueryItem(name: "path\(index)", value: url.path)
+        // 添加通知名称参数
+        if let notificationName = notificationName {
+            queryItems.append(URLQueryItem(name: "notification", value: notificationName))
         }
         
-        if let url = urlComponents.url {
-            NSWorkspace.shared.open(url)
-            NSLog("已通过 URL Scheme 发送命令：\(command.rawValue) 处理 \(urls.count) 个文件")
-        }
+        urlComponents.queryItems = queryItems
+        
+        guard let commandURL = urlComponents.url else { return }
+        
+        // 尝试打开 URL
+        NSWorkspace.shared.open(commandURL)
     }
     
     // MARK: helper
