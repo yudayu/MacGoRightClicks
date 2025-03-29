@@ -2146,7 +2146,33 @@
       }
     },
     "使用条款" : {
-      "comment" : "Terms button"
+      "comment" : "Terms button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Use"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Términos de uso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conditions d’utilisation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用規約"
+          }
+        }
+      }
     },
     "使用此应用程序打开所有这种类型的文稿" : {
       "comment" : "App selection panel checkbox title",
@@ -7425,7 +7451,45 @@
       }
     },
     "已经购买过的用户，请单击恢复购买" : {
-      "comment" : "Bottom info text"
+      "comment" : "Bottom info text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : " If you have already purchased, please click “Restore Purchase”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si ya has comprado, haz clic en « Restaurar compra »"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si vous avez déjà acheté, veuillez cliquer sur « Restaurer l’achat »"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "既に購入済みの方は、「購入を復元」をクリックしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经购买过的用户，请选择恢复购买"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已經購買過的用戶，請選擇恢複購買"
+          }
+        }
+      }
     },
     "已经过期" : {
       "comment" : "Trial has expired",
@@ -10109,7 +10173,7 @@
     },
     "您的试用时长还剩 %1$d 天 %2$d 小时" : {
       "comment" : "Trial remaining time with dual placeholders",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10318,17 +10382,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您的試用時長還剩 %d 天"
-          }
-        }
-      }
-    },
-    "您的试用时长还剩 %d 天 %d 小时" : {
-      "comment" : "Trial time remaining: %d days %d hours",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "您的试用时长还剩 %1$d 天 %2$d 小时"
           }
         }
       }
@@ -12489,6 +12542,18 @@
             "value" : "Authorize"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12504,7 +12569,39 @@
       }
     },
     "授权失败" : {
-      "comment" : "Authorization failure alert title"
+      "comment" : "Authorization failure alert title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authorization Failed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Autorización fallida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisation échouée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " 認証に失敗しました"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權失敗"
+          }
+        }
+      }
     },
     "授权完全磁盘访问权限" : {
       "comment" : "Full disk access authorization",
@@ -12619,6 +12716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Authorize Folder Access"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorizar acceso a la carpeta"
           }
         },
         "ja" : {
@@ -25340,11 +25443,43 @@
       }
     },
     "隐私政策" : {
-      "comment" : "Privacy Policy button"
+      "comment" : "Privacy Policy button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Policy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Política de privacidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Politique de confidentialité"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : " プライバシーポリシー"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "隱私政策"
+          }
+        }
+      }
     },
     "隐私政策 & 使用条款" : {
       "comment" : "Terms button",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

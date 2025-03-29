@@ -175,6 +175,9 @@ class TrialReminderPanel: NSPanel {
         containerView.addSubview(continueButton)
         containerView.addSubview(activateButton)
         containerView.addSubview(purchaseButton)
+#if APP_STORE
+        activateButton.isHidden = true
+#endif
         
         for progressIndicator in progressIndicators {
             containerView.addSubview(progressIndicator)
@@ -258,7 +261,7 @@ class TrialReminderPanel: NSPanel {
     }
     
     @objc private func activateButtonTapped() {
-#if APP_STOR
+#if APP_STORE
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
 #else
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
@@ -268,7 +271,7 @@ class TrialReminderPanel: NSPanel {
     }
     
     @objc private func purchaseButtonTapped() {
-#if APP_STOR
+#if APP_STORE
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
 #else
         if let url = URL(string: "http://www.macgo.cn/rightmenu/buy") {
@@ -307,7 +310,7 @@ extension TrialReminderPanel {
         if remainingHours == 0 {
             timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %d 天", comment: "Trial time remaining: %d days"), remainingDays)
         } else {
-            timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %d 天 %d 小时", comment: "Trial time remaining: %d days %d hours"), remainingDays, remainingHours)
+            timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %1$d 天 %2$d 小时", comment: "Trial time remaining: %d days %d hours"), remainingDays, remainingHours)
         }
         
         let remaining = remainingDays + (remainingHours >= 12 ? 1 : 0)
