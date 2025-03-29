@@ -383,10 +383,34 @@
     "MacGO 无法访问此文件夹，请点击“授权”。为避免重复提示，建议授权整个文件系统。" : {
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RightFlow cannot access this folder. Please click “Authorize.” To avoid repeated prompts, it is recommended to authorize the entire file system."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RightFlow no puede acceder a esta carpeta. Por favor, haga clic en “Autorizar”. Para evitar avisos repetidos, se recomienda autorizar todo el sistema de archivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RightFlow ne peut pas accéder à ce dossier. Veuillez cliquer sur “Autoriser”. Pour éviter les demandes répétées, il est recommandé d’autoriser l’ensemble du système de fichiers."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MacGO はこのフォルダにアクセスできません。「許可」をクリックしてください。繰り返しの確認を防ぐため、ファイルシステム全体を許可することをお勧めします。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO 無法訪問此文件夾，請點擊“授權”。爲避免重複提示，建議授權整個文件系統。"
           }
         }
       }
@@ -1494,7 +1518,38 @@
       }
     },
     "不隐藏" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unhide"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不隱藏"
+          }
+        }
+      }
     },
     "不需要再次确认" : {
       "comment" : "No need to confirm again",
@@ -1605,7 +1660,14 @@
       }
     },
     "不需要确认" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Confirmation"
+          }
+        }
+      }
     },
     "专业版" : {
       "comment" : "Active subscription button\nLifetime member button",
@@ -21534,6 +21596,18 @@
         }
       }
     },
+    "试用时长还剩 (remainingDays) 天" : {
+      "comment" : "Trial time remaining: (remainingDays) days"
+    },
+    "试用时长还剩 (remainingDays) 天 (remainingHours) 小时" : {
+      "comment" : "Trial time remaining: (remainingDays) days (remainingHours) hours"
+    },
+    "试用时长还剩 %1$d 天 %2$d 小时" : {
+      "comment" : "Trial time remaining: %d days %d hours"
+    },
+    "试用时长还剩 %d 天" : {
+      "comment" : "Trial time remaining: %d days"
+    },
     "语言" : {
       "comment" : "Language",
       "localizations" : {
@@ -22099,6 +22173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Please click “Authorize” to allow RightFlow to access the entire file system."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veuillez cliquer sur “Autoriser” pour permettre à RightFlow d’accéder à l’ensemble du système de fichiers."
           }
         },
         "ja" : {
@@ -25586,7 +25666,38 @@
       }
     },
     "隐藏" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏"
+          }
+        }
+      }
     },
     "隐藏MacGO右键" : {
       "comment" : "Hide menu item",
@@ -26235,7 +26346,14 @@
       }
     },
     "需要确认" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Need Confirmation"
+          }
+        }
+      }
     },
     "需要获取网络信息用于软件激活" : {
       "comment" : "Requires network information for software activation",

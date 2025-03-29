@@ -691,13 +691,7 @@ class FinderSync: FIFinderSync {
               let items = FIFinderSyncController.default().selectedItemURLs() else {
             return
         }
-        
-        for url in items {
-            if FinderSyncAuthorization.shared.checkAndRestoreAccess(for: url) == false {
-                return
-            }
-        }
-        
+                
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
            sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
             FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: items)
@@ -706,7 +700,15 @@ class FinderSync: FIFinderSync {
         
         // 找到对应的 MenuIte
         if let actionType = MenuItemActionType(rawValue: menuItem.tag),
-            let menuItemData = menuItems.first(where: { $0.actionType.rawValue == menuItem.tag }){
+           let menuItemData = menuItems.first(where: { $0.actionType.rawValue == menuItem.tag }){
+            
+            if FinderSyncAuthorization.shared.checkAndRestoreAccess(for: items[0]) == false {
+                FinderSyncAuthorization.shared.requestAuthorizationFromMainApp(for: items[0]){
+                    ActionManager.shared.handle(actionType: actionType, target:target, urls: items, menuItem: menuItemData)
+                }
+                return
+            }
+        
             ActionManager.shared.handle(actionType: actionType, target:target, urls: items, menuItem: menuItemData)
         }
     }

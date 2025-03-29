@@ -76,7 +76,7 @@ class FinderSyncAuthorization {
 
         let key = bookmarkKey(for: folderURL)
         guard let bookmarkData = sharedDefaults.data(forKey: key) else {
-            requestAuthorizationFromMainApp(for: folderURL)
+            //requestAuthorizationFromMainApp(for: folderURL)
             return false
         }
         
@@ -90,7 +90,7 @@ class FinderSyncAuthorization {
             )
             
             if isStale {
-                requestAuthorizationFromMainApp(for: folderURL)
+                //requestAuthorizationFromMainApp(for: folderURL)
                 return false
             }
             
@@ -99,14 +99,14 @@ class FinderSyncAuthorization {
             
         } catch {
             print("恢复访问权限失败：\(error)")
-            requestAuthorizationFromMainApp(for: folderURL)
+            //requestAuthorizationFromMainApp(for: folderURL)
             return false
         }
     }
     
     // 请求主应用进行指定文件夹的授权
     #if FINDER_SYNC
-    private func requestAuthorizationFromMainApp(for folderURL: URL) {
+    func requestAuthorizationFromMainApp(for folderURL: URL, completion: @escaping () -> Void = { }) {
         // 创建一个唯一的通知标识符 - 使用 UUID
         let notificationName = UUID().uuidString
         
@@ -126,19 +126,24 @@ class FinderSyncAuthorization {
             }
             
             // 检查授权结果
-            if let success = notification.userInfo?["success"] as? Bool, success {
+            let success = notification.userInfo?["success"] as? Bool ?? false
+            if success {
                 print("授权成功：\(folderURL.path)")
+                // 调用完成回调
+                completion()
             } else {
                 print("授权失败或被拒绝：\(folderURL.path)")
             }
+
         }
         
         // 启动主应用并请求授权
         FinderSync.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [folderURL], notificationName: notificationName)
     }
     #else
-    private func requestAuthorizationFromMainApp(for folderURL: URL) {
+    private func requestAuthorizationFromMainApp(for folderURL: URL, completion: @escaping (Bool) -> Void = { _ in }) {
         // 在主应用中不需要实现此方法
+        completion(false)
     }
     #endif
 

@@ -358,7 +358,9 @@ class FinderSyncHelper {
             for url in urls {
                 if AuthorizationManager.shared.checkPermission(for: url) == false {
                     let panel = AuthorizationPanel(for: url)
-                    panel.beginAuthorization {}
+                    panel.beginAuthorization {
+                        commandHandlers[command]?(urls)
+                    }
                     return
                 }
             }

@@ -49,8 +49,9 @@ class AuthorizationPanel: NSOpenPanel {
                   response == .OK,
                   let selectedURL = self.url else { return }
             
-            self.handleFolderSelection(selectedURL)
-            completion()
+            if self.handleFolderSelection(selectedURL) == true {
+                completion()
+            }
         }
     }
     
@@ -83,7 +84,7 @@ class AuthorizationPanel: NSOpenPanel {
         self.accessoryView = customView
     }
     
-    private func handleFolderSelection(_ url: URL) {
+    private func handleFolderSelection(_ url: URL) -> Bool {
         var success = false
         
         do {
@@ -107,6 +108,8 @@ class AuthorizationPanel: NSOpenPanel {
                                        userInfo: ["success": success], 
                                        deliverImmediately: true)
         }
+        
+        return success
     }
     
     @objc private func handleacceptClick() {

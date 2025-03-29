@@ -188,9 +188,11 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         let remainingHours = Int((remainingTime.truncatingRemainder(dividingBy: 24 * 60 * 60)) / (60 * 60))
         
         if remainingHours == 0 {
-            return NSLocalizedString("试用时长还剩 \(remainingDays) 天", comment: "Trial time remaining: \(remainingDays) days")
+            return String(format: NSLocalizedString("试用时长还剩 %d 天", comment: "Trial time remaining: %d days"), remainingDays)
+//            return NSLocalizedString("试用时长还剩 \(remainingDays) 天", comment: "Trial time remaining: \(remainingDays) days")
         } else {
-            return NSLocalizedString("试用时长还剩 \(remainingDays) 天 \(remainingHours) 小时", comment: "Trial time remaining: \(remainingDays) days \(remainingHours) hours")
+            return String(format: NSLocalizedString("试用时长还剩 %1$d 天 %2$d 小时", comment: "Trial time remaining: %d days %d hours"), remainingDays, remainingHours)
+//            return NSLocalizedString("试用时长还剩 \(remainingDays) 天 \(remainingHours) 小时", comment: "Trial time remaining: \(remainingDays) days \(remainingHours) hours")
         }
     }
     
