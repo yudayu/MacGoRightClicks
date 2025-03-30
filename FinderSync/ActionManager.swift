@@ -19,85 +19,115 @@ class ActionManager {
     
     private func setupActionHandlers() {
         //创建快捷方式
-        actionHandlers[.sendToDesktop] = { _, urls, _ in
+        actionHandlers[.sendToDesktop] = { [weak self] _, urls, _ in
             let fileManager = FileManager.default
             guard let desktopURL = fileManager.urls(for: .desktopDirectory, in: .userDomainMask).first else {
                 NSLog("无法获取桌面路径")
                 return
             }
             
-            // 检查桌面目录的写入权限
-            if !fileManager.isWritableFile(atPath: desktopURL.originalPath) {
-                NSLog("没有桌面目录的写入权限")
+            // 使用 FinderSyncAuthorization 执行需要权限的操作
+            FinderSyncAuthorization.shared.performWithFileAccess(for: desktopURL) {
+                var createdLinks: [URL] = []
+                var errors: [Error] = []
                 
-                // 尝试请求访问权限
-                do {
-                    // 创建一个临时文件来测试写入权限
-                    let testURL = desktopURL.appendingPathComponent(".test_write_permission")
-                    try "test".write(to: testURL, atomically: true, encoding: .utf8)
-                    try fileManager.removeItem(at: testURL)
-                } catch {
-                    NSLog("请求写入权限失败: \(error.localizedDescription)")
-                }
-                return
-            }
-            
-            for url in urls {
-                do {
-                    let destinationURL = desktopURL.appendingPathComponent(url.originalLastPathComponent)
-                    
-                    // 如果目标位置已存在同名文件，生成新的文件名
-                    var finalDestinationURL = destinationURL
-                    var counter = 1
-                    while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
-                        let newName = "\(url.originalLastPathComponentWithoutExtension) (\(counter))\(url.originalPathExtension.isEmpty ? "" : ".\(url.originalPathExtension)")"
-                        finalDestinationURL = desktopURL.appendingPathComponent(newName)
-                        counter += 1
-                    }
-                    
-                    // 直接使用 FileManager 创建符号链接
-                    try fileManager.createSymbolicLink(at: finalDestinationURL, withDestinationURL: url)
-                    NSLog("成功创建快捷方式：\(finalDestinationURL.originalPath)")
-                    
-                } catch {
-                    NSLog("使用 FileManager 创建快捷方式失败，尝试使用命令行方式")
-                    
+                for url in urls {
                     do {
+                        // 为源文件所在目录请求权限
+                        let sourceDirectory = url.deletingLastPathComponent()
+                       
                         let destinationURL = desktopURL.appendingPathComponent(url.originalLastPathComponent)
-                        let finalDestinationURL = destinationURL
-                        // 尝试使用命令行方式创建符号链接
-                        let task = Process()
-                        task.launchPath = "/bin/ln"
-                        task.arguments = ["-s", url.originalPath.escapedPath(), finalDestinationURL.originalPath.escapedPath()]
                         
-                        let pipe = Pipe()
-                        task.standardError = pipe
-                        
-                        try task.run()
-                        task.waitUntilExit()
-                        
-                        if task.terminationStatus == 0 {
-                            NSLog("成功创建快捷方式（使用命令行）：\(finalDestinationURL.originalPath)")
-                        } else {
-                            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                            let error = String(data: data, encoding: .utf8) ?? "未知错误"
-                            throw NSError(domain: "com.macgo.rightclicks",
-                                        code: Int(task.terminationStatus),
-                                        userInfo: [NSLocalizedDescriptionKey: error])
+                        // 如果目标位置已存在同名文件，生成新的文件名
+                        var finalDestinationURL = destinationURL
+                        var counter = 1
+                        while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
+                            let newName = "\(url.originalLastPathComponentWithoutExtension) (\(counter))\(url.originalPathExtension.isEmpty ? "" : ".\(url.originalPathExtension)")"
+                            finalDestinationURL = desktopURL.appendingPathComponent(newName)
+                            counter += 1
                         }
-                    } catch {
-                        NSLog("创建快捷方式失败：\(error.localizedDescription)")
                         
-                        // 显示错误提示
-                        DispatchQueue.main.async {
-                            let alert = NSAlert()
-                            alert.messageText = "创建快捷方式失败"
-                            alert.informativeText = error.localizedDescription
-                            alert.alertStyle = .warning
-                            alert.addButton(withTitle: "确定")
-                            alert.runModal()
+                        // 直接使用 FileManager 创建符号链接
+                        try fileManager.createSymbolicLink(at: finalDestinationURL, withDestinationURL: url)
+                        NSLog("成功创建快捷方式：\(finalDestinationURL.originalPath)")
+                        createdLinks.append(finalDestinationURL)
+                        
+                    } catch {
+                        NSLog("使用 FileManager 创建快捷方式失败，尝试使用命令行方式: \(error.localizedDescription)")
+                        
+                        do {
+                            let destinationURL = desktopURL.appendingPathComponent(url.originalLastPathComponent)
+                            
+                            // 如果目标位置已存在同名文件，生成新的文件名
+                            var finalDestinationURL = destinationURL
+                            var counter = 1
+                            while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
+                                let newName = "\(url.originalLastPathComponentWithoutExtension) (\(counter))\(url.originalPathExtension.isEmpty ? "" : ".\(url.originalPathExtension)")"
+                                finalDestinationURL = desktopURL.appendingPathComponent(newName)
+                                counter += 1
+                            }
+                            
+                            // 尝试使用命令行方式创建符号链接
+                            let task = Process()
+                            task.executableURL = URL(fileURLWithPath: "/bin/ln")
+                            task.arguments = ["-s", url.originalPath.escapedPath(), finalDestinationURL.originalPath.escapedPath()]
+                            
+                            let pipe = Pipe()
+                            task.standardError = pipe
+                            
+                            try task.run()
+                            task.waitUntilExit()
+                            
+                            if task.terminationStatus == 0 {
+                                NSLog("成功创建快捷方式（使用命令行）：\(finalDestinationURL.originalPath)")
+                                createdLinks.append(finalDestinationURL)
+                            } else {
+                                let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                                let errorMessage = String(data: data, encoding: .utf8) ?? "未知错误"
+                                let error = NSError(domain: "com.macgo.rightclicks",
+                                                  code: Int(task.terminationStatus),
+                                                  userInfo: [NSLocalizedDescriptionKey: errorMessage])
+                                errors.append(error)
+                                NSLog("命令行创建快捷方式失败：\(errorMessage)")
+                            }
+                        } catch {
+                            errors.append(error)
+                            NSLog("创建快捷方式失败：\(error.localizedDescription)")
                         }
                     }
+                }
+                
+                // 如果有错误但也有成功创建的链接，返回成功创建的链接
+                if !errors.isEmpty {
+                    if createdLinks.isEmpty {
+                        // 如果没有成功创建任何链接，抛出第一个错误
+                        throw errors.first!
+                    } else {
+                        // 如果有部分链接创建成功，记录警告但返回成功创建的链接
+                        NSLog("FinderSync: 部分快捷方式创建失败，共 \(errors.count) 个错误")
+                    }
+                }
+                
+                return
+            } completion: { result in
+                switch result {
+                case .success(let createdURLs):
+                    if let urls = createdURLs as? [URL], !urls.isEmpty {
+                        NSLog("FinderSync: 创建快捷方式操作成功完成，共创建 \(urls.count) 个快捷方式")
+                        // 可以在这里添加成功后的操作，如选中创建的快捷方式
+                        // self?.selectItemsInFinder(urls: urls)
+                    }
+                case .failure(let error):
+                    NSLog("FinderSync: 创建快捷方式操作失败: \(error.localizedDescription)")
+                    // 显示错误提示
+//                    DispatchQueue.main.async {
+//                        let alert = NSAlert()
+//                        alert.messageText = "创建快捷方式失败"
+//                        alert.informativeText = error.localizedDescription
+//                        alert.alertStyle = .warning
+//                        alert.addButton(withTitle: "确定")
+//                        alert.runModal()
+//                    }
                 }
             }
         }
@@ -1320,44 +1350,88 @@ class ActionManager {
     
     private func hideFiles(_ urls: [URL]) {
         for url in urls {
-            let process = Process()
-            process.launchPath = "/bin/bash"
-            let escapedPath = url.originalPath.escapedPath()
-            process.arguments = ["-c", "chflags hidden \(escapedPath)"]
+            // 获取文件所在目录
+            let parentDirectory = url.deletingLastPathComponent()
             
-            do {
-                try process.run()
-                process.waitUntilExit()
+            // 使用 FinderSyncAuthorization 执行需要权限的操作
+            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+                let process = Process()
+                process.executableURL = URL(fileURLWithPath: "/bin/bash")
+                let escapedPath = url.originalPath.escapedPath()
+                process.arguments = ["-c", "chflags hidden \(escapedPath)"]
                 
-                if process.terminationStatus == 0 {
-                    NSLog("成功隐藏文件：\(url.originalPath)")
-                } else {
-                    NSLog("隐藏文件失败：\(url.originalPath)")
+                let pipe = Pipe()
+                process.standardError = pipe
+                
+                do {
+                    try process.run()
+                    process.waitUntilExit()
+                    
+                    if process.terminationStatus == 0 {
+                        NSLog("成功隐藏文件：\(url.originalPath)")
+                        return true
+                    } else {
+                        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                        let errorMessage = String(data: data, encoding: .utf8) ?? "未知错误"
+                        NSLog("隐藏文件失败：\(url.originalPath)，错误：\(errorMessage)")
+                        throw NSError(domain: "HideFileError", code: Int(process.terminationStatus), 
+                                     userInfo: [NSLocalizedDescriptionKey: "隐藏文件失败：\(errorMessage)"])
+                    }
+                } catch {
+                    NSLog("执行隐藏命令失败: \(error.localizedDescription)")
+                    throw error
                 }
-            } catch {
-                NSLog("执行隐藏命令失败: \(error.localizedDescription)")
+            } completion: { result in
+                switch result {
+                case .success:
+                    NSLog("FinderSync: 隐藏文件操作成功完成")
+                case .failure(let error):
+                    NSLog("FinderSync: 隐藏文件操作失败: \(error.localizedDescription)")
+                }
             }
         }
     }
     
     private func showFiles(_ urls: [URL]) {
         for url in urls {
-            let process = Process()
-            process.launchPath = "/bin/bash"
-            let escapedPath = url.originalPath.escapedPath()
-            process.arguments = ["-c", "chflags nohidden \(escapedPath)"]
+            // 获取文件所在目录
+            let parentDirectory = url.deletingLastPathComponent()
             
-            do {
-                try process.run()
-                process.waitUntilExit()
+            // 使用 FinderSyncAuthorization 执行需要权限的操作
+            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+                let process = Process()
+                process.executableURL = URL(fileURLWithPath: "/bin/bash")
+                let escapedPath = url.originalPath.escapedPath()
+                process.arguments = ["-c", "chflags nohidden \(escapedPath)"]
                 
-                if process.terminationStatus == 0 {
-                    NSLog("成功显示文件：\(url.originalPath)")
-                } else {
-                    NSLog("显示文件失败：\(url.originalPath)")
+                let pipe = Pipe()
+                process.standardError = pipe
+                
+                do {
+                    try process.run()
+                    process.waitUntilExit()
+                    
+                    if process.terminationStatus == 0 {
+                        NSLog("成功显示文件：\(url.originalPath)")
+                        return true
+                    } else {
+                        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                        let errorMessage = String(data: data, encoding: .utf8) ?? "未知错误"
+                        NSLog("显示文件失败：\(url.originalPath)，错误：\(errorMessage)")
+                        throw NSError(domain: "ShowFileError", code: Int(process.terminationStatus), 
+                                     userInfo: [NSLocalizedDescriptionKey: "显示文件失败：\(errorMessage)"])
+                    }
+                } catch {
+                    NSLog("执行显示命令失败: \(error.localizedDescription)")
+                    throw error
                 }
-            } catch {
-                NSLog("执行显示命令失败: \(error.localizedDescription)")
+            } completion: { result in
+                switch result {
+                case .success:
+                    NSLog("FinderSync: 显示文件操作成功完成")
+                case .failure(let error):
+                    NSLog("FinderSync: 显示文件操作失败: \(error.localizedDescription)")
+                }
             }
         }
     }

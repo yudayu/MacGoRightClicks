@@ -117,9 +117,11 @@ class AuthorizationPanel: NSOpenPanel {
         
         // 发送授权完成通知
         if let notificationName = self.notificationName {
-            // 将授权结果保存到 AppGroup
+            // 将授权结果和实际授权的路径保存到 AppGroup
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 sharedDefaults.set(success, forKey: "AuthResult_\(notificationName)")
+                // 保存用户实际选择的路径
+                sharedDefaults.set(url.path, forKey: "AuthPath_\(notificationName)")
                 sharedDefaults.synchronize()
             }
             

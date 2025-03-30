@@ -423,138 +423,79 @@ class FinderSyncAuthorization {
 #if FINDER_SYNC
     // 执行需要文件访问权限的操作
     func performWithFileAccess<T>(for url: URL, operation: @escaping () throws -> T, completion: @escaping (Result<T, Error>) -> Void) {
-        NSLog("FinderSync: 尝试执行需要文件访问权限的操作: \(url.path)")
-        
-        // 如果是文件，则获取其所在目录；如果是目录，则直接使用该目录
-        let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
-        
-        // 检查是否有权限
+        // 检查是否已有权限
         if checkPermission(for: url) {
-            NSLog("FinderSync: 已有权限，直接执行操作")
-            
-            // 确保有访问权限
-            let accessGranted = checkAndRestoreAccess(for: url)
-            
             do {
-                // 执行操作
                 let result = try operation()
-                
-                // 如果获取了安全作用域访问权限，释放它
-                if accessGranted {
-                    stopAccessing(for: folderURL)
-                }
-                
                 completion(.success(result))
             } catch {
-                // 如果获取了安全作用域访问权限，释放它
-                if accessGranted {
-                    stopAccessing(for: folderURL)
-                }
-                
                 completion(.failure(error))
             }
-            
             return
         }
         
-        NSLog("FinderSync: 没有权限访问文件，需要请求授权")
-        
-        // 没有权限，需要通过主应用请求授权
-        // 创建一个唯一的通知标识符
-        let notificationName = UUID().uuidString
-        NSLog("FinderSync: 创建授权通知名称: \(notificationName)")
+        // 生成唯一的通知名称
+        let notificationName = "com.macgo.rightclicks.authorization.\(UUID().uuidString)"
         
         // 设置通知观察者
         let center = DistributedNotificationCenter.default()
         
         // 先创建观察者变量
         var observer: NSObjectProtocol?
-        
-        // 然后在闭包中使用它
-        NSLog("FinderSync: 注册授权通知观察者")
-        observer = center.addObserver(forName: NSNotification.Name(notificationName), 
-                                     object: nil, 
-                                     queue: .main) { [weak self] notification in
-            // 授权完成后的处理
-            NSLog("FinderSync: 收到授权完成通知: \(notificationName)")
+        observer = center.addObserver(forName: NSNotification.Name(notificationName),
+            object: nil,
+            queue: .main) { [weak self] _ in
+            guard let self = self else { return }
             
-            if let observer = observer {
-                NSLog("FinderSync: 移除通知观察者")
-                center.removeObserver(observer)
-            }
+            // 移除观察者
+            center.removeObserver(observer)
             
-            // 从 AppGroup 中读取授权结果
-            NSLog("FinderSync: 尝试从 AppGroup 读取授权结果")
+            // 从 AppGroup 获取授权结果和实际授权的路径
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-                NSLog("FinderSync: 成功访问 AppGroup UserDefaults")
+                let success = sharedDefaults.bool(forKey: "AuthResult_\(notificationName)")
                 
-                if let appGroupSuccess = sharedDefaults.object(forKey: "AuthResult_\(notificationName)") as? Bool {
-                    NSLog("FinderSync: 从 AppGroup 读取到授权结果: \(appGroupSuccess)")
+                // 获取用户实际授权的路径
+                if let actualAuthPath = sharedDefaults.string(forKey: "AuthPath_\(notificationName)") {
+                    // 创建 URL 对象
+                    let actualAuthURL: URL
+                    if let fileURL = URL(string: "file://\(actualAuthPath)") {
+                        actualAuthURL = fileURL
+                    } else {
+                        actualAuthURL = URL(fileURLWithPath: actualAuthPath)
+                    }
                     
-                    // 清理临时数据
-                    NSLog("FinderSync: 清理临时授权结果数据")
+                    // 清理临时键
                     sharedDefaults.removeObject(forKey: "AuthResult_\(notificationName)")
+                    sharedDefaults.removeObject(forKey: "AuthPath_\(notificationName)")
                     
-                    guard let self = self else {
-                        NSLog("FinderSync: self 已被释放，无法继续操作")
-                        completion(.failure(NSError(domain: "AuthorizationError", 
-                                                  code: 2, 
-                                                  userInfo: [NSLocalizedDescriptionKey: "内部错误：对象已被释放"])))
-                        return
-                    }
-                    
-                    if !appGroupSuccess {
-                        NSLog("FinderSync: 用户拒绝授权")
-                        completion(.failure(NSError(domain: "AuthorizationError", 
-                                                  code: 1, 
-                                                  userInfo: [NSLocalizedDescriptionKey: "用户拒绝授权"])))
-                        return
-                    }
-                    
-                    // 尝试从普通书签创建安全作用域书签
-                    NSLog("FinderSync: 尝试从普通书签创建安全作用域书签")
-                    if self.createSecurityBookmarkFromMinimal(for: folderURL) {
-                        NSLog("FinderSync: 成功创建安全作用域书签，尝试访问文件")
-                        
-                        // 用户已授权，尝试访问文件
-                        let accessGranted = self.checkAndRestoreAccess(for: url)
-                        NSLog("FinderSync: 安全作用域访问状态: \(accessGranted ? "成功" : "失败")")
-                        
-                        do {
-                            // 执行操作
-                            NSLog("FinderSync: 开始执行文件操作")
-                            let result = try operation()
-                            NSLog("FinderSync: 文件操作执行成功")
-                            
-                            // 操作完成后释放安全作用域资源
-                            if accessGranted {
-                                NSLog("FinderSync: 释放安全作用域资源")
-                                self.stopAccessing(for: folderURL)
+                    if success {
+                        // 检查实际授权的路径是否包含我们需要的路径
+                        if self.isURL(actualAuthURL, containsURL: url) {
+                            // 用户授权了包含我们需要路径的目录，可以执行操作
+                            do {
+                                let result = try operation()
+                                completion(.success(result))
+                            } catch {
+                                completion(.failure(error))
                             }
-                            
-                            completion(.success(result))
-                        } catch {
-                            NSLog("FinderSync: 文件操作执行失败: \(error.localizedDescription)")
-                            
-                            // 操作失败后也要释放安全作用域资源
-                            if accessGranted {
-                                NSLog("FinderSync: 释放安全作用域资源")
-                                self.stopAccessing(for: folderURL)
-                            }
-                            
-                            completion(.failure(error))
+                        } else {
+                            // 用户授权了不相关的路径
+                            NSLog("FinderSync: 用户授权了不相关的路径: \(actualAuthURL.path)，需要: \(url.path)")
+                            completion(.failure(NSError(domain: "AuthorizationError",
+                                                      code: 2,
+                                                      userInfo: [NSLocalizedDescriptionKey: "授权的路径与请求的路径不匹配"])))
                         }
                     } else {
-                        NSLog("FinderSync: 创建安全作用域书签失败")
+                        // 授权失败
                         completion(.failure(NSError(domain: "AuthorizationError",
-                                                  code: 3, 
-                                                  userInfo: [NSLocalizedDescriptionKey: "无法创建安全作用域书签"])))
+                                                  code: 1,
+                                                  userInfo: [NSLocalizedDescriptionKey: "用户取消了授权"])))
                     }
                 } else {
-                    NSLog("FinderSync: 无法从 AppGroup 获取授权结果")
+                    // 无法获取实际授权路径
                     completion(.failure(NSError(domain: "AuthorizationError",
-                                              code: 1, 
-                                              userInfo: [NSLocalizedDescriptionKey: "无法获取授权结果"])))
+                                              code: 3,
+                                              userInfo: [NSLocalizedDescriptionKey: "无法获取授权路径"])))
                 }
             } else {
                 NSLog("FinderSync: 无法访问 AppGroup UserDefaults")
@@ -566,10 +507,32 @@ class FinderSyncAuthorization {
         
         // 启动主应用并请求授权
         NSLog("FinderSync: 启动主应用并请求授权，通知名称: \(notificationName)")
-        FinderSync.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [folderURL], notificationName: notificationName)
+        FinderSync.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [url], notificationName: notificationName)
+    }
+    
+    // 判断一个URL是否包含另一个URL（即一个路径是否是另一个路径的父目录）
+    private func isURL(_ parentURL: URL, containsURL childURL: URL) -> Bool {
+        // 确保两个URL都是文件URL
+        guard parentURL.isFileURL && childURL.isFileURL else {
+            return false
+        }
+        
+        // 获取标准化的路径
+        let parentPath = parentURL.standardized.path
+        let childPath = childURL.standardized.path
+        
+        // 检查子路径是否以父路径开头
+        // 如果父路径是 "/Users/username"，子路径是 "/Users/username/Documents"，则返回 true
+        // 如果父路径是 "/"，则它包含所有路径
+        if parentPath == "/" {
+            return true
+        }
+        
+        // 确保子路径以父路径开头，并且在父路径后面是路径分隔符或者子路径结束
+        return childPath.hasPrefix(parentPath) && 
+               (childPath.count == parentPath.count || childPath[childPath.index(childPath.startIndex, offsetBy: parentPath.count)] == "/")
     }
 #endif
-    
     // 为了兼容旧代码，提供一个公共方法
     func bookmarkKey(for url: URL) -> String {
         return minimalBookmarkKey(for: url)
