@@ -17,48 +17,9 @@ class AuthorizationManager {
     
     private init() {}
     
-    // 检查指定URL的权限（包括安全作用域访问权限）
+    // 检查指定URL的权限
     func checkPermission(for url: URL) -> Bool {
-        // 如果是文件，则获取其所在目录
-        let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
-        let manager = FileManager.default
-        if manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path) {
-            return true
-        }
-        
-        // 首先检查是否有保存的 bookmark
-        let key = FinderSyncAuthorization.shared.bookmarkKey(for: folderURL)
-        guard let bookmarkData = sharedDefaults.data(forKey: key) else {
-            return false
-        }
-        
-        do {
-            var isStale = false
-            let resolvedURL = try URL(
-                resolvingBookmarkData: bookmarkData,
-                options: .withSecurityScope,
-                relativeTo: nil,
-                bookmarkDataIsStale: &isStale
-            )
-            
-            if isStale {
-                return false
-            }
-            
-            // 尝试访问安全作用域
-            guard resolvedURL.startAccessingSecurityScopedResource() else {
-                return false
-            }
-//            resolvedURL.stopAccessingSecurityScopedResource()
-            
-            // 检查文件系统权限
-            let manager = FileManager.default
-            return manager.isWritableFile(atPath: url.path) && 
-                   manager.isReadableFile(atPath: url.path)
-            
-        } catch {
-            return false
-        }
+        return FinderSyncAuthorization.shared.checkPermission(for: url)
     }
     
     // 保存文件夹及其子目录的访问权限
@@ -82,6 +43,7 @@ class AuthorizationManager {
     func saveAccess(for url: URL) throws {
         let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
         
+        // 创建安全作用域书签
         let bookmarkData = try folderURL.bookmarkData(
             options: .withSecurityScope,
             includingResourceValuesForKeys: nil,
@@ -90,12 +52,16 @@ class AuthorizationManager {
         
         // 使用 FinderSyncAuthorization 保存权限
         FinderSyncAuthorization.shared.saveAccess(for: folderURL, bookmarkData: bookmarkData)
-        startAccessingSecurityScopedResource(for: folderURL)
     }
     
     // 开始访问安全作用域资源
     func startAccessingSecurityScopedResource(for url: URL) -> Bool {
-        return url.startAccessingSecurityScopedResource()
+        return FinderSyncAuthorization.shared.checkAndRestoreAccess(for: url)
+    }
+    
+    // 停止访问安全作用域资源
+    func stopAccessingSecurityScopedResource(for url: URL) {
+        FinderSyncAuthorization.shared.stopAccessing(for: url)
     }
     
     // 恢复已保存的权限
