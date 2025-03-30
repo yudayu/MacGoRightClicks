@@ -243,12 +243,14 @@ class ContexMenuItems {
         let subMenuItem2 = SubMenuItem(icon: nil, title: "SHA1", actionType: .sha1Hash, isEnabled: true)
         let subMenuItem3 = SubMenuItem(icon: nil, title: "SHA256", actionType: .sha256Hash, isEnabled: true)
         let subMenuItem4 = SubMenuItem(icon: nil, title: "SHA512", actionType: .sha512Hash, isEnabled: true)
-        
+#if STANDALONE
         let screenCaptureSubMenuItem1 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到剪贴板", actionType: .screenshot2clipboard, isEnabled: true)
         let screenCaptureSubMenuItem2 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到桌面", actionType: .screenshot2desktop, isEnabled: true)
         let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到文件夹", actionType: .screenshot2folder, isEnabled: true)
         let screenCaptureSubMenuItem4 = SubMenuItem(icon: "icon_screenrecording", title: "录屏保存到文件夹", actionType: .video2folder, isEnabled: true)
+#endif
         
+#if APP_STORE
         return [
             MenuItem(
                 icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!,
@@ -262,17 +264,17 @@ class ContexMenuItems {
                 comment: "Send shortcut to desktop menu item"
             ),
             
-            MenuItem(
-                icon: NSImage(named: "icon_modifyopeningmethod")!,
-                title: "打开方式",
-                isEnabled: true,
-                actionType: .openWith,
-                selectedOption: nil,
-                type: .regular,
-                dropdownOptions: nil,
-                displayConditions: [.and([.file, .single])],
-                comment: "Open with menu item"
-            ),
+//            MenuItem(
+//                icon: NSImage(named: "icon_modifyopeningmethod")!,
+//                title: "打开方式",
+//                isEnabled: true,
+//                actionType: .openWith,
+//                selectedOption: nil,
+//                type: .regular,
+//                dropdownOptions: nil,
+//                displayConditions: [.and([.file, .single])],
+//                comment: "Open with menu item"
+//            ),
             
             MenuItem(
                 icon: NSImage(named: "rightclicksettings_icon_fileinformation")!,
@@ -286,20 +288,18 @@ class ContexMenuItems {
                 subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4],
                 comment: "File info menu item"
             ),
-            
-            MenuItem(
-                icon: NSImage(named: "screencapture")!,
-                title: "录屏截屏",
-                isEnabled: true,
-                actionType: .screencapture,
-                selectedOption: nil,
-                type: .withButton,
-                dropdownOptions: nil,
-                displayConditions: [.emptySpace],
-                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3, screenCaptureSubMenuItem4],
-                comment: "Screen capture menu item"
-            ),
-            
+//            MenuItem(
+//                icon: NSImage(named: "screencapture")!,
+//                title: "录屏截屏",
+//                isEnabled: true,
+//                actionType: .screencapture,
+//                selectedOption: nil,
+//                type: .withButton,
+//                dropdownOptions: nil,
+//                displayConditions: [.emptySpace],
+//                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3, screenCaptureSubMenuItem4],
+//                comment: "Screen capture menu item"
+//            ),
             MenuItem(
                 icon: NSImage(named: "rightclicksettings_icon_airdrop")!,
                 title: "隔空投送",
@@ -552,6 +552,310 @@ class ContexMenuItems {
                 comment: "Extract here menu item"
             )
         ]
+        #else
+        return [
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!,
+                title: "发送快捷方式到桌面",
+                isEnabled: true,
+                actionType: .sendToDesktop,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder])])],
+                comment: "Send shortcut to desktop menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "icon_modifyopeningmethod")!,
+                title: "打开方式",
+                isEnabled: true,
+                actionType: .openWith,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.file, .single])],
+                comment: "Open with menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_fileinformation")!,
+                title: "文件信息",
+                isEnabled: true,
+                actionType: .fileInfo,
+                selectedOption: nil,
+                type: .withSubMenu,
+                dropdownOptions: nil,
+                displayConditions: [.and([.file, .single])],
+                subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4],
+                comment: "File info menu item"
+            ),
+            MenuItem(
+                icon: NSImage(named: "screencapture")!,
+                title: "录屏截屏",
+                isEnabled: true,
+                actionType: .screencapture,
+                selectedOption: nil,
+                type: .withButton,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3, screenCaptureSubMenuItem4],
+                comment: "Screen capture menu item"
+            ),
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_airdrop")!,
+                title: "隔空投送",
+                isEnabled: true,
+                actionType: .airdrop,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.file, .folder],
+                comment: "AirDrop menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_copyname")!,
+                title: "拷贝文件（夹）名称",
+                isEnabled: true,
+                actionType: .copyName,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder])])],
+                comment: "Copy file/folder name menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!,
+                title: "根据文件名新建文件夹",
+                isEnabled: true,
+                actionType: .createFolder,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.file, .single])],
+                comment: "Create folder from filename menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_cut")!,
+                title: "剪切",
+                isEnabled: true,
+                actionType: .cut,
+                selectedOption: nil,
+                type: .withDropdown,
+                dropdownOptions: [
+                    "不隐藏",
+                    "隐藏",
+//                    NSLocalizedString("不隐藏", comment: ""),
+//                    NSLocalizedString("隐藏", comment: ""),
+                ],
+                dropdownSeletedIndex: 1,
+                displayConditions: [.file, .folder],
+                comment: "Cut menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "icon_paste")!,
+                title: "粘贴",
+                isEnabled: true,
+                actionType: .paste,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.emptySpace, .hasCutFiles])],
+                comment: "Paste menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "拷贝文件夹路径")!,
+                title: "拷贝文件（夹）路径",
+                isEnabled: true,
+                actionType: .copyPath,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder])])],
+                comment: "Copy file/folder path menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "添加到快速访问")!,
+                title: "添加到快速访问",
+                isEnabled: true,
+                actionType: .addToQuickAccess,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.folder, .single])],
+                comment: "Add to quick access menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_del")!,
+                title: "彻底删除",
+                isEnabled: true,
+                actionType: .delete,
+                selectedOption: nil,
+                type: .withDropdown,
+                dropdownOptions: [
+                    "需要再次确认",
+                    "不需要再次确认"
+//                    NSLocalizedString("需要确认", comment: ""),
+//                    NSLocalizedString("不需要确认", comment: "")
+                ],
+                dropdownSeletedIndex: 0,
+                displayConditions: [.file, .folder, .multiple],
+                comment: "Delete permanently menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_Authorize")!,
+                title: "授予选择的文件写入权限",
+                isEnabled: true,
+                actionType: .authorize,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.file, .folder],
+                comment: "Grant write permission menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_show")!,
+                title: "取消隐藏所有文件",
+                isEnabled: true,
+                actionType: .showHiddenFiles,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                comment: "Show all hidden files menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_hide")!,
+                title: "隐藏所有文件",
+                isEnabled: true,
+                actionType: .hideFiles,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                comment: "Hide all files menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_enterterminal")!,
+                title: "进入终端",
+                isEnabled: true,
+                actionType: .openTerminal,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                comment: "Open terminal menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "heic")!,
+                title: "转为jpg格式图片",
+                isEnabled: true,
+                actionType: .convertToJPG,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .not(.imageFormat("jpg"))])],
+                comment: "Convert to JPG menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "heic")!,
+                title: "转为heic格式图片",
+                isEnabled: true,
+                actionType: .convertToHEIC,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .not(.imageFormat("heic"))])],
+                comment: "Convert to HEIC menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "heic")!,
+                title: "转为png格式图片",
+                isEnabled: true,
+                actionType: .convertToPNG,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .not(.imageFormat("png"))])],
+                comment: "Convert to PNG menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "right_icon_convertformaticons")!,
+                title: "转为icns格式",
+                isEnabled: true,
+                actionType: .convertToICNS,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .imageFormat("png")])],
+                comment: "Convert to ICNS menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "right_icon_macicons")!,
+                title: "转为Mac的图标集",
+                isEnabled: true,
+                actionType: .convertToMacIconSet,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .imageFormat("png")])],
+                comment: "Convert to Mac icon set menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "转为 iOS的图标集")!,
+                title: "转为iOS的图标集",
+                isEnabled: true,
+                actionType: .convertToIOSIconSet,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .imageFormat("png")])],
+                comment: "Convert to iOS icon set menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "压缩为 zip")!,
+                title: "压缩为zip",
+                isEnabled: true,
+                actionType: .compressToZip,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.file, .folder],
+                comment: "Compress to ZIP menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "解压到当前文件夹")!,
+                title: "解压到当前文件夹",
+                isEnabled: true,
+                actionType: .extract,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.archive, .single])],
+                comment: "Extract here menu item"
+            )
+        ]
+
+        #endif
     }
     
     public static func checkSharedMenusAvailable() -> Bool {

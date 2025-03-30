@@ -18,6 +18,12 @@ class ActionManager {
     }
     
     private func setupActionHandlers() {
+        //创建快捷方式
+        actionHandlers[.sendToDesktop] = { [weak self] _, urls, _ in
+        }
+        
+        //
+        
         // 创建新文件夹
         actionHandlers[.createFolder] = { [weak self] _, urls, _ in
             guard let self = self, let sourceURL = urls.first else { return }
@@ -71,6 +77,89 @@ class ActionManager {
                     }
                 }
             }
+        }
+        
+        actionHandlers[.cut] = { [weak self] _, urls, _ in
+            guard let self = self else { return }
+            
+            var cutOption = 0
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                cutOption = sharedDefaults.integer(forKey: UserDefaultsKeys.cutOption)
+            }
+            
+            // 如果有之前剪切的文件，现在恢复它们的可见性
+            if !self.cutFiles.isEmpty {
+                self.showFiles(self.cutFiles)
+            }
+            
+            // 记录新的剪切文件
+            self.cutFiles = urls
+            
+            // 如果需要隐藏文件，则隐藏它们
+            if cutOption == 1 {
+                self.hideFiles(urls)
+            }
+            
+            NSLog("已将 \(urls.count) 个文件添加到剪切板")
+        }
+
+        actionHandlers[.paste] = { [weak self] _, urls, _ in
+            guard let self = self else { return }
+            guard let targetDirectory = urls.first else { return }
+            
+            // 确保有被剪切的文件
+            guard !self.cutFiles.isEmpty else {
+                NSLog("没有要粘贴的文件")
+                return
+            }
+            
+            let fileManager = FileManager.default
+            var movedFiles: [URL] = [] // 记录成功移动的文件
+            
+            // 移动所有剪切的文件到目标目录
+            for sourceURL in self.cutFiles {
+                let fileName = sourceURL.originalLastPathComponent
+                let destinationURL = targetDirectory.appendingPathComponent(fileName)
+                
+                // 检查目标位置是否已存在同名文件
+                var finalDestinationURL = destinationURL
+                var counter = 1
+                while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
+                    let fileNameWithoutExt = sourceURL.originalLastPathComponentWithoutExtension
+                    let fileExt = sourceURL.originalPathExtension
+                    let newName = "\(fileNameWithoutExt) (\(counter))\(fileExt.isEmpty ? "" : ".\(fileExt)")"
+                    finalDestinationURL = targetDirectory.appendingPathComponent(newName)
+                    counter += 1
+                }
+                
+                do {
+                    // 检查源文件是否存在
+                    guard fileManager.fileExists(atPath: sourceURL.originalPath) else {
+                        NSLog("源文件不存在：\(sourceURL.originalPath)")
+                        continue
+                    }
+                    
+                    // 检查目标目录是否有写入权限
+                    guard fileManager.isWritableFile(atPath: targetDirectory.originalPath) else {
+                        NSLog("目标目录没有写入权限：\(targetDirectory.originalPath)")
+                        continue
+                    }
+                    
+                    try fileManager.moveItem(at: sourceURL, to: finalDestinationURL)
+                    movedFiles.append(finalDestinationURL)
+                    NSLog("成功移动文件到：\(finalDestinationURL.originalPath)")
+                } catch {
+                    NSLog("移动文件失败：\(error.localizedDescription)")
+                }
+            }
+            
+            // 确保移动后的文件可见
+            if !movedFiles.isEmpty {
+                self.showFiles(movedFiles)
+            }
+            
+            // 清空剪切文件记录
+            self.cutFiles.removeAll()
         }
         
         // 压缩为ZIP
@@ -129,6 +218,104 @@ class ActionManager {
                     }
                 }
             }
+        }
+        
+        //解压文件
+        actionHandlers[.extract] = { [weak self] _, urls, _ in
+            guard let archiveURL = urls.first else { return }
+            
+            // 获取文件扩展名，确认是压缩文件
+            let fileExtension = archiveURL.originalPathExtension.lowercased()
+            
+            // 目前只支持 zip 格式
+            guard fileExtension == "zip" else {
+                NSLog("不支持的压缩文件格式：\(fileExtension)")
+                return
+            }
+            
+            // 获取目标解压目录（与压缩文件相同目录）
+            let parentDirectory = archiveURL.deletingLastPathComponent()
+            let archiveName = archiveURL.originalLastPathComponentWithoutExtension
+            let extractDirectory = parentDirectory.appendingPathComponent(archiveName)
+            
+            // 使用 FinderSyncAuthorization 执行需要权限的操作
+            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+                // 创建解压目标目录
+                let fileManager = FileManager.default
+                var finalExtractDirectory = extractDirectory
+                var counter = 1
+                
+                // 如果目标目录已存在，添加数字后缀
+                while fileManager.fileExists(atPath: finalExtractDirectory.originalPath) {
+                    finalExtractDirectory = parentDirectory.appendingPathComponent("\(archiveName) (\(counter))")
+                    counter += 1
+                }
+                
+                // 使用 ditto 命令解压文件
+                let task = Process()
+                task.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+                task.arguments = [
+                    "-x",           // 解压
+                    "-k",          // 处理 PKZip 格式
+                    archiveURL.originalPath,  // 源文件
+                    finalExtractDirectory.originalPath  // 目标目录
+                ]
+                
+                let pipe = Pipe()
+                task.standardError = pipe
+                
+                do {
+                    try task.run()
+                    task.waitUntilExit()
+                    
+                    if task.terminationStatus == 0 {
+                        NSLog("成功解压文件到：\(finalExtractDirectory.originalPath)")
+                        return finalExtractDirectory
+                    } else {
+                        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                        if let error = String(data: data, encoding: .utf8) {
+                            NSLog("解压失败：\(error)")
+                            throw NSError(domain: "ExtractError", code: 1, userInfo: [NSLocalizedDescriptionKey: "解压失败：\(error)"])
+                        }
+                        throw NSError(domain: "ExtractError", code: 1, userInfo: [NSLocalizedDescriptionKey: "解压失败：未知错误"])
+                    }
+                } catch {
+                    NSLog("解压操作失败：\(error.localizedDescription)")
+                    throw error
+                }
+            } completion: { result in
+                switch result {
+                case .success(let extractedURL):
+                    if let url = extractedURL as? URL {
+                        NSLog("FinderSync: 解压操作成功完成: \(url.path)")
+                        // 可以在这里添加成功后的操作，如选中解压后的文件夹
+                        // self?.selectItemsInFinder(urls: [url])
+                    }
+                case .failure(let error):
+                    NSLog("FinderSync: 解压操作失败: \(error.localizedDescription)")
+                    // 显示错误提示
+                    // DispatchQueue.main.async {
+                    //     let alert = NSAlert()
+                    //     alert.messageText = "解压失败"
+                    //     alert.informativeText = error.localizedDescription
+                    //     alert.alertStyle = .warning
+                    //     alert.addButton(withTitle: "确定")
+                    //     alert.runModal()
+                    // }
+                }
+            }
+        }
+        
+        //添加到快捷访问
+        actionHandlers[.addToQuickAccess] = { [weak self] _, urls, _ in
+            guard let self = self else { return }
+            guard let url = urls.first else { return }
+            
+            //判断 url 是一个目录
+            let quickAccessItem = QuickAccessItem(path: url.originalPath)
+            var items = ContexMenuItems.loadQuickAccessItems()
+            items.append(quickAccessItem)
+            ContexMenuItems.saveQuickAccessItems(items)
         }
         
         // 删除文件
@@ -252,6 +439,10 @@ class ActionManager {
             }
         }
         
+        //授予写权限
+        actionHandlers[.showHiddenFiles] = { [weak self] _, urls, _ in
+        }
+        
         // 显示文件
         actionHandlers[.showHiddenFiles] = { [weak self] _, urls, _ in
             guard let self = self else { return }
@@ -332,6 +523,19 @@ class ActionManager {
             pasteboard.setString(url.originalLastPathComponent, forType: .string)
             
             NSLog("FinderSync: 已复制文件名: \(url.originalLastPathComponent)")
+        }
+    
+        //打开终端
+        actionHandlers[.openTerminal] = { target, urls, _ in
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            task.arguments = ["-a", "terminal", target.path.escapedPath()]
+            
+            do {
+                try task.run()
+            } catch let error as NSError {
+                NSLog("Failed to open Terminal.app: %@", error.description as NSString)
+            }
         }
         
         // 转换为JPG
@@ -759,6 +963,193 @@ class ActionManager {
                 }
             }
         }
+        
+        actionHandlers[.screenshot2clipboard] = { target, urls, _ in
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            
+            // 目标文件夹路径
+            var saveDirectory = target.originalPath
+            if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                saveDirectory = sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ?? target.originalPath
+                //sharedDefaults.set(recordPath, forKey: UserDefaultsKeys.screenRecordingPath)
+            }
+            
+            // 确保目标文件夹存在
+            let fileManager = FileManager.default
+            if !fileManager.fileExists(atPath: saveDirectory) {
+                do {
+                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+                } catch {
+                    NSLog("无法创建目标目录: %@", error.localizedDescription)
+                    return
+                }
+            }
+            
+            // 生成当前时间字符串
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+            let dateString = dateFormatter.string(from: Date())
+            
+            // 构造完整的文件路径
+            let fileName = "Screenshot \(dateString).png"
+            let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
+            
+            // 设置截图参数
+            task.arguments = ["-c", "-i", "png"]
+            
+            do {
+                try task.run()
+            } catch let error as NSError {
+                NSLog("执行截屏命令失败: %@", error.description as NSString)
+            }
+        }
+        
+        actionHandlers[.screenshot2desktop] = { target, urls, _ in
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            
+            // 目标文件夹路径
+            var saveDirectory = "/Desktop/"
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                saveDirectory = homeDir + saveDirectory
+            } else {
+                print("无法获取用户主目录")
+                return
+            }
+            
+            // 确保目标文件夹存在
+            let fileManager = FileManager.default
+            if !fileManager.fileExists(atPath: saveDirectory) {
+                do {
+                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+                } catch {
+                    NSLog("无法创建目标目录: %@", error.localizedDescription)
+                    return
+                }
+            }
+            
+            // 生成当前时间字符串
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+            let dateString = dateFormatter.string(from: Date())
+            
+            // 构造完整的文件路径
+            let fileName = "Screenshot \(dateString).png"
+            let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
+            
+            // 设置截图参数
+            task.arguments = ["-i", "-t", "png", savePath]  // 交互式截图，直接保存到指定路径
+            
+            do {
+                try task.run()
+            } catch let error as NSError {
+                NSLog("执行截屏命令失败: %@", error.description as NSString)
+            }
+        }
+        
+        actionHandlers[.screenshot2folder] = { target, urls, _ in
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+
+            // 默认目录为 target.originalPath
+            var saveDirectory = target.originalPath
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                saveDirectory = sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ?? target.originalPath
+            }
+
+            let fileManager = FileManager.default
+
+            // 判断 saveDirectory 是否可用
+            do {
+                try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+            } catch {
+                NSLog("无法创建目标目录: %@", error.localizedDescription)
+            }
+            let shouldShowPreview = saveDirectory.isEmpty || !fileManager.fileExists(atPath: saveDirectory)
+
+            if shouldShowPreview {
+                // 进入 macOS 预览模式（不指定路径）
+                task.arguments = ["-i", "-t", "png"]
+            } else {
+                // 确保目标文件夹存在
+//                do {
+//                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+//                } catch {
+//                    NSLog("无法创建目标目录: %@", error.localizedDescription)
+//                    return
+//                }
+
+                // 生成当前时间字符串
+                let dateFormatter = DateFormatter()
+                dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+                let dateString = dateFormatter.string(from: Date())
+
+                // 构造完整的文件路径
+                let fileName = "Screenshot \(dateString).png"
+                let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
+
+                // 设置截图参数，直接保存到指定路径
+                task.arguments = ["-i", "-t", "png", savePath]
+            }
+
+            do {
+                try task.run()
+            } catch let error as NSError {
+                NSLog("执行截屏命令失败: %@", error.description as NSString)
+            }
+        }
+        
+        actionHandlers[.video2folder] = { target, urls, _ in
+            
+            FinderSync.ensureMainAppRunning(withCommand: .video2folder, urls: urls)
+            
+            return
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+
+            // 目标文件夹路径
+            var saveDirectory = target.originalPath
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                saveDirectory = sharedDefaults.string(forKey: UserDefaultsKeys.screencapturePath) ?? target.originalPath
+            }
+
+            let fileManager = FileManager.default
+            let shouldShowPreview = saveDirectory.isEmpty || !fileManager.fileExists(atPath: saveDirectory)
+
+            if shouldShowPreview {
+                NSLog("目标目录无效，无法录制视频")
+                return
+            }
+
+            // 确保目标文件夹存在
+            do {
+                try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+            } catch {
+                NSLog("无法创建目标目录: %@", error.localizedDescription)
+                return
+            }
+
+            // 生成当前时间字符串
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+            let dateString = dateFormatter.string(from: Date())
+
+            // 构造完整的文件路径（.mov 格式）
+            let fileName = "ScreenRecording \(dateString).mov"
+            let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
+
+            // 设置 `screencapture` 录制视频的参数
+            task.arguments = ["-v", savePath]
+
+            do {
+                try task.run()
+                NSLog("屏幕录制已启动，请手动停止")
+            } catch let error as NSError {
+                NSLog("执行屏幕录制命令失败: %@", error.description as NSString)
+            }
+        }
     }
     
     func handle(actionType: MenuItemActionType, target:URL, urls: [URL], menuItem: MenuItem?) {
@@ -846,6 +1237,50 @@ class ActionManager {
         
         return cgImage
     }
+    
+    private func hideFiles(_ urls: [URL]) {
+        for url in urls {
+            let process = Process()
+            process.launchPath = "/bin/bash"
+            let escapedPath = url.originalPath.escapedPath()
+            process.arguments = ["-c", "chflags hidden \(escapedPath)"]
+            
+            do {
+                try process.run()
+                process.waitUntilExit()
+                
+                if process.terminationStatus == 0 {
+                    NSLog("成功隐藏文件：\(url.originalPath)")
+                } else {
+                    NSLog("隐藏文件失败：\(url.originalPath)")
+                }
+            } catch {
+                NSLog("执行隐藏命令失败: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    private func showFiles(_ urls: [URL]) {
+        for url in urls {
+            let process = Process()
+            process.launchPath = "/bin/bash"
+            let escapedPath = url.originalPath.escapedPath()
+            process.arguments = ["-c", "chflags nohidden \(escapedPath)"]
+            
+            do {
+                try process.run()
+                process.waitUntilExit()
+                
+                if process.terminationStatus == 0 {
+                    NSLog("成功显示文件：\(url.originalPath)")
+                } else {
+                    NSLog("显示文件失败：\(url.originalPath)")
+                }
+            } catch {
+                NSLog("执行显示命令失败: \(error.localizedDescription)")
+            }
+        }
+    }    
 }
 
 // 添加 FilePromiseProvider 类
