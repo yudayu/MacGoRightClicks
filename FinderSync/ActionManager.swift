@@ -210,7 +210,7 @@ class ActionManager {
                         let process = Process()
                         process.executableURL = URL(fileURLWithPath: "/bin/bash")
                         let escapedPath = url.originalPath.escapedPath()
-                        process.arguments = ["-c", "chflags hidden \(escapedPath)"]
+                        process.arguments = ["-c", "chflags hidden \(escapedPath)/*"]
                         
                         try process.run()
                         process.waitUntilExit()
@@ -270,7 +270,7 @@ class ActionManager {
                         let process = Process()
                         process.executableURL = URL(fileURLWithPath: "/bin/bash")
                         let escapedPath = url.originalPath.escapedPath()
-                        process.arguments = ["-c", "chflags nohidden \(escapedPath)"]
+                        process.arguments = ["-c", "chflags nohidden \(escapedPath)/*"]
                         
                         try process.run()
                         process.waitUntilExit()

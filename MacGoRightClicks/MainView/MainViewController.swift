@@ -366,7 +366,7 @@ class MainViewController: NSViewController {
         }
         
         // 初始化新安装
-        if savedVersion !=  "0.0.0" {
+        if savedVersion ==  "0.0.0" {
 //            LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
 //            LaunchAtStartupManager.shared.setContexMenuEnable(true)
             StatusBarManager.shared.isEnabled = true

@@ -417,6 +417,10 @@ class PreferencesViewController: NSViewController {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         
+#if STANDALONE
+        authFolderButton.isHidden = true
+#endif
+        
         let launchTitleWidth = (launchAtStartupCheckbox.title as NSString).size(withAttributes: [NSAttributedString.Key.font: launchAtStartupCheckbox.font!]).width
         let iconWidth = launchAtStartupCheckbox.image?.size.width ?? 0
         let spacing: CGFloat = 6.8

@@ -21603,10 +21603,74 @@
       "comment" : "Trial time remaining: (remainingDays) days (remainingHours) hours"
     },
     "试用时长还剩 %1$d 天 %2$d 小时" : {
-      "comment" : "Trial time remaining: %d days %d hours"
+      "comment" : "Trial time remaining: %d days %d hours",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trial period remaining: %1$d days %2$d hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodo de prueba restante: %1$d días %2$d horas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Période d’essai restante : %1$d jours %2$d heures"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用期間の残り：%1$d 日 %2$d 時間"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用時長還剩 %1$d 天 %2$d 小時"
+          }
+        }
+      }
     },
     "试用时长还剩 %d 天" : {
-      "comment" : "Trial time remaining: %d days"
+      "comment" : "Trial time remaining: %d days",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trial period remaining: %d days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodo de prueba restante: %d días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Période d’essai restante : %d jours"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用期間の残り：%d 日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用時長還剩 %d 天"
+          }
+        }
+      }
     },
     "语言" : {
       "comment" : "Language",
