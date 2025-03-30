@@ -448,7 +448,6 @@ class FinderSync: FIFinderSync {
     @objc private func handleQuickLaunchItemsUpdate(_ notification: Notification) {
         NSLog("收到快速启动更新通知")
         loadQuickLaunchItems()
-        
     }
     
     @objc private func handleQuickAccessItemsUpdate(_ notification: Notification) {
@@ -995,13 +994,12 @@ class FinderSync: FIFinderSync {
                 } while true
             }
             try fileManager.copyItem(at: templateURL, to: targetURL)
-            print("Pages 文件已成功复制到桌面: \(targetURL.path)")
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
                sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) == true {
                 NSWorkspace.shared.open(targetURL)
             }
         } catch {
-            print("复制 Pages 文件失败: \(error)")
+            NSLog("复制 文件失败: \(error)")
         }
     }
     
