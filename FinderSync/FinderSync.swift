@@ -784,55 +784,65 @@ class FinderSync: FIFinderSync {
     }
     
     @IBAction func quickAccess(_ sender: AnyObject?) {
-        guard let menuItem = sender as? NSMenuItem,
-              let _ = FIFinderSyncController.default().targetedURL(),
-              let _ = FIFinderSyncController.default().selectedItemURLs() else {
-            return
-        }
+        guard let menuItem = sender as? NSMenuItem else { return }
         
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
-            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: [])
-            return
-        }
+        let index = menuItem.tag
+        guard index >= 0 && index < quickAccessItems.count else { return }
         
-        let path = quickAccessItems[menuItem.tag].path
+        let item = quickAccessItems[index]
         
-        // 查找对应的 QuickAccessItem 以确定类型
-        let itemType: QuickAccessType = path.hasPrefix("http") ? .webLink : .folder
-        
-        if itemType == .folder {
-            let fileManager = FileManager.default
-            let folderURL: URL
+        switch item.type {
+        case .folder:
+            var folderURL: URL
+            let path = item.path
             
+            // 处理带波浪号的路径
             if path.hasPrefix("~/") {
-                // 使用 getpwuid 获取真实的用户主目录
                 if let pw = getpwuid(getuid()) {
                     let homeDir = String(cString: pw.pointee.pw_dir)
                     let relativePath = String(path.dropFirst(2)) // 移除 "~/"
-                    folderURL = URL(fileURLWithPath: homeDir).appendingPathComponent(relativePath)
+                    folderURL = URL(fileURLWithPath: (homeDir as NSString).appendingPathComponent(relativePath))
                 } else {
-                    print("无法获取用户主目录")
-                    return
+                    folderURL = URL(fileURLWithPath: path)
+                    NSLog("无法获取用户主目录")
                 }
             } else {
-                // 否则直接使用原始路径
                 folderURL = URL(fileURLWithPath: path)
             }
             
-            // 确保指定的路径是一个文件夹
-            if fileManager.fileExists(atPath: folderURL.path, isDirectory: nil) {
-                let workspace = NSWorkspace.shared
-                workspace.open(folderURL)
-            } else {
-                print("指定的路径不是有效的文件夹: \(folderURL.path)")
+            // 使用 FinderSyncAuthorization 执行需要权限的操作
+            FinderSyncAuthorization.shared.performWithFileAccess(for: folderURL) {
+                // 检查目录是否存在
+                if !FileManager.default.fileExists(atPath: folderURL.path) {
+                    NSLog("FinderSync: 目录不存在: \(folderURL.path)")
+                    throw NSError(domain: "FinderSync", code: 404, userInfo: [NSLocalizedDescriptionKey: "目录不存在"])
+                }
+                
+                // 打开目录
+                NSWorkspace.shared.open(folderURL)
+                NSLog("FinderSync: 成功打开目录: \(folderURL.path)")
+                return folderURL
+            } completion: { result in
+                switch result {
+                case .success:
+                    NSLog("FinderSync: 快速访问目录操作成功完成")
+                case .failure(let error):
+                    NSLog("FinderSync: 快速访问目录操作失败: \(error.localizedDescription)")
+                    // 显示错误提示
+                    // DispatchQueue.main.async {
+                    //     let alert = NSAlert()
+                    //     alert.messageText = "访问目录失败"
+                    //     alert.informativeText = error.localizedDescription
+                    //     alert.alertStyle = .warning
+                    //     alert.addButton(withTitle: "确定")
+                    //     alert.runModal()
+                    // }
+                }
             }
-        } else {
-            if let url = URL(string: path) {
-                let workspace = NSWorkspace.shared
-                workspace.open(url)
-            } else {
-                print("无效的 URL: \(path)")
+            
+        case .webLink:
+            if let url = URL(string: item.path) {
+                NSWorkspace.shared.open(url)
             }
         }
     }
@@ -849,7 +859,7 @@ class FinderSync: FIFinderSync {
             FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: [])
             return
         }
-    
+
         let destPath = copyAndMoveItems[menuItem.tag].path
 
         // 将相对路径转换为绝对路径
@@ -867,25 +877,79 @@ class FinderSync: FIFinderSync {
             absolutePath = destPath
         }
         
-        let fileManager = FileManager.default
+        let destinationURL = URL(fileURLWithPath: absolutePath)
         
-        // 确保目标目录存在
-        var isDirectory: ObjCBool = false
-        if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
-            NSLog("目标路径不存在或不是目录：\(absolutePath)")
-            return
-        }
-        
-        // 复制所有选中的文件
-        for sourceURL in URLs {
-            let fileName = sourceURL.lastPathComponent
-            let destinationURL = URL(fileURLWithPath: absolutePath).appendingPathComponent(fileName)
+        // 使用 FinderSyncAuthorization 执行需要权限的操作
+        FinderSyncAuthorization.shared.performWithFileAccess(for: destinationURL) {
+            let fileManager = FileManager.default
             
-            do {
-                try fileManager.copyItem(at: sourceURL, to: destinationURL)
-                NSLog("成功复制文件：\(sourceURL.path) 到 \(destinationURL.path)")
-            } catch {
-                NSLog("复制文件失败：\(error.localizedDescription)")
+            // 确保目标目录存在
+            var isDirectory: ObjCBool = false
+            if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
+                NSLog("FinderSync: 目标路径不存在或不是目录：\(absolutePath)")
+                throw NSError(domain: "FinderSync", code: 404, userInfo: [NSLocalizedDescriptionKey: "目标路径不存在或不是目录"])
+            }
+            
+            // 复制所有选中的文件
+            var copiedFiles: [URL] = []
+            var errors: [Error] = []
+            
+            for sourceURL in URLs {
+                // 获取源文件所在目录
+                let sourceDirectory = sourceURL.deletingLastPathComponent()
+                
+                // 为源目录请求权限
+                do {
+//                    try FinderSyncAuthorization.shared.requestAccess(for: sourceDirectory)
+                    
+                    let fileName = sourceURL.lastPathComponent
+                    let destinationFileURL = destinationURL.appendingPathComponent(fileName)
+                    
+                    do {
+                        try fileManager.copyItem(at: sourceURL, to: destinationFileURL)
+                        NSLog("FinderSync: 成功复制文件：\(sourceURL.path) 到 \(destinationFileURL.path)")
+                        copiedFiles.append(destinationFileURL)
+                    } catch {
+                        NSLog("FinderSync: 复制文件失败：\(error.localizedDescription)")
+                        errors.append(error)
+                    }
+                } catch {
+                    NSLog("FinderSync: 无法获取源目录权限：\(sourceDirectory.path)，错误：\(error.localizedDescription)")
+                    errors.append(error)
+                }
+            }
+            
+            // 如果有错误但也有成功复制的文件，返回成功复制的文件
+            if !errors.isEmpty {
+                if copiedFiles.isEmpty {
+                    // 如果没有成功复制任何文件，抛出第一个错误
+                    throw errors.first!
+                } else {
+                    // 如果有部分文件复制成功，记录警告但返回成功复制的文件
+                    NSLog("FinderSync: 部分文件复制失败，共 \(errors.count) 个错误")
+                }
+            }
+            
+            return
+        } completion: { result in
+            switch result {
+            case .success(let copiedURLs):
+                if let urls = copiedURLs as? [URL], !urls.isEmpty {
+                    NSLog("FinderSync: 文件复制操作成功完成，共复制 \(urls.count) 个文件")
+                    // 可以在这里添加成功后的操作，如选中复制后的文件
+                    // ActionManager.shared.selectItemsInFinder(urls: urls)
+                }
+            case .failure(let error):
+                NSLog("FinderSync: 文件复制操作失败: \(error.localizedDescription)")
+                // 显示错误提示
+                // DispatchQueue.main.async {
+                //     let alert = NSAlert()
+                //     alert.messageText = "复制文件失败"
+                //     alert.informativeText = error.localizedDescription
+                //     alert.alertStyle = .warning
+                //     alert.addButton(withTitle: "确定")
+                //     alert.runModal()
+                // }
             }
         }
     }
@@ -893,7 +957,7 @@ class FinderSync: FIFinderSync {
     //newFile
     @IBAction func newFile(_ sender: AnyObject?) {
         guard let menuItem = sender as? NSMenuItem,
-              let _ = FIFinderSyncController.default().targetedURL(),
+              let targetURL = FIFinderSyncController.default().targetedURL(),
               let URLs = FIFinderSyncController.default().selectedItemURLs() else {
             return
         }
@@ -971,13 +1035,19 @@ class FinderSync: FIFinderSync {
             print("未找到 模板文件")
             return
         }
-        let targetFolder = URLs.first!
-        let targetFilename = "未命名." + templateFileExtension
-        var targetURL = targetFolder.appendingPathComponent(targetFilename)
         
-        do {
+        let targetFolder = URLs.first!
+        
+        // 确定目标目录（如果选中的是文件，则使用其所在目录；如果是目录，则直接使用）
+        let targetDirectory = targetFolder.hasDirectoryPath ? targetFolder : targetFolder.deletingLastPathComponent()
+        
+        // 使用 FinderSyncAuthorization 执行需要权限的操作
+        FinderSyncAuthorization.shared.performWithFileAccess(for: targetDirectory) {
+            let targetFilename = "未命名." + templateFileExtension
+            var targetURL = targetDirectory.appendingPathComponent(targetFilename)
+            
             let fileManager = FileManager.default
-            // 复制文件到桌面
+            // 复制文件到目标位置
             if fileManager.fileExists(atPath: targetURL.path) {
                 let newFileName = "未命名"
                 let fileExtension = templateFileExtension
@@ -985,7 +1055,7 @@ class FinderSync: FIFinderSync {
                 
                 // 生成新的文件名，直到找到一个不重复的文件名
                 repeat {
-                    let newFilePath = targetFolder.appendingPathComponent("\(newFileName) (\(counter)).\(fileExtension)")
+                    let newFilePath = targetDirectory.appendingPathComponent("\(newFileName) (\(counter)).\(fileExtension)")
                     if !fileManager.fileExists(atPath: newFilePath.path) {
                         targetURL = newFilePath // 更新目标 URL
                         break
@@ -993,13 +1063,35 @@ class FinderSync: FIFinderSync {
                     counter += 1
                 } while true
             }
+            
             try fileManager.copyItem(at: templateURL, to: targetURL)
-            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-               sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) == true {
-                NSWorkspace.shared.open(targetURL)
+            NSLog("FinderSync: 成功创建新文件：\(targetURL.path)")
+            
+            return targetURL
+        } completion: { result in
+            switch result {
+            case .success(let fileURL):
+                NSLog("FinderSync: 文件创建操作成功完成: \(fileURL.path)")
+                // 如果设置了自动打开新文件，则打开它
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+                   sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) == true {
+                    NSWorkspace.shared.open(fileURL)
+                } else {
+                    // 否则选中新创建的文件
+//                    ActionManager.shared.selectItemsInFinder(urls: [fileURL])
+                }
+            case .failure(let error):
+                NSLog("FinderSync: 文件创建操作失败: \(error.localizedDescription)")
+                // 显示错误提示
+                // DispatchQueue.main.async {
+                //     let alert = NSAlert()
+                //     alert.messageText = "创建文件失败"
+                //     alert.informativeText = error.localizedDescription
+                //     alert.alertStyle = .warning
+                //     alert.addButton(withTitle: "确定")
+                //     alert.runModal()
+                // }
             }
-        } catch {
-            NSLog("复制 文件失败: \(error)")
         }
     }
     
@@ -1016,7 +1108,7 @@ class FinderSync: FIFinderSync {
             FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: [])
             return
         }
-    
+
         let destPath = copyAndMoveItems[menuItem.tag].path
         
         // 将相对路径转换为绝对路径
@@ -1034,25 +1126,79 @@ class FinderSync: FIFinderSync {
             absolutePath = destPath
         }
         
-        let fileManager = FileManager.default
+        let destinationURL = URL(fileURLWithPath: absolutePath)
         
-        // 确保目标目录存在
-        var isDirectory: ObjCBool = false
-        if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
-            NSLog("目标路径不存在或不是目录：\(absolutePath)")
-            return
-        }
-        
-        // 移动所有选中的文件
-        for sourceURL in URLs {
-            let fileName = sourceURL.lastPathComponent
-            let destinationURL = URL(fileURLWithPath: absolutePath).appendingPathComponent(fileName)
+        // 使用 FinderSyncAuthorization 执行需要权限的操作
+        FinderSyncAuthorization.shared.performWithFileAccess(for: destinationURL) {
+            let fileManager = FileManager.default
             
-            do {
-                try fileManager.moveItem(at: sourceURL, to: destinationURL)
-                NSLog("成功移动文件：\(sourceURL.path) 到 \(destinationURL.path)")
-            } catch {
-                NSLog("移动文件失败：\(error.localizedDescription)")
+            // 确保目标目录存在
+            var isDirectory: ObjCBool = false
+            if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
+                NSLog("FinderSync: 目标路径不存在或不是目录：\(absolutePath)")
+                throw NSError(domain: "FinderSync", code: 404, userInfo: [NSLocalizedDescriptionKey: "目标路径不存在或不是目录"])
+            }
+            
+            // 移动所有选中的文件
+            var movedFiles: [URL] = []
+            var errors: [Error] = []
+            
+            for sourceURL in URLs {
+                // 获取源文件所在目录
+                let sourceDirectory = sourceURL.deletingLastPathComponent()
+                
+                // 为源目录请求权限
+                do {
+//                    try FinderSyncAuthorization.shared.requestAccess(for: sourceDirectory)
+                    
+                    let fileName = sourceURL.lastPathComponent
+                    let destinationFileURL = destinationURL.appendingPathComponent(fileName)
+                    
+                    do {
+                        try fileManager.moveItem(at: sourceURL, to: destinationFileURL)
+                        NSLog("FinderSync: 成功移动文件：\(sourceURL.path) 到 \(destinationFileURL.path)")
+                        movedFiles.append(destinationFileURL)
+                    } catch {
+                        NSLog("FinderSync: 移动文件失败：\(error.localizedDescription)")
+                        errors.append(error)
+                    }
+                } catch {
+                    NSLog("FinderSync: 无法获取源目录权限：\(sourceDirectory.path)，错误：\(error.localizedDescription)")
+                    errors.append(error)
+                }
+            }
+            
+            // 如果有错误但也有成功移动的文件，返回成功移动的文件
+            if !errors.isEmpty {
+                if movedFiles.isEmpty {
+                    // 如果没有成功移动任何文件，抛出第一个错误
+                    throw errors.first!
+                } else {
+                    // 如果有部分文件移动成功，记录警告但返回成功移动的文件
+                    NSLog("FinderSync: 部分文件移动失败，共 \(errors.count) 个错误")
+                }
+            }
+            
+            return
+        } completion: { result in
+            switch result {
+            case .success(let movedURLs):
+                if let urls = movedURLs as? [URL], !urls.isEmpty {
+                    NSLog("FinderSync: 文件移动操作成功完成，共移动 \(urls.count) 个文件")
+                    // 可以在这里添加成功后的操作，如选中移动后的文件
+                    // ActionManager.shared.selectItemsInFinder(urls: urls)
+                }
+            case .failure(let error):
+                NSLog("FinderSync: 文件移动操作失败: \(error.localizedDescription)")
+                // 显示错误提示
+                // DispatchQueue.main.async {
+                //     let alert = NSAlert()
+                //     alert.messageText = "移动文件失败"
+                //     alert.informativeText = error.localizedDescription
+                //     alert.alertStyle = .warning
+                //     alert.addButton(withTitle: "确定")
+                //     alert.runModal()
+                // }
             }
         }
     }
