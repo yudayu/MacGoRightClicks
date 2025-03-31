@@ -32,9 +32,9 @@ class FinderSyncAuthorization {
         return securityBookmarkKeyPrefix + url.path.replacingOccurrences(of: "/", with: "_")
     }
     
-    // 检查文件权限
-    func checkPermission(for url: URL) -> Bool {
-        NSLog("FinderSync: 检查权限: \(url.path)")
+    // 重构后的权限检查方法，增加 keepAccess 参数
+    func checkPermission(for url: URL, keepAccess: Bool = false) -> Bool {
+        NSLog("FinderSync: 检查权限: \(url.path), keepAccess: \(keepAccess)")
         
         // 首先检查文件系统权限
         let manager = FileManager.default
@@ -67,7 +67,8 @@ class FinderSyncAuthorization {
                 if isStale {
                     NSLog("FinderSync: 书签已过期，需要重新创建")
                     extensionDefaults.removeObject(forKey: securityKey)
-                    return createSecurityBookmarkFromMinimal(for: folderURL)
+                    return createSecurityBookmarkFromMinimal(for: folderURL) && 
+                           checkPermission(for: url, keepAccess: keepAccess)
                 }
                 
                 // 尝试访问安全作用域
@@ -78,8 +79,13 @@ class FinderSyncAuthorization {
                     let hasPermission = manager.isWritableFile(atPath: url.path) && 
                                        manager.isReadableFile(atPath: url.path)
                     
-                    // 如果只是检查权限，可以立即停止访问
-                    resolvedURL.stopAccessingSecurityScopedResource()
+                    // 根据 keepAccess 参数决定是否保持访问状态
+                    if !keepAccess {
+                        NSLog("FinderSync: 仅检查权限，停止访问安全作用域资源")
+                        resolvedURL.stopAccessingSecurityScopedResource()
+                    } else {
+                        NSLog("FinderSync: 保持安全作用域资源访问状态")
+                    }
                     
                     NSLog("FinderSync: 文件系统权限检查结果: \(hasPermission)")
                     return hasPermission
@@ -93,13 +99,15 @@ class FinderSyncAuthorization {
                 if error.domain == NSCocoaErrorDomain && error.code == 259 {
                     NSLog("FinderSync: 检测到书签格式错误，尝试从普通书签创建")
                     extensionDefaults.removeObject(forKey: securityKey)
-                    return createSecurityBookmarkFromMinimal(for: folderURL)
+                    return createSecurityBookmarkFromMinimal(for: folderURL) && 
+                           checkPermission(for: url, keepAccess: keepAccess)
                 }
             }
         } else {
             // 如果没有找到安全作用域书签，尝试从普通书签创建
             NSLog("FinderSync: 未找到扩展自己的安全作用域书签，尝试从普通书签创建")
-            return createSecurityBookmarkFromMinimal(for: folderURL)
+            return createSecurityBookmarkFromMinimal(for: folderURL) && 
+                   checkPermission(for: url, keepAccess: keepAccess)
         }
         #else
         // 在主应用中，使用常规方法检查权限
@@ -113,7 +121,7 @@ class FinderSyncAuthorization {
             var isStale = false
             let resolvedURL = try URL(
                 resolvingBookmarkData: bookmarkData,
-                options: [],
+                options: keepAccess ? .withSecurityScope : [],
                 relativeTo: nil,
                 bookmarkDataIsStale: &isStale
             )
@@ -122,6 +130,16 @@ class FinderSyncAuthorization {
                 NSLog("主应用: 书签已过期")
                 return false
             }
+            
+            // 如果需要保持访问状态，尝试开始访问安全作用域资源
+            if keepAccess {
+                let success = resolvedURL.startAccessingSecurityScopedResource()
+                if !success {
+                    NSLog("主应用: 无法开始访问安全作用域资源")
+                    return false
+                }
+            }
+            
             
             // 检查文件系统权限
             return manager.isWritableFile(atPath: url.path) && 
@@ -219,104 +237,10 @@ class FinderSyncAuthorization {
     }
     #endif
     
-    // 检查并尝试恢复访问权限
+    // 使用重构后的 checkPermission 方法实现 checkAndRestoreAccess
     func checkAndRestoreAccess(for url: URL) -> Bool {
         NSLog("FinderSync: 检查并尝试恢复对 \(url.path) 的访问权限")
-        
-        let manager = FileManager.default
-        
-        // 检查完整磁盘访问权限
-        if manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path) {
-            NSLog("FinderSync: 已有文件系统权限，无需恢复安全作用域访问")
-            return true
-        }
-        
-        // 如果是文件，则获取其所在目录；如果是目录，则直接使用该目录
-        let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
-        
-        NSLog("FinderSync: 没有直接文件系统权限，尝试通过书签恢复访问")
-        
-        #if FINDER_SYNC
-        // 在 FinderSync 扩展中，使用自己的安全作用域书签
-        let securityKey = securityBookmarkKey(for: folderURL)
-        
-        if let bookmarkData = extensionDefaults.data(forKey: securityKey) {
-            NSLog("FinderSync: 找到安全作用域书签")
-            
-            do {
-                var isStale = false
-                let resolvedURL = try URL(
-                    resolvingBookmarkData: bookmarkData,
-                    options: .withSecurityScope,
-                    relativeTo: nil,
-                    bookmarkDataIsStale: &isStale
-                )
-                
-                NSLog("FinderSync: 解析书签成功: \(resolvedURL.path), isStale: \(isStale)")
-                
-                if isStale {
-                    NSLog("FinderSync: 书签已过期，尝试重新创建")
-                    extensionDefaults.removeObject(forKey: securityKey)
-                    if createSecurityBookmarkFromMinimal(for: folderURL) {
-                        return checkAndRestoreAccess(for: url)
-                    }
-                    return false
-                }
-                
-                // 开始访问安全作用域资源
-                let success = resolvedURL.startAccessingSecurityScopedResource()
-                NSLog("FinderSync: 开始访问安全作用域资源: \(success ? "成功" : "失败")")
-                return success
-            } catch let error as NSError {
-                NSLog("FinderSync: 解析书签失败: \(error.domain), 错误码: \(error.code)")
-                
-                // 如果是格式错误，尝试从普通书签创建安全作用域书签
-                if error.domain == NSCocoaErrorDomain && error.code == 259 {
-                    NSLog("FinderSync: 检测到书签格式错误，尝试从普通书签创建")
-                    extensionDefaults.removeObject(forKey: securityKey)
-                    if createSecurityBookmarkFromMinimal(for: folderURL) {
-                        return checkAndRestoreAccess(for: url)
-                    }
-                }
-                return false
-            }
-        } else {
-            // 如果没有找到安全作用域书签，尝试从普通书签创建
-            NSLog("FinderSync: 未找到安全作用域书签，尝试从普通书签创建")
-            if createSecurityBookmarkFromMinimal(for: folderURL) {
-                return checkAndRestoreAccess(for: url)
-            }
-            return false
-        }
-        #else
-        // 在主应用中，使用常规方法恢复访问
-        let key = minimalBookmarkKey(for: folderURL)
-        guard let bookmarkData = sharedDefaults.data(forKey: key) else {
-            NSLog("主应用: 未找到书签数据")
-            return false
-        }
-        
-        do {
-            var isStale = false
-            let resolvedURL = try URL(
-                resolvingBookmarkData: bookmarkData,
-                options: .withSecurityScope,
-                relativeTo: nil,
-                bookmarkDataIsStale: &isStale
-            )
-            
-            if isStale {
-                NSLog("主应用: 书签已过期")
-                return false
-            }
-            
-            // 开始访问安全作用域资源
-            return resolvedURL.startAccessingSecurityScopedResource()
-        } catch {
-            NSLog("主应用: 解析书签失败: \(error)")
-            return false
-        }
-        #endif
+        return checkPermission(for: url, keepAccess: true)
     }
     
     // 停止访问资源
@@ -533,8 +457,4 @@ class FinderSyncAuthorization {
                (childPath.count == parentPath.count || childPath[childPath.index(childPath.startIndex, offsetBy: parentPath.count)] == "/")
     }
 #endif
-    // 为了兼容旧代码，提供一个公共方法
-    func bookmarkKey(for url: URL) -> String {
-        return minimalBookmarkKey(for: url)
-    }
 }
