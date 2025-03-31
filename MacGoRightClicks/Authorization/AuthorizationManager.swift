@@ -96,81 +96,83 @@ class AuthorizationManager {
         return sharedDefaults.data(forKey: bookmarkKey) != nil
     }
     
-    /// 封装文件系统授权和访问的方法
-    /// - Parameters:
-    ///   - url: 需要访问的文件或文件夹URL
-    ///   - operation: 在获得权限后执行的操作闭包
-    ///   - completion: 完成回调，返回操作是否成功
-    func performWithFileAccess<T>(for url: URL, 
-                                operation: @escaping () throws -> T, 
-                                completion: @escaping (Result<T, Error>) -> Void) {
+    /// 使用新的安全访问方法替代原有的 performWithFileAccess
+    func withSecureAccess<T>(for url: URL, 
+                            operation: @escaping () throws -> T, 
+                            completion: @escaping (Result<T, Error>) -> Void) {
         // 获取文件所在的文件夹URL
         let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
         
-        // 检查是否已有权限
-        if checkPermission(for: url) {
-            // 已有权限，确保开始访问安全作用域
-            let accessGranted = startAccessingSecurityScopedResource(for: folderURL)
-            
+        // 首先检查是否已有直接权限
+        let manager = FileManager.default
+        if manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path) {
             do {
-                // 执行操作
                 let result = try operation()
-                
-                // 如果成功获取了安全作用域访问权限，则在操作完成后释放
-                if accessGranted {
-                    folderURL.stopAccessingSecurityScopedResource()
-                }
-                
                 completion(.success(result))
             } catch {
-                // 如果成功获取了安全作用域访问权限，则在操作失败后也要释放
-                if accessGranted {
-                    folderURL.stopAccessingSecurityScopedResource()
-                }
-                
                 completion(.failure(error))
             }
+            return
+        }
+        
+        // 如果没有直接权限，尝试查找有权限的父目录
+        if let accessibleParent = findAccessibleParentDirectory(for: folderURL) {
+            // 使用父目录的权限
+            if startAccessingSecurityScopedResource(for: accessibleParent) {
+                do {
+                    let result = try operation()
+                    stopAccessingSecurityScopedResource(for: accessibleParent)
+                    completion(.success(result))
+                } catch {
+                    stopAccessingSecurityScopedResource(for: accessibleParent)
+                    completion(.failure(error))
+                }
+            } else {
+                // 无法访问安全作用域资源，显示授权面板
+                showAuthorizationPanel(for: folderURL, operation: operation, completion: completion)
+            }
         } else {
-            // 没有权限，显示授权面板
-            DispatchQueue.main.async {
-                let authPanel = AuthorizationPanel(for: folderURL)
-//                authPanel.requestAccess(for: folderURL) { [weak self] success in
-                authPanel.requestAccess() { [weak self] success in
-                    guard let self = self, success else {
-                        completion(.failure(NSError(domain: "AuthorizationError", 
-                                                   code: 1, 
-                                                   userInfo: [NSLocalizedDescriptionKey: "用户拒绝授权"])))
-                        return
-                    }
-                    
-                    // 用户已授权，尝试保存访问权限
-                    do {
-                        try self.saveAccess(for: folderURL)
-                        
-                        // 开始访问安全作用域
-                        let accessGranted = self.startAccessingSecurityScopedResource(for: folderURL)
-                        
-                        do {
-                            // 执行操作
-                            let result = try operation()
-                            
-                            // 操作完成后释放安全作用域资源
-                            if accessGranted {
-                                folderURL.stopAccessingSecurityScopedResource()
-                            }
-                            
-                            completion(.success(result))
-                        } catch {
-                            // 操作失败后也要释放安全作用域资源
-                            if accessGranted {
-                                folderURL.stopAccessingSecurityScopedResource()
-                            }
-                            
-                            completion(.failure(error))
-                        }
-                    } catch {
-                        completion(.failure(error))
-                    }
+            // 没有找到有权限的父目录，显示授权面板
+            showAuthorizationPanel(for: folderURL, operation: operation, completion: completion)
+        }
+    }
+    
+    // 添加递归查找有权限的父目录的方法
+    private func findAccessibleParentDirectory(for url: URL) -> URL? {
+        if checkPermission(for: url) {
+            return url
+        }
+        
+        // 如果已经到达根目录，则返回 nil
+        if url.path == "/" || url.pathComponents.count <= 1 {
+            return nil
+        }
+        
+        // 递归检查父目录
+        let parentURL = url.deletingLastPathComponent()
+        return findAccessibleParentDirectory(for: parentURL)
+    }
+    
+    // 显示授权面板
+    private func showAuthorizationPanel<T>(for url: URL, 
+                                         operation: @escaping () throws -> T, 
+                                         completion: @escaping (Result<T, Error>) -> Void) {
+        DispatchQueue.main.async {
+            let authPanel = AuthorizationPanel(for: url)
+            authPanel.requestAccess { [weak self] success in
+                guard let self = self, success else {
+                    completion(.failure(NSError(domain: "AuthorizationError", 
+                                             code: 1, 
+                                             userInfo: [NSLocalizedDescriptionKey: "用户拒绝授权"])))
+                    return
+                }
+                
+                // 用户已授权，尝试保存访问权限并执行操作
+                do {
+                    try self.saveAccess(for: url)
+                    self.withSecureAccess(for: url, operation: operation, completion: completion)
+                } catch {
+                    completion(.failure(error))
                 }
             }
         }

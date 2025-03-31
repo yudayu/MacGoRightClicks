@@ -355,19 +355,12 @@ class FinderSyncHelper {
     
     static func handleCommand(_ command: MainAppCommand, forURLs urls: [URL]) {
         if command != .showTrialExpiredPanel {
-            // 检查是否所有 URL 都有权限
-            //            let allURLsHavePermission = urls.allSatisfy { AuthorizationManager.shared.checkPermission(for: $0) }
-            
-            //            if !allURLsHavePermission {
-            // 如果有任何 URL 没有权限，则使用第一个没有权限的 URL 请求授权
-            //                if let firstUnauthorizedURL = urls.first(where: { !AuthorizationManager.shared.checkPermission(for: $0) }) {
-            AuthorizationManager.shared.performWithFileAccess(for: urls[0]) {
+            // 使用 AuthorizationManager 而不是直接调用 FinderSyncAuthorization
+            AuthorizationManager.shared.withSecureAccess(for: urls[0]) {
                 // 这个闭包在获得权限后执行
-                // 不需要返回任何值，只需执行命令
                 commandHandlers[command]?(urls)
-                return true // 返回一个值以满足泛型要求
+                return true
             } completion: { result in
-                // 不需要处理结果，因为命令已经在操作闭包中执行了
                 switch result {
                 case .failure(let error):
                     print("授权失败: \(error.localizedDescription)")
@@ -378,7 +371,7 @@ class FinderSyncHelper {
             return
         }
         
-        // 如果所有 URL 都有权限或者是显示试用过期面板，直接执行命令
+        // 如果是显示试用过期面板，直接执行命令
         commandHandlers[command]?(urls)
     }
     

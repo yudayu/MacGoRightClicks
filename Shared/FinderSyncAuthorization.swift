@@ -33,8 +33,8 @@ class FinderSyncAuthorization {
     }
     
     // 重构后的权限检查方法，增加 keepAccess 参数
-    func checkPermission(for url: URL, keepAccess: Bool = false) -> Bool {
-        NSLog("FinderSync: 检查权限: \(url.path), keepAccess: \(keepAccess)")
+    func checkPermission(for url: URL, keepAccess: Bool = false, recursiveCheck: Bool = false) -> Bool {
+        NSLog("FinderSync: 检查权限: \(url.path), keepAccess: \(keepAccess), recursiveCheck: \(recursiveCheck)")
         
         // 首先检查文件系统权限
         let manager = FileManager.default
@@ -68,7 +68,7 @@ class FinderSyncAuthorization {
                     NSLog("FinderSync: 书签已过期，需要重新创建")
                     extensionDefaults.removeObject(forKey: securityKey)
                     return createSecurityBookmarkFromMinimal(for: folderURL) && 
-                           checkPermission(for: url, keepAccess: keepAccess)
+                           checkPermission(for: url, keepAccess: keepAccess, recursiveCheck: recursiveCheck)
                 }
                 
                 // 尝试访问安全作用域
@@ -100,14 +100,14 @@ class FinderSyncAuthorization {
                     NSLog("FinderSync: 检测到书签格式错误，尝试从普通书签创建")
                     extensionDefaults.removeObject(forKey: securityKey)
                     return createSecurityBookmarkFromMinimal(for: folderURL) && 
-                           checkPermission(for: url, keepAccess: keepAccess)
+                           checkPermission(for: url, keepAccess: keepAccess, recursiveCheck: recursiveCheck)
                 }
             }
         } else {
             // 如果没有找到安全作用域书签，尝试从普通书签创建
             NSLog("FinderSync: 未找到扩展自己的安全作用域书签，尝试从普通书签创建")
             return createSecurityBookmarkFromMinimal(for: folderURL) && 
-                   checkPermission(for: url, keepAccess: keepAccess)
+                   checkPermission(for: url, keepAccess: keepAccess, recursiveCheck: recursiveCheck)
         }
         #else
         // 在主应用中，使用常规方法检查权限
@@ -149,6 +149,15 @@ class FinderSyncAuthorization {
             return false
         }
         #endif
+        
+        // 如果当前目录没有权限，且允许递归检查，则尝试检查父目录
+        if !recursiveCheck && folderURL.path != "/" && folderURL.pathComponents.count > 1 {
+            let parentURL = folderURL.deletingLastPathComponent()
+            if checkPermission(for: parentURL, keepAccess: keepAccess, recursiveCheck: true) {
+                // 如果父目录有权限，再次检查当前目录
+                return manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path)
+            }
+        }
         
         return false
     }
@@ -426,13 +435,91 @@ class FinderSyncAuthorization {
                 }
             }
         } else {
-            // 没有现有书签，尝试创建
-            if createSecurityBookmarkFromMinimal(for: folderURL) {
-                // 递归调用自身，使用新创建的书签
-                withSecureAccess(for: url, operation: operation, completion: completion)
+            // 如果当前目录没有书签，尝试查找有权限的父目录
+            if let accessibleParent = findAccessibleParentDirectory(for: folderURL) {
+                NSLog("FinderSync: 找到有权限的父目录: \(accessibleParent.path)")
+                
+                // 使用父目录的权限执行操作
+                let parentSecurityKey = securityBookmarkKey(for: accessibleParent)
+                
+                if let parentBookmarkData = extensionDefaults.data(forKey: parentSecurityKey) {
+                    do {
+                        var isStale = false
+                        let resolvedURL = try URL(
+                            resolvingBookmarkData: parentBookmarkData,
+                            options: .withSecurityScope,
+                            relativeTo: nil,
+                            bookmarkDataIsStale: &isStale
+                        )
+                        
+                        if isStale {
+                            // 书签过期，尝试重新创建
+                            extensionDefaults.removeObject(forKey: parentSecurityKey)
+                            if createSecurityBookmarkFromMinimal(for: accessibleParent) {
+                                // 递归调用自身，使用新创建的书签
+                                withSecureAccess(for: url, operation: operation, completion: completion)
+                            } else {
+                                // 无法创建新书签，请求用户授权
+                                requestUserAuthorization(for: url, operation: operation, completion: completion)
+                            }
+                            return
+                        }
+                        
+                        // 尝试开始访问安全作用域资源
+                        if resolvedURL.startAccessingSecurityScopedResource() {
+                            do {
+                                // 执行操作
+                                let result = try operation()
+                                // 操作完成后停止访问
+                                resolvedURL.stopAccessingSecurityScopedResource()
+                                // 返回结果
+                                completion(.success(result))
+                            } catch {
+                                // 确保在出错时也停止访问
+                                resolvedURL.stopAccessingSecurityScopedResource()
+                                completion(.failure(error))
+                            }
+                        } else {
+                            // 无法开始访问，尝试重新创建书签
+                            extensionDefaults.removeObject(forKey: parentSecurityKey)
+                            if createSecurityBookmarkFromMinimal(for: accessibleParent) {
+                                // 递归调用自身，使用新创建的书签
+                                withSecureAccess(for: url, operation: operation, completion: completion)
+                            } else {
+                                // 无法创建新书签，请求用户授权
+                                requestUserAuthorization(for: url, operation: operation, completion: completion)
+                            }
+                        }
+                    } catch {
+                        // 解析书签失败，尝试重新创建
+                        extensionDefaults.removeObject(forKey: parentSecurityKey)
+                        if createSecurityBookmarkFromMinimal(for: accessibleParent) {
+                            // 递归调用自身，使用新创建的书签
+                            withSecureAccess(for: url, operation: operation, completion: completion)
+                        } else {
+                            // 无法创建新书签，请求用户授权
+                            requestUserAuthorization(for: url, operation: operation, completion: completion)
+                        }
+                    }
+                } else {
+                    // 没有找到父目录的书签，尝试创建
+                    if createSecurityBookmarkFromMinimal(for: accessibleParent) {
+                        // 递归调用自身，使用新创建的书签
+                        withSecureAccess(for: url, operation: operation, completion: completion)
+                    } else {
+                        // 无法创建书签，请求用户授权
+                        requestUserAuthorization(for: url, operation: operation, completion: completion)
+                    }
+                }
             } else {
-                // 无法创建书签，请求用户授权
-                requestUserAuthorization(for: url, operation: operation, completion: completion)
+                // 没有找到有权限的父目录，尝试创建当前目录的书签
+                if createSecurityBookmarkFromMinimal(for: folderURL) {
+                    // 递归调用自身，使用新创建的书签
+                    withSecureAccess(for: url, operation: operation, completion: completion)
+                } else {
+                    // 无法创建书签，请求用户授权
+                    requestUserAuthorization(for: url, operation: operation, completion: completion)
+                }
             }
         }
     }
@@ -561,4 +648,78 @@ class FinderSyncAuthorization {
         return normalizedChildPath.hasPrefix(normalizedParentPath) || normalizedChildPath == parentPath
     }
 #endif
+    
+    // 添加一个递归检查父目录权限的方法
+    private func findAccessibleParentDirectory(for url: URL) -> URL? {
+        NSLog("FinderSync: 递归检查父目录权限: \(url.path)")
+        
+        // 检查当前目录是否有权限
+        if checkPermission(for: url) {
+            NSLog("FinderSync: 找到有权限的目录: \(url.path)")
+            return url
+        }
+        
+        // 如果已经到达根目录，则返回 nil
+        if url.path == "/" || url.pathComponents.count <= 1 {
+            NSLog("FinderSync: 已到达根目录，未找到有权限的父目录")
+            return nil
+        }
+        
+        // 递归检查父目录
+        let parentURL = url.deletingLastPathComponent()
+        return findAccessibleParentDirectory(for: parentURL)
+    }
+
+    
+//    private func findAccessibleParentDirectory(for url: URL) -> URL? {
+//        NSLog("主应用: 递归检查父目录权限: \(url.path)")
+//        
+//        // 检查当前目录是否有权限
+//        if checkPermission(for: url) {
+//            NSLog("主应用: 找到有权限的目录: \(url.path)")
+//            return url
+//        }
+//        
+//        // 如果已经到达根目录，则返回 nil
+//        if url.path == "/" || url.pathComponents.count <= 1 {
+//            NSLog("主应用: 已到达根目录，未找到有权限的父目录")
+//            return nil
+//        }
+//        
+//        // 递归检查父目录
+//        let parentURL = url.deletingLastPathComponent()
+//        return findAccessibleParentDirectory(for: parentURL)
+//    }
+    
 }
+
+// 同步版本的安全访问函数（适用于简单操作）
+//func withSecureAccessSync<T>(for url: URL, operation: () throws -> T) throws -> T {
+//    // 创建信号量用于同步
+//    let semaphore = DispatchSemaphore(value: 0)
+//    
+//    // 存储结果
+//    var operationResult: Result<T, Error>?
+//    
+//    // 调用异步版本
+//    withSecureAccess(for: url, operation: operation) { result in
+//        operationResult = result
+//        semaphore.signal()
+//    }
+//    
+//    // 等待操作完成
+//    semaphore.wait()
+//    
+//    // 处理结果
+//    switch operationResult! {
+//    case .success(let value):
+//        return value
+//    case .failure(let error):
+//        throw error
+//    }
+//}
+
+// 在类的末尾添加主程序部分的 findAccessibleParentDirectory 方法
+// 主程序中的 findAccessibleParentDirectory 方法
+
+//}
