@@ -276,8 +276,8 @@ class ActionManager {
         actionHandlers[.compressToZip] = { [weak self] _, urls, _ in
             guard let self = self, let firstURL = urls.first else { return }
             
-            // 获取目标文件夹（第一个文件的父文件夹，如果是目录则直接使用）
-            let destinationFolder = firstURL.hasDirectoryPath ? firstURL : firstURL.deletingLastPathComponent()
+            // 获取目标文件夹（始终使用父文件夹）
+            let destinationFolder = firstURL.deletingLastPathComponent()
             
             // 创建压缩文件名
             let zipFileName = self.generateZipFileName(for: urls)
@@ -473,16 +473,17 @@ class ActionManager {
                     case .success:
                         NSLog("FinderSync: 删除操作成功完成")
                     case .failure(let error):
-                        NSLog("FinderSync: 删除操作失败: \(error.localizedDescription)")
+                        NSLog("FinderSync: 删除操作失败: ")
+                        //NSLog("FinderSync: 删除操作失败: \(error.localizedDescription)")
                         // 显示错误提示
-                        DispatchQueue.main.async {
-                            let alert = NSAlert()
-                            alert.messageText = "删除失败"
-                            alert.informativeText = error.localizedDescription
-                            alert.alertStyle = .warning
-                            alert.addButton(withTitle: "确定")
-                            alert.runModal()
-                        }
+//                        DispatchQueue.main.async {
+//                            let alert = NSAlert()
+//                            alert.messageText = "删除失败"
+//                            alert.informativeText = error.localizedDescription
+//                            alert.alertStyle = .warning
+//                            alert.addButton(withTitle: "确定")
+//                            alert.runModal()
+//                        }
                     }
                 }
             }

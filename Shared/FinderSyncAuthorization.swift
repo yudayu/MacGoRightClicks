@@ -356,6 +356,17 @@ class FinderSyncAuthorization {
 #if FINDER_SYNC
     // 安全地执行需要文件访问权限的操作
     func withSecureAccess<T>(for url: URL, operation: @escaping () throws -> T, completion: @escaping (Result<T, Error>) -> Void) {
+        
+        #if STANDALONE
+        do {
+            let result = try operation()
+            completion(.success(result))
+        } catch {
+            completion(.failure(error))
+        }
+        return
+        #endif
+        
         // 如果是文件，则获取其所在目录；如果是目录，则直接使用该目录
         let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
         
