@@ -345,10 +345,14 @@ class FinderSyncAuthorization {
     }
     
 #if FINDER_SYNC
-    // 执行需要文件访问权限的操作
-    func performWithFileAccess<T>(for url: URL, operation: @escaping () throws -> T, completion: @escaping (Result<T, Error>) -> Void) {
-        // 检查是否已有权限
-        if checkPermission(for: url) {
+    // 安全地执行需要文件访问权限的操作
+    func withSecureAccess<T>(for url: URL, operation: @escaping () throws -> T, completion: @escaping (Result<T, Error>) -> Void) {
+        // 如果是文件，则获取其所在目录；如果是目录，则直接使用该目录
+        let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
+        
+        // 如果已有直接权限，直接执行操作
+        let manager = FileManager.default
+        if manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path) {
             do {
                 let result = try operation()
                 completion(.success(result))
@@ -358,13 +362,90 @@ class FinderSyncAuthorization {
             return
         }
         
+        // 在 FinderSync 扩展中处理
+        let securityKey = securityBookmarkKey(for: folderURL)
+        
+        // 尝试使用现有书签
+        if let bookmarkData = extensionDefaults.data(forKey: securityKey) {
+            do {
+                var isStale = false
+                let resolvedURL = try URL(
+                    resolvingBookmarkData: bookmarkData,
+                    options: .withSecurityScope,
+                    relativeTo: nil,
+                    bookmarkDataIsStale: &isStale
+                )
+                
+                if isStale {
+                    // 书签过期，尝试重新创建
+                    extensionDefaults.removeObject(forKey: securityKey)
+                    if createSecurityBookmarkFromMinimal(for: folderURL) {
+                        // 递归调用自身，使用新创建的书签
+                        withSecureAccess(for: url, operation: operation, completion: completion)
+                    } else {
+                        // 无法创建新书签，请求用户授权
+                        requestUserAuthorization(for: url, operation: operation, completion: completion)
+                    }
+                    return
+                }
+                
+                // 尝试开始访问安全作用域资源
+                if resolvedURL.startAccessingSecurityScopedResource() {
+                    do {
+                        // 执行操作
+                        let result = try operation()
+                        // 操作完成后停止访问
+                        resolvedURL.stopAccessingSecurityScopedResource()
+                        // 返回结果
+                        completion(.success(result))
+                    } catch {
+                        // 确保在出错时也停止访问
+                        resolvedURL.stopAccessingSecurityScopedResource()
+                        completion(.failure(error))
+                    }
+                } else {
+                    // 无法开始访问，尝试重新创建书签
+                    extensionDefaults.removeObject(forKey: securityKey)
+                    if createSecurityBookmarkFromMinimal(for: folderURL) {
+                        // 递归调用自身，使用新创建的书签
+                        withSecureAccess(for: url, operation: operation, completion: completion)
+                    } else {
+                        // 无法创建新书签，请求用户授权
+                        requestUserAuthorization(for: url, operation: operation, completion: completion)
+                    }
+                }
+            } catch {
+                // 解析书签失败，尝试重新创建
+                extensionDefaults.removeObject(forKey: securityKey)
+                if createSecurityBookmarkFromMinimal(for: folderURL) {
+                    // 递归调用自身，使用新创建的书签
+                    withSecureAccess(for: url, operation: operation, completion: completion)
+                } else {
+                    // 无法创建新书签，请求用户授权
+                    requestUserAuthorization(for: url, operation: operation, completion: completion)
+                }
+            }
+        } else {
+            // 没有现有书签，尝试创建
+            if createSecurityBookmarkFromMinimal(for: folderURL) {
+                // 递归调用自身，使用新创建的书签
+                withSecureAccess(for: url, operation: operation, completion: completion)
+            } else {
+                // 无法创建书签，请求用户授权
+                requestUserAuthorization(for: url, operation: operation, completion: completion)
+            }
+        }
+    }
+    
+    // 请求用户授权（仅在 FinderSync 扩展中使用）
+    private func requestUserAuthorization<T>(for url: URL, operation: @escaping () throws -> T, completion: @escaping (Result<T, Error>) -> Void) {
         // 生成唯一的通知名称
         let notificationName = "com.macgo.rightclicks.authorization.\(UUID().uuidString)"
         
         // 设置通知观察者
         let center = DistributedNotificationCenter.default()
         
-        // 先创建观察者变量
+        // 创建观察者变量
         var observer: NSObjectProtocol?
         observer = center.addObserver(forName: NSNotification.Name(notificationName),
             object: nil,
@@ -403,7 +484,7 @@ class FinderSyncAuthorization {
                         if self.isURL(actualAuthURL, containsURL: url) {
                             NSLog("FinderSync: 授权路径包含请求路径")
                             
-                            // 重要：确保为授权的目录创建安全作用域书签
+                            // 确保为授权的目录创建安全作用域书签
                             let folderURL = actualAuthURL.hasDirectoryPath ? actualAuthURL : actualAuthURL.deletingLastPathComponent()
                             
                             // 尝试从共享的普通书签创建安全作用域书签
@@ -412,22 +493,8 @@ class FinderSyncAuthorization {
                                 
                                 // 等待一小段时间，确保书签生效
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                                    // 再次检查权限
-                                    if self.checkPermission(for: url) {
-                                        NSLog("FinderSync: 权限检查通过，执行操作")
-                                        do {
-                                            let result = try operation()
-                                            completion(.success(result))
-                                        } catch {
-                                            NSLog("FinderSync: 操作执行失败: \(error)")
-                                            completion(.failure(error))
-                                        }
-                                    } else {
-                                        NSLog("FinderSync: 权限检查失败，无法执行操作")
-                                        completion(.failure(NSError(domain: "AuthorizationError",
-                                                                  code: 4,
-                                                                  userInfo: [NSLocalizedDescriptionKey: "授权后权限检查失败"])))
-                                    }
+                                    // 使用新创建的书签再次尝试操作
+                                    self.withSecureAccess(for: url, operation: operation, completion: completion)
                                 }
                             } else {
                                 NSLog("FinderSync: 无法创建安全作用域书签")

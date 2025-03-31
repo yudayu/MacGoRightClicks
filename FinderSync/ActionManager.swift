@@ -27,7 +27,7 @@ class ActionManager {
             }
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: desktopURL) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: desktopURL) {
                 var createdLinks: [URL] = []
                 var errors: [Error] = []
                 
@@ -108,7 +108,7 @@ class ActionManager {
                     }
                 }
                 
-                return
+                return createdLinks
             } completion: { result in
                 switch result {
                 case .success(let createdURLs):
@@ -142,7 +142,7 @@ class ActionManager {
             let parentDirectory = sourceURL.deletingLastPathComponent()
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: parentDirectory) {
                 let fileManager = FileManager.default
                 
                 // 获取源文件所在的目录路径和文件名（不含扩展名）
@@ -284,9 +284,7 @@ class ActionManager {
             let zipFileURL = destinationFolder.appendingPathComponent(zipFileName)
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: destinationFolder) { [weak self] in
-                guard let self = self else { throw NSError(domain: "ActionManager", code: 1, userInfo: nil) }
-                
+            FinderSyncAuthorization.shared.withSecureAccess(for: destinationFolder) {
                 NSLog("FinderSync: 开始压缩文件: \(urls)")
                 
                 // 创建临时目录
@@ -349,7 +347,7 @@ class ActionManager {
             let extractDirectory = parentDirectory.appendingPathComponent(archiveName)
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: parentDirectory) {
                 // 创建解压目标目录
                 let fileManager = FileManager.default
                 var finalExtractDirectory = extractDirectory
@@ -446,7 +444,7 @@ class ActionManager {
                 let parentDirectory = firstURL.deletingLastPathComponent()
                 
                 // 在FinderSync中删除文件
-                FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+                FinderSyncAuthorization.shared.withSecureAccess(for: parentDirectory) {
                     NSLog("FinderSync: 开始删除文件: \(urls)")
                     
                     for url in urls {
@@ -496,7 +494,7 @@ class ActionManager {
             
             guard let firstURL = urls.first else { return }
            
-            FinderSyncAuthorization.shared.performWithFileAccess(for: firstURL) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: firstURL) {
                 NSLog("FinderSync: 开始隐藏文件: \(urls)")
                 
                 for url in urls {
@@ -560,7 +558,7 @@ class ActionManager {
             guard let firstURL = urls.first else { return }
             //let parentDirectory = firstURL.deletingLastPathComponent()
             
-            FinderSyncAuthorization.shared.performWithFileAccess(for: firstURL) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: firstURL) {
                 NSLog("FinderSync: 开始显示文件: \(urls)")
                 
                 for url in urls {
@@ -657,7 +655,7 @@ class ActionManager {
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
 //            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
-              FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+              FinderSyncAuthorization.shared.withSecureAccess(for: parentDirectory) {
                 // 以下是原有的图像处理逻辑
                 guard let image = NSImage(contentsOf: picURL) else {
                     NSLog("加载图片失败：\(picURL.originalPath)")
@@ -713,7 +711,7 @@ class ActionManager {
             let parentDirectory = picURL.deletingLastPathComponent()
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: parentDirectory) {
                 // 以下是原有的图像处理逻辑
                 guard let image = NSImage(contentsOf: picURL) else {
                     NSLog("加载图片失败：\(picURL.originalPath)")
@@ -770,7 +768,7 @@ class ActionManager {
             let parentDirectory = sourceURL.deletingLastPathComponent()
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: parentDirectory) {
                 // 以下是原有的图像处理逻辑
                 let iconsetName = sourceURL.originalLastPathComponentWithoutExtension + ".iconset"
                 let iconsetURL = parentDirectory.appendingPathComponent(iconsetName)
@@ -855,7 +853,7 @@ class ActionManager {
             let parentDirectory = sourceURL.deletingLastPathComponent()
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: parentDirectory) {
                 // 以下是原有的图像处理逻辑
                 let iconsetName = sourceURL.originalLastPathComponentWithoutExtension + ".iconset"
                 let iconsetURL = parentDirectory.appendingPathComponent(iconsetName)
@@ -936,7 +934,7 @@ class ActionManager {
             let parentDirectory = sourceURL.deletingLastPathComponent()
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: parentDirectory) {
                 // 以下是原有的图像处理逻辑
                 let iconsetName = sourceURL.originalLastPathComponentWithoutExtension + ".iconset"
                 let iconsetURL = parentDirectory.appendingPathComponent(iconsetName)
@@ -1003,7 +1001,7 @@ class ActionManager {
             
             // 为每个目录单独获取权限并处理其中的文件
             for (directory, filesInDirectory) in filesByDirectory {
-                FinderSyncAuthorization.shared.performWithFileAccess(for: directory) {
+                FinderSyncAuthorization.shared.withSecureAccess(for: directory) {
                     NSLog("FinderSync: 开始处理目录中的文件: \(directory.path)")
                     
                     var convertedFiles: [URL] = []
@@ -1354,7 +1352,7 @@ class ActionManager {
             let parentDirectory = url.deletingLastPathComponent()
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: parentDirectory) {
                 let process = Process()
                 process.executableURL = URL(fileURLWithPath: "/bin/bash")
                 let escapedPath = url.originalPath.escapedPath()
@@ -1398,7 +1396,7 @@ class ActionManager {
             let parentDirectory = url.deletingLastPathComponent()
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: parentDirectory) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: parentDirectory) {
                 let process = Process()
                 process.executableURL = URL(fileURLWithPath: "/bin/bash")
                 let escapedPath = url.originalPath.escapedPath()

@@ -811,7 +811,7 @@ class FinderSync: FIFinderSync {
             }
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.performWithFileAccess(for: folderURL) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
                 // 检查目录是否存在
                 if !FileManager.default.fileExists(atPath: folderURL.path) {
                     NSLog("FinderSync: 目录不存在: \(folderURL.path)")
@@ -880,7 +880,7 @@ class FinderSync: FIFinderSync {
         let destinationURL = URL(fileURLWithPath: absolutePath)
         
         // 使用 FinderSyncAuthorization 执行需要权限的操作
-        FinderSyncAuthorization.shared.performWithFileAccess(for: destinationURL) {
+        FinderSyncAuthorization.shared.withSecureAccess(for: destinationURL) {
             let fileManager = FileManager.default
             
             // 确保目标目录存在
@@ -898,23 +898,15 @@ class FinderSync: FIFinderSync {
                 // 获取源文件所在目录
                 let sourceDirectory = sourceURL.deletingLastPathComponent()
                 
-                // 为源目录请求权限
+                let fileName = sourceURL.lastPathComponent
+                let destinationFileURL = destinationURL.appendingPathComponent(fileName)
+                
                 do {
-//                    try FinderSyncAuthorization.shared.requestAccess(for: sourceDirectory)
-                    
-                    let fileName = sourceURL.lastPathComponent
-                    let destinationFileURL = destinationURL.appendingPathComponent(fileName)
-                    
-                    do {
-                        try fileManager.copyItem(at: sourceURL, to: destinationFileURL)
-                        NSLog("FinderSync: 成功复制文件：\(sourceURL.path) 到 \(destinationFileURL.path)")
-                        copiedFiles.append(destinationFileURL)
-                    } catch {
-                        NSLog("FinderSync: 复制文件失败：\(error.localizedDescription)")
-                        errors.append(error)
-                    }
+                    try fileManager.copyItem(at: sourceURL, to: destinationFileURL)
+                    NSLog("FinderSync: 成功复制文件：\(sourceURL.path) 到 \(destinationFileURL.path)")
+                    copiedFiles.append(destinationFileURL)
                 } catch {
-                    NSLog("FinderSync: 无法获取源目录权限：\(sourceDirectory.path)，错误：\(error.localizedDescription)")
+                    NSLog("FinderSync: 复制文件失败：\(error.localizedDescription)")
                     errors.append(error)
                 }
             }
@@ -930,7 +922,7 @@ class FinderSync: FIFinderSync {
                 }
             }
             
-            return
+            return copiedFiles
         } completion: { result in
             switch result {
             case .success(let copiedURLs):
@@ -1042,7 +1034,7 @@ class FinderSync: FIFinderSync {
         let targetDirectory = targetFolder.hasDirectoryPath ? targetFolder : targetFolder.deletingLastPathComponent()
         
         // 使用 FinderSyncAuthorization 执行需要权限的操作
-        FinderSyncAuthorization.shared.performWithFileAccess(for: targetDirectory) {
+        FinderSyncAuthorization.shared.withSecureAccess(for: targetDirectory) {
             let targetFilename = "未命名." + templateFileExtension
             var targetURL = targetDirectory.appendingPathComponent(targetFilename)
             
@@ -1129,7 +1121,7 @@ class FinderSync: FIFinderSync {
         let destinationURL = URL(fileURLWithPath: absolutePath)
         
         // 使用 FinderSyncAuthorization 执行需要权限的操作
-        FinderSyncAuthorization.shared.performWithFileAccess(for: destinationURL) {
+        FinderSyncAuthorization.shared.withSecureAccess(for: destinationURL) {
             let fileManager = FileManager.default
             
             // 确保目标目录存在
@@ -1147,23 +1139,15 @@ class FinderSync: FIFinderSync {
                 // 获取源文件所在目录
                 let sourceDirectory = sourceURL.deletingLastPathComponent()
                 
-                // 为源目录请求权限
+                let fileName = sourceURL.lastPathComponent
+                let destinationFileURL = destinationURL.appendingPathComponent(fileName)
+                
                 do {
-//                    try FinderSyncAuthorization.shared.requestAccess(for: sourceDirectory)
-                    
-                    let fileName = sourceURL.lastPathComponent
-                    let destinationFileURL = destinationURL.appendingPathComponent(fileName)
-                    
-                    do {
-                        try fileManager.moveItem(at: sourceURL, to: destinationFileURL)
-                        NSLog("FinderSync: 成功移动文件：\(sourceURL.path) 到 \(destinationFileURL.path)")
-                        movedFiles.append(destinationFileURL)
-                    } catch {
-                        NSLog("FinderSync: 移动文件失败：\(error.localizedDescription)")
-                        errors.append(error)
-                    }
+                    try fileManager.moveItem(at: sourceURL, to: destinationFileURL)
+                    NSLog("FinderSync: 成功移动文件：\(sourceURL.path) 到 \(destinationFileURL.path)")
+                    movedFiles.append(destinationFileURL)
                 } catch {
-                    NSLog("FinderSync: 无法获取源目录权限：\(sourceDirectory.path)，错误：\(error.localizedDescription)")
+                    NSLog("FinderSync: 移动文件失败：\(error.localizedDescription)")
                     errors.append(error)
                 }
             }
@@ -1179,7 +1163,7 @@ class FinderSync: FIFinderSync {
                 }
             }
             
-            return
+            return movedFiles
         } completion: { result in
             switch result {
             case .success(let movedURLs):
