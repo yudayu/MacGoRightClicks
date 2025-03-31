@@ -372,7 +372,9 @@ class FinderSyncAuthorization {
             guard let self = self else { return }
             
             // 移除观察者
-            center.removeObserver(observer)
+            if let observer = observer {
+                center.removeObserver(observer)
+            }
             
             // 从 AppGroup 获取授权结果和实际授权的路径
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
@@ -382,10 +384,12 @@ class FinderSyncAuthorization {
                 if let actualAuthPath = sharedDefaults.string(forKey: "AuthPath_\(notificationName)") {
                     // 创建 URL 对象
                     let actualAuthURL: URL
-                    if let fileURL = URL(string: "file://\(actualAuthPath)") {
-                        actualAuthURL = fileURL
-                    } else {
+                    if actualAuthPath.hasPrefix("file://") {
+                        actualAuthURL = URL(string: actualAuthPath)!
+                    } else if actualAuthPath.hasPrefix("/") {
                         actualAuthURL = URL(fileURLWithPath: actualAuthPath)
+                    } else {
+                        actualAuthURL = URL(fileURLWithPath: "/\(actualAuthPath)")
                     }
                     
                     // 清理临时键
@@ -393,14 +397,43 @@ class FinderSyncAuthorization {
                     sharedDefaults.removeObject(forKey: "AuthPath_\(notificationName)")
                     
                     if success {
+                        NSLog("FinderSync: 用户授权成功，路径: \(actualAuthURL.path)")
+                        
                         // 检查实际授权的路径是否包含我们需要的路径
                         if self.isURL(actualAuthURL, containsURL: url) {
-                            // 用户授权了包含我们需要路径的目录，可以执行操作
-                            do {
-                                let result = try operation()
-                                completion(.success(result))
-                            } catch {
-                                completion(.failure(error))
+                            NSLog("FinderSync: 授权路径包含请求路径")
+                            
+                            // 重要：确保为授权的目录创建安全作用域书签
+                            let folderURL = actualAuthURL.hasDirectoryPath ? actualAuthURL : actualAuthURL.deletingLastPathComponent()
+                            
+                            // 尝试从共享的普通书签创建安全作用域书签
+                            if self.createSecurityBookmarkFromMinimal(for: folderURL) {
+                                NSLog("FinderSync: 成功创建安全作用域书签")
+                                
+                                // 等待一小段时间，确保书签生效
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                    // 再次检查权限
+                                    if self.checkPermission(for: url) {
+                                        NSLog("FinderSync: 权限检查通过，执行操作")
+                                        do {
+                                            let result = try operation()
+                                            completion(.success(result))
+                                        } catch {
+                                            NSLog("FinderSync: 操作执行失败: \(error)")
+                                            completion(.failure(error))
+                                        }
+                                    } else {
+                                        NSLog("FinderSync: 权限检查失败，无法执行操作")
+                                        completion(.failure(NSError(domain: "AuthorizationError",
+                                                                  code: 4,
+                                                                  userInfo: [NSLocalizedDescriptionKey: "授权后权限检查失败"])))
+                                    }
+                                }
+                            } else {
+                                NSLog("FinderSync: 无法创建安全作用域书签")
+                                completion(.failure(NSError(domain: "AuthorizationError",
+                                                          code: 5,
+                                                          userInfo: [NSLocalizedDescriptionKey: "无法创建安全作用域书签"])))
                             }
                         } else {
                             // 用户授权了不相关的路径
@@ -411,12 +444,14 @@ class FinderSyncAuthorization {
                         }
                     } else {
                         // 授权失败
+                        NSLog("FinderSync: 用户取消了授权")
                         completion(.failure(NSError(domain: "AuthorizationError",
                                                   code: 1,
                                                   userInfo: [NSLocalizedDescriptionKey: "用户取消了授权"])))
                     }
                 } else {
                     // 无法获取实际授权路径
+                    NSLog("FinderSync: 无法获取授权路径")
                     completion(.failure(NSError(domain: "AuthorizationError",
                                               code: 3,
                                               userInfo: [NSLocalizedDescriptionKey: "无法获取授权路径"])))
@@ -434,7 +469,7 @@ class FinderSyncAuthorization {
         FinderSync.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [url], notificationName: notificationName)
     }
     
-    // 判断一个URL是否包含另一个URL（即一个路径是否是另一个路径的父目录）
+    // 改进的 isURL 方法，更可靠地检查路径包含关系
     private func isURL(_ parentURL: URL, containsURL childURL: URL) -> Bool {
         // 确保两个URL都是文件URL
         guard parentURL.isFileURL && childURL.isFileURL else {
@@ -445,16 +480,18 @@ class FinderSyncAuthorization {
         let parentPath = parentURL.standardized.path
         let childPath = childURL.standardized.path
         
-        // 检查子路径是否以父路径开头
-        // 如果父路径是 "/Users/username"，子路径是 "/Users/username/Documents"，则返回 true
-        // 如果父路径是 "/"，则它包含所有路径
+        // 如果父路径是根目录，它包含所有路径
         if parentPath == "/" {
             return true
         }
         
-        // 确保子路径以父路径开头，并且在父路径后面是路径分隔符或者子路径结束
-        return childPath.hasPrefix(parentPath) && 
-               (childPath.count == parentPath.count || childPath[childPath.index(childPath.startIndex, offsetBy: parentPath.count)] == "/")
+        // 确保父路径以斜杠结尾，以避免部分匹配
+        // 例如：/Users/name 不应该匹配 /Users/name2
+        let normalizedParentPath = parentPath.hasSuffix("/") ? parentPath : parentPath + "/"
+        let normalizedChildPath = childPath.hasSuffix("/") ? childPath : childPath + "/"
+        
+        // 检查子路径是否以父路径开头，或者两个路径完全相同
+        return normalizedChildPath.hasPrefix(normalizedParentPath) || normalizedChildPath == parentPath
     }
 #endif
 }
