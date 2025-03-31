@@ -91,6 +91,8 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         menu.addItem(NSMenuItem(title: NSLocalizedString("全选", comment: "Select all menu item"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
         textView.menu = menu
         
+        textView.alignment = .center
+        
         return textView
     }()
     
@@ -158,6 +160,8 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         menu.addItem(NSMenuItem(title: NSLocalizedString("粘贴", comment: "Paste menu item"), action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
         menu.addItem(NSMenuItem(title: NSLocalizedString("全选", comment: "Select all menu item"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
         textView.menu = menu
+        
+        textView.alignment = .center
         
         return textView
     }()

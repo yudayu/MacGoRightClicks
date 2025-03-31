@@ -219,7 +219,7 @@ class ContactUsViewController: NSViewController {
             titleLabel.widthAnchor.constraint(equalToConstant: 200),
             
             // 支持文本约束
-            supportLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 48),
+            supportLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 40),
             supportLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor, constant: 0),
             
             // 支持链接约束
@@ -227,8 +227,8 @@ class ContactUsViewController: NSViewController {
             supportLink.leadingAnchor.constraint(equalTo: supportLabel.trailingAnchor, constant: 6),
             
             // 邮箱标签约束
-            emailLabel.centerYAnchor.constraint(equalTo: supportLabel.centerYAnchor),
-            emailLabel.leadingAnchor.constraint(equalTo: supportLink.trailingAnchor, constant: 52),
+            emailLabel.topAnchor.constraint(equalTo: supportLabel.bottomAnchor, constant: 5),
+            emailLabel.leadingAnchor.constraint(equalTo: supportLabel.leadingAnchor, constant: 0),
             
             // 邮箱值约束
             emailValueLabel.centerYAnchor.constraint(equalTo: emailLabel.centerYAnchor),

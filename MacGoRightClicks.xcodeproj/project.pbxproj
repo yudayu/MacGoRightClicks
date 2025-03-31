@@ -17,6 +17,7 @@
 		6955EE562D93E149002BE465 /* FinderSyncAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */; };
 		696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		69820E282D7C7131006E9ED9 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
+		69E1F8DB2D9AAF200031D829 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -275,6 +276,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				69E1F8DB2D9AAF200031D829 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

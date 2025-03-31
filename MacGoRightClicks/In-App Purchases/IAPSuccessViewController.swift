@@ -81,6 +81,7 @@ class IAPSuccessViewController: NSViewController {
         privacyPolicyButton.font = NSFont.systemFont(ofSize: 12)
         privacyPolicyButton.contentTintColor = NSColor.darkGray
         privacyPolicyButton.translatesAutoresizingMaskIntoConstraints = false
+        privacyPolicyButton.alignment = .right
         view.addSubview(privacyPolicyButton)
         
         let termsButton = NSButton(title: NSLocalizedString("使用条款", comment: "Terms button"), target: self, action: #selector(termsButtonClicked))
@@ -89,6 +90,7 @@ class IAPSuccessViewController: NSViewController {
         termsButton.font = NSFont.systemFont(ofSize: 12)
         termsButton.contentTintColor = NSColor.darkGray
         termsButton.translatesAutoresizingMaskIntoConstraints = false
+        termsButton.alignment = .left
         view.addSubview(termsButton)
         
         // 信息图标
@@ -124,9 +126,10 @@ class IAPSuccessViewController: NSViewController {
             
             // 隐私政策和使用条款按钮
             privacyPolicyButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
-            privacyPolicyButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 223),
+            privacyPolicyButton.trailingAnchor.constraint(equalTo: view.centerXAnchor, constant: -5),
+            
             termsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
-            termsButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -223),
+            termsButton.leadingAnchor.constraint(equalTo: view.centerXAnchor, constant: 5),
         ])
         
         // 添加点击手势以关闭视图

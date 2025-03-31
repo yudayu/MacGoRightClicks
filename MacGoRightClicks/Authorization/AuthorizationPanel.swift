@@ -101,12 +101,18 @@ class AuthorizationPanel: NSOpenPanel {
     }
     
     private func handleFolderSelection(_ url: URL) -> Bool {
+        NSLog("🎯 开始处理文件夹选择")
+        NSLog("📂 选择的路径: \(url.path)")
+        
         var success = false
         
         do {
+            NSLog("💾 尝试保存访问权限")
             try AuthorizationManager.shared.saveAccess(for: url)
             success = true
+            NSLog("✅ 成功保存访问权限")
         } catch {
+            NSLog("❌ 保存访问权限失败: \(error.localizedDescription)")
             let alert = NSAlert()
             alert.messageText = NSLocalizedString("授权失败", comment: "Authorization failure alert title")
             alert.informativeText = String(format: NSLocalizedString("无法保存文件夹访问权限：%@", comment: "Authorization failure alert message"), error.localizedDescription)
@@ -117,22 +123,47 @@ class AuthorizationPanel: NSOpenPanel {
         
         // 发送授权完成通知
         if let notificationName = self.notificationName {
+            NSLog("📤 准备发送授权完成通知")
+            NSLog("🏷 通知名称: \(notificationName)")
+            
             // 将授权结果和实际授权的路径保存到 AppGroup
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                NSLog("📱 成功访问 AppGroup UserDefaults")
+                
+                // 保存授权结果
                 sharedDefaults.set(success, forKey: "AuthResult_\(notificationName)")
+                NSLog("💾 保存授权结果: \(success)")
+                
                 // 保存用户实际选择的路径
                 sharedDefaults.set(url.path, forKey: "AuthPath_\(notificationName)")
-                sharedDefaults.synchronize()
+                NSLog("💾 保存授权路径: \(url.path)")
+                
+                let syncResult = sharedDefaults.synchronize()
+                NSLog("🔄 同步 UserDefaults 结果: \(syncResult)")
+                
+                // 验证数据是否正确保存
+                let savedSuccess = sharedDefaults.bool(forKey: "AuthResult_\(notificationName)")
+                let savedPath = sharedDefaults.string(forKey: "AuthPath_\(notificationName)")
+                NSLog("✅ 验证保存的数据:")
+                NSLog("   - 授权结果: \(savedSuccess)")
+                NSLog("   - 授权路径: \(savedPath ?? "nil")")
+            } else {
+                NSLog("❌ 无法访问 AppGroup UserDefaults")
             }
             
             // 发送通知
+            NSLog("📢 发送分布式通知")
             let center = DistributedNotificationCenter.default()
             center.postNotificationName(NSNotification.Name(notificationName),
                                        object: nil,
                                        userInfo: nil,
                                        deliverImmediately: true)
+            NSLog("✅ 通知发送完成")
+        } else {
+            NSLog("⚠️ 没有通知名称，跳过通知发送")
         }
         
+        NSLog("📋 文件夹选择处理完成，结果: \(success)")
         return success
     }
     
@@ -146,6 +177,7 @@ class AuthorizationPanel: NSOpenPanel {
         
         self.close()
         let panel = AuthorizationPanel(for: rootURL)
+        panel.notificationName = notificationName
         panel.beginAuthorization {}
     }
 }

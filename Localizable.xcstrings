@@ -15485,7 +15485,7 @@
       }
     },
     "检查更新" : {
-      "comment" : "Check for updates button",
+      "comment" : "Check for updates button\ncheck for updates menu item",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15700,6 +15700,7 @@
     },
     "检测更新" : {
       "comment" : "check for updates menu item",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

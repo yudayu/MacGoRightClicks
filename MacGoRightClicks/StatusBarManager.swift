@@ -39,7 +39,7 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         enableContexMenuItem = NSMenuItem(title: isContexMenuEnabled ? NSLocalizedString("禁用右键菜单", comment: "Disable right-click menu") : NSLocalizedString("启用右键菜单", comment: "Enable right-click menu"), action: #selector(toggleContexMenuEnabled), keyEquivalent: "")
         statusBarMenu.addItem(enableContexMenuItem!)
 #if STANDALONE
-        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("检测更新", comment: "check for updates menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
+        statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("检查更新", comment: "check for updates menu item"), action: #selector(checkForUpdates), keyEquivalent: ""))
 #endif
         statusBarMenu.addItem(NSMenuItem.separator())
         statusBarMenu.addItem(NSMenuItem(title: NSLocalizedString("问题反馈", comment: "Feedback menu item"), action: #selector(feedback), keyEquivalent: ""))

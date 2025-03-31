@@ -21,13 +21,35 @@ class ActionManager {
         //创建快捷方式
         actionHandlers[.sendToDesktop] = { [weak self] _, urls, _ in
             let fileManager = FileManager.default
-            guard let desktopURL = fileManager.urls(for: .desktopDirectory, in: .userDomainMask).first else {
+            
+            #if STANDALONE
+            guard let realDesktopURL = fileManager.urls(for: .desktopDirectory, in: .userDomainMask).first else {
                 NSLog("无法获取桌面路径")
                 return
             }
+            #else
+            
+            // 使用 getpwuid 获取真实的用户主目录
+            guard let pw = getpwuid(getuid()) else {
+                NSLog("❌ 无法获取用户信息")
+                return
+            }
+            
+            let homeDir = String(cString: pw.pointee.pw_dir)
+            let realDesktopURL = URL(fileURLWithPath: homeDir).appendingPathComponent("Desktop")
+            
+            guard FileManager.default.fileExists(atPath: realDesktopURL.path) else {
+                NSLog("❌ 无法访问桌面路径: \(realDesktopURL.path)")
+                return
+            }
+            
+            NSLog("✅ 使用真实桌面路径: \(realDesktopURL.path)")
+            NSLog("👤 用户: \(String(cString: pw.pointee.pw_name))")
+            NSLog("🏠 主目录: \(homeDir)")
+            #endif
             
             // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.withSecureAccess(for: desktopURL) {
+            FinderSyncAuthorization.shared.withSecureAccess(for: realDesktopURL) {
                 var createdLinks: [URL] = []
                 var errors: [Error] = []
                 
@@ -36,14 +58,14 @@ class ActionManager {
                         // 为源文件所在目录请求权限
                         let sourceDirectory = url.deletingLastPathComponent()
                        
-                        let destinationURL = desktopURL.appendingPathComponent(url.originalLastPathComponent)
+                        let destinationURL = realDesktopURL.appendingPathComponent(url.originalLastPathComponent)
                         
                         // 如果目标位置已存在同名文件，生成新的文件名
                         var finalDestinationURL = destinationURL
                         var counter = 1
                         while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
                             let newName = "\(url.originalLastPathComponentWithoutExtension) (\(counter))\(url.originalPathExtension.isEmpty ? "" : ".\(url.originalPathExtension)")"
-                            finalDestinationURL = desktopURL.appendingPathComponent(newName)
+                            finalDestinationURL = realDesktopURL.appendingPathComponent(newName)
                             counter += 1
                         }
                         
@@ -56,14 +78,14 @@ class ActionManager {
                         NSLog("使用 FileManager 创建快捷方式失败，尝试使用命令行方式: \(error.localizedDescription)")
                         
                         do {
-                            let destinationURL = desktopURL.appendingPathComponent(url.originalLastPathComponent)
+                            let destinationURL = realDesktopURL.appendingPathComponent(url.originalLastPathComponent)
                             
                             // 如果目标位置已存在同名文件，生成新的文件名
                             var finalDestinationURL = destinationURL
                             var counter = 1
                             while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
                                 let newName = "\(url.originalLastPathComponentWithoutExtension) (\(counter))\(url.originalPathExtension.isEmpty ? "" : ".\(url.originalPathExtension)")"
-                                finalDestinationURL = desktopURL.appendingPathComponent(newName)
+                                finalDestinationURL = realDesktopURL.appendingPathComponent(newName)
                                 counter += 1
                             }
                             

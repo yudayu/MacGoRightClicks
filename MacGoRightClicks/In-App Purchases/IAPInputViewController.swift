@@ -106,6 +106,8 @@ class IAPInputViewController: NSViewController {
         button.isBordered = false
         button.font = NSFont.systemFont(ofSize: 12)
         button.contentTintColor = NSColor.darkGray
+        // 文字靠右
+        button.alignment = .right
         return button
     }()
     
@@ -117,6 +119,8 @@ class IAPInputViewController: NSViewController {
         button.isBordered = false
         button.font = NSFont.systemFont(ofSize: 12)
         button.contentTintColor = NSColor.darkGray
+        // 文字靠左
+        button.alignment = .left
         return button
     }()
     
@@ -237,11 +241,13 @@ class IAPInputViewController: NSViewController {
             
             // 隐私政策和使用条款按钮
             privacyPolicyButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
-            privacyPolicyButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 223),
+            // trailingAnchor 在view的x中心左5px
+            privacyPolicyButton.trailingAnchor.constraint(equalTo: view.centerXAnchor, constant: -5),
             
             // 使用条款按钮
             termsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -47),
-            termsButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -223),
+            // leadingAnchor 在view的x中心右5px
+            termsButton.leadingAnchor.constraint(equalTo: view.centerXAnchor, constant: 5),
             
             // 加载指示器
             loadingIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor),
