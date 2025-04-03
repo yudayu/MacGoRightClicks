@@ -396,10 +396,18 @@ class IAPInputViewController: NSViewController {
         
         guard let price = formatter.string(from: product.price) else { return }
         
+        // 获取货币符号和数字部分
+        let currencySymbol = formatter.currencySymbol ?? ""
+        let numberPart = price.replacingOccurrences(of: currencySymbol, with: "").trimmingCharacters(in: .whitespaces)
+        
+        // 分离整数和小数部分
+        let components = numberPart.components(separatedBy: formatter.decimalSeparator ?? ".")
+        let integerPart = components[0]
+        let decimalPart = components.count > 1 ? components[1] : ""
+        
         let priceText = NSMutableAttributedString()
         
         // 添加货币符号（小号字体）
-        let currencySymbol = price.prefix(1)
         let currencyAttr = NSAttributedString(
             string: "\(currencySymbol) ",
             attributes: [
@@ -410,16 +418,28 @@ class IAPInputViewController: NSViewController {
         )
         priceText.append(currencyAttr)
         
-        // 添加价格数字（大号字体）
-        let priceNumber = String(price.dropFirst())
-        let priceNumberAttr = NSAttributedString(
-            string: priceNumber,
+        // 添加整数部分（大号字体）
+        let integerAttr = NSAttributedString(
+            string: integerPart,
             attributes: [
                 .font: NSFont.systemFont(ofSize: 39, weight: .medium),
                 .foregroundColor: NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0)
             ]
         )
-        priceText.append(priceNumberAttr)
+        priceText.append(integerAttr)
+        
+        // 如果有小数部分，添加小数点和小数（小号字体）
+        if !decimalPart.isEmpty {
+            let decimalAttr = NSAttributedString(
+                string: "\(formatter.decimalSeparator ?? ".")\(decimalPart)",
+                attributes: [
+                    .font: NSFont.systemFont(ofSize: 17, weight: .medium),
+                    .foregroundColor: NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0),
+                    .baselineOffset: 0  // 改为0使其底部对齐
+                ]
+            )
+            priceText.append(decimalAttr)
+        }
         
         label.attributedStringValue = priceText
     }

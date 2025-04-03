@@ -8,6 +8,7 @@
 import Cocoa
 import OSLog
 import ServiceManagement
+import Darwin
 
 class MainViewController: NSViewController {
     
@@ -93,6 +94,10 @@ class MainViewController: NSViewController {
                                              selector: #selector(handleActivationStatusChange),
                                                name: ActivationManager.activationStateDidChangeNotification,
                                              object: nil)
+        
+        
+        requestFolderAccess()
+        
     }
     
     private func setupUIControls() {
@@ -628,4 +633,49 @@ class MainViewController: NSViewController {
         // 更新UI状态
         updateUIForPurchaseStatus(PurchaseManager.shared.currentStatus) //(ActivationManager.shared.currentState)
     }
-} 
+    
+    func requestFolderAccess() {
+        // 获取所有需要访问的文件夹路径
+        let folderPaths: [(String, String)] = [
+            ("Downloads", "下载"),
+            ("Pictures", "图片"),
+            ("Music", "音乐"),
+            ("Movies", "影片"),
+            ("Documents", "文档"),
+            ("Desktop", "桌面")
+        ]
+        
+        let realHomeDir = getRealHomeDirectory()
+        let path = URL(fileURLWithPath: realHomeDir).appendingPathComponent("Downloads")
+        
+        // 依次请求每个文件夹的访问权限
+        for (directory, name) in folderPaths {
+            let path = URL(fileURLWithPath: realHomeDir).appendingPathComponent(directory)
+            //if let url = FileManager.default.urls(for: path, in: .userDomainMask).first {
+            // 尝试列出文件夹内容，这会触发系统权限请求
+            tryAccessFolder(url: path, name: name)
+        }
+    }
+        
+    func tryAccessFolder(url: URL, name: String) {
+        do {
+            // 尝试列出文件夹内容，这会触发系统权限请求
+            let _ = try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)
+            print("\(name)文件夹访问成功")
+        } catch {
+            print("\(name)文件夹访问失败: \(error)")
+        }
+    }
+    
+    func getRealHomeDirectory() -> String {
+        let pw = getpwuid(getuid())
+        if let pw = pw {
+            let homedir = String(cString: pw.pointee.pw_dir)
+            return homedir
+        }
+        return NSHomeDirectory()
+    }
+
+    
+}
+

@@ -94,12 +94,14 @@ class QuickLaunchAppViewController: NSViewController {
     private lazy var enableLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("启动", comment: "Launch label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
+        label.textColor = .black
         return label
     }()
     
     private lazy var enableInMainMenuLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("在主菜单显示", comment: "Show in main menu label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
+        label.textColor = .black
         return label
     }()
     
