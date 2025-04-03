@@ -10936,6 +10936,9 @@
         }
       }
     },
+    "您使用的系统需要命令来启动访达扩展，请按以下步骤操作：" : {
+      "comment" : "Your system needs commands to start the Finder extension, please follow these steps:"
+    },
     "您已经成功订阅该软件" : {
       "comment" : "Subscription message",
       "localizations" : {
@@ -21866,6 +21869,9 @@
         }
       }
     },
+    "立即设置" : {
+      "comment" : "Set up now"
+    },
     "等待中" : {
       "comment" : "Pending",
       "localizations" : {
@@ -23472,6 +23478,9 @@
           }
         }
       }
+    },
+    "设置Finder扩展" : {
+      "comment" : "Set up Finder Extension"
     },
     "设置截屏存储路径" : {
       "comment" : "Storage directory settings",

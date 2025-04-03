@@ -1,167 +1,163 @@
 //
 //  EnableFinderSyncGuidePanel.swift
-//  MacGoContextMenu
+//  MacGoRightClicks
 //
 //  Created by Yu Dayu on 2025/4/3.
 //
 
+
 import Cocoa
 
 class EnableFinderSyncGuidePanel: NSPanel {
-    private let titleLabel = NSTextField(labelWithString: NSLocalizedString("设置Finder扩展", comment: "Setup Finder extension title"))
-    private let instructionLabel = NSTextField(labelWithString: NSLocalizedString("您使用的系统需要命令来启动访达扩展，请按以下步骤操作：", comment: "Instruction text for enabling Finder extension"))
     
-    private let step1Label = NSTextField(labelWithString: NSLocalizedString("1、点下面\"立即设置\"按钮", comment: "Step 1 instruction"))
-    private let step2Label = NSTextField(labelWithString: NSLocalizedString("2、在自动弹出的终端窗口，按\"Command+V\"粘贴，然后按\"回车键\"", comment: "Step 2 instruction"))
-    private let step3Label = NSTextField(labelWithString: NSLocalizedString("就成功打开访达扩展了。", comment: "Step 3 confirmation"))
+    private lazy var titleLabel: NSTextField = {
+        let label = NSTextField(labelWithString: NSLocalizedString("设置Finder扩展", comment: "Set up Finder Extension"))
+        label.font = .systemFont(ofSize: 18, weight: .regular)
+        label.textColor = .black
+        return label
+    }()
     
-    private let setupButton = NSButton(title: NSLocalizedString("立即设置", comment: "Setup now button title"), target: nil, action: nil)
+    private lazy var descriptionLabel: NSTextField = {
+        let label = NSTextField(labelWithString: NSLocalizedString("您使用的系统需要命令来启动访达扩展，请按以下步骤操作：", comment: "Your system needs commands to start the Finder extension, please follow these steps:"))
+        label.font = .systemFont(ofSize: 14)
+        label.lineBreakMode = .byWordWrapping
+        label.textColor = .black
+        return label
+    }()
     
-    private var completion: ((NSApplication.ModalResponse) -> Void)?
+    private lazy var stepsLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "1、点下面“立即设置”按钮\n2、在自动弹出的终端窗口，按“Command+V”粘贴，然后按“回车键”就成功打开访达扩展了。")
+        label.font = .systemFont(ofSize: 14)
+        label.lineBreakMode = .byWordWrapping
+        label.textColor = .black
+        return label
+    }()
     
-    public convenience init() {
-        self.init(contentRect: NSRect(x: 0, y: 0, width: 515, height: 236),
-                 styleMask: [.titled, .closable, .miniaturizable],
-                 backing: .buffered,
-                 defer: false)
+    private lazy var setupButton: NSButton = {
+        let button = NSButton(title: NSLocalizedString("立即设置", comment: "Set up now"), target: self, action: #selector(setupButtonTapped))
+        button.bezelStyle = .rounded
+        button.isBordered = false
+        button.wantsLayer = true
+        button.layer?.cornerRadius = 13.5
+        button.bezelStyle = .regularSquare
+        button.layer?.backgroundColor = NSColor.systemBlue.cgColor
+        button.contentTintColor = .white
+        button.font = .systemFont(ofSize: 14)
+        return button
+    }()
+    
+    private class GradientBackgroundView: NSView {
+        override func draw(_ dirtyRect: NSRect) {
+            let gradient = NSGradient(colors: [
+                NSColor(red: 0.95, green: 0.95, blue: 1.0, alpha: 1.0),  // 浅蓝白色
+                NSColor(red: 1.0, green: 0.95, blue: 0.95, alpha: 1.0)   // 浅粉白色
+            ])
+            
+            let path = NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10)
+            gradient?.draw(in: path, angle: 45)
+        }
     }
     
-    override init(contentRect: NSRect, 
-                 styleMask style: NSWindow.StyleMask, 
-                 backing backingStoreType: NSWindow.BackingStoreType, 
-                 defer flag: Bool) {
-        super.init(contentRect: contentRect, 
-                  styleMask: [.borderless],  // 移除标题栏
+    override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing backingStoreType: NSWindow.BackingStoreType, defer flag: Bool) {
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 512, height: 354),
+                  styleMask: [.borderless],
                   backing: .buffered,
-                  defer: false)
+                  defer: true)
         
         self.isMovableByWindowBackground = true
-        self.backgroundColor = .clear  // 清除背景色以便应用渐变
+        self.isOpaque = false
+        self.backgroundColor = .clear
         self.hasShadow = true
-        self.level = .modalPanel
+        self.level = .floating
         
-        // 设置圆角和背景渐变
+        // 设置窗口圆角和渐变背景
+        self.contentView = GradientBackgroundView()
         self.contentView?.wantsLayer = true
-        if let layer = self.contentView?.layer {
-            layer.cornerRadius = 8
-            
-            // 创建渐变
-            let gradient = CAGradientLayer()
-            gradient.frame = contentRect
-            gradient.cornerRadius = 8
-            
-            // 设置渐变色
-            gradient.colors = [
-                NSColor(white: 1.0, alpha: 0.95).cgColor,
-                NSColor(white: 0.98, alpha: 0.95).cgColor
-            ]
-            gradient.locations = [0.0, 1.0]
-            
-            layer.addSublayer(gradient)
-        }
+        self.contentView?.layer?.cornerRadius = 10
+        self.contentView?.layer?.masksToBounds = true
         
         setupUI()
     }
     
+    private var completion: (() -> Void)?
+    
+    static func show(completion: @escaping () -> Void) {
+        let panel = EnableFinderSyncGuidePanel(contentRect: NSRect(x: 0, y: 0, width: 512, height: 354),
+                                             styleMask: [.borderless],
+                                             backing: .buffered,
+                                             defer: false)
+        panel.completion = completion
+        
+        if let screen = NSScreen.main {
+            let screenRect = screen.visibleFrame
+            let x = (screenRect.width - panel.frame.width) / 2
+            let y = (screenRect.height - panel.frame.height) / 2
+            panel.setFrameOrigin(NSPoint(x: x, y: y))
+        }
+        
+        NSApp.activate(ignoringOtherApps: true)
+        panel.makeKeyAndOrderFront(nil)
+        
+        NSApp.runModal(for: panel)
+    }
+    
     private func setupUI() {
-        guard let contentView = self.contentView else { return }
+        // 创建一个容器视图来持有所有控件
+        let containerView = NSView()
+        containerView.translatesAutoresizingMaskIntoConstraints = false
         
-        // 配置标题和说明文本
-        titleLabel.font = .systemFont(ofSize: 16, weight: .medium)
-        titleLabel.alignment = .center
+        // 将容器视图添加到渐变背景视图上
+        self.contentView?.addSubview(containerView)
         
-        instructionLabel.font = .systemFont(ofSize: 13)
-        instructionLabel.lineBreakMode = .byWordWrapping
-        instructionLabel.usesSingleLineMode = false
+        // 设置容器视图的约束
+        NSLayoutConstraint.activate([
+            containerView.leadingAnchor.constraint(equalTo: self.contentView!.leadingAnchor),
+            containerView.trailingAnchor.constraint(equalTo: self.contentView!.trailingAnchor),
+            containerView.topAnchor.constraint(equalTo: self.contentView!.topAnchor),
+            containerView.bottomAnchor.constraint(equalTo: self.contentView!.bottomAnchor)
+        ])
         
-        step1Label.font = .systemFont(ofSize: 13)
-        step2Label.font = .systemFont(ofSize: 13)
-        step2Label.lineBreakMode = .byWordWrapping
-        step2Label.usesSingleLineMode = false
-        step3Label.font = .systemFont(ofSize: 13)
+        // 添加所有子视图到容器视图
+        containerView.addSubview(titleLabel)
+        containerView.addSubview(descriptionLabel)
+        containerView.addSubview(stepsLabel)
+        containerView.addSubview(setupButton)
         
-        // 配置自动布局
+        // 设置约束
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        instructionLabel.translatesAutoresizingMaskIntoConstraints = false
-        step1Label.translatesAutoresizingMaskIntoConstraints = false
-        step2Label.translatesAutoresizingMaskIntoConstraints = false
-        step3Label.translatesAutoresizingMaskIntoConstraints = false
+        descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
+        stepsLabel.translatesAutoresizingMaskIntoConstraints = false
         setupButton.translatesAutoresizingMaskIntoConstraints = false
         
-        contentView.addSubview(titleLabel)
-        contentView.addSubview(instructionLabel)
-        contentView.addSubview(step1Label)
-        contentView.addSubview(step2Label)
-        contentView.addSubview(step3Label)
-        contentView.addSubview(setupButton)
-        
-        // 配置按钮样式
-        setupButton.wantsLayer = true
-        setupButton.layer?.cornerRadius = 4
-        setupButton.bezelStyle = .regularSquare
-        setupButton.isBordered = false
-        setupButton.layer?.backgroundColor = NSColor.systemBlue.cgColor
-        setupButton.font = .systemFont(ofSize: 13)
-        setupButton.contentTintColor = .white
-        
-        // 设置按钮动作
-        setupButton.target = self
-        setupButton.action = #selector(setupButtonClicked)
-        setupButton.bezelStyle = .rounded
-        setupButton.keyEquivalent = "\r"
-        
         NSLayoutConstraint.activate([
-            // 标题布局
-            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),
-            titleLabel.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+            // 标题约束
+            titleLabel.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 64),
+            titleLabel.centerXAnchor.constraint(equalTo: containerView.centerXAnchor, constant: 0),
             
-            // 说明文本布局
-            instructionLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 20),
-            instructionLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 21),
-            instructionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -21),
+            // 描述文本约束
+            descriptionLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 36),
+            descriptionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 40),
+            descriptionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -40),
             
-            // 步骤1布局
-            step1Label.topAnchor.constraint(equalTo: instructionLabel.bottomAnchor, constant: 15),
-            step1Label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 21),
-            step1Label.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -21),
+            // 步骤1约束
+            stepsLabel.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 17),
+            stepsLabel.widthAnchor.constraint(equalToConstant: 430),
+            stepsLabel.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
+//            stepsLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 40),
+//            stepsLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -40),
             
-            // 步骤2布局
-            step2Label.topAnchor.constraint(equalTo: step1Label.bottomAnchor, constant: 10),
-            step2Label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 21),
-            step2Label.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -21),
             
-            // 步骤3布局
-            step3Label.topAnchor.constraint(equalTo: step2Label.bottomAnchor, constant: 10),
-            step3Label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 21),
-            step3Label.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -21),
-            
-            // 按钮布局
-            setupButton.topAnchor.constraint(equalTo: step3Label.bottomAnchor, constant: 20),
-            setupButton.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            setupButton.widthAnchor.constraint(equalToConstant: 120),
-            setupButton.heightAnchor.constraint(equalToConstant: 30),
-            setupButton.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -20)
+            // 设置按钮约束
+            setupButton.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
+            setupButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -45),
+            setupButton.widthAnchor.constraint(equalToConstant: 174),
+            setupButton.heightAnchor.constraint(equalToConstant: 30)
         ])
     }
     
-    func begin(completion: @escaping (NSApplication.ModalResponse) -> Void) {
-        self.completion = completion
-        
-        // 设置为面板的关键窗口
-        NSApp.activate(ignoringOtherApps: true)
-        self.makeKeyAndOrderFront(nil)
-        
-        // 开始模态会话
-        NSApp.runModal(for: self)
-    }
-    
-    @objc private func setupButtonClicked() {
-        completion?(.OK)
+    @objc private func setupButtonTapped() {
         NSApp.stopModal()
-        close()
+        self.close()
+        completion?()
     }
-    
-    override var canBecomeKey: Bool {
-        return true
-    }
-} 
+}

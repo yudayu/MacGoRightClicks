@@ -655,15 +655,19 @@ class PreferencesViewController: NSViewController {
     }
     
     @objc private func enableFinderSyncClicked(_ sender: NSButton) {
-        // 处理权限按钮点击事件
-#if APP_STORE
-        RightClickMenuKit.showExtensionPreferences()
-#else
+        #if APP_STORE
+        EnableFinderSyncGuidePanel.show {
+//            if RightClickMenuKit.checkScriptInstallation(script: MacGoScript.enableExtension) == false {
+//                RightClickMenuKit.installScript(script: MacGoScript.enableExtension){ _ in}
+//            }
+//            RightClickMenuKit.runEnableScript()
+        }
+        #else
         if RightClickMenuKit.checkScriptInstallation(script: MacGoScript.enableExtension) == false {
             RightClickMenuKit.installScript(script: MacGoScript.enableExtension){ _ in}
         }
         RightClickMenuKit.runEnableScript()
-#endif
+        #endif
     }
     
     @objc private func authFolderClicked(_ sender: NSButton) {
