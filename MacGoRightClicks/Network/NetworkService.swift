@@ -108,7 +108,8 @@ class NetworkService {
     func productCheck(_ code: String, completion: @escaping (Result<ApiResponse<ActivationData>, NetworkError>) -> Void) {
         let endpoint = "/api/product/check"
         let parameters: [String: Any] = [
-            "code": code
+            "code": code,
+            "deviceNo": getDeviceIdentifier()
         ]
         
         post(endpoint: endpoint, parameters: parameters) { (result: Result<ApiResponse<ActivationData>, NetworkError>) in
@@ -345,6 +346,33 @@ class NetworkService {
         
         task.resume()
     }
+    
+    /// 产品试用
+    /// - Parameter completion: 完成回调
+    func productTrial(completion: @escaping (Result<ApiResponse<ActivationData>, NetworkError>) -> Void) {
+        let endpoint = "/api/product/trial"
+        let parameters: [String: Any] = [
+            "deviceNo": getDeviceIdentifier()
+        ]
+        
+        post(endpoint: endpoint, parameters: parameters) { (result: Result<ApiResponse<ActivationData>, NetworkError>) in
+            switch result {
+            case .success(let response):
+                if response.code == 200, let data = response.data {
+                    // 保存试用信息
+                    ActivationManager.shared.saveActivation(
+                        code: "",  // 试用模式下没有激活码
+                        email: "", // 试用模式下没有邮箱
+                        expireTime: data.expireTime,
+                        isLifetime: false  // 试用模式一定不是终身版
+                    )
+                }
+            case .failure:
+                break
+            }
+            completion(result)
+        }
+    }
 }
 
 // MARK: - 响应模型
@@ -557,6 +585,35 @@ extension NetworkService {
                     errorMessage = "服务器未返回数据"
                 }
                 completion(false, errorMessage, nil)
+            }
+        }
+    }
+    
+    // 开始产品试用
+    func startTrial(completion: @escaping (Bool, String) -> Void) {
+        productTrial { result in
+            switch result {
+            case .success(let response):
+                if response.code == 200 {
+                    completion(true, "开始试用成功")
+                } else {
+                    completion(false, response.msg)
+                }
+            case .failure(let error):
+                let errorMessage: String
+                switch error {
+                case .serverError(let message):
+                    errorMessage = message
+                case .networkError:
+                    errorMessage = "网络连接错误，请检查您的网络连接"
+                case .decodingError:
+                    errorMessage = "数据解析错误，请联系客服"
+                case .invalidURL:
+                    errorMessage = "无效的请求地址"
+                case .noData:
+                    errorMessage = "服务器未返回数据"
+                }
+                completion(false, errorMessage)
             }
         }
     }

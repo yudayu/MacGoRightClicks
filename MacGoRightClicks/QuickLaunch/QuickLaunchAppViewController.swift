@@ -207,11 +207,18 @@ class QuickLaunchAppViewController: NSViewController {
         view.addSubview(resetButton)
         view.addSubview(deleteButton)
         
-        enableSwitch.state = .off
+        enableSwitch.state = .on
         showIconSwitch.state = .off
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
 //            enableSwitch.state = (sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchEnable)) == true ? .on : .off
             showIconSwitch.state = (sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)) == true ? .on : .off
+        }
+        
+        for menuItem in menuItems {
+            if menuItem.isEnabled == false {
+                enableSwitch.state = .off
+                break
+            }
         }
         
         let line = NSView(frame: NSRect(x: 7, y: 613, width: 412-14, height: 1))

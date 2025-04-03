@@ -8,6 +8,7 @@
 
 import Cocoa
 import Combine
+import UserNotifications
 
 class PreferencesViewController: NSViewController {
     
@@ -270,6 +271,13 @@ class PreferencesViewController: NSViewController {
         super.viewDidLoad()
         setupUI()
         
+        // 请求通知权限
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { granted, error in
+            if let error = error {
+                print("通知权限请求错误: \(error)")
+            }
+        }
+        
         // 设置复选框初始状态
         launchAtStartupCheckbox.state = LaunchAtStartupManager.shared.isEnabled ? .on : .off
         showMenuBarIconCheckbox.state = StatusBarManager.shared.isEnabled ? .on : .off
@@ -316,12 +324,14 @@ class PreferencesViewController: NSViewController {
         
         if selectedIndex == 0 {
             // 选择了"操作系统设置"选项
+            // 获取系统当前语言（而不是应用当前语言）
+            let systemLanguage = getSystemLanguage()
+            
             UserDefaults.standard.removeObject(forKey: "AppleLanguages")
             UserDefaults.standard.synchronize()
             
             // 如果有App Group，也更新共享设置
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-//                sharedDefaults.removeObject(forKey: "AppleLanguages")
                 sharedDefaults.removeObject(forKey: "selectedLanguage")
                 sharedDefaults.synchronize()
                 
@@ -333,23 +343,66 @@ class PreferencesViewController: NSViewController {
                     deliverImmediately: true
                 )
             }
-            // 显示重启提示
+            
+            // 获取当前使用的特定语言
+            let currentSpecificLangIndex = popSelected - 1
+            if currentSpecificLangIndex >= 0 && currentSpecificLangIndex < languageMapping.count {
+                let currentSpecificLang = languageMapping[currentSpecificLangIndex].code
+                let specificLangCode = currentSpecificLang.components(separatedBy: "-").first ?? currentSpecificLang
+                
+                // 当前特定语言与系统语言相同时，不需要重启
+                if specificLangCode == systemLanguage {
+                    // 更新选中状态但不提示重启
+                    popSelected = selectedIndex
+//                    applyLanguageChangeWithoutRestart()
+                    return
+                }
+            }
+            
+            // 需要重启
             showRestartAlert()
         } else {
             // 选择了特定语言
             let adjustedIndex = selectedIndex - 1 // 因为第一项是"操作系统设置"
             let selectedLanguage = languageMapping[adjustedIndex]
             
+            // 当前选择的是系统语言且系统语言与所选特定语言相同，不需要重启
+            if popSelected == 0 {
+                let systemLanguage = getSystemLanguage()
+                let specificLangCode = selectedLanguage.code.components(separatedBy: "-").first ?? selectedLanguage.code
+                
+                if specificLangCode == systemLanguage {
+                    // 设置语言但不重启
+                    let languageSettings = [selectedLanguage.code]
+                    UserDefaults.standard.set(languageSettings, forKey: "AppleLanguages")
+                    UserDefaults.standard.synchronize()
+                    
+                    if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                        sharedDefaults.set(selectedLanguage.code, forKey: "selectedLanguage")
+                        sharedDefaults.synchronize()
+                        
+                        DistributedNotificationCenter.default().postNotificationName(
+                            .languageChanged,
+                            object: nil,
+                            userInfo: nil,
+                            deliverImmediately: true
+                        )
+                    }
+                    
+                    // 更新选中状态但不提示重启
+                    popSelected = selectedIndex
+//                    applyLanguageChangeWithoutRestart()
+                    return
+                }
+            }
+            
             // 设置语言
             let languageSettings = [selectedLanguage.code]
             UserDefaults.standard.set(languageSettings, forKey: "AppleLanguages")
             UserDefaults.standard.synchronize()
             
-            
-            
             // 如果有App Group，也更新共享设置
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-                //sharedDefaults.set(languageSettings, forKey: "AppleLanguages")
                 sharedDefaults.set(selectedLanguage.code, forKey: "selectedLanguage")
                 sharedDefaults.synchronize()
                 
@@ -364,6 +417,37 @@ class PreferencesViewController: NSViewController {
             // 显示重启提示
             showRestartAlert()
         }
+    }
+    
+    // 获取系统语言（不受应用内语言设置影响）
+    private func getSystemLanguage() -> String {
+        // 使用CFPreferences获取系统全局语言设置
+        var languageCode = "en"
+        
+        if let languages = CFPreferencesCopyAppValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication) as? [String],
+           let primaryLanguage = languages.first {
+            languageCode = primaryLanguage
+        }
+        
+        // 检查这个语言代码是否在我们支持的语言列表中
+        let supportedLanguageCodes = languageMapping.map { $0.code.components(separatedBy: "-").first ?? $0.code }
+        
+        // 查找精确匹配
+        if supportedLanguageCodes.contains(languageCode) {
+            return languageCode
+        }
+        
+        // 查找部分匹配 (例如，系统为zh-TW但我们支持zh-Hant)
+        for supported in languageMapping {
+            let supportedBase = supported.code.components(separatedBy: "-").first ?? supported.code
+            if supportedBase == languageCode {
+                print("找到匹配的语言: \(supported.code) 匹配系统语言 \(languageCode)")
+                return supportedBase
+            }
+        }
+        
+        print("未找到匹配的系统语言，默认使用英语")
+        return "en" // 默认返回英语
     }
     
     private func showRestartAlert() {

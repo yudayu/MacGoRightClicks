@@ -366,7 +366,15 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     // 可选：限制粘贴的内容为单行
     func textView(_ textView: NSTextView, shouldChangeTextIn affectedCharRange: NSRange, replacementString: String?) -> Bool {
         guard let replacementString = replacementString else { return true }
-        return !replacementString.contains("\n")
+        // 如果文本包含换行符，则过滤掉换行符后允许粘贴
+        if replacementString.contains("\n") {
+            let filteredString = replacementString.replacingOccurrences(of: "\n", with: "")
+            DispatchQueue.main.async {
+                textView.replaceCharacters(in: affectedCharRange, with: filteredString)
+            }
+            return false // 返回 false 因为我们已经手动处理了文本替换
+        }
+        return true
     }
 }
 

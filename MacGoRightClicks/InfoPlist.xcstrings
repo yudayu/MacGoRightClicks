@@ -118,6 +118,18 @@
           }
         }
       }
+    },
+    "NSSystemAdministrationUsageDescription" : {
+      "comment" : "Privacy - System Administration Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "应用需要完全磁盘访问权限来处理文件操作"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

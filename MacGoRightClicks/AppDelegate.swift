@@ -493,6 +493,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 设置为辅助应用（无Dock图标）
         NSApp.setActivationPolicy(.accessory)
     }
+    
+    func requestFullDiskAccess() {
+        // 尝试访问TCC数据库，这会触发系统将应用添加到Full Disk Access列表
+        let tccPath = "/Library/Application Support/com.apple.TCC/TCC.db"
+        do {
+            // 只尝试读取文件属性，不实际读取文件内容
+            try FileManager.default.attributesOfItem(atPath: tccPath)
+            print("成功访问TCC数据库")
+        } catch {
+            print("需要完全磁盘访问权限: \(error)")
+        }
+    }
 }
 
 extension NSWorkspace {

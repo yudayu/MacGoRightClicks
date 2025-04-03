@@ -23,6 +23,7 @@ class ActiveAppViewController: NSViewController, ActivationDelegate {
     
     override func loadView() {
         self.view = ActiveAppView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
+        ActivationManager.shared.checkActivation()
     }
     
     override func viewDidLoad() {

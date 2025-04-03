@@ -53,8 +53,6 @@ class NewFileViewController: NSViewController {
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
-        button.state = .on
-        button.state = .off
         button.font = .systemFont(ofSize: 12)
         button.contentTintColor = .black
 
@@ -98,7 +96,7 @@ class NewFileViewController: NSViewController {
         button.setButtonType(.switch)
         button.image = NSImage(named: "SwitchOff")
         button.alternateImage = NSImage(named: "SwitchOn")
-        button.state = .on
+        
         button.imagePosition = .imageLeft
         
         button.font = .systemFont(ofSize: 12)
@@ -219,6 +217,19 @@ class NewFileViewController: NSViewController {
         line2.wantsLayer = true
         line2.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor
         view.addSubview(line2)
+        
+        enableSwitch.state = .on
+        for menuItem in menuItems {
+            if menuItem.isEnabled == false {
+                enableSwitch.state = .off
+                break
+            }
+        }
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            autoOpenSwitch.state = sharedDefaults.bool( forKey: UserDefaultsKeys.newFileAutoOpenEnable) == true ? .on : .off
+        }
+        
         
         setupConstraints()
     }
