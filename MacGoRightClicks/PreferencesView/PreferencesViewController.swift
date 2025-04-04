@@ -590,17 +590,17 @@ class PreferencesViewController: NSViewController {
             howToButton.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 5.6),
             howToButton.leadingAnchor.constraint(equalTo: descriptionLabel.leadingAnchor, constant: 0),
             
-            enableFinderSynButton.widthAnchor.constraint(equalToConstant: 130),
+            enableFinderSynButton.widthAnchor.constraint(equalToConstant: 160),
             enableFinderSynButton.heightAnchor.constraint(equalToConstant: 18),
             enableFinderSynButton.topAnchor.constraint(equalTo: howToButton.bottomAnchor, constant: 11.2),
             enableFinderSynButton.leadingAnchor.constraint(equalTo: howToButton.leadingAnchor, constant: 0),
             
-            grantFullDiskAccessButton.widthAnchor.constraint(equalToConstant: 130),
+            grantFullDiskAccessButton.widthAnchor.constraint(equalToConstant: 160),
             grantFullDiskAccessButton.heightAnchor.constraint(equalToConstant: 18),
             grantFullDiskAccessButton.topAnchor.constraint(equalTo: enableFinderSynButton.topAnchor, constant: 0),
             grantFullDiskAccessButton.leadingAnchor.constraint(equalTo: enableFinderSynButton.trailingAnchor, constant: 18),
             
-            authFolderButton.widthAnchor.constraint(equalToConstant: 130),
+            authFolderButton.widthAnchor.constraint(equalToConstant: 160),
             authFolderButton.heightAnchor.constraint(equalToConstant: 18),
             authFolderButton.topAnchor.constraint(equalTo: enableFinderSynButton.bottomAnchor, constant: 8),
             authFolderButton.leadingAnchor.constraint(equalTo: enableFinderSynButton.leadingAnchor, constant: 0),
@@ -657,10 +657,18 @@ class PreferencesViewController: NSViewController {
     @objc private func enableFinderSyncClicked(_ sender: NSButton) {
         #if APP_STORE
         EnableFinderSyncGuidePanel.show {
-//            if RightClickMenuKit.checkScriptInstallation(script: MacGoScript.enableExtension) == false {
-//                RightClickMenuKit.installScript(script: MacGoScript.enableExtension){ _ in}
-//            }
-//            RightClickMenuKit.runEnableScript()
+            // 创建并配置 NSTask 来打开终端
+            // 用户点击了"立即设置"按钮
+            // 可以在这里复制命令到剪贴板
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.setString("pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt;killall Finder", forType: .string)
+            
+            // 打开终端
+            let task = Process()
+            task.launchPath = "/usr/bin/open"
+            task.arguments = ["-a", "Terminal"]
+            try? task.run()
         }
         #else
         if RightClickMenuKit.checkScriptInstallation(script: MacGoScript.enableExtension) == false {

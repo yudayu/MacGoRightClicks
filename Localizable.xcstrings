@@ -108,6 +108,65 @@
         }
       }
     },
+    "1、点下面\"立即设置\"按钮\n2、在自动弹出的终端窗口，按\"Command+V\"粘贴，然后按\"回车键\"就成功打开访达扩展了。" : {
+      "comment" : "Steps for enabling Finder extension",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klicken Sie unten auf die Schaltfläche \"Jetzt einrichten\"\n2. Drücken Sie im erscheinenden Terminal-Fenster \"Command+V\" zum Einfügen und dann \"Return\", um die Finder-Erweiterung zu aktivieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Click the \"Setup Now\" button below\n2. In the Terminal window that appears, press \"Command+V\" to paste, then press \"Return\" to enable the Finder extension."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Haga clic en el botón \"Configurar ahora\" abajo\n2. En la ventana de Terminal que aparece, presione \"Command+V\" para pegar, luego presione \"Return\" para habilitar la extensión de Finder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Cliquez sur le bouton \"Configurer maintenant\" ci-dessous\n2. Dans la fenêtre Terminal qui apparaît, appuyez sur \"Command+V\" pour coller, puis sur \"Retour\" pour activer l'extension Finder."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Clicca il pulsante \"Configura ora\" qui sotto\n2. Nella finestra del Terminale che appare, premi \"Command+V\" per incollare, poi premi \"Invio\" per abilitare l'estensione Finder."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1.下の「今すぐ設定」ボタンをクリック\n2.表示されたターミナルウィンドウで「Command+V」を押して貼り付け、「Return」を押すとFinder拡張機能が有効になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 아래 \"지금 설정\" 버튼을 클릭\n2. 나타나는 터미널 창에서 \"Command+V\"를 눌러 붙여넣기 한 다음 \"Return\"을 누르면 Finder 확장이 활성화됩니다."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Нажмите кнопку \"Настроить сейчас\" ниже\n2. В появившемся окне Терминала нажмите \"Command+V\" для вставки, затем нажмите \"Return\" для активации расширения Finder."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1、點下面「立即設置」按鈕\n2、在自動彈出的終端視窗，按「Command+V」貼上，然後按「回車鍵」就成功打開訪達擴展了。"
+          }
+        }
+      }
+    },
     "1年会员" : {
       "comment" : "IAP product name\nOne year",
       "localizations" : {
@@ -10937,7 +10996,63 @@
       }
     },
     "您使用的系统需要命令来启动访达扩展，请按以下步骤操作：" : {
-      "comment" : "Your system needs commands to start the Finder extension, please follow these steps:"
+      "comment" : "Instruction text for enabling Finder extension",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr System benötigt Befehle, um die Finder-Erweiterung zu aktivieren. Bitte folgen Sie diesen Schritten:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your system needs commands to enable the Finder extension. Please follow these steps:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su sistema necesita comandos para habilitar la extensión de Finder. Por favor, siga estos pasos:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre système nécessite des commandes pour activer l'extension Finder. Veuillez suivre ces étapes :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo sistema necessita di comandi per abilitare l'estensione Finder. Segui questi passaggi:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムがFinder拡張機能を有効にするためのコマンドが必要です。以下の手順に従ってください："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템에서 Finder 확장을 활성화하려면 명령이 필요합니다. 다음 단계를 따르세요:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашей системе требуются команды для активации расширения Finder. Пожалуйста, следуйте этим шагам:"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您使用的系統需要命令來啟動訪達擴展，請按以下步驟操作："
+          }
+        }
+      }
     },
     "您已经成功订阅该软件" : {
       "comment" : "Subscription message",
@@ -14282,7 +14397,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grant Folder Permissions"
+            "value" : "Folder Permissions"
           }
         },
         "es" : {
@@ -15120,6 +15235,9 @@
           }
         }
       }
+    },
+    "文件模版" : {
+      "comment" : "Screen recording storage settings label"
     },
     "新建文件" : {
       "comment" : "Create new file",
@@ -17584,6 +17702,9 @@
           }
         }
       }
+    },
+    "模版名称" : {
+      "comment" : "Title label"
     },
     "正在下载" : {
       "comment" : "Downloading text",
@@ -21870,7 +21991,63 @@
       }
     },
     "立即设置" : {
-      "comment" : "Set up now"
+      "comment" : "Set up now button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt einrichten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 설정"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить сейчас"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即設置"
+          }
+        }
+      }
     },
     "等待中" : {
       "comment" : "Pending",
@@ -23480,7 +23657,63 @@
       }
     },
     "设置Finder扩展" : {
-      "comment" : "Set up Finder Extension"
+      "comment" : "Set up Finder Extension",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder-Erweiterung einrichten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Finder Extension"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar extensión de Finder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer l'extension Finder"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura estensione Finder"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder拡張機能の設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder 확장 설정"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройка расширения Finder"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設置Finder擴展"
+          }
+        }
+      }
     },
     "设置截屏存储路径" : {
       "comment" : "Storage directory settings",
@@ -25087,6 +25320,9 @@
           }
         }
       }
+    },
+    "请选择模版文件" : {
+      "comment" : "Choose template file message"
     },
     "谢谢" : {
       "comment" : "Thank you",
@@ -27127,6 +27363,9 @@
           }
         }
       }
+    },
+    "选择文件" : {
+      "comment" : "Choose folder button title"
     },
     "选择文件夹" : {
       "comment" : "Choose folder button title",

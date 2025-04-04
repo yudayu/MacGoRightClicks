@@ -350,6 +350,12 @@ class ActionManager {
             }
         }
         
+        actionHandlers[.airdrop] = { _, urls, _ in
+            
+                        // 通过 URL scheme 将 airdrop 操作传递到主app
+            FinderSync.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
+        }
+        
         //解压文件
         actionHandlers[.extract] = { [weak self] _, urls, _ in
             guard let archiveURL = urls.first else { return }

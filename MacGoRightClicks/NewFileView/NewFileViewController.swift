@@ -115,7 +115,7 @@ class NewFileViewController: NSViewController {
     }()
     
     private lazy var addFileButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("添加文件模版", comment: "Add file template button title"), target: self, action: #selector(resetButtonClicked))
+        let button = NSButton(title: NSLocalizedString("添加文件模版", comment: "Add file template button title"), target: self, action: #selector(newButtonClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
 //        button.bezelStyle = .texturedRounded
@@ -279,6 +279,19 @@ class NewFileViewController: NSViewController {
             deleteButton.widthAnchor.constraint(equalToConstant: 40),
             deleteButton.heightAnchor.constraint(equalToConstant: 16),
         ])
+    }
+    
+    @objc private func newButtonClicked() {
+        let panel = TemplateFileSelectionPanel()
+        panel.center()
+        panel.begin { (response: NSApplication.ModalResponse, filePath: String, title: String) in
+            if response == .OK {
+                if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+//                    sharedDefaults.set(screenPath, forKey: UserDefaultsKeys.screencapturePath)
+//                    sharedDefaults.set(recordPath, forKey: UserDefaultsKeys.screenRecordingPath)
+                }
+            }
+        }
     }
     
     @objc private func resetButtonClicked() {
