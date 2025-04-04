@@ -960,6 +960,46 @@ class FinderSync: FIFinderSync {
             return
         }
         
+        // 获取菜单项对应的NewFileItem
+        let newFileItems = ContexMenuItems.loadNewFileItems()
+        let selectedItem = newFileItems.first { $0.fileType.rawValue == menuItem.tag }
+        
+        // 如果是自定义模板且有模板路径
+        if let selectedItem = selectedItem,
+           selectedItem.fileType == .Custom,
+           let templatePath = selectedItem.templatePath {
+            do {
+                let templateURL = URL(fileURLWithPath: templatePath)
+                let fileName = templateURL.lastPathComponent
+                var newFileName = fileName
+                var counter = 1
+                
+                // 检查文件是否已存在，如果存在则添加数字后缀
+                while FileManager.default.fileExists(atPath: targetURL.appendingPathComponent(newFileName).path) {
+                    let fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
+                    let fileExtension = (fileName as NSString).pathExtension
+                    newFileName = "\(fileNameWithoutExtension) \(counter).\(fileExtension)"
+                    counter += 1
+                }
+                
+                let destinationURL = targetURL.appendingPathComponent(newFileName)
+                
+                // 复制模板文件到目标位置
+                try FileManager.default.copyItem(at: templateURL, to: destinationURL)
+                
+                // 如果启用了自动打开
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+                   sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) {
+                    NSWorkspace.shared.open(destinationURL)
+                }
+                
+                return
+            } catch {
+                print("Error creating file from template: \(error)")
+                return
+            }
+        }
+        
         var templateFile = "EmptyTemplate"
         var templateFileExtension = "txt"
         let fileType = NewFileType(rawValue: menuItem.tag)

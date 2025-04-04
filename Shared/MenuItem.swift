@@ -411,10 +411,12 @@ struct NewFileItem : Codable {
     let icon: String
     let title: String
     let fileType: NewFileType
+    let templatePath: String?
 
-    init(fileType: NewFileType, title: String = "") {
+    init(fileType: NewFileType, title: String = "", templatePath: String? = nil) {
         self.fileType = fileType
         self.isEnabled = true
+        self.templatePath = templatePath
     
         switch fileType {
         case .newFile:

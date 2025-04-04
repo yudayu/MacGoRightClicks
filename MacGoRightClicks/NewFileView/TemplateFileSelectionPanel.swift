@@ -10,11 +10,11 @@
 import Cocoa
 
 class TemplateFileSelectionPanel: NSPanel {
-    private let templateLabel = NSTextField(labelWithString: NSLocalizedString("文件模版", comment: "Screen recording storage settings label"))
+    private let templateLabel = NSTextField(labelWithString: NSLocalizedString("文件模版", comment: "Template file label"))
     private let templateField = NSTextField()
-    private let templateButton = NSButton(title: NSLocalizedString("选择文件", comment: "Choose folder button title"), target: nil, action: nil)
+    private let templateButton = NSButton(title: NSLocalizedString("选择", comment: "Choose file button title"), target: nil, action: nil)
     
-    private let titleLabel = NSTextField(labelWithString: NSLocalizedString("模版名称", comment: "Title label"))
+    private let titleLabel = NSTextField(labelWithString: NSLocalizedString("模版名称", comment: "Template name label"))
     private let titleField = NSTextField()
     
     
@@ -241,6 +241,7 @@ class TemplateFileSelectionPanel: NSPanel {
     }
     
     @objc private func confirmButtonClicked() {
+        guard templateField.stringValue.count > 0 && titleField.stringValue.count > 0 else {return}
         completion?(.OK, templateField.stringValue, titleField.stringValue)
         NSApp.stopModal()
         close()

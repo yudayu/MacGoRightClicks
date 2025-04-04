@@ -286,9 +286,41 @@ class NewFileViewController: NSViewController {
         panel.center()
         panel.begin { (response: NSApplication.ModalResponse, filePath: String, title: String) in
             if response == .OK {
-                if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-//                    sharedDefaults.set(screenPath, forKey: UserDefaultsKeys.screencapturePath)
-//                    sharedDefaults.set(recordPath, forKey: UserDefaultsKeys.screenRecordingPath)
+                //将 filePath所对应的文件保存到自己的沙盒文档
+                if let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup) {
+                    let templatesURL = containerURL.appendingPathComponent("Templates", isDirectory: true)
+                    
+                    do {
+                        // 确保Templates目录存在
+                        try FileManager.default.createDirectory(at: templatesURL, withIntermediateDirectories: true)
+                        
+                        // 获取源文件URL
+                        let sourceURL = URL(fileURLWithPath: filePath)
+                        
+                        // 构造目标文件路径，使用原始文件名
+                        let fileName = sourceURL.lastPathComponent
+                        let destinationURL = templatesURL.appendingPathComponent(fileName)
+                        
+                        // 如果目标文件已存在，先删除
+                        if FileManager.default.fileExists(atPath: destinationURL.path) {
+                            try FileManager.default.removeItem(at: destinationURL)
+                        }
+                        
+                        // 复制文件
+                        try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+                        
+                        //构造 NewFileItem
+                        let newItem = NewFileItem(fileType: .Custom, title: title, templatePath: destinationURL.path)
+                        self.menuItems.append(newItem)
+                        ContexMenuItems.saveNewFileItems(self.menuItems);
+
+                        DispatchQueue.main.async {
+                            self.tableView.reloadData()
+                        }
+                    } catch {
+                        print("Error copying template file: \(error)")
+                        // TODO: 显示错误提示
+                    }
                 }
             }
         }

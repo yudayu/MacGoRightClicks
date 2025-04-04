@@ -96,7 +96,7 @@ class MainViewController: NSViewController {
                                              object: nil)
         
         
-        requestFolderAccess()
+//        requestFolderAccess()
         
     }
     

@@ -9920,110 +9920,109 @@
         }
       }
     },
-    "录屏保存到文件夹" : {
-      "comment" : "Screen recording to folder menu item",
-      "extractionState" : "stale",
+    "录屏保存到桌面" : {
+      "comment" : "Screen recording to desktop menu item",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تم حفظ تسجيل الشاشة في المجلد"
+            "value" : "حفظ تسجيل الشاشة على سطح المكتب"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bildschirmaufnahme in Ordner gespeichert"
+            "value" : "Bildschirmaufnahme auf Desktop speichern"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Screen recording saved to folder"
+            "value" : "Save Screen Recording to Desktop"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grabación de pantalla guardada en la carpeta"
+            "value" : "Guardar grabación de pantalla en el escritorio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrement d'écran enregistré dans le dossier"
+            "value" : "Enregistrer la capture d'écran sur le bureau"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "स्क्रीन रिकॉर्डिंग फ़ोल्डर में सहेजा गया"
+            "value" : "स्क्रीन रिकॉर्डिंग को डेस्कटॉप पर सहेजें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rekaman layar disimpan ke folder"
+            "value" : "Simpan Rekaman Layar ke Desktop"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrazione schermo salvata nella cartella"
+            "value" : "Salva registrazione schermo sul desktop"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "画面録画がフォルダに保存されました"
+            "value" : "画面収録をデスクトップに保存"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화면 녹화가 폴더에 저장됨"
+            "value" : "화면 녹화를 데스크톱에 저장"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schermopname opgeslagen in map"
+            "value" : "Schermopname opslaan op bureaublad"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravação de tela salva na pasta"
+            "value" : "Salvar gravação de tela na área de trabalho"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запись экрана сохранена в папку"
+            "value" : "Сохранить запись экрана на рабочий стол"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "திரை பதிவு கோப்புறையில் சேமிக்கப்பட்டது"
+            "value" : "திரை பதிவை டெஸ்க்டாப்பில் சேமி"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ekran kaydı klasöre kaydedildi"
+            "value" : "Ekran kaydını masaüstüne kaydet"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "录屏保存到文件夹"
+            "value" : "录屏保存到桌面"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "錄屏保存到資料夾"
+            "value" : "錄影儲存至桌面"
           }
         }
       }
@@ -12662,7 +12661,6 @@
     },
     "截图保存到剪贴板" : {
       "comment" : "Screenshot to clipboard menu item",
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12763,14 +12761,13 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "截圖已儲存到剪貼簿"
+            "value" : "截圖儲存到剪貼簿"
           }
         }
       }
     },
     "截图保存到文件夹" : {
       "comment" : "Screenshot to folder menu item",
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12871,14 +12868,13 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "截圖已儲存到資料夾"
+            "value" : "截圖儲存到資料夾"
           }
         }
       }
     },
     "截图保存到桌面" : {
       "comment" : "Screenshot to desktop menu item",
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12979,7 +12975,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "截圖已儲存到桌面"
+            "value" : "截圖儲存到桌面"
           }
         }
       }
@@ -15237,7 +15233,111 @@
       }
     },
     "文件模版" : {
-      "comment" : "Screen recording storage settings label"
+      "comment" : "Template file label",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قالب الملف"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateivorlage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Template File"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plantilla de archivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle de fichier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइल टेम्पलेट"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Template File"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File modello"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルテンプレート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 템플릿"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestandssjabloon"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo de arquivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шаблон файла"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கோப்பு வார்ப்புரு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya Şablonu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件模版"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案模版"
+          }
+        }
+      }
     },
     "新建文件" : {
       "comment" : "Create new file",
@@ -17704,7 +17804,111 @@
       }
     },
     "模版名称" : {
-      "comment" : "Title label"
+      "comment" : "Template name label",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسم القالب"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlagenname"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Template Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de plantilla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du modèle"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेम्पलेट का नाम"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nama Template"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome modello"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テンプレート名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "템플릿 이름"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjabloonnaam"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome do modelo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя шаблона"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வார்ப்புரு பெயர்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şablon Adı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模版名称"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模版名稱"
+          }
+        }
+      }
     },
     "正在下载" : {
       "comment" : "Downloading text",
@@ -25322,7 +25526,111 @@
       }
     },
     "请选择模版文件" : {
-      "comment" : "Choose template file message"
+      "comment" : "Choose template file message",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرجاء اختيار ملف القالب"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte wählen Sie eine Vorlagendatei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please choose a template file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por favor, seleccione un archivo de plantilla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veuillez choisir un fichier modèle"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कृपया एक टेम्पलेट फ़ाइल चुनें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silakan pilih file template"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona un file modello"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テンプレートファイルを選択してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "템플릿 파일을 선택해 주세요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecteer een sjabloonbestand"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por favor, escolha um arquivo de modelo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пожалуйста, выберите файл шаблона"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வார்ப்புரு கோப்பைத் தேர்ந்தெடுக்கவும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lütfen bir şablon dosyası seçin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择模版文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇模版檔案"
+          }
+        }
+      }
     },
     "谢谢" : {
       "comment" : "Thank you",
@@ -27258,7 +27566,7 @@
       }
     },
     "选择" : {
-      "comment" : "Choose button title",
+      "comment" : "Choose button title\nChoose file button title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -27363,9 +27671,6 @@
           }
         }
       }
-    },
-    "选择文件" : {
-      "comment" : "Choose folder button title"
     },
     "选择文件夹" : {
       "comment" : "Choose folder button title",
