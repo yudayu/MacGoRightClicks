@@ -95,7 +95,7 @@
       buildConfiguration = "AppStoreRelease">
    </AnalyzeAction>
    <ArchiveAction
-      buildConfiguration = "AppStoreRelease"
+      buildConfiguration = "StandaloneDebug"
       revealArchiveInOrganizer = "YES">
    </ArchiveAction>
 </Scheme>

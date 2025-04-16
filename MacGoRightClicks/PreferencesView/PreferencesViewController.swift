@@ -503,7 +503,11 @@ class PreferencesViewController: NSViewController {
         
 #if STANDALONE
         authFolderButton.isHidden = true
+#else
+        authFolderButton.isHidden = true
+        grantFullDiskAccessButton.isHidden = true
 #endif
+    
         
         let launchTitleWidth = (launchAtStartupCheckbox.title as NSString).size(withAttributes: [NSAttributedString.Key.font: launchAtStartupCheckbox.font!]).width
         let iconWidth = launchAtStartupCheckbox.image?.size.width ?? 0

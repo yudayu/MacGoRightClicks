@@ -641,7 +641,9 @@ class FinderSync: FIFinderSync {
                     if let subMenuItems = item.subMenuItems {
                         let subMenu = NSMenu()
                         for subMenuItem in subMenuItems {
-                            let menuItem = NSMenuItem(title: subMenuItem.title,
+                            let localizedTitle = LocalizationManager.shared.localizedString(subMenuItem.title, comment: subMenuItem.comment)
+                            NSLog("title %@ localizedTitle %@", subMenuItem.title, localizedTitle)
+                            let menuItem = NSMenuItem(title: localizedTitle,
                                                       action: #selector(fileInfo(_:)), //fileInfo
                                                       keyEquivalent: "")
                             menuItem.tag = subMenuItem.actionType.rawValue

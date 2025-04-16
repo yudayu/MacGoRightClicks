@@ -28,5 +28,7 @@
 	<array>
 		<string>/</string>
 	</array>
+	<key>com.apple.security.temporary-exception.screen-capture</key>
+	<true/>
 </dict>
 </plist>

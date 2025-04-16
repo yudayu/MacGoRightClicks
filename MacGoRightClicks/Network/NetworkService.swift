@@ -85,12 +85,13 @@ class NetworkService {
             switch result {
             case .success(let response):
                 if response.code == 200, let data = response.data {
-                    // 如果 expireTime 为空字符串，则为终身用户
-                    let isLifetime = data.expireTime.isEmpty
+                    // 如果 expireTime 为空字符串或null，则为终身用户
+                    let expireTime = data.expireTime ?? ""
+                    let isLifetime = expireTime.isEmpty || expireTime.contains("2099")
                     ActivationManager.shared.saveActivation(
                         code: code,
                         email: email,
-                        expireTime: data.expireTime,
+                        expireTime: expireTime,
                         isLifetime: isLifetime
                     )
                 }
@@ -103,19 +104,36 @@ class NetworkService {
     
     /// 检查激活码
     /// - Parameters:
-    ///   - code: 激活码
     ///   - completion: 完成回调
     func productCheck(_ code: String, completion: @escaping (Result<ApiResponse<ActivationData>, NetworkError>) -> Void) {
         let endpoint = "/api/product/check"
         let parameters: [String: Any] = [
-            "code": code,
             "deviceNo": getDeviceIdentifier()
         ]
         
         post(endpoint: endpoint, parameters: parameters) { (result: Result<ApiResponse<ActivationData>, NetworkError>) in
             switch result {
             case .success(let response):
-                if response.code == 1003 || response.code == 1004 || response.code == 1005 || response.code == 1006{
+                if response.code == 200 {
+                    // 处理成功响应
+                    if let data = response.data {
+                        // 根据type判断是激活状态还是试用期状态
+                        if let activeTimeStr = data.activeTime {
+                            if data.type == 0 { // 试用期状态
+                                if let expireTimeStr = data.expireTime {
+                                    // 更新试用期信息
+                                    ActivationManager.shared.updateTrialInfo(startDate: activeTimeStr, endDate: expireTimeStr)
+                                }
+                            } else if data.type == 1 { // 激活状态
+                                // 对于终身版，expireTime可能为空或不存在
+                                let expireTimeStr = data.expireTime ?? ""
+                                let isLifetime = expireTimeStr.isEmpty || expireTimeStr.contains("2099") // 终身版的判断条件：为空或包含2099
+                                ActivationManager.shared.saveActivation(code: code, email: "", expireTime: expireTimeStr, isLifetime: isLifetime)
+                            }
+                        }
+                    }
+                } else if response.code == 1003 || response.code == 1004 || response.code == 1005 || response.code == 1006 || response.code == 1009 {
+                    // 清除激活信息
                     ActivationManager.shared.clearActivation()
                 }
             case .failure:
@@ -360,10 +378,11 @@ class NetworkService {
             case .success(let response):
                 if response.code == 200, let data = response.data {
                     // 保存试用信息
+                    let expireTime = data.expireTime ?? ""
                     ActivationManager.shared.saveActivation(
                         code: "",  // 试用模式下没有激活码
                         email: "", // 试用模式下没有邮箱
-                        expireTime: data.expireTime,
+                        expireTime: expireTime,
                         isLifetime: false  // 试用模式一定不是终身版
                     )
                 }
@@ -389,9 +408,10 @@ struct ApiResponse<T: Codable>: Codable {
 
 /// 激活数据模型
 struct ActivationData: Codable {
-    let activeTime: String
-    let expireTime: String
-    let activeCount: Int
+    let activeTime: String?
+    let expireTime: String?
+    let activeCount: Int?
+    let type: Int
 }
 
 /// 空数据响应模型(用于 data 为 null 的接口)

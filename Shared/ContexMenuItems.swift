@@ -244,10 +244,15 @@ class ContexMenuItems {
         let subMenuItem3 = SubMenuItem(icon: nil, title: "SHA256", actionType: .sha256Hash, isEnabled: true)
         let subMenuItem4 = SubMenuItem(icon: nil, title: "SHA512", actionType: .sha512Hash, isEnabled: true)
 
-        let screenCaptureSubMenuItem1 = SubMenuItem(icon: "icon_screenshot", title: NSLocalizedString("截图保存到剪贴板", comment: "Screenshot to clipboard menu item"), actionType: .screenshot2clipboard, isEnabled: true)
-        let screenCaptureSubMenuItem2 = SubMenuItem(icon: "icon_screenshot", title: NSLocalizedString("截图保存到桌面", comment: "Screenshot to desktop menu item"), actionType: .screenshot2desktop, isEnabled: true)
-        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: NSLocalizedString("截图保存到文件夹", comment: "Screenshot to folder menu item"), actionType: .screenshot2folder, isEnabled: true)
-        let screenCaptureSubMenuItem4 = SubMenuItem(icon: "icon_screenrecording", title: NSLocalizedString("录屏保存到桌面", comment: "Screen recording to desktop menu item"), actionType: .video2folder, isEnabled: true)
+//        let screenCaptureSubMenuItem1 = SubMenuItem(icon: "icon_screenshot", title: NSLocalizedString("截图保存到剪贴板", comment: "Screenshot to clipboard menu item"), actionType: .screenshot2clipboard, isEnabled: true)
+//        let screenCaptureSubMenuItem2 = SubMenuItem(icon: "icon_screenshot", title: NSLocalizedString("截图保存到桌面", comment: "Screenshot to desktop menu item"), actionType: .screenshot2desktop, isEnabled: true)
+//        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: NSLocalizedString("截图保存到文件夹", comment: "Screenshot to folder menu item"), actionType: .screenshot2folder, isEnabled: true)
+//        let screenCaptureSubMenuItem4 = SubMenuItem(icon: "icon_screenrecording", title: NSLocalizedString("录屏保存到桌面", comment: "Screen recording to desktop menu item"), actionType: .video2folder, isEnabled: true)
+        
+        let screenCaptureSubMenuItem1 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到剪贴板", actionType: .screenshot2clipboard, isEnabled: true)
+        let screenCaptureSubMenuItem2 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到桌面", actionType: .screenshot2desktop, isEnabled: true)
+        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到文件夹", actionType: .screenshot2folder, isEnabled: true)
+        let screenCaptureSubMenuItem4 = SubMenuItem(icon: "icon_screenrecording", title: "录屏保存到桌面", actionType: .video2folder, isEnabled: true)
 
         
 #if APP_STORE

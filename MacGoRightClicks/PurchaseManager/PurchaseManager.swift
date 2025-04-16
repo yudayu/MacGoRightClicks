@@ -51,7 +51,15 @@ class PurchaseManager {
                 lastValidationTime = Date()
                 switch status {
                 case .never:
-                    return .never
+                    // 如果IAP状态是never，还需要检查ActivationManager是否有服务器分配的试用期
+                    let activationState = ActivationManager.shared.currentState
+                    if activationState == .trial {
+                        return .never // 有效试用期
+                    } else if activationState == .trialExpired {
+                        return .expiredTrial // 过期试用期
+                    } else {
+                        return .never
+                    }
                 case .expiredTrial:
                     return .expiredTrial
                 case .lifetime:
@@ -75,7 +83,7 @@ class PurchaseManager {
         case .trial:
             return .never
         case .trialExpired:
-            return .never
+            return .expiredTrial
         case .activeLifetime:
             return .lifetime
         case .activeSubscription:
@@ -90,10 +98,23 @@ class PurchaseManager {
     var currentStatus: PurchaseStatus {
         var purchaseStatus: PurchaseStatus
         #if APP_STORE
+        // 先从IAP获取状态
         let status = IAPManager.shared.subscriptionStatus
         switch status {
         case .never:
-            purchaseStatus = .never
+            // 对于从未购买的用户，检查ActivationManager是否有服务器分配的试用期
+            let activationState = ActivationManager.shared.currentState
+            if activationState == .trial {
+                purchaseStatus = .never // 有效试用期
+            } else if activationState == .trialExpired || activationState == .subscriptionExpired {
+                purchaseStatus = .expiredTrial // 过期试用期
+            } else if activationState == .activeLifetime {
+                purchaseStatus = .lifetime // 服务器激活的终身版
+            } else if activationState == .activeSubscription {
+                purchaseStatus = .activeSubscription // 服务器激活的订阅
+            } else {
+                purchaseStatus = .never
+            }
         case .expiredTrial:
             purchaseStatus = .expiredTrial
         case .lifetime:

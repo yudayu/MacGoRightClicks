@@ -716,25 +716,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO kann nicht auf diesen Ordner zugreifen. Klicken Sie auf „Autorisieren“. Um wiederholte Hinweise zu vermeiden, empfehlen wir die Autorisierung des gesamten Dateisystems"
+            "value" : "RightFlow kann nicht auf diesen Ordner zugreifen. Klicken Sie auf „Autorisieren“. Um wiederholte Hinweise zu vermeiden, empfehlen wir die Autorisierung des gesamten Dateisystems"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO cannot access this folder. Click \"Authorize\". To avoid repeated prompts, we recommend authorizing the entire file system"
+            "value" : "RightFlow cannot access this folder. Click \"Authorize\". To avoid repeated prompts, we recommend authorizing the entire file system"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO no puede acceder a esta carpeta. Haz clic en \"Autorizar\". Para evitar avisos repetidos, recomendamos autorizar todo el sistema de archivos"
+            "value" : "RightFlow no puede acceder a esta carpeta. Haz clic en \"Autorizar\". Para evitar avisos repetidos, recomendamos autorizar todo el sistema de archivos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO ne peut pas accéder à ce dossier. Cliquez sur « Autoriser ». Pour éviter les invites répétées, nous recommandons d'autoriser l'ensemble du système de fichiers"
+            "value" : "RightFlow ne peut pas accéder à ce dossier. Cliquez sur « Autoriser ». Pour éviter les invites répétées, nous recommandons d'autoriser l'ensemble du système de fichiers"
           }
         },
         "hi" : {
@@ -746,13 +746,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO tidak dapat mengakses folder ini. Klik \"Izinkan\". Untuk menghindari peringatan berulang, kami sarankan mengizinkan seluruh sistem file"
+            "value" : "RightFlow tidak dapat mengakses folder ini. Klik \"Izinkan\". Untuk menghindari peringatan berulang, kami sarankan mengizinkan seluruh sistem file"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO non può accedere a questa cartella. Fai clic su \"Autorizza\". Per evitare richieste ripetute, ti consigliamo di autorizzare l'intero file system"
+            "value" : "RightFlow non può accedere a questa cartella. Fai clic su \"Autorizza\". Per evitare richieste ripetute, ti consigliamo di autorizzare l'intero file system"
           }
         },
         "ja" : {
@@ -14054,113 +14054,113 @@
         }
       }
     },
-    "授权" : {
-      "comment" : "Authorization button prompt",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "التفويض"
+    "授权": {
+          "comment": "Authorization button prompt",
+          "localizations": {
+            "ar": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "منح الوصول"
+              }
+            },
+            "de": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "Zugriff gewähren"
+              }
+            },
+            "en": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "Grant Access"
+              }
+            },
+            "es": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "Conceder acceso"
+              }
+            },
+            "fr": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "Accorder l'accès"
+              }
+            },
+            "hi": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "पहुंच प्रदान करें"
+              }
+            },
+            "id": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "Berikan Akses"
+              }
+            },
+            "it": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "Concedi accesso"
+              }
+            },
+            "ja": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "アクセス許可"
+              }
+            },
+            "ko": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "접근 권한 부여"
+              }
+            },
+            "nl": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "Toegang verlenen"
+              }
+            },
+            "pt": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "Conceder acesso"
+              }
+            },
+            "ru": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "Предоставить доступ"
+              }
+            },
+            "ta": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "அணுகல் வழங்கு"
+              }
+            },
+            "tr": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "Erişim izni ver"
+              }
+            },
+            "zh-Hans": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "授权访问"
+              }
+            },
+            "zh-Hant": {
+              "stringUnit": {
+                "state": "translated",
+                "value": "授權存取"
+              }
+            }
           }
         },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lizenz"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "License"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Licencia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Licence"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लाइसेंस"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lisensi"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Licenza"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "認証"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "라이선스"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Licentie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Licença"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Лицензия"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "உரிமம்"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lisans"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "授权"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "授權"
-          }
-        }
-      }
-    },
     "授权失败" : {
       "comment" : "Authorization failure alert title",
       "localizations" : {

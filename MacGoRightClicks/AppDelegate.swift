@@ -35,20 +35,42 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
         
+        
+        // 无论是App Store版本还是Standalone版本，都通过接口检查激活和试用状态
+        // 对于App Store版本，将同时检查IAP状态和服务器试用状态
+#if APP_STORE
+        Task {
+            // 初始化IAP
+            do {
+                await IAPManager.shared.setup()
+                let _ = try await IAPManager.shared.loadProducts()
+                
+                // 不管IAP状态如何，都检查服务器的激活/试用状态
+                // 这样可以确保即使没有购买也能使用服务器下发的试用期
+                ActivationManager.shared.checkActivation()
+            } catch {
+                print("IAP初始化失败: \(error)")
+                // 即使IAP初始化失败，仍然检查服务器激活状态
+                ActivationManager.shared.checkActivation()
+            }
+        }
+#endif
+        
+        
         //处理试用期时间：
         ActivationManager.shared.recordFirstLaunch()
         
         //如果是试用期/订阅过期 直接禁用右键功能
         if PurchaseManager.shared.canUseApp == false {
-//            LaunchAtStartupManager.shared.setAppEnable(false)
+            //            LaunchAtStartupManager.shared.setAppEnable(false)
         }
         
         setupNotificationObserver()
         setupMainWindow()
         setupMainMenu()
         
-                
 #if STANDALONE
+        // STANDALONE版本直接检查激活状态
         ActivationManager.shared.checkActivation()
 #endif
     }

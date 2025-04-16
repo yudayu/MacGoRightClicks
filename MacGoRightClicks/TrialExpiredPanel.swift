@@ -20,6 +20,7 @@ class TrialExpiredPanel: NSPanel {
         let label = NSTextField(wrappingLabelWithString: NSLocalizedString("软件试用期已过或未正确激活，请激活后继续使用！", comment: ""))
         label.isSelectable = false
         label.font = .systemFont(ofSize: 16)
+        label.maximumNumberOfLines = 0
         label.textColor = .black
         label.alignment = .left
         return label
@@ -134,6 +135,8 @@ class TrialExpiredPanel: NSPanel {
             // 消息标签约束
             messageLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 20),
             messageLabel.topAnchor.constraint(equalTo: iconImageView.topAnchor, constant: 10),
+            messageLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20),
+            messageLabel.heightAnchor.constraint(equalToConstant:40),
             
             // 按钮约束
             closeButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 20),
@@ -151,6 +154,10 @@ class TrialExpiredPanel: NSPanel {
             purchaseButton.widthAnchor.constraint(equalToConstant: 100),
             purchaseButton.heightAnchor.constraint(equalToConstant: 16),
         ])
+        
+        #if APP_STORE
+        activateButton.isHidden = true
+        #endif
     }
     
     // MARK: - Button Actions

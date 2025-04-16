@@ -34,6 +34,11 @@ class ActivationManager {
     private let firstLaunchKey = "firstLaunch"
     private let licenseTypeKey = "licenseType"  // 新增：许可证类型
     
+    // 新增：试用期相关的键
+    //兼容 trialStartDateKey = firstLaunchKey
+    private let trialStartDateKey = "firstLaunch"
+    private let trialEndDateKey = "trialEndDate"
+    
     // 试用期天数
     let trialDays = 7
     
@@ -101,9 +106,74 @@ class ActivationManager {
     
     // MARK: - 试用期状态
      public var isInTrialPeriod: Bool {
+        // 优先使用服务器返回的试用期信息
+        if let trialEndDate = getTrialEndDate() {
+            return Date() < trialEndDate
+        }
+        
+        // 如果没有服务器数据，使用本地计算的试用期
         guard let firstLaunchDate = getFirstLaunchDate() else { return true }
         let trialEndDate = Calendar.current.date(byAdding: .day, value: trialDays, to: firstLaunchDate)!
         return Date() < trialEndDate
+    }
+    
+    // MARK: - 试用期管理 (新增)
+    func updateTrialInfo(startDate: String, endDate: String) {
+        /*
+         "activeTime": "2024-10-15 18:15:11 ",
+         "expireTime": "2024-11-15 18:15:11 ",
+         转换成 String(timestamp) 形式 存储 存储
+        */
+        
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        
+        if let startDateTime = formatter.date(from: startDate) {
+            saveData(key: trialStartDateKey, value: String(startDateTime.timeIntervalSince1970))
+        }
+    
+        // 判断当前日期是否在试用期内
+        
+        if let endDateTime = formatter.date(from: endDate) {
+            saveData(key: trialEndDateKey, value: String(endDateTime.timeIntervalSince1970))
+            let currentState: ActivationState
+            
+            if Date() < endDateTime {
+                currentState = .trial
+            } else {
+                currentState = .trialExpired
+            }
+            deleteData(key: licenseTypeKey)
+            //saveData(key: licenseTypeKey , value: licenseType.rawValue )
+            
+            // 只有在状态发生变化时才发送通知
+            if _currentState != currentState {
+                _currentState = currentState
+                
+                // 发送状态变化通知
+                NotificationCenter.default.post(
+                    name: ActivationManager.activationStateDidChangeNotification,
+                    object: self,
+                    userInfo: ["state": currentState]
+                )
+            }
+        }
+    }
+    
+    func getTrialStartDate() -> Date? {
+        guard let dateString = getData(key: trialStartDateKey) else { return nil }
+        
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return formatter.date(from: dateString)
+    }
+    
+    func getTrialEndDate() -> Date? {
+        guard let dateString = getData(key: trialEndDateKey) else { return nil }
+        
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return formatter.date(from: dateString)
     }
     
     // MARK: - 激活管理
@@ -137,6 +207,9 @@ class ActivationManager {
     func checkActivation() {
         if let code = self.getActivationCode() {
             NetworkService.shared.productCheck(code){_ in }
+        } else {
+            // 即使没有激活码也调用接口，用于验证和更新试用期
+            NetworkService.shared.productCheck(""){_ in }
         }
     }
     
