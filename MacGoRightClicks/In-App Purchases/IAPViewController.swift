@@ -38,12 +38,14 @@ class IAPViewController: NSViewController {
                 showSuccessViewController(isLifetimeAccess: false)
             case .never, .expiredSubscription, .expiredTrial:
                 showInputViewController()
+            case .activeOneYear:
+                showSuccessViewController(isOneYearAccess: true)
             }
         }
     }
     
     @MainActor
-    private func showSuccessViewController(isLifetimeAccess: Bool) {
+    private func showSuccessViewController(isLifetimeAccess: Bool = false, isOneYearAccess: Bool = false) {
         // 移除当前视图控制器
         currentViewController?.removeFromParent()
         currentViewController?.view.removeFromSuperview()
@@ -51,6 +53,8 @@ class IAPViewController: NSViewController {
         // 创建成功视图控制器
         let successVC = IAPSuccessViewController()
         successVC.isLifetimeAccess = isLifetimeAccess
+        successVC.isOneYearAccess = isOneYearAccess
+        
         
         // 添加新的视图控制器
         addChild(successVC)

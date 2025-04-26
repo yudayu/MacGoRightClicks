@@ -2528,7 +2528,7 @@
       }
     },
     "专业版" : {
-      "comment" : "Active subscription button\nLifetime member button",
+      "comment" : "Activate software button\nActive subscription button\nLifetime member button",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -27147,6 +27147,9 @@
           }
         }
       }
+    },
+    "过期不自动续费" : {
+      "comment" : "Subscription will not auto-renew"
     },
     "进入终端" : {
       "comment" : "Enter Terminal",

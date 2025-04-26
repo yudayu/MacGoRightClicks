@@ -473,6 +473,9 @@ class IAPInputViewController: NSViewController {
                 case .never, .expiredTrial:
                     purchaseButton.isEnabled = true
                     purchaseButton.title = NSLocalizedString("购买", comment: "Purchase")
+                case .activeOneYear:
+                    purchaseButton.isEnabled = false
+                    purchaseButton.title = NSLocalizedString("订阅有效", comment: "Active subscription")
                 }
             }
         }

@@ -52,15 +52,6 @@ class MainViewController: NSViewController {
         
         // 检查并初始化菜单
         checkAndInitializeMenus()
-//        DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) {
-//            let isExtensionEnabled = RightClickMenuKit.checkExtensionEnabled()
-//            if isExtensionEnabled == true {
-//                os_log(.info, "isExtensionEnabled")
-//            } else {
-//                self.installEnableScript()
-//                os_log(.info, "installEnableScript")
-//            }
-//        }
         
         // 添加通知观察者
         setupNotificationObservers()
@@ -137,7 +128,21 @@ class MainViewController: NSViewController {
         }
         
         // 激活软件按钮
-        activeAppButton.title = NSLocalizedString("激活软件", comment: "Activate software button")
+        if PurchaseManager.shared.isPremiumUser {
+        //if currentStatus == .activeOneYear || currentStatus == .activeSubscription || currentStatus == .lifetime {
+            activeAppButton.title = NSLocalizedString("专业版", comment: "Activate software button")
+            if let borderImage = NSImage(named: "home_btn_vip_active") {
+                activeAppButton.image = borderImage
+                activeAppButton.imageScaling = .scaleAxesIndependently
+            }
+        } else {
+            activeAppButton.title = NSLocalizedString("激活软件", comment: "Activate software button")
+            if let borderImage = NSImage(named: "home_btn_vip_default") {
+                activeAppButton.image = borderImage
+                activeAppButton.imageScaling = .scaleAxesIndependently
+            }
+        }
+        
         activeAppButton.font = NSFont.systemFont(ofSize: 14.4)
         activeAppButton.alignment = .center
         activeAppButton.isBordered = false
@@ -145,12 +150,6 @@ class MainViewController: NSViewController {
         activeAppButton.layer?.backgroundColor = NSColor.clear.cgColor
         activeAppButton.contentTintColor = NSColor.white
         activeAppButton.imagePosition = .imageOverlaps
-        
-        if let borderImage = NSImage(named: "home_btn_vip_default") {
-            activeAppButton.image = borderImage
-            activeAppButton.imageScaling = .scaleAxesIndependently
-        }
-        
         view.addSubview(activeAppButton)
     }
     
@@ -546,6 +545,9 @@ class MainViewController: NSViewController {
             case .expiredSubscription:
                 self.activeAppButton.title = NSLocalizedString("已到期 请重新订购", comment: "Expired subscription button")
                 self.activeAppButton.image = NSImage(named: "home_btn_vip_default")
+            case .activeOneYear:
+                self.activeAppButton.title = NSLocalizedString("专业版", comment: "Lifetime member button")
+                self.activeAppButton.image = NSImage(named: "home_btn_vip_active")
             }
         }
     }

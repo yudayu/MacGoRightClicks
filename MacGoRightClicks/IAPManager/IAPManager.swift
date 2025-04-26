@@ -65,6 +65,8 @@ public enum IAPSubscriptionStatus {
     case lifetime
     /// 订阅且在有效期内
     case activeSubscription
+    //一年不续费
+    case activeOneYear
     /// 订阅已过期
     case expiredSubscription
 }
@@ -416,7 +418,7 @@ final class IAPManager: NSObject {
         else if isPurchased(productIdentifier: IAPProduct.oneYear.rawValue) {
             if let expirationDate = UserDefaults.standard.object(forKey: oneYearExpirationKey) as? Date {
                 if expirationDate > Date() {
-                    newState = .activeSubscription
+                    newState = .activeOneYear
                 } else {
                     newState = .expiredSubscription
                     // 过期后从已购买列表中移除
@@ -480,10 +482,11 @@ final class IAPManager: NSObject {
     // 原有的 isPremiumUser 基于新接口实现
         var isPremiumUser: Bool {
             switch subscriptionStatus {
-            case .lifetime, .activeSubscription:
+            case .lifetime, .activeSubscription, .activeOneYear:
                 return true
             case .never, .expiredSubscription, .expiredTrial:
                 return false
+        
             }
         }
     

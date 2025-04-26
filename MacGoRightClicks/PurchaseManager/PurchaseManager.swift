@@ -6,6 +6,7 @@ public enum PurchaseStatus {
     case expiredTrial         //已过试用期
     case lifetime           // 终身会员
     case activeSubscription // 有效订阅
+    case activeOneYear
     case expiredSubscription // 过期订阅
 }
 
@@ -66,6 +67,8 @@ class PurchaseManager {
                     return .lifetime
                 case .activeSubscription:
                     return .activeSubscription
+                case .activeOneYear:
+                    return .activeOneYear
                 case .expiredSubscription:
                     return .expiredSubscription
                 }
@@ -108,11 +111,14 @@ class PurchaseManager {
                 purchaseStatus = .never // 有效试用期
             } else if activationState == .trialExpired || activationState == .subscriptionExpired {
                 purchaseStatus = .expiredTrial // 过期试用期
-            } else if activationState == .activeLifetime {
-                purchaseStatus = .lifetime // 服务器激活的终身版
-            } else if activationState == .activeSubscription {
-                purchaseStatus = .activeSubscription // 服务器激活的订阅
-            } else {
+            }
+            //这是在独立版本中的激活状态，APP_STORE 版本不接受
+//            else if activationState == .activeLifetime {
+//                purchaseStatus = .lifetime // 服务器激活的终身版
+//            } else if activationState == .activeSubscription {
+//                purchaseStatus = .activeSubscription // 服务器激活的订阅
+//            }
+            else {
                 purchaseStatus = .never
             }
         case .expiredTrial:
@@ -121,6 +127,8 @@ class PurchaseManager {
             purchaseStatus = .lifetime
         case .activeSubscription:
             purchaseStatus = .activeSubscription
+        case .activeOneYear:
+            purchaseStatus = .activeOneYear
         case .expiredSubscription:
             purchaseStatus = .expiredSubscription
         }
@@ -140,7 +148,7 @@ class PurchaseManager {
         }
         #endif
         
-        let canUse = purchaseStatus == .lifetime || purchaseStatus == .activeSubscription || purchaseStatus == .never
+        let canUse = purchaseStatus == .lifetime || purchaseStatus == .activeSubscription  || purchaseStatus == .activeOneYear || purchaseStatus == .never
         LaunchAtStartupManager.shared.setAppEnable(canUse)
         
         return purchaseStatus
@@ -149,12 +157,12 @@ class PurchaseManager {
     /// 检查用户是否为高级用户（包含终身会员和有效订阅）
     var isPremiumUser: Bool {
         let status = currentStatus
-        return status == .lifetime || status == .activeSubscription
+        return status == .lifetime || status == .activeSubscription || status == .activeOneYear
     }
     
     var canUseApp: Bool {
         let status = currentStatus
-        let canUse = status == .lifetime || status == .activeSubscription || status == .never
+        let canUse = status == .lifetime || status == .activeSubscription || status == .activeOneYear || status == .never
         LaunchAtStartupManager.shared.setAppEnable(canUse)
         return canUse
     }
@@ -162,6 +170,6 @@ class PurchaseManager {
     /// 非主线程使用的检查方法
     nonisolated func checkPremiumUserStatus() async -> Bool {
         let status = await getCurrentStatus()
-        return status == .lifetime || status == .activeSubscription
+        return status == .lifetime || status == .activeSubscription || status == .activeOneYear
     }
 } 

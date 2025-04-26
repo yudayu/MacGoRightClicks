@@ -16,6 +16,7 @@ class IAPSuccessViewController: NSViewController {
     
     // 是否显示终身使用权信息
     public var isLifetimeAccess: Bool = true
+    public var isOneYearAccess: Bool = false
     
     // MARK: - 初始化
     
@@ -68,6 +69,9 @@ class IAPSuccessViewController: NSViewController {
         let additionalInfoLabel = NSTextField(labelWithString: isLifetimeAccess ?
                                              NSLocalizedString("无需再次购买", comment: "No need to purchase again") :
                                              NSLocalizedString("订阅将自动续费", comment: "Subscription will auto-renew"))
+        if isOneYearAccess {
+            additionalInfoLabel.stringValue =  NSLocalizedString("过期不自动续费", comment: "Subscription will not auto-renew")
+        }
         additionalInfoLabel.font = NSFont.systemFont(ofSize: 20, weight: .medium)
         additionalInfoLabel.textColor = .black
         additionalInfoLabel.alignment = .center

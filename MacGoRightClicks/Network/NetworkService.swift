@@ -124,11 +124,14 @@ class NetworkService {
                                     // 更新试用期信息
                                     ActivationManager.shared.updateTrialInfo(startDate: activeTimeStr, endDate: expireTimeStr)
                                 }
-                            } else if data.type == 1 { // 激活状态
+                            }
+                            else if data.type == 1 { // 激活状态
+                                #if STANDALONE
                                 // 对于终身版，expireTime可能为空或不存在
                                 let expireTimeStr = data.expireTime ?? ""
-                                let isLifetime = expireTimeStr.isEmpty || expireTimeStr.contains("2099") // 终身版的判断条件：为空或包含2099
+                                let isLifetime = expireTimeStr.isEmpty// 终身版的判断条件：为空
                                 ActivationManager.shared.saveActivation(code: code, email: "", expireTime: expireTimeStr, isLifetime: isLifetime)
+                                #endif
                             }
                         }
                     }
