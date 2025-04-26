@@ -1030,8 +1030,16 @@ class ContexMenuItems {
         }
     }
     
+    public static func resetContextMenu(){
+        saveMenuItems(defaultMenuItems())
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
+        }
+    }
+    
     public static func createDefaultMenuItems() {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
 //            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
             sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
             

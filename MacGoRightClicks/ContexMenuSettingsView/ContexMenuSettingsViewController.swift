@@ -213,9 +213,14 @@ class ContexMenuSettingsViewController: NSViewController {
         alert.beginSheetModal(for: self.view.window!) { response in
             if response == .alertFirstButtonReturn {
                 // 用户确认重置
-                ContexMenuItems.createDefaultMenuItems()
+                ContexMenuItems.resetContextMenu()
                 self.menuItems = ContexMenuItems.loadMenuItems()
                 self.tableView.reloadData()
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    self.showIconSwitch.state =  (sharedDefaults.bool(forKey: UserDefaultsKeys.menuItemIconEnable)) == true ? .on : .off
+                }
+                self.enableSwitch.state = .on
+                
                 self.updateResetButtonState()
                 
                 // 显示成功提示
@@ -342,6 +347,7 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
         if let  sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.menuItemIconEnable)
         }
+        updateResetButtonState()
     }
     
     
@@ -388,19 +394,18 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
     //MARK: - 更新按钮可点击状态
     private func updateResetButtonState() {
         // 获取默认配置
-        let defaultItems = ContexMenuItems.loadMenuItems()
+//        let defaultItems = ContexMenuItems.loadMenuItems()
         
         // 比较当前配置与默认配置是否相同
-        let isEqual = menuItems.count == defaultItems.count &&
-                      zip(menuItems, defaultItems).allSatisfy { currentItem, defaultItem in
-                          return currentItem.title == defaultItem.title &&
-                                 currentItem.actionType == defaultItem.actionType &&
-                                 currentItem.isEnabled == defaultItem.isEnabled &&
-                                 currentItem.type == defaultItem.type
-                      }
+        let isEqual = showIconSwitch.state == .on && enableSwitch.state == .on
+//                      zip(menuItems, defaultItems).allSatisfy { currentItem, defaultItem in
+//                          return currentItem.isEnabled == defaultItem.isEnabled &&
+//                          currentItem.type == defaultItem.type && showIconSwitch.state != .on &&
+//                          enableSwitch.state != .on
+//                      }
         
         // 只有当配置不同时，重置按钮才可用
-        resetButton.isEnabled = true// !isEqual
+        resetButton.isEnabled = !isEqual
     }
 }
 
