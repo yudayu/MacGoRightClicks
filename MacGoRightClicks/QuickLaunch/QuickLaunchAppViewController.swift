@@ -172,13 +172,31 @@ class QuickLaunchAppViewController: NSViewController {
         deleteButton.isEnabled = selectedRow >= 0
     }
     
+    private func updateResetButtonState() {
+        // 获取默认配置
+        let defaultItems = ContexMenuItems.defaultQuickLaunchItems()
+        
+        // 比较当前配置与默认配置是否相同
+        let isEqual = menuItems.count == defaultItems.count && 
+                      zip(menuItems, defaultItems).allSatisfy { current, default in
+                          return current.title == default.title &&
+                                 current.path == default.path &&
+                                 current.isEnabled == default.isEnabled &&
+                                 current.isShowInMainMenu == default.isShowInMainMenu
+                      }
+        
+        // 只有当配置不同时，重置按钮才可用
+        resetButton.isEnabled = !isEqual
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         menuItems = ContexMenuItems.loadQuickLaunchItems()
         setupUI()
         
-        // 初始化时更新删除按钮状态
+        // 初始化时更新按钮状态
         updateDeleteButtonState()
+        updateResetButtonState()
     }
     
     // MARK: - UI Setup
@@ -329,17 +347,42 @@ class QuickLaunchAppViewController: NSViewController {
                 DispatchQueue.main.async {
                     self.tableView.reloadData()
                     self.updateDeleteButtonState()
+                    self.updateResetButtonState()
                 }
             }
         }
     }
         
     @objc private func resetButtonClicked() {
-        menuItems =  ContexMenuItems.defaultQuickLaunchItems()
-        ContexMenuItems.saveQuickLaunchItems(menuItems)
+        // 创建确认对话框
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("确认重置", comment: "Reset confirmation title")
+        alert.informativeText = NSLocalizedString("您确定要将所有配置恢复成初始状态吗？", comment: "Reset confirmation message")
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: NSLocalizedString("重置", comment: "Reset button"))
+        alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel button"))
         
-        tableView.reloadData()
-        updateDeleteButtonState()
+        // 显示对话框并处理响应
+        alert.beginSheetModal(for: self.view.window!) { response in
+            if response == .alertFirstButtonReturn {
+                // 用户确认重置
+                self.menuItems = ContexMenuItems.defaultQuickLaunchItems()
+                ContexMenuItems.saveQuickLaunchItems(self.menuItems)
+                
+                self.tableView.reloadData()
+                self.updateDeleteButtonState()
+                self.updateResetButtonState()
+                
+                // 显示成功提示
+                let successAlert = NSAlert()
+                successAlert.messageText = NSLocalizedString("重置成功", comment: "Reset success title")
+                successAlert.informativeText = NSLocalizedString("已将所有配置恢复成初始状态。", comment: "Reset success message")
+                successAlert.alertStyle = .informational
+                successAlert.addButton(withTitle: NSLocalizedString("确定", comment: "OK button"))
+                successAlert.beginSheetModal(for: self.view.window!, completionHandler: nil)
+            }
+            // 如果用户点击取消，则不执行任何操作
+        }
     }
         
     @objc private func requestMoreButtonClicked() {
@@ -371,6 +414,7 @@ class QuickLaunchAppViewController: NSViewController {
                 
                 // 刷新表格
                 self.tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
+                self.updateResetButtonState()
             }
             // 如果用户点击取消，则不执行任何操作
         }
@@ -385,6 +429,7 @@ class QuickLaunchAppViewController: NSViewController {
         }
         ContexMenuItems.saveQuickLaunchItems(menuItems)
         tableView.reloadData()
+        updateResetButtonState()
         
 //        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
 //            sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.quickLauchEnable)
@@ -416,12 +461,14 @@ extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSour
         } else {
             self.enableSwitch.state = menuItems.allSatisfy { $0.isEnabled } ? .on : .off
         }
+        updateResetButtonState()
     }
     
     func cell(_ cell: QuickLaunchAppCell, didChangeShowInMainMenu enabled: Bool) {
         let indexPath = tableView.row(for: cell)
         menuItems[indexPath].isShowInMainMenu = enabled
         ContexMenuItems.saveQuickLaunchItems(menuItems)
+        updateResetButtonState()
     }
     
     func numberOfRows(in tableView: NSTableView) -> Int {

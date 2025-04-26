@@ -8636,6 +8636,9 @@
         }
       }
     },
+    "已将所有配置恢复成初始状态。" : {
+      "comment" : "Reset success message"
+    },
     "已授权辅助功能权限" : {
       "comment" : "Accessibility permission granted",
       "localizations" : {
@@ -12340,6 +12343,9 @@
     },
     "您确定要删除这个项目吗？" : {
       "comment" : "Delete confirmation message"
+    },
+    "您确定要将所有配置恢复成初始状态吗？" : {
+      "comment" : "Reset confirmation message"
     },
     "感谢您下载并且使用MacGO右键!" : {
       "comment" : "Thank you for downloading and using MacGO Right Click!",
@@ -20699,7 +20705,7 @@
       }
     },
     "确定" : {
-      "comment" : "Confirm button\nConfirm button title\nOK\nOK button title",
+      "comment" : "Confirm button\nConfirm button title\nOK\nOK button\nOK button title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21339,6 +21345,9 @@
           }
         }
       }
+    },
+    "确认重置" : {
+      "comment" : "Reset confirmation title"
     },
     "视频教程" : {
       "comment" : "Video tutorial label",
@@ -28104,7 +28113,7 @@
       }
     },
     "重置" : {
-      "comment" : "Reset button title",
+      "comment" : "Reset button\nReset button title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -28209,6 +28218,9 @@
           }
         }
       }
+    },
+    "重置成功" : {
+      "comment" : "Reset success title"
     },
     "重试" : {
       "comment" : "Retry button",
