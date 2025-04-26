@@ -12338,6 +12338,9 @@
         }
       }
     },
+    "您确定要删除这个项目吗？" : {
+      "comment" : "Delete confirmation message"
+    },
     "感谢您下载并且使用MacGO右键!" : {
       "comment" : "Thank you for downloading and using MacGO Right Click!",
       "localizations" : {
@@ -14054,113 +14057,113 @@
         }
       }
     },
-    "授权": {
-          "comment": "Authorization button prompt",
-          "localizations": {
-            "ar": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "منح الوصول"
-              }
-            },
-            "de": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "Zugriff gewähren"
-              }
-            },
-            "en": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "Grant Access"
-              }
-            },
-            "es": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "Conceder acceso"
-              }
-            },
-            "fr": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "Accorder l'accès"
-              }
-            },
-            "hi": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "पहुंच प्रदान करें"
-              }
-            },
-            "id": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "Berikan Akses"
-              }
-            },
-            "it": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "Concedi accesso"
-              }
-            },
-            "ja": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "アクセス許可"
-              }
-            },
-            "ko": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "접근 권한 부여"
-              }
-            },
-            "nl": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "Toegang verlenen"
-              }
-            },
-            "pt": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "Conceder acesso"
-              }
-            },
-            "ru": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "Предоставить доступ"
-              }
-            },
-            "ta": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "அணுகல் வழங்கு"
-              }
-            },
-            "tr": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "Erişim izni ver"
-              }
-            },
-            "zh-Hans": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "授权访问"
-              }
-            },
-            "zh-Hant": {
-              "stringUnit": {
-                "state": "translated",
-                "value": "授權存取"
-              }
-            }
+    "授权" : {
+      "comment" : "Authorization button prompt",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منح الوصول"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff gewähren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grant Access"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conceder acceso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorder l'accès"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहुंच प्रदान करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berikan Akses"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concedi accesso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセス許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접근 권한 부여"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegang verlenen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conceder acesso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предоставить доступ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அணுகல் வழங்கு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erişim izni ver"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授权访问"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權存取"
+          }
+        }
+      }
+    },
     "授权失败" : {
       "comment" : "Authorization failure alert title",
       "localizations" : {
@@ -21231,7 +21234,7 @@
       }
     },
     "确认删除" : {
-      "comment" : "Confirm deletion",
+      "comment" : "Confirm deletion\nDelete confirmation title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

@@ -531,66 +531,6 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "A22B0242-64C5-4238-AB0B-054F013E49BF"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "MacGoRightClicks/Network/NetworkService.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "521"
-            endingLineNumber = "521"
-            landmarkName = "checkActivationCode(code:completion:)"
-            landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "A22B0242-64C5-4238-AB0B-054F013E49BF - bea98abfb9c53c86"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #1 (Swift.Result&lt;RightFlow.ApiResponse&lt;RightFlow.ActivationData&gt;, RightFlow.NetworkError&gt;) -&gt; () in RightFlow.NetworkService.checkActivationCode(code: Swift.String, completion: (Swift.Bool, Swift.String, Swift.Optional&lt;RightFlow.ActivationData&gt;) -&gt; ()) -&gt; ()"
-                  moduleName = "RightFlow.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dayu/Local%20Documents/Coding/MacGoRightClicks/MacGoRightClicks/Network/NetworkService.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "521"
-                  endingLineNumber = "521">
-               </Location>
-               <Location
-                  uuid = "A22B0242-64C5-4238-AB0B-054F013E49BF - bea98abfb9c53c86"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #1 (Swift.Result&lt;RightFlow.ApiResponse&lt;RightFlow.ActivationData&gt;, RightFlow.NetworkError&gt;) -&gt; () in RightFlow.NetworkService.checkActivationCode(code: Swift.String, completion: (Swift.Bool, Swift.String, Swift.Optional&lt;RightFlow.ActivationData&gt;) -&gt; ()) -&gt; ()"
-                  moduleName = "RightFlow.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dayu/Local%20Documents/Coding/MacGoRightClicks/MacGoRightClicks/Network/NetworkService.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "521"
-                  endingLineNumber = "521">
-               </Location>
-               <Location
-                  uuid = "A22B0242-64C5-4238-AB0B-054F013E49BF - bea98abfb9c53c86"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #1 (Swift.Result&lt;RightFlow.ApiResponse&lt;RightFlow.ActivationData&gt;, RightFlow.NetworkError&gt;) -&gt; () in RightFlow.NetworkService.checkActivationCode(code: Swift.String, completion: (Swift.Bool, Swift.String, Swift.Optional&lt;RightFlow.ActivationData&gt;) -&gt; ()) -&gt; ()"
-                  moduleName = "RightFlow.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dayu/Local%20Documents/Coding/MacGoRightClicks/MacGoRightClicks/Network/NetworkService.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "521"
-                  endingLineNumber = "521">
-               </Location>
-            </Locations>
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
             uuid = "9538A394-4B26-40BD-99C3-49AF8483EB34"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"
@@ -767,22 +707,6 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "A41C18AB-C071-4CC3-B17E-70C1AF3B7B59"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "MacGoRightClicks/Network/NetworkService.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "117"
-            endingLineNumber = "117"
-            landmarkName = "productCheck(_:completion:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
             uuid = "7B2AFB22-26EC-4433-B7A6-C2EEFB85B19E"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"
@@ -793,22 +717,6 @@
             startingLineNumber = "132"
             endingLineNumber = "132"
             landmarkName = "updateTrialInfo(startDate:endDate:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "D0CB15C1-7736-4CA5-A66B-D3B2E03C5F78"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "MacGoRightClicks/AppDelegate.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "431"
-            endingLineNumber = "431"
-            landmarkName = "setupMainWindow()"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

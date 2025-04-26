@@ -142,18 +142,7 @@ class QuickLaunchAppViewController: NSViewController {
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white
-        
-//        let paragraphStyle = NSMutableParagraphStyle()
-//        paragraphStyle.alignment = .right
-//        let font = NSFont.systemFont(ofSize: 10)
-//        let color = NSColor.white
-//        let attributes: [NSAttributedString.Key: Any] = [
-//            .font: font,
-//            .foregroundColor: color,
-//        ]
-//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-//        button.attributedTitle = attributedTitle
-        
+
         return button
     }()
     
@@ -168,18 +157,6 @@ class QuickLaunchAppViewController: NSViewController {
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white
-//        let paragraphStyle = NSMutableParagraphStyle()
-//        paragraphStyle.alignment = .left
-//        let font = NSFont.systemFont(ofSize: 10)
-//        let color = NSColor.white
-//        let attributes: [NSAttributedString.Key: Any] = [
-//            .font: font,
-//            .foregroundColor: color,
-//            //.paragraphStyle: paragraphStyle
-//        ]
-//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-//        button.attributedTitle = attributedTitle
-        
         return button
     }()
     
@@ -189,10 +166,19 @@ class QuickLaunchAppViewController: NSViewController {
         self.view = QuickLaunchAppView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
     }
     
+    private func updateDeleteButtonState() {
+        // 根据是否有选中行来设置删除按钮的可用状态
+        let selectedRow = tableView.selectedRow
+        deleteButton.isEnabled = selectedRow >= 0
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         menuItems = ContexMenuItems.loadQuickLaunchItems()
         setupUI()
+        
+        // 初始化时更新删除按钮状态
+        updateDeleteButtonState()
     }
     
     // MARK: - UI Setup
@@ -253,7 +239,7 @@ class QuickLaunchAppViewController: NSViewController {
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-            enableSwitch.widthAnchor.constraint(equalToConstant: 110),
+//            enableSwitch.widthAnchor.constraint(equalToConstant: 110),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
             
             showIconSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 139),
@@ -286,14 +272,13 @@ class QuickLaunchAppViewController: NSViewController {
             addAppButton.widthAnchor.constraint(equalToConstant: 90),
             addAppButton.heightAnchor.constraint(equalToConstant: 16),
             
-            resetButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -79),
+            resetButton.trailingAnchor.constraint(equalTo: deleteButton.leadingAnchor, constant: -10),
             resetButton.centerYAnchor.constraint(equalTo:addAppButton.centerYAnchor, constant: 0),
-            resetButton.widthAnchor.constraint(equalToConstant: 40),
+//            resetButton.widthAnchor.constraint(equalToConstant: 40),
             resetButton.heightAnchor.constraint(equalToConstant: 16),
             
             deleteButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             deleteButton.centerYAnchor.constraint(equalTo:addAppButton.centerYAnchor, constant: 0),
-            deleteButton.widthAnchor.constraint(equalToConstant: 40),
             deleteButton.heightAnchor.constraint(equalToConstant: 16),
         ])
     }
@@ -343,6 +328,7 @@ class QuickLaunchAppViewController: NSViewController {
                 // 4. 更新UI
                 DispatchQueue.main.async {
                     self.tableView.reloadData()
+                    self.updateDeleteButtonState()
                 }
             }
         }
@@ -353,6 +339,7 @@ class QuickLaunchAppViewController: NSViewController {
         ContexMenuItems.saveQuickLaunchItems(menuItems)
         
         tableView.reloadData()
+        updateDeleteButtonState()
     }
         
     @objc private func requestMoreButtonClicked() {
@@ -364,14 +351,29 @@ class QuickLaunchAppViewController: NSViewController {
         let selectedRow = tableView.selectedRow
         guard selectedRow >= 0 else { return }
         
-        // 从数据源删除
-        menuItems.remove(at: selectedRow)
+        // 创建确认对话框
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("确认删除", comment: "Delete confirmation title")
+        alert.informativeText = NSLocalizedString("您确定要删除这个项目吗？", comment: "Delete confirmation message")
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: NSLocalizedString("删除", comment: "Delete button"))
+        alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel button"))
         
-        // 保存更新后的设置
-        ContexMenuItems.saveQuickLaunchItems(menuItems)
-        
-        // 刷新表格
-        tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
+        // 显示对话框并处理响应
+        alert.beginSheetModal(for: self.view.window!) { response in
+            if response == .alertFirstButtonReturn {
+                // 用户确认删除
+                // 从数据源删除
+                self.menuItems.remove(at: selectedRow)
+                
+                // 保存更新后的设置
+                ContexMenuItems.saveQuickLaunchItems(self.menuItems)
+                
+                // 刷新表格
+                self.tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
+            }
+            // 如果用户点击取消，则不执行任何操作
+        }
     }
     
     @objc private func toggleAll(_ sender: NSButton) {
@@ -409,6 +411,11 @@ extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSour
         let indexPath = tableView.row(for: cell)
         menuItems[indexPath].isEnabled = enabled
         ContexMenuItems.saveQuickLaunchItems(menuItems)
+        if !enabled {
+            self.enableSwitch.state = .off
+        } else {
+            self.enableSwitch.state = menuItems.allSatisfy { $0.isEnabled } ? .on : .off
+        }
     }
     
     func cell(_ cell: QuickLaunchAppCell, didChangeShowInMainMenu enabled: Bool) {
@@ -525,5 +532,8 @@ extension QuickLaunchAppViewController: NSTableViewDelegate, NSTableViewDataSour
             sharedDefaults.set(appMapping, forKey: UserDefaultsKeys.appsLocalizedTitle)
         }
     }
-
+    
+    func tableViewSelectionDidChange(_ notification: Notification) {
+        updateDeleteButtonState()
+    }
 }
