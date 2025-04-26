@@ -147,18 +147,8 @@ class NewFileViewController: NSViewController {
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
-        
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .right
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
-        ]
-        let attributedTitle = NSAttributedString(string: NSLocalizedString("重置", comment: "Reset button title"), attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
+        button.contentTintColor = .white
+        button.font = .systemFont(ofSize: 10)
         return button
     }()
     
@@ -170,18 +160,9 @@ class NewFileViewController: NSViewController {
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 4
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .left
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
-            //.paragraphStyle: paragraphStyle
-        ]
-        let attributedTitle = NSAttributedString(string: NSLocalizedString("移除", comment: "Remove button title"), attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
+        button.contentTintColor = .white
+        button.font = .systemFont(ofSize: 10)
+
         return button
     }()
     
@@ -195,6 +176,10 @@ class NewFileViewController: NSViewController {
         super.viewDidLoad()
         menuItems = ContexMenuItems.loadNewFileItems()
         setupUI()
+        
+        // 初始化按钮状态
+        updateDeleteButtonState()
+        updateResetButtonState()
     }
     
     // MARK: - UI Setup
@@ -218,13 +203,7 @@ class NewFileViewController: NSViewController {
         line2.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor
         view.addSubview(line2)
         
-        enableSwitch.state = .on
-        for menuItem in menuItems {
-            if menuItem.isEnabled == false {
-                enableSwitch.state = .off
-                break
-            }
-        }
+        enableSwitch.state = menuItems.allSatisfy { $0.isEnabled} ? .on : .off
         
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             autoOpenSwitch.state = sharedDefaults.bool( forKey: UserDefaultsKeys.newFileAutoOpenEnable) == true ? .on : .off
@@ -269,14 +248,14 @@ class NewFileViewController: NSViewController {
             addFileButton.widthAnchor.constraint(equalToConstant: 90),
             addFileButton.heightAnchor.constraint(equalToConstant: 16),
             
-            resetButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -79),
+            resetButton.trailingAnchor.constraint(equalTo: deleteButton.leadingAnchor, constant: -10),
             resetButton.centerYAnchor.constraint(equalTo:addFileButton.centerYAnchor, constant: 0),
             resetButton.widthAnchor.constraint(equalToConstant: 40),
             resetButton.heightAnchor.constraint(equalToConstant: 16),
             
             deleteButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             deleteButton.centerYAnchor.constraint(equalTo:addFileButton.centerYAnchor, constant: 0),
-            deleteButton.widthAnchor.constraint(equalToConstant: 40),
+            //deleteButton.widthAnchor.constraint(equalToConstant: 40),
             deleteButton.heightAnchor.constraint(equalToConstant: 16),
         ])
     }
@@ -316,6 +295,7 @@ class NewFileViewController: NSViewController {
 
                         DispatchQueue.main.async {
                             self.tableView.reloadData()
+                            self.updateResetButtonState()
                         }
                     } catch {
                         print("Error copying template file: \(error)")
@@ -327,10 +307,42 @@ class NewFileViewController: NSViewController {
     }
     
     @objc private func resetButtonClicked() {
-        menuItems = ContexMenuItems.defaultNewFileItems()
-        ContexMenuItems.saveNewFileItems(menuItems)
+        // 创建确认对话框
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("确认重置", comment: "Reset confirmation title")
+        alert.informativeText = NSLocalizedString("您确定要将所有配置恢复成初始状态吗？", comment: "Reset confirmation message")
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: NSLocalizedString("重置", comment: "Reset button"))
+        alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel button"))
         
-        tableView.reloadData()
+        // 显示对话框并处理响应
+        alert.beginSheetModal(for: self.view.window!) { response in
+            if response == .alertFirstButtonReturn {
+                // 用户确认重置
+                self.menuItems = ContexMenuItems.defaultNewFileItems()
+                ContexMenuItems.saveNewFileItems(self.menuItems)
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    sharedDefaults.set(false, forKey: UserDefaultsKeys.newFileAutoOpenEnable)
+                    sharedDefaults.synchronize()
+                }
+                self.tableView.reloadData()
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    self.autoOpenSwitch.state = sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) ? .on : .off
+                }
+                self.enableSwitch.state = .on
+                self.updateDeleteButtonState()
+                self.updateResetButtonState()
+                
+                // 显示成功提示
+                let successAlert = NSAlert()
+                successAlert.messageText = NSLocalizedString("重置成功", comment: "Reset success title")
+                successAlert.informativeText = NSLocalizedString("已将所有配置恢复成初始状态。", comment: "Reset success message")
+                successAlert.alertStyle = .informational
+                successAlert.addButton(withTitle: NSLocalizedString("确定", comment: "OK button"))
+                successAlert.beginSheetModal(for: self.view.window!, completionHandler: nil)
+            }
+            // 如果用户点击取消，则不执行任何操作
+        }
     }
     
     @objc private func toggleIcon(_ sender: NSButton) {
@@ -338,6 +350,7 @@ class NewFileViewController: NSViewController {
         
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.newFileIconEnable)
+            updateResetButtonState()
         }
     }
     
@@ -346,6 +359,7 @@ class NewFileViewController: NSViewController {
         
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             sharedDefaults.set(isEnabled, forKey: UserDefaultsKeys.newFileAutoOpenEnable)
+            updateResetButtonState()
         }
     }
     
@@ -358,21 +372,61 @@ class NewFileViewController: NSViewController {
         }
         ContexMenuItems.saveNewFileItems(menuItems)
         tableView.reloadData()
+        
+        updateResetButtonState()
     }
     
     @objc private func deleteButtonClicked(_ sender: NSButton) {
         let selectedRow = tableView.selectedRow
         guard selectedRow >= 0 else { return }
         
-        // 从数据源删除
-        menuItems.remove(at: selectedRow)
+        // 创建确认对话框
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("确认删除", comment: "Delete confirmation title")
+        alert.informativeText = NSLocalizedString("您确定要删除这个项目吗？", comment: "Delete confirmation message")
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: NSLocalizedString("删除", comment: "Delete button"))
+        alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel button"))
         
-        // 保存更新后的设置
-        ContexMenuItems.saveNewFileItems(menuItems)
-        
-        // 刷新表格
-        tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
+        // 显示对话框并处理响应
+        alert.beginSheetModal(for: self.view.window!) { response in
+            if response == .alertFirstButtonReturn {
+                // 用户确认删除
+                self.menuItems.remove(at: selectedRow)
+                ContexMenuItems.saveNewFileItems(self.menuItems)
+                
+                // 刷新表格
+                self.tableView.removeRows(at: IndexSet(integer: selectedRow), withAnimation: .slideUp)
+                self.updateDeleteButtonState()
+                self.updateResetButtonState()
+            }
+            // 如果用户点击取消，则不执行任何操作
+        }
     }
+    
+    private func updateResetButtonState() {
+            // 获取默认配置
+            let defaultItems = ContexMenuItems.defaultNewFileItems()
+            
+            // 比较当前配置与默认配置是否相同
+        let isEqual = menuItems.count == defaultItems.count && enableSwitch.state == .on && autoOpenSwitch.state == .off
+        &&
+                          zip(menuItems, defaultItems).allSatisfy { currentItem, defaultItem in
+                              return currentItem.title == defaultItem.title &&
+                                     currentItem.templatePath == defaultItem.templatePath &&
+                                     currentItem.fileType == defaultItem.fileType &&
+                                     currentItem.isEnabled == defaultItem.isEnabled
+                          }
+            
+            // 只有当配置不同时，重置按钮才可用
+            resetButton.isEnabled = !isEqual
+        }
+        
+        private func updateDeleteButtonState() {
+            // 根据是否有选中行来设置删除按钮的可用状态
+            let selectedRow = tableView.selectedRow
+            deleteButton.isEnabled = selectedRow >= 0
+        }
     
     deinit {
         print("deinit NewFileViewController")
@@ -446,10 +500,14 @@ extension NewFileViewController: NSTableViewDelegate, NSTableViewDataSource {
         
         // 保存更新后的顺序
         ContexMenuItems.saveNewFileItems(menuItems)
+        updateResetButtonState()
         
         return true
     }
-
+    
+    func tableViewSelectionDidChange(_ notification: Notification) {
+        updateDeleteButtonState()
+    }
 }
 
 //NewFileCellDelegate
@@ -468,6 +526,8 @@ extension NewFileViewController: NewFileCellDelegate {
             let allEnabled = menuItems.allSatisfy { $0.isEnabled }
             enableSwitch.state = allEnabled ? .on : .off
         }
+        
+        updateResetButtonState()
     }
 
     

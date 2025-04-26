@@ -408,6 +408,10 @@ class QuickAccessFoldersViewController: NSViewController {
                 // 用户确认重置
                 self.menuItems = ContexMenuItems.defaultQuickAccessItems()
                 ContexMenuItems.saveQuickAccessItems(self.menuItems)
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
+                }
                 self.tableView.reloadData()
                 if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                     self.enableSwitch.state = (sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessEnable)) == true ? .on : .off
