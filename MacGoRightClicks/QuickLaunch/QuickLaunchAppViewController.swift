@@ -178,11 +178,11 @@ class QuickLaunchAppViewController: NSViewController {
         
         // 比较当前配置与默认配置是否相同
         let isEqual = menuItems.count == defaultItems.count && 
-                      zip(menuItems, defaultItems).allSatisfy { current, default in
-                          return current.title == default.title &&
-                                 current.path == default.path &&
-                                 current.isEnabled == default.isEnabled &&
-                                 current.isShowInMainMenu == default.isShowInMainMenu
+                      zip(menuItems, defaultItems).allSatisfy { currentItem, defaultItem in
+                          return currentItem.title == defaultItem.title &&
+                                 currentItem.path == defaultItem.path &&
+                                 currentItem.isEnabled == defaultItem.isEnabled &&
+                                 currentItem.isShowInMainMenu == defaultItem.isShowInMainMenu
                       }
         
         // 只有当配置不同时，重置按钮才可用

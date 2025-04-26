@@ -129,6 +129,9 @@ class ContexMenuSettingsViewController: NSViewController {
         super.viewDidLoad()
         menuItems = ContexMenuItems.loadMenuItems()
         setupUI()
+        
+        // 初始化重置按钮状态
+        updateResetButtonState()
     }
     
     // MARK: - UI Setup
@@ -192,15 +195,39 @@ class ContexMenuSettingsViewController: NSViewController {
             
             requestMoreButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             requestMoreButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -8),
-            requestMoreButton.widthAnchor.constraint(equalToConstant: 65),
+//            requestMoreButton.widthAnchor.constraint(equalToConstant: 65),
             requestMoreButton.heightAnchor.constraint(equalToConstant: 18)
         ])
     }
     
     @objc private func resetButtonClicked() {
-        ContexMenuItems.createDefaultMenuItems()
-        menuItems = ContexMenuItems.loadMenuItems()
-        tableView.reloadData()
+        // 创建确认对话框
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("确认重置", comment: "Reset confirmation title")
+        alert.informativeText = NSLocalizedString("您确定要将所有配置恢复成初始状态吗？", comment: "Reset confirmation message")
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: NSLocalizedString("重置", comment: "Reset button"))
+        alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel button"))
+        
+        // 显示对话框并处理响应
+        alert.beginSheetModal(for: self.view.window!) { response in
+            if response == .alertFirstButtonReturn {
+                // 用户确认重置
+                ContexMenuItems.createDefaultMenuItems()
+                self.menuItems = ContexMenuItems.loadMenuItems()
+                self.tableView.reloadData()
+                self.updateResetButtonState()
+                
+                // 显示成功提示
+                let successAlert = NSAlert()
+                successAlert.messageText = NSLocalizedString("重置成功", comment: "Reset success title")
+                successAlert.informativeText = NSLocalizedString("已将所有配置恢复成初始状态。", comment: "Reset success message")
+                successAlert.alertStyle = .informational
+                successAlert.addButton(withTitle: NSLocalizedString("确定", comment: "OK button"))
+                successAlert.beginSheetModal(for: self.view.window!, completionHandler: nil)
+            }
+            // 如果用户点击取消，则不执行任何操作
+        }
     }
     
     @objc private func requestMoreButtonClicked() {
@@ -305,6 +332,9 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
         }
         ContexMenuItems.saveMenuItems(menuItems)
         tableView.reloadData()
+        
+        // 更新重置按钮状态
+        updateResetButtonState()
     }
     
     @objc private func showIcon(_ sender: NSButton) {
@@ -329,6 +359,9 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
             let allEnabled = menuItems.allSatisfy { $0.isEnabled }
             enableSwitch.state = allEnabled ? .on : .off
         }
+        
+        // 更新重置按钮状态
+        updateResetButtonState()
     }
     
     func menuItemCell(_ cell: MenuItemCell, didChangeDropdownSelect index: Int) {
@@ -346,7 +379,28 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
                     sharedDefaults.synchronize()
                 }
             }
+            
+            // 更新重置按钮状态
+            updateResetButtonState()
         }
+    }
+    
+    //MARK: - 更新按钮可点击状态
+    private func updateResetButtonState() {
+        // 获取默认配置
+        let defaultItems = ContexMenuItems.loadMenuItems()
+        
+        // 比较当前配置与默认配置是否相同
+        let isEqual = menuItems.count == defaultItems.count &&
+                      zip(menuItems, defaultItems).allSatisfy { currentItem, defaultItem in
+                          return currentItem.title == defaultItem.title &&
+                                 currentItem.actionType == defaultItem.actionType &&
+                                 currentItem.isEnabled == defaultItem.isEnabled &&
+                                 currentItem.type == defaultItem.type
+                      }
+        
+        // 只有当配置不同时，重置按钮才可用
+        resetButton.isEnabled = true// !isEqual
     }
 }
 
@@ -364,3 +418,4 @@ extension ContexMenuSettingsViewController: MenuItemButtonCellDelegate {
         }
     }
 }
+
