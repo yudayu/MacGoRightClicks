@@ -111,6 +111,12 @@
     "1、点下面\"立即设置\"按钮\n2、在自动弹出的终端窗口，按\"Command+V\"粘贴，然后按\"回车键\"就成功打开访达扩展了。" : {
       "comment" : "Steps for enabling Finder extension",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1- انقر على زر \"Setup Now\" أدناه\n2- في نافذة Terminal التي تظهر، اضغط على \"Command+V\" للصق، ثم اضغط على \"Return\" لتمكين امتداد Finder."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -135,6 +141,18 @@
             "value" : "1. Cliquez sur le bouton \"Configurer maintenant\" ci-dessous\n2. Dans la fenêtre Terminal qui apparaît, appuyez sur \"Command+V\" pour coller, puis sur \"Retour\" pour activer l'extension Finder."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. नीचे दिए गए \"Setup Now\" बटन पर क्लिक करें\n2. जो Terminal विंडो दिखाई देती है, उसमें पेस्ट करने के लिए \"Command+V\" दबाएं, फिर Finder एक्सटेंशन को सक्षम करने के लिए \"Return\" दबाएं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klik tombol \"Setup Now\" di bawah ini\n2. Di jendela Terminal yang muncul, tekan \"Command+V\" untuk menempelkan, lalu tekan \"Return\" untuk mengaktifkan ekstensi Finder."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,10 +171,34 @@
             "value" : "1. 아래 \"지금 설정\" 버튼을 클릭\n2. 나타나는 터미널 창에서 \"Command+V\"를 눌러 붙여넣기 한 다음 \"Return\"을 누르면 Finder 확장이 활성화됩니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klik hieronder op de knop \"Setup Now\"\n2. Druk in het Terminal-venster dat verschijnt op \"Command+V\" om te plakken en vervolgens op \"Return\" om de Finder-extensie in te schakelen."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Clique no botão \"Setup Now\" abaixo\n2. Na janela do Terminal que aparece, pressione \"Command+V\" para colar e, em seguida, pressione \"Return\" para ativar a extensão do Finder."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1. Нажмите кнопку \"Настроить сейчас\" ниже\n2. В появившемся окне Терминала нажмите \"Command+V\" для вставки, затем нажмите \"Return\" для активации расширения Finder."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. கீழே உள்ள \"Setup Now\" பொத்தானைக் கிளிக் செய்யவும்\n2. தோன்றும் Terminal சாளரத்தில், ஒட்ட \"Command+V\" ஐ அழுத்தவும், பின்னர் Finder நீட்டிப்பை இயக்க \"Return\" ஐ அழுத்தவும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Aşağıdaki \"Setup Now\" düğmesine tıklayın\n2. Görünen Terminal penceresinde, yapıştırmak için \"Command+V\" tuşuna basın, ardından Finder uzantısını etkinleştirmek için \"Return\" tuşuna basın."
           }
         },
         "zh-Hant" : {
@@ -8637,7 +8679,105 @@
       }
     },
     "已将所有配置恢复成初始状态。" : {
-      "comment" : "Reset success message"
+      "comment" : "Reset success message",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إعادة ضبط جميع الإعدادات إلى الوضع الافتراضي."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Einstellungen wurden auf die Standardwerte zurückgesetzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All settings have been reset to default."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los ajustes se han restablecido a los valores predeterminados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les paramètres ont été réinitialisés par défaut."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी सेटिंग्स डिफ़ॉल्ट पर रीसेट कर दी गई हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semua pengaturan telah direset ke default."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutte le impostazioni sono state ripristinate ai valori predefiniti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての設定がデフォルトにリセットされました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 설정이 기본값으로 재설정되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle instellingen zijn teruggezet naar de standaardwaarden."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as configurações foram redefinidas para o padrão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все настройки были сброшены до значений по умолчанию."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அனைத்து அமைப்புகளும் இயல்புநிலைக்கு மீட்டமைக்கப்பட்டுள்ளன."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm ayarlar varsayılana sıfırlandı."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有設定已重設為預設值。"
+          }
+        }
+      }
     },
     "已授权辅助功能权限" : {
       "comment" : "Accessibility permission granted",
@@ -11000,6 +11140,12 @@
     "您使用的系统需要命令来启动访达扩展，请按以下步骤操作：" : {
       "comment" : "Instruction text for enabling Finder extension",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب النظام الذي تستخدمه أوامر لبدء تشغيل امتداد Finder، يرجى اتباع الخطوات التالية:"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11024,6 +11170,18 @@
             "value" : "Votre système nécessite des commandes pour activer l'extension Finder. Veuillez suivre ces étapes :"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके सिस्टम को फाइंडर एक्सटेंशन शुरू करने के लिए कमांड की आवश्यकता है, कृपया इन चरणों का पालन करें:"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Anda memerlukan perintah untuk memulai ekstensi Finder, silakan ikuti langkah-langkah berikut:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11042,10 +11200,34 @@
             "value" : "시스템에서 Finder 확장을 활성화하려면 명령이 필요합니다. 다음 단계를 따르세요:"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw systeem heeft opdrachten nodig om de Finder-extensie te starten, volg deze stappen:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu sistema precisa de comandos para iniciar a extensão do Finder, por favor siga estas etapas:"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вашей системе требуются команды для активации расширения Finder. Пожалуйста, следуйте этим шагам:"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உங்கள் கணினி ஃபைண்டர் நீட்டிப்பை துவக்க கட்டளைகள் தேவைப்படுகிறது, தயவுசெய்து இந்த படிகளைப் பின்பற்றவும்:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisteminizin Finder uzantısını başlatmak için komutlara ihtiyacı var, lütfen şu adımları izleyin:"
           }
         },
         "zh-Hant" : {
@@ -12342,10 +12524,206 @@
       }
     },
     "您确定要删除这个项目吗？" : {
-      "comment" : "Delete confirmation message"
+      "comment" : "Delete confirmation message",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد حقًا حذف هذا العنصر؟"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchten Sie dieses Element wirklich löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you really want to delete this item?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer todos los ajustes?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voulez-vous vraiment supprimer cet élément ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या आप वाकई इस आइटम को हटाना चाहते हैं?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apakah Anda yakin ingin menghapus item ini?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi davvero eliminare questo elemento?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本当にこのアイテムを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 항목을 정말 삭제하시겠습니까?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weet je zeker dat je dit item wilt verwijderen?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você realmente deseja excluir este item?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы действительно хотите удалить этот элемент?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " நீங்கள் இந்த உருப்படியை உண்மையிலேயே நீக்க விரும்புகிறீர்களா?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu öğeyi gerçekten silmek istiyor musunuz?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您確定要刪除此項目嗎？"
+          }
+        }
+      }
     },
     "您确定要将所有配置恢复成初始状态吗？" : {
-      "comment" : "Reset confirmation message"
+      "comment" : "Reset confirmation message",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة ضبط جميع الإعدادات؟"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Einstellungen zurücksetzen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset all settings?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Realmente deseas eliminar este elemento?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser tous les paramètres ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी सेटिंग्स रीसेट करें?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset semua pengaturan?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reimpostare tutte le impostazioni?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての設定をリセットしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 설정을 초기화할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle instellingen resetten?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir todas as configurações?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить все настройки?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அனைத்து அமைப்புகளையும் மீட்டமைக்கவா?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm ayarları sıfırlamak istiyor musunuz?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要重設所有設定嗎？"
+          }
+        }
+      }
     },
     "感谢您下载并且使用MacGO右键!" : {
       "comment" : "Thank you for downloading and using MacGO Right Click!",
@@ -27149,7 +27527,105 @@
       }
     },
     "过期不自动续费" : {
-      "comment" : "Subscription will not auto-renew"
+      "comment" : "Subscription will not auto-renew",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تجديد تلقائي بعد الانتهاء"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine automatische Verlängerung nach Ablauf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No auto-renewal after expiration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin renovación automática tras la expiración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de renouvellement automatique après expiration"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समाप्ति के बाद स्वतः नवीनीकरण नहीं होगा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada pembaruan otomatis setelah kedaluwarsa"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun rinnovo automatico dopo la scadenza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効期限後は自動更新されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만료 후 자동 갱신 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen automatische verlenging na verlopen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem renovação automática após a expiração"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без автоматического продления после окончания срока"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "காலாவதியான பிறகு தானாக புதுப்பிக்காது"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre bitiminden sonra otomatik yenileme yok"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期後不自動續訂"
+          }
+        }
+      }
     },
     "进入终端" : {
       "comment" : "Enter Terminal",
