@@ -35,6 +35,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
         
+//        let defaults = UserDefaults.standard
+//        let appDomain = Bundle.main.bundleIdentifier!
+//        defaults.removePersistentDomain(forName: appDomain)
+//        defaults.synchronize()
         
         // 无论是App Store版本还是Standalone版本，都通过接口检查激活和试用状态
         // 对于App Store版本，将同时检查IAP状态和服务器试用状态
@@ -440,7 +444,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
         } else {
             if NSWorkspace.shared.launchedAsLogInItem == true {
-                TrialReminderPanel.show{}
+                let currentStatus = PurchaseManager.shared.currentStatus
+                if currentStatus == .expiredSubscription ||
+                    currentStatus == .never || currentStatus == .expiredTrial  {
+                    TrialReminderPanel.show{}
+                }
             }
             // 如果不显示主窗口，则设置为辅助应用（无Dock图标）
             NSApp.setActivationPolicy(.accessory)

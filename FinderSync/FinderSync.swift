@@ -1446,7 +1446,7 @@ class FinderSync: FIFinderSync {
         let title = LocalizationManager.shared.localizedString("新建文件", comment: "")
         let newFileMenu = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
-        for item in newFileItems {
+        for item in newFileItems where item.isEnabled == true {
             let title = LocalizationManager.shared.localizedString(item.title, comment: "")
             let menuItem = NSMenuItem(title: title,
                                       action: #selector(newFile(_:)),

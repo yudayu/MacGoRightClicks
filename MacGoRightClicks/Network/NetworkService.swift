@@ -23,8 +23,11 @@ class NetworkService {
     
     // 固定的认证信息
 #if DEBUG
-    private let appId = "114538025189"
-    private let appSecret = "si1DBXTs8vMpBYIN5rpPTvAQlRcJmQms"
+//    private let appId = "114538025189"
+//    private let appSecret = "si1DBXTs8vMpBYIN5rpPTvAQlRcJmQms"
+    //改成和 正式版 一样
+    private let appId = "718961214580"
+    private let appSecret = "6XqjgB5cM7jeXpDGuu0PSVolJDRKOLEF"
 #else
     private let appId = "718961214580"
     private let appSecret = "6XqjgB5cM7jeXpDGuu0PSVolJDRKOLEF"
@@ -339,7 +342,7 @@ class NetworkService {
                 let result = try decoder.decode(ApiResponse<T>.self, from: data)
                 
                 // 统一处理响应结果
-                if result.code == 200 {
+                if result.code == 200 || result.code == 1006 || result.code == 1005 {
                     completion(.success(result))
                 } else {
                     completion(.failure(.serverError(result.msg)))

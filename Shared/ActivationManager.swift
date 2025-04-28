@@ -201,7 +201,11 @@ class ActivationManager {
         deleteData(key: licenseTypeKey)
         
         // 发送通知
-//        NotificationCenter.default.post(name: activationStatusDidChangeNotification, object: nil)
+        NotificationCenter.default.post(
+            name: ActivationManager.activationStateDidChangeNotification,
+            object: self,
+            userInfo: ["state": currentState]
+        )
     }
     
     func checkActivation() {
