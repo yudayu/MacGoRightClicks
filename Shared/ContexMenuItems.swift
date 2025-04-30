@@ -325,7 +325,7 @@ class ContexMenuItems {
                 selectedOption: nil,
                 type: .regular,
                 dropdownOptions: nil,
-                displayConditions: [.and([.single, .or([.file, .folder])])],
+                displayConditions: [.and([.single, .or([.file, .folder, .volumes])])],
                 comment: "Copy file/folder name menu item"
             ),
             
@@ -379,7 +379,7 @@ class ContexMenuItems {
                 selectedOption: nil,
                 type: .regular,
                 dropdownOptions: nil,
-                displayConditions: [.and([.single, .or([.file, .folder])])],
+                displayConditions: [.and([.single, .or([.file, .folder, .volumes])])],
                 comment: "Copy file/folder path menu item"
             ),
             
@@ -627,7 +627,7 @@ class ContexMenuItems {
                 selectedOption: nil,
                 type: .regular,
                 dropdownOptions: nil,
-                displayConditions: [.and([.single, .or([.file, .folder])])],
+                displayConditions: [.and([.single, .or([.file, .folder, .volumes])])],
                 comment: "Copy file/folder name menu item"
             ),
             
@@ -681,7 +681,7 @@ class ContexMenuItems {
                 selectedOption: nil,
                 type: .regular,
                 dropdownOptions: nil,
-                displayConditions: [.and([.single, .or([.file, .folder])])],
+                displayConditions: [.and([.single, .or([.file, .folder, .volumes])])],
                 comment: "Copy file/folder path menu item"
             ),
             
@@ -693,7 +693,7 @@ class ContexMenuItems {
                 selectedOption: nil,
                 type: .regular,
                 dropdownOptions: nil,
-                displayConditions: [.and([.folder, .single])],
+                displayConditions: [.and([.single, .or([.file, .volumes])])],
                 comment: "Add to quick access menu item"
             ),
             

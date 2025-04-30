@@ -143,6 +143,7 @@ indirect enum MenuItemDisplayCondition: Codable, Hashable {
     case folder
     case image
     case archive
+    case volumes
     case emptySpace
     case multiple
     case single
@@ -164,27 +165,29 @@ indirect enum MenuItemDisplayCondition: Codable, Hashable {
             hasher.combine(2)
         case .archive:
             hasher.combine(3)
-        case .emptySpace:
+        case .volumes:
             hasher.combine(4)
-        case .multiple:
+        case .emptySpace:
             hasher.combine(5)
-        case .single:
+        case .multiple:
             hasher.combine(6)
-        case .any:
+        case .single:
             hasher.combine(7)
-        case .hasCutFiles:
+        case .any:
             hasher.combine(8)
-        case .and(let conditions):
+        case .hasCutFiles:
             hasher.combine(9)
-            hasher.combine(conditions)
-        case .or(let conditions):
+        case .and(let conditions):
             hasher.combine(10)
             hasher.combine(conditions)
-        case .not(let condition):
+        case .or(let conditions):
             hasher.combine(11)
+            hasher.combine(conditions)
+        case .not(let condition):
+            hasher.combine(12)
             hasher.combine(condition)
         case .imageFormat(let format):
-            hasher.combine(12)
+            hasher.combine(13)
             hasher.combine(format)
         }
     }
@@ -480,7 +483,7 @@ extension URL {
     
     var isDirectory: Bool {
         var isDirectory: ObjCBool = false
-        return FileManager.default.fileExists(atPath: self.path, isDirectory: &isDirectory) && isDirectory.boolValue
+        return FileManager.default.fileExists(atPath: self.path, isDirectory: &isDirectory) && isDirectory.boolValue && !isVolumes
     }
     
     var isImage: Bool {
@@ -488,6 +491,10 @@ extension URL {
             return false
         }
         return type.conforms(to: .image)
+    }
+    
+    var isVolumes: Bool {
+        return self.path.hasPrefix("/Volumes/")
     }
     
     var isArchive: Bool {

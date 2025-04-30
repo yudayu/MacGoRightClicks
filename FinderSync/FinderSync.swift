@@ -558,11 +558,12 @@ class FinderSync: FIFinderSync {
             // 只显示启用的菜单项
             var currentmenuItems: [MenuItem]?
             
-            buildCopyAndMoveMenuIfNeede(menu)
             if items.count > 1 {//支持多选的菜单项目
+                buildCopyAndMoveMenuIfNeede(menu)
                 currentmenuItems = filterMenuItems(
                     isFile: true,
                     isFolder: true,
+                    isVolumes: true,
                     isImage: true,
                     isArchive: true,
                     isEmptySpace: false,
@@ -570,9 +571,14 @@ class FinderSync: FIFinderSync {
                 )
             } else {//这里选择一个文件
                 if let URL = items.first {
+                    if !URL.isVolumes {
+                        buildCopyAndMoveMenuIfNeede(menu)
+                    }
+
                     currentmenuItems = filterMenuItems(
                         isFile: URL.isFile,
                         isFolder: URL.isDirectory,
+                        isVolumes: URL.isVolumes,
                         isImage: URL.isImage,
                         isArchive: URL.isArchive,
                         isEmptySpace: false,
@@ -619,6 +625,7 @@ class FinderSync: FIFinderSync {
             let currentmenuItems = filterMenuItems(
                 isFile: false,
                 isFolder: false,
+                isVolumes: false,
                 isImage: false,
                 isArchive: false,
                 isEmptySpace: true,
@@ -1231,6 +1238,7 @@ class FinderSync: FIFinderSync {
     
     func filterMenuItems(isFile: Bool,
                         isFolder: Bool,
+                        isVolumes: Bool,
                         isImage: Bool,
                         isArchive: Bool,
                         isEmptySpace: Bool,
@@ -1245,6 +1253,7 @@ class FinderSync: FIFinderSync {
                 evaluateCondition(condition,
                                 isFile: isFile,
                                 isFolder: isFolder,
+                                isVolumes: isVolumes,
                                 isImage: isImage,
                                 isArchive: isArchive,
                                 isEmptySpace: isEmptySpace,
@@ -1257,6 +1266,7 @@ class FinderSync: FIFinderSync {
     private func evaluateCondition(_ condition: MenuItemDisplayCondition,
                                  isFile: Bool,
                                  isFolder: Bool,
+                                 isVolumes: Bool,
                                  isImage: Bool,
                                  isArchive: Bool,
                                  isEmptySpace: Bool,
@@ -1282,17 +1292,19 @@ class FinderSync: FIFinderSync {
         case .hasCutFiles:
             return ActionManager.shared.hasCutFiles
         case .and(let conditions):
-            return conditions.allSatisfy { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL) }
+            return conditions.allSatisfy { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isVolumes: isVolumes, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL) }
         case .or(let conditions):
-            return conditions.contains { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL) }
+            return conditions.contains { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isVolumes: isVolumes, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL) }
         case .not(let condition):
-            return !evaluateCondition(condition, isFile: isFile, isFolder: isFolder, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL)
+            return !evaluateCondition(condition, isFile: isFile, isFolder: isFolder, isVolumes: isVolumes, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL)
         case .imageFormat(let format):
             guard let url = selectedURL, isImage else {
                 return false
             }
             let fileExtension = url.pathExtension.lowercased()
             return fileExtension == format.lowercased()
+        case .volumes:
+            return isArchive
         }
     }
     
