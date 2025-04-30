@@ -574,6 +574,9 @@ class FinderSync: FIFinderSync {
                     if !URL.isVolumes {
                         buildCopyAndMoveMenuIfNeede(menu)
                     }
+                    
+                    NSLog("URL.isVolumes, \(URL.isVolumes)")
+                    NSLog("URL.isDirectory, \(URL.isDirectory)")
 
                     currentmenuItems = filterMenuItems(
                         isFile: URL.isFile,
@@ -1281,6 +1284,8 @@ class FinderSync: FIFinderSync {
             return isImage
         case .archive:
             return isArchive
+        case .volumes:
+            return isVolumes
         case .emptySpace:
             return isEmptySpace
         case .multiple:
@@ -1303,8 +1308,6 @@ class FinderSync: FIFinderSync {
             }
             let fileExtension = url.pathExtension.lowercased()
             return fileExtension == format.lowercased()
-        case .volumes:
-            return isArchive
         }
     }
     

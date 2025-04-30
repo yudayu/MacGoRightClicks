@@ -391,7 +391,7 @@ class ContexMenuItems {
                 selectedOption: nil,
                 type: .regular,
                 dropdownOptions: nil,
-                displayConditions: [.and([.folder, .single])],
+                displayConditions: [.and([.single, .or([.file, .folder, .volumes])])],
                 comment: "Add to quick access menu item"
             ),
             

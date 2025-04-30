@@ -32,13 +32,50 @@ class IAPSuccessViewController: NSViewController {
     // MARK: - 生命周期
     
     override func loadView() {
-        self.view = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 600))
+        self.view = NSView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
         self.view.wantsLayer = true
-        self.view.layer?.backgroundColor = NSColor(calibratedWhite: 0.95, alpha: 1.0).cgColor
         self.view.layer?.cornerRadius = 10
-        self.view.layer?.borderWidth = 1
-        self.view.layer?.borderColor = NSColor(white: 0.8, alpha: 1.0).cgColor
+        self.view.layer?.backgroundColor = NSColor(red: 0.965, green: 0.965, blue: 0.965, alpha: 0.84).cgColor
+        // 创建 NSVisualEffectView
+        let visualEffectView = NSVisualEffectView(frame: self.view.bounds)
+        visualEffectView.wantsLayer = true
+
+        // 设置模糊效果
+        visualEffectView.blendingMode = .behindWindow  // 设定模糊效果类型
+        visualEffectView.material = .fullScreenUI     // 选择适当的材质效果，例如 .light, .dark, .titlebar, .fullScreenUI 等
+        visualEffectView.state = .active              // 激活毛玻璃效果（可用 .inactive，或 .active）
+
+        // 添加到当前视图
+        self.view.addSubview(visualEffectView)
+
+        // 设置毛玻璃视图层级，确保它在最上层
+        self.view.layer?.insertSublayer(visualEffectView.layer!, at: 0)
     }
+    
+//    override func viewWillAppear() {
+//        super.viewWillAppear()
+//        self.view.alphaValue = 0.9
+//        
+//        self.view.wantsLayer = true
+//        
+//        self.view.layer?.cornerRadius = 10
+//        self.view.layer?.backgroundColor = NSColor(red: 0.965, green: 0.965, blue: 0.965, alpha: 0.84).cgColor
+//        // 创建 NSVisualEffectView
+//        let visualEffectView = NSVisualEffectView(frame: self.view.bounds)
+//        visualEffectView.wantsLayer = true
+//
+//        // 设置模糊效果
+//        visualEffectView.blendingMode = .behindWindow  // 设定模糊效果类型
+//        visualEffectView.material = .fullScreenUI     // 选择适当的材质效果，例如 .light, .dark, .titlebar, .fullScreenUI 等
+//        visualEffectView.state = .active              // 激活毛玻璃效果（可用 .inactive，或 .active）
+//
+//        // 添加到当前视图
+//        self.view.addSubview(visualEffectView)
+//
+//        // 设置毛玻璃视图层级，确保它在最上层
+//        self.view.layer?.insertSublayer(visualEffectView.layer!, at: 0)
+//    }
+    
     
     override func viewDidLoad() {
         super.viewDidLoad()

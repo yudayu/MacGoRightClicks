@@ -25,20 +25,22 @@ class IAPView: NSView {
         self.wantsLayer = true
         
         // 设置圆角
-        self.layer?.cornerRadius = 8
-        
-        // 设置渐变背景
-        let gradientLayer = CAGradientLayer()
-        gradientLayer.frame = CGRect(x: 0, y: 0, width: 558, height: 660)
-        gradientLayer.cornerRadius = 8  // 渐变层也需要圆角
-        gradientLayer.colors = [
-            NSColor(red: 0.858, green: 0.897, blue: 0.946, alpha: 1).cgColor,
-            NSColor(red: 0.964, green: 0.938, blue: 0.926, alpha: 1).cgColor
-        ]
-        gradientLayer.locations = [0, 1]
-        gradientLayer.startPoint = CGPoint(x: -0.33, y: 0.03) // Y 轴翻转
-        gradientLayer.endPoint = CGPoint(x: 1.31, y: 1.0)     // Y 轴翻转
-        self.layer?.addSublayer(gradientLayer)
+        self.layer?.cornerRadius = 10
+        self.layer?.backgroundColor = NSColor(red: 0.965, green: 0.965, blue: 0.965, alpha: 0.84).cgColor
+        // 创建 NSVisualEffectView
+        let visualEffectView = NSVisualEffectView(frame: self.bounds)
+        visualEffectView.wantsLayer = true
+
+        // 设置模糊效果
+        visualEffectView.blendingMode = .behindWindow  // 设定模糊效果类型
+        visualEffectView.material = .fullScreenUI     // 选择适当的材质效果，例如 .light, .dark, .titlebar, .fullScreenUI 等
+        visualEffectView.state = .active              // 激活毛玻璃效果（可用 .inactive，或 .active）
+
+        // 添加到当前视图
+        self.addSubview(visualEffectView)
+
+        // 设置毛玻璃视图层级，确保它在最上层
+        self.layer?.insertSublayer(visualEffectView.layer!, at: 0)
     }
 }
 

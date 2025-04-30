@@ -21,7 +21,7 @@ class ContexMenuSettingsView: NSView {
     private func setupView() {
         self.wantsLayer = true
         self.layer?.cornerRadius = 10
-        self.layer?.backgroundColor = NSColor(red: 0.965, green: 0.965, blue: 0.965, alpha: 0.84).cgColor
+        self.layer?.backgroundColor = NSColor(red: 0.965, green: 0.965, blue: 0.965, alpha: 0.3).cgColor
         
         // 创建 NSVisualEffectView
         let visualEffectView = NSVisualEffectView(frame: self.bounds)
