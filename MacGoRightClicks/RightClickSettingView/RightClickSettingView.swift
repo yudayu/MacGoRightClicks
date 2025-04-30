@@ -22,21 +22,19 @@ class RightClickSettingView: NSView {
         self.wantsLayer = true
         self.layer?.cornerRadius = 10
         
-        // 设置渐变背景 - 使用bounds而不是固定尺寸
-//        let gradientLayer = CAGradientLayer()
-//        gradientLayer.frame = self.bounds
-//        gradientLayer.cornerRadius = 8
-//        gradientLayer.colors = [
-//            NSColor(red: 0.858, green: 0.897, blue: 0.946, alpha: 1).cgColor,
-//            NSColor(red: 0.964, green: 0.938, blue: 0.926, alpha: 1).cgColor
-//        ]
-//        gradientLayer.locations = [0, 1]
-//        gradientLayer.startPoint = CGPoint(x: -0.33, y: 0.03)
-//        gradientLayer.endPoint = CGPoint(x: 1.31, y: 1.0)
-//        self.layer?.addSublayer(gradientLayer)
+        // 创建 NSVisualEffectView
+        let visualEffectView = NSVisualEffectView(frame: self.bounds)
+        visualEffectView.autoresizingMask = [.width, .height]  // 保证自动调整大小
         
-        self.layer?.backgroundColor = NSColor(red: 0.965, green: 0.965, blue: 0.965, alpha: 0.84).cgColor
+        // 设置模糊效果
+        visualEffectView.blendingMode = .behindWindow  // 改为 withinWindow 以增强模糊效果
+        visualEffectView.material = .hudWindow  // 使用 hudWindow 材质提供更明显的模糊效果
+        visualEffectView.state = .active  // 激活毛玻璃效果
+        visualEffectView.wantsLayer = true  // 确保有图层支持
+        visualEffectView.alphaValue = 0.9
         
+        // 将 NSVisualEffectView 添加到当前视图中
+        self.addSubview(visualEffectView, positioned: .below, relativeTo: nil)
         
         // 添加frame变化通知
         NotificationCenter.default.addObserver(self, selector: #selector(viewFrameChanged), name: NSView.frameDidChangeNotification, object: self)
