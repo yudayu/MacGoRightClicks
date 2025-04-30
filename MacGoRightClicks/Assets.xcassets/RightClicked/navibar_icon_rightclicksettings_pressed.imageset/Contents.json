@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "r_icon_selected@1x.png",
+      "filename" : "r_icon.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "r_icon_selected@2x.png",
+      "filename" : "r_icon@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },

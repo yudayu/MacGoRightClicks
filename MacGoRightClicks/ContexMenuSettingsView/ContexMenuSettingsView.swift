@@ -20,19 +20,8 @@ class ContexMenuSettingsView: NSView {
     
     private func setupView() {
         self.wantsLayer = true
-        
-        // 设置渐变背景
-        let gradientLayer = CAGradientLayer()
-        gradientLayer.frame = bounds
-        gradientLayer.cornerRadius = 8
-        gradientLayer.colors = [
-            NSColor(red: 0.858, green: 0.897, blue: 0.946, alpha: 1).cgColor,
-            NSColor(red: 0.964, green: 0.938, blue: 0.926, alpha: 1).cgColor
-        ]
-        gradientLayer.locations = [0, 1]
-        gradientLayer.startPoint = CGPoint(x: -0.33, y: 0.97)
-        gradientLayer.endPoint = CGPoint(x: 1.31, y: 0)
-        self.layer?.addSublayer(gradientLayer)
+        self.layer?.cornerRadius = 10
+        self.layer?.backgroundColor = NSColor(red: 0.965, green: 0.965, blue: 0.965, alpha: 0.84).cgColor
     }
 }
 

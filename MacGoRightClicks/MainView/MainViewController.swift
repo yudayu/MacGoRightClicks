@@ -49,7 +49,7 @@ class MainViewController: NSViewController {
         setupUIControls()
         setupLayout()
         setupButtonActions()
-        
+    
         // 检查并初始化菜单
         checkAndInitializeMenus()
         

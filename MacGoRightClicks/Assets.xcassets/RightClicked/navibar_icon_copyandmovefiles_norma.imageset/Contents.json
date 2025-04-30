@@ -1,7 +1,7 @@
 {
   "images" : [
     {
-      "filename" : "move_icon_default@1x.png",
+      "filename" : "move_icon_default.png",
       "idiom" : "universal",
       "scale" : "1x"
     },

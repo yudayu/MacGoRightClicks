@@ -132,7 +132,7 @@ class NetworkService {
                                 #if STANDALONE
                                 // 对于终身版，expireTime可能为空或不存在
                                 let expireTimeStr = data.expireTime ?? ""
-                                let isLifetime = expireTimeStr.isEmpty// 终身版的判断条件：为空
+                                let isLifetime = expireTimeStr.isEmpty || expireTimeStr == "2999-01-01 00:00:00"// 终身版的判断条件：为空
                                 ActivationManager.shared.saveActivation(code: code, email: "", expireTime: expireTimeStr, isLifetime: isLifetime)
                                 #endif
                             }

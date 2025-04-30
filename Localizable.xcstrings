@@ -7934,104 +7934,104 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "إذا كنت بحاجة إلى تبديل الجهاز، انقر فوق زر 'تبديل الجهاز' أعلاه لفصل الجهاز الحالي،\nوأدخل رمز التفعيل على الجهاز الجديد للتفعيل والربط"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Wenn Sie das Gerät wechseln müssen, klicken Sie oben auf die Schaltfläche 'Gerät wechseln', um das aktuelle Gerät zu entbinden,\nund geben Sie den Aktivierungscode auf dem neuen Gerät ein, um es zu aktivieren und zu binden"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you need to switch devices, click the 'Switch Device' button above to unbind the current device,\nand enter the activation code on the new device to activate and bind"
+            "state" : "needs_review",
+            "value" : "If you need to switch devices, click the 'Deactivate’ button above to unbind the current device,\nand enter the activation code on the new device to activate and bind"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Si necesita cambiar de dispositivo, haga clic en el botón 'Cambiar dispositivo' anterior para desvincular el dispositivo actual,\ny ingrese el código de activación en el nuevo dispositivo para activar y vincular"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Si vous devez changer d'appareil, cliquez sur le bouton 'Changer d'appareil' ci-dessus pour dissocier l'appareil actuel,\net entrez le code d'activation sur le nouvel appareil pour activer et lier"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "यदि आपको डिवाइस बदलने की आवश्यकता है, तो वर्तमान डिवाइस को अनबाइंड करने के लिए ऊपर 'डिवाइस स्विच करें' बटन पर क्लिक करें,\nऔर नए डिवाइस पर सक्रियण कोड दर्ज करें और बांधें"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Jika Anda perlu mengganti perangkat, klik tombol 'Ganti Perangkat' di atas untuk melepaskan perangkat saat ini,\ndan masukkan kode aktivasi di perangkat baru untuk mengaktifkan dan mengikat"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Se è necessario cambiare dispositivo, fare clic sul pulsante 'Cambia dispositivo' sopra per scollegare il dispositivo corrente,\ne inserire il codice di attivazione sul nuovo dispositivo per attivare e collegare"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "デバイスを切り替える必要がある場合は、上記の「デバイスを切り替える」ボタンをクリックして現在のデバイスをバインド解除し、\n新しいデバイスにアクティベーションコードを入力してアクティベーションとバインドを行います"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "기기를 전환해야 하는 경우 위의 '기기 전환' 버튼을 클릭하여 현재 기기를 바인딩 해제하고,\n새 기기에 활성화 코드를 입력하여 활성화 및 바인딩합니다"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Als u van apparaat wilt wisselen, klikt u boven op de knop 'Apparaat wisselen' om het huidige apparaat te ontkoppelen,\nen voert u de activeringscode in op het nieuwe apparaat om te activeren en te binden"
           }
         },
         "pt" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Se precisar de trocar de dispositivo, clique no botão 'Trocar dispositivo' acima para desvincular o dispositivo atual,\ne insira o código de ativação no novo dispositivo para ativar e vincular"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Если вам нужно сменить устройство, нажмите кнопку 'Сменить устройство' выше, чтобы отвязать текущее устройство,\nи введите код активации на новом устройстве для активации и привязки"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "நீங்கள் சாதனத்தை மாற்ற வேண்டும் என்றால், மேலே உள்ள 'சாதனத்தை மாற்று' பொத்தானைக் கிளிக் செய்து தற்போதைய சாதனத்தை நீக்க,\nபுதிய சாதனத்தில் செயல்படுத்தும் குறியீட்டை உள்ளிட்டு செயல்படுத்தவும் மற்றும் பைண்டு செய்யவும்"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Cihaz değiştirmeniz gerekiyorsa, mevcut cihazın bağını kaldırmak için yukarıdaki 'Cihaz Değiştir' düğmesine tıklayın,\nve yeni cihaza etkinleştirme kodunu girerek etkinleştirin ve bağlayın"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果需要更换设备请点击上方更换设备按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定"
+            "value" : "如果需要更换设备请点击上方“取消激活”按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果需要更換設備，請點擊上方的「更換設備」按鈕解綁當前設備，\n並在新的設備上輸入激活碼進行激活綁定"
+            "value" : "如果需要更換設備，請點擊上方的「取消激活」按鈕解綁當前設備，\n並在新的設備上輸入激活碼進行激活綁定"
           }
         }
       }

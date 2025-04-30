@@ -328,6 +328,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
                 if success {
                     // 显示成功界面
                     self.delegate?.activationDidSucceed()
+                    ActivationManager.shared.saveData(key: "activationEmail", value: email)
                 } else {
                     // 显示错误提示
                     self.delegate?.showErrorAlert(message: message)

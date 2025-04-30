@@ -264,7 +264,7 @@ class ActivationManager {
         }
         
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         if let date = formatter.date(from: dateString) {
             return Calendar.current.date(byAdding: .day, value: 1, to: date)
         }
@@ -272,7 +272,7 @@ class ActivationManager {
     }
     
     // MARK: - 存储操作
-    private func saveData(key: String, value: String) {
+    func saveData(key: String, value: String) {
 #if APP_STORE
     UserDefaults.standard.set(value, forKey: key)
 #else

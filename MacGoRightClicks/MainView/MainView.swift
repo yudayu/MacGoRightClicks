@@ -20,23 +20,14 @@ class MainView: NSView {
     
     private func setupView() {
         self.wantsLayer = true
+        self.layer?.cornerRadius = 10
         
-        // 设置圆角
-        self.layer?.cornerRadius = 8
-        
-        // 设置渐变背景
-        let gradientLayer = CAGradientLayer()
-        gradientLayer.frame = bounds
-        gradientLayer.cornerRadius = 8  // 渐变层也需要圆角
-        gradientLayer.colors = [
-            NSColor(red: 0.577, green: 0.371, blue: 0.284, alpha: 1).cgColor,
-            NSColor(red: 0.055, green: 0.192, blue: 0.376, alpha: 1).cgColor,
-            NSColor(red: 0.071, green: 0.169, blue: 0.349, alpha: 1).cgColor,
-        ]
-        gradientLayer.locations = [0, 0.59, 1]
-        gradientLayer.startPoint = CGPoint(x: 0, y: 1)   // Y 轴翻转
-        gradientLayer.endPoint = CGPoint(x: 0.86, y: 0)
-        self.layer?.addSublayer(gradientLayer)
+        let imageView = NSImageView(frame: self.bounds)
+        imageView.image = NSImage(named: "main_Background")
+        imageView.imageScaling = .scaleAxesIndependently
+        imageView.wantsLayer = true
+        self.addSubview(imageView) // 将图片视图添加到主视图中
+        self.layer?.insertSublayer(imageView.layer!, at: 0)  // 将图片层置于底层
     }
 }
 

@@ -143,6 +143,9 @@ class ContexMenuSettingsViewController: NSViewController {
         view.addSubview(resetButton)
         view.addSubview(requestMoreButton)
         
+        //屏蔽这项功能
+        requestMoreButton.isHidden = true
+        
         let allEnabled = menuItems.allSatisfy { $0.isEnabled }
         enableSwitch.state = allEnabled ? .on : .off
         
