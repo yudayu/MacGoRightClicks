@@ -90,14 +90,17 @@ class ContexMenuSettingsViewController: NSViewController {
     
     private lazy var resetButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
-        button.bezelStyle = .regularSquare
-        button.isBordered = false
-        button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
-        button.layer?.cornerRadius = 4
         
+        button.bezelStyle = .regularSquare
         button.contentTintColor = .white
         button.font = NSFont.systemFont(ofSize: 10)
+        button.layer?.masksToBounds = true
+        button.isBordered = false
+        
+        button.wantsLayer = true
+        button.layer?.masksToBounds = true
+        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1.0).cgColor
+        button.layer?.cornerRadius = 5
 
         return button
     }()
@@ -159,9 +162,9 @@ class ContexMenuSettingsViewController: NSViewController {
         line.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor
         view.addSubview(line)
         
-        let line2 = NSView(frame: NSRect(x: 7, y: 39, width: 412-14, height: 1))
+        let line2 = NSView(frame: NSRect(x: 7, y: 48, width: 412-14, height: 1))
         line2.wantsLayer = true
-        line2.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor
+        line2.layer?.backgroundColor = NSColor(red: 0, green: 0, blue: 0, alpha: 0.15).cgColor
         view.addSubview(line2)
         
         setupConstraints()
@@ -188,13 +191,13 @@ class ContexMenuSettingsViewController: NSViewController {
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 7),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -7),
             scrollView.topAnchor.constraint(equalTo: view.topAnchor, constant: 50),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -39),
+            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -48),
             //scrollView.widthAnchor.constraint(equalTo: view.widthAnchor),
             
             resetButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
             resetButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -15),
             resetButton.widthAnchor.constraint(equalToConstant: 40),
-            resetButton.heightAnchor.constraint(equalToConstant: 16),
+            resetButton.heightAnchor.constraint(equalToConstant: 22),
             
             requestMoreButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             requestMoreButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -8),
@@ -273,11 +276,17 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
                 cell.delegate_ = self
                 menuItemCell = cell
             }
-        } else {
+        } else if menuItem.type == .withDropdown {
             if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemDropdownCell"), owner: self) as? MenuItemDropdownCell {
                 menuItemCell = cell
             } else {
                 menuItemCell = MenuItemDropdownCell(frame: .zero)
+            }
+        } else {
+            if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("MenuItemRadioButtonCell"), owner: self) as? MenuItemRadioButtonsCell {
+                menuItemCell = cell
+            } else {
+                menuItemCell = MenuItemRadioButtonsCell(frame: .zero)
             }
         }
         

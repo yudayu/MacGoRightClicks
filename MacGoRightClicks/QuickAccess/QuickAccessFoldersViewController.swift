@@ -97,7 +97,7 @@ class QuickAccessFoldersViewController: NSViewController {
 
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
+        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
         button.contentTintColor = .white
         button.font = .systemFont(ofSize: 10)
@@ -120,7 +120,7 @@ class QuickAccessFoldersViewController: NSViewController {
 //        button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
+        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white
@@ -145,7 +145,7 @@ class QuickAccessFoldersViewController: NSViewController {
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
+        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white
@@ -160,7 +160,7 @@ class QuickAccessFoldersViewController: NSViewController {
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
+        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white
@@ -207,9 +207,9 @@ class QuickAccessFoldersViewController: NSViewController {
         line.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor
         view.addSubview(line)
         
-        let line2 = NSView(frame: NSRect(x: 7, y: 39, width: 412-14, height: 1))
+        let line2 = NSView(frame: NSRect(x: 7, y: 48, width: 412-14, height: 1))
         line2.wantsLayer = true
-        line2.layer?.backgroundColor = NSColor(red: 0.255, green: 0.255, blue: 0.255, alpha: 0.15).cgColor
+        line2.layer?.backgroundColor = NSColor(red: 0, green: 0, blue: 0, alpha: 0.15).cgColor
         view.addSubview(line2)
         
         setupConstraints()
@@ -238,28 +238,28 @@ class QuickAccessFoldersViewController: NSViewController {
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 7),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -7),
             scrollView.topAnchor.constraint(equalTo: view.topAnchor, constant: 50),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -39),
+            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -48),
             //scrollView.widthAnchor.constraint(equalTo: view.widthAnchor),
             
             addFolderButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
             addFolderButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -15),
             addFolderButton.widthAnchor.constraint(equalToConstant: 90),
-            addFolderButton.heightAnchor.constraint(equalToConstant: 16),
+            addFolderButton.heightAnchor.constraint(equalToConstant: 22),
             
             addWebButton.leadingAnchor.constraint(equalTo: addFolderButton.trailingAnchor, constant: 12),
             addWebButton.centerYAnchor.constraint(equalTo:addFolderButton.centerYAnchor, constant: 0),
             addWebButton.widthAnchor.constraint(equalToConstant: 90),
-            addWebButton.heightAnchor.constraint(equalToConstant: 16),
+            addWebButton.heightAnchor.constraint(equalToConstant: 22),
             
             resetButton.trailingAnchor.constraint(equalTo: deleteButton.leadingAnchor, constant: -10),
             resetButton.centerYAnchor.constraint(equalTo:addFolderButton.centerYAnchor, constant: 0),
             resetButton.widthAnchor.constraint(equalToConstant: 40),
-            resetButton.heightAnchor.constraint(equalToConstant: 16),
+            resetButton.heightAnchor.constraint(equalToConstant: 22),
             
             deleteButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             deleteButton.centerYAnchor.constraint(equalTo:addFolderButton.centerYAnchor, constant: 0),
 //            deleteButton.widthAnchor.constraint(equalToConstant: 40),
-            deleteButton.heightAnchor.constraint(equalToConstant: 16),
+            deleteButton.heightAnchor.constraint(equalToConstant: 22),
         ])
     }
     

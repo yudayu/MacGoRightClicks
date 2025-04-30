@@ -86,6 +86,7 @@ enum MenuItemType: String, Codable {
     case withDropdown
     case withButton
     case withSubMenu
+    case withRadioButtons
 }
 
 

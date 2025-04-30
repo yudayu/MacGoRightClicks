@@ -251,8 +251,8 @@ class ContexMenuItems {
         
         let screenCaptureSubMenuItem1 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到剪贴板", actionType: .screenshot2clipboard, isEnabled: true)
         let screenCaptureSubMenuItem2 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到桌面", actionType: .screenshot2desktop, isEnabled: true)
-        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到文件夹", actionType: .screenshot2folder, isEnabled: true)
-        let screenCaptureSubMenuItem4 = SubMenuItem(icon: "icon_screenrecording", title: "录屏保存到桌面", actionType: .video2folder, isEnabled: true)
+//        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到文件夹", actionType: .screenshot2folder, isEnabled: true)
+        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenrecording", title: "录屏保存到桌面", actionType: .video2folder, isEnabled: true)
 
         
 #if APP_STORE
@@ -299,10 +299,10 @@ class ContexMenuItems {
                 isEnabled: true,
                 actionType: .screencapture,
                 selectedOption: nil,
-                type: .withButton,
+                type: .regular,
                 dropdownOptions: nil,
                 displayConditions: [.emptySpace],
-                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3, screenCaptureSubMenuItem4],
+                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3],
                 comment: "Screen capture menu item"
             ),
             MenuItem(
@@ -347,7 +347,7 @@ class ContexMenuItems {
                 isEnabled: true,
                 actionType: .cut,
                 selectedOption: nil,
-                type: .withDropdown,
+                type: .withRadioButtons,
                 dropdownOptions: [
                     "不隐藏",
                     "隐藏",
@@ -401,7 +401,7 @@ class ContexMenuItems {
                 isEnabled: true,
                 actionType: .delete,
                 selectedOption: nil,
-                type: .withDropdown,
+                type: .withRadioButtons,
                 dropdownOptions: [
                     "需要再次确认",
                     "不需要再次确认"
@@ -601,10 +601,10 @@ class ContexMenuItems {
                 isEnabled: true,
                 actionType: .screencapture,
                 selectedOption: nil,
-                type: .withButton,
+                type: .regular,
                 dropdownOptions: nil,
                 displayConditions: [.emptySpace],
-                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3, screenCaptureSubMenuItem4],
+                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3],
                 comment: "Screen capture menu item"
             ),
             MenuItem(
@@ -649,7 +649,7 @@ class ContexMenuItems {
                 isEnabled: true,
                 actionType: .cut,
                 selectedOption: nil,
-                type: .withDropdown,
+                type: .withRadioButtons,
                 dropdownOptions: [
                     "不隐藏",
                     "隐藏",
@@ -703,7 +703,7 @@ class ContexMenuItems {
                 isEnabled: true,
                 actionType: .delete,
                 selectedOption: nil,
-                type: .withDropdown,
+                type: .withRadioButtons,
                 dropdownOptions: [
                     "需要再次确认",
                     "不需要再次确认"

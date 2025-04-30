@@ -542,19 +542,19 @@ class PreferencesViewController: NSViewController {
             generalLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 69),
             
             // 复选框组
-            launchAtStartupCheckbox.widthAnchor.constraint(equalToConstant: launchButtonWidth),
+//            launchAtStartupCheckbox.widthAnchor.constraint(equalToConstant: launchButtonWidth),
             launchAtStartupCheckbox.topAnchor.constraint(equalTo: generalLabel.bottomAnchor, constant: 18),
             launchAtStartupCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
             
-            showMenuBarIconCheckbox.widthAnchor.constraint(equalToConstant: showMenuButtonWidth),
+//            showMenuBarIconCheckbox.widthAnchor.constraint(equalToConstant: showMenuButtonWidth),
             showMenuBarIconCheckbox.topAnchor.constraint(equalTo: launchAtStartupCheckbox.bottomAnchor, constant: 18),
             showMenuBarIconCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
             
-            enableContexMenuCheckbox.widthAnchor.constraint(equalToConstant: showContexMenuButtonWidth),
+//            enableContexMenuCheckbox.widthAnchor.constraint(equalToConstant: showContexMenuButtonWidth),
             enableContexMenuCheckbox.topAnchor.constraint(equalTo: showMenuBarIconCheckbox.bottomAnchor, constant: 18),
             enableContexMenuCheckbox.leadingAnchor.constraint(equalTo: generalLabel.leadingAnchor, constant: 0),
             
-            autoCheckUpdateCheckbox.widthAnchor.constraint(equalToConstant: autoCheckUpdateButtonWidth),
+//            autoCheckUpdateCheckbox.widthAnchor.constraint(equalToConstant: autoCheckUpdateButtonWidth),
             autoCheckUpdateCheckbox.topAnchor.constraint(equalTo: enableContexMenuCheckbox.bottomAnchor, constant: 18),
             autoCheckUpdateCheckbox.leadingAnchor.constraint(equalTo: enableContexMenuCheckbox.leadingAnchor,constant: 0),
             
