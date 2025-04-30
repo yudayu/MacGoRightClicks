@@ -28,10 +28,9 @@ class CopyAndMoveFilesView: NSView {
         visualEffectView.wantsLayer = true
 
         // 设置模糊效果
-        visualEffectView.blendingMode = .behindWindow
-        visualEffectView.material = .ultraDark
-        
-        visualEffectView.state = .followsWindowActiveState
+        visualEffectView.blendingMode = .behindWindow  // 设定模糊效果类型
+        visualEffectView.material = .titlebar
+        visualEffectView.state = .followsWindowActiveState              // 激活毛玻璃效果（可用 .inactive，或 .active）
 
         // 添加到当前视图
         self.addSubview(visualEffectView)

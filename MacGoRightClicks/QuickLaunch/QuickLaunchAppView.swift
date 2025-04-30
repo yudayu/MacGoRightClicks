@@ -29,7 +29,8 @@ class QuickLaunchAppView: NSView {
 
         // 设置模糊效果
         visualEffectView.blendingMode = .behindWindow  // 设定模糊效果类型
-        visualEffectView.material = .sidebar //.popover     // 选择适当的材质效果，例如 .light, .dark, .titlebar, .fullScreenUI 等
+        visualEffectView.material = .titlebar
+ //.popover     // 选择适当的材质效果，例如 .light, .dark, .titlebar, .fullScreenUI 等
         visualEffectView.state = .active              // 激活毛玻璃效果（可用 .inactive，或 .active）
 
         // 添加到当前视图

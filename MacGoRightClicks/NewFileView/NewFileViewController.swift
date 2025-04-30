@@ -169,7 +169,7 @@ class NewFileViewController: NSViewController {
 
     
     override func loadView() {
-        self.view = QuickAccessFoldersView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
+        self.view = NewFileView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
     }
     
     override func viewDidLoad() {
