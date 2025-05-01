@@ -34,9 +34,18 @@ class MenuItemCell: NSTableCellView {
     lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleEnabled))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
+        return button
+    }()
+    
+    lazy var clickableArea: NSButton = {
+        let button = NSButton(frame: .zero)
+        button.isBordered = false
+        button.isTransparent = true
+        button.target = self
+        button.action = #selector(clickableAreaClicked)
         return button
     }()
     
@@ -56,11 +65,13 @@ class MenuItemCell: NSTableCellView {
         addSubview(enableSwitch)
         addSubview(iconImageView)
         addSubview(titleLabel)
+//        addSubview(clickableArea)
         
         // 设置约束
         iconImageView.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         enableSwitch.translatesAutoresizingMaskIntoConstraints = false
+        clickableArea.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 4),
             enableSwitch.centerYAnchor.constraint(equalTo: self.centerYAnchor, constant: 0),
@@ -76,7 +87,18 @@ class MenuItemCell: NSTableCellView {
             titleLabel.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
             titleLabel.widthAnchor.constraint(equalToConstant: 160),
             titleLabel.heightAnchor.constraint(equalToConstant: 14),
+            
+            // 扩大点击区域，覆盖 checkbox 和图标
+//            clickableArea.leadingAnchor.constraint(equalTo: self.leadingAnchor),
+//            clickableArea.trailingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 10),
+//            clickableArea.topAnchor.constraint(equalTo: self.topAnchor),
+//            clickableArea.bottomAnchor.constraint(equalTo: self.bottomAnchor)
         ])
+    }
+    
+    @objc func clickableAreaClicked() {
+        enableSwitch.state = enableSwitch.state == .on ? .off : .on
+        toggleEnabled(enableSwitch)
     }
     
     func configure(_ item: MenuItem) {

@@ -143,7 +143,7 @@ class MainViewController: NSViewController {
             }
         }
         
-        activeAppButton.font = NSFont.systemFont(ofSize: 14.4)
+        activeAppButton.font = NSFont.systemFont(ofSize: 14, weight: .medium)
         activeAppButton.alignment = .center
         activeAppButton.isBordered = false
         activeAppButton.wantsLayer = true
@@ -245,7 +245,7 @@ class MainViewController: NSViewController {
     private func createButton(iconName: String, title: String) -> NSButton {
         let button = NSButton()
         button.title = title
-        button.font = NSFont.systemFont(ofSize: 15)
+        button.font = NSFont.systemFont(ofSize: 14, weight: .medium)
         button.alignment = .right
         button.isBordered = false
         button.wantsLayer = true
@@ -261,7 +261,7 @@ class MainViewController: NSViewController {
         
         let lable = NSTextField(labelWithString: title)
         lable.textColor = .white
-        lable.font = NSFont.systemFont(ofSize: 15)
+        lable.font = NSFont.systemFont(ofSize: 14, weight: .medium)
         button.addSubview(lable)
         
         button.setButtonType(.toggle)

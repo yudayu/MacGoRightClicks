@@ -33,8 +33,8 @@ class NewFileCell: NSTableCellView {
     lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleEnabled))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
         return button
     }()

@@ -52,8 +52,8 @@ class QuickLaunchAppViewController: NSViewController {
     private lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("全部启用", comment: "Enable quick launch switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.font = .systemFont(ofSize: 12)
         button.contentTintColor = .black
@@ -73,8 +73,8 @@ class QuickLaunchAppViewController: NSViewController {
     private lazy var showIconSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("显示图标", comment: "Show icon switch title"), target: self, action: #selector(toggleShowQuickLaunchIcon))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.font = .systemFont(ofSize: 12)
         button.contentTintColor = .black
@@ -109,27 +109,12 @@ class QuickLaunchAppViewController: NSViewController {
         let button = NSButton(title: NSLocalizedString("添加应用程序", comment: "Add application button title"), target: self, action: #selector(addAppClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
-//        button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
-        button.contentTintColor = .white
-//        
-        
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .center
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-//            .font: font,
-//            .foregroundColor: color,
-            .paragraphStyle: paragraphStyle
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
+        button.contentTintColor = .white        
         return button
     }()
     
@@ -150,13 +135,13 @@ class QuickLaunchAppViewController: NSViewController {
         let button = NSButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(deletetButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
         button.imagePosition = .imageRight
-        //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white
+        
         return button
     }()
     
@@ -254,6 +239,12 @@ class QuickLaunchAppViewController: NSViewController {
         deleteButton.translatesAutoresizingMaskIntoConstraints = false
         tableView.translatesAutoresizingMaskIntoConstraints = false
         
+        resetButton.sizeToFit()
+        let naturalResetButtonWidth = resetButton.frame.width
+        
+        deleteButton.sizeToFit()
+        let naturalDeleteButtonWidth = deleteButton.frame.width
+        
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
@@ -270,7 +261,7 @@ class QuickLaunchAppViewController: NSViewController {
             enableLabel.widthAnchor.constraint(equalToConstant: 44),
             enableLabel.heightAnchor.constraint(equalToConstant: 17),
             
-            enableInMainMenuLabel.leadingAnchor.constraint(equalTo: enableLabel.trailingAnchor, constant: 42),
+            enableInMainMenuLabel.leadingAnchor.constraint(equalTo: enableLabel.trailingAnchor, constant: 25),
             enableInMainMenuLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 56),
             enableInMainMenuLabel.widthAnchor.constraint(equalToConstant: 72),
             enableInMainMenuLabel.heightAnchor.constraint(equalToConstant: 17),
@@ -292,11 +283,12 @@ class QuickLaunchAppViewController: NSViewController {
             
             resetButton.trailingAnchor.constraint(equalTo: deleteButton.leadingAnchor, constant: -10),
             resetButton.centerYAnchor.constraint(equalTo:addAppButton.centerYAnchor, constant: 0),
-//            resetButton.widthAnchor.constraint(equalToConstant: 40),
+            resetButton.widthAnchor.constraint(equalToConstant: naturalResetButtonWidth + 20),
             resetButton.heightAnchor.constraint(equalToConstant: 22),
             
             deleteButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             deleteButton.centerYAnchor.constraint(equalTo:addAppButton.centerYAnchor, constant: 0),
+            deleteButton.widthAnchor.constraint(equalToConstant: naturalDeleteButtonWidth + 20),
             deleteButton.heightAnchor.constraint(equalToConstant: 22),
         ])
     }

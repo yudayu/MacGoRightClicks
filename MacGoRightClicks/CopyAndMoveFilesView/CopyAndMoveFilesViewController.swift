@@ -52,8 +52,8 @@ class CopyAndMoveFilesViewController: NSViewController {
     private lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("全部启用", comment: "Enable quick move/copy to target folder switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.font = .systemFont(ofSize: 12)
         button.contentTintColor = .black
@@ -73,8 +73,8 @@ class CopyAndMoveFilesViewController: NSViewController {
     private lazy var showIconSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("显示图标", comment: "Show icon switch title"), target: self, action: #selector(toggleShowMenuIcon))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.imagePosition = .imageLeft
         
@@ -134,7 +134,7 @@ class CopyAndMoveFilesViewController: NSViewController {
     private lazy var deleteButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(deleteButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
-        button.imagePosition = .imageRight
+        button.imagePosition = .imageTrailing
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
@@ -200,6 +200,9 @@ class CopyAndMoveFilesViewController: NSViewController {
         resetButton.translatesAutoresizingMaskIntoConstraints = false
         deleteButton.translatesAutoresizingMaskIntoConstraints = false
         
+        deleteButton.sizeToFit()
+        let originalDeleteButtonWidth = deleteButton.frame.width
+        
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
@@ -224,12 +227,12 @@ class CopyAndMoveFilesViewController: NSViewController {
             
             resetButton.trailingAnchor.constraint(equalTo: deleteButton.leadingAnchor, constant: -10),
             resetButton.centerYAnchor.constraint(equalTo:addFileButton.centerYAnchor, constant: 0),
-            resetButton.widthAnchor.constraint(equalToConstant: 40),
+            resetButton.widthAnchor.constraint(equalToConstant: originalDeleteButtonWidth + 20),
             resetButton.heightAnchor.constraint(equalToConstant: 22),
             
             deleteButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             deleteButton.centerYAnchor.constraint(equalTo:addFileButton.centerYAnchor, constant: 0),
-//            deleteButton.widthAnchor.constraint(equalToConstant: 40),
+//            deleteButton.widthAnchor.constraint(equalToConstant: 150),
             deleteButton.heightAnchor.constraint(equalToConstant: 22),
         ])
     }

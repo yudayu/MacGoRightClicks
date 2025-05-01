@@ -51,10 +51,10 @@ class NewFileViewController: NSViewController {
     private lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("全部启用", comment: "Enable all switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.font = .systemFont(ofSize: 12)
-        button.contentTintColor = .black
+//        button.contentTintColor = .black
 
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.firstLineHeadIndent = 6
@@ -71,13 +71,13 @@ class NewFileViewController: NSViewController {
     private lazy var showIconSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("显示图标", comment: "Show icon switch title"), target: self, action: #selector(toggleIcon))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
         button.imagePosition = .imageLeft
         
         button.font = .systemFont(ofSize: 12)
-        button.contentTintColor = .black
+//        button.contentTintColor = .black
 
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.firstLineHeadIndent = 6
@@ -94,8 +94,8 @@ class NewFileViewController: NSViewController {
     private lazy var autoOpenSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("新建文件后自动打开", comment: "Auto open new file switch title"), target: self, action: #selector(toggleAutoOpen))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         
         button.imagePosition = .imageLeft
         
@@ -233,7 +233,7 @@ class NewFileViewController: NSViewController {
             showIconSwitch.widthAnchor.constraint(equalToConstant: 110),
             showIconSwitch.heightAnchor.constraint(equalToConstant: 16),
             
-            autoOpenSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 252),
+            autoOpenSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 139),
             autoOpenSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
             autoOpenSwitch.widthAnchor.constraint(equalToConstant: 110),
             autoOpenSwitch.heightAnchor.constraint(equalToConstant: 16),

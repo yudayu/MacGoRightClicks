@@ -48,8 +48,8 @@ class ContexMenuSettingsViewController: NSViewController {
     private lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("全部启用", comment: "Enable all switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.font = .systemFont(ofSize: 12)
         button.contentTintColor = .black
@@ -69,8 +69,8 @@ class ContexMenuSettingsViewController: NSViewController {
     private lazy var showIconSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("显示图标", comment: "Show icon switch title"), target: self, action: #selector(showIcon))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.imagePosition = .imageLeft
         button.font = .systemFont(ofSize: 12)
@@ -177,6 +177,9 @@ class ContexMenuSettingsViewController: NSViewController {
         resetButton.translatesAutoresizingMaskIntoConstraints = false
         requestMoreButton.translatesAutoresizingMaskIntoConstraints = false
         
+        resetButton.sizeToFit()
+        let naturalWidth = resetButton.frame.width
+        
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
@@ -196,8 +199,9 @@ class ContexMenuSettingsViewController: NSViewController {
             
             resetButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
             resetButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -15),
-            resetButton.widthAnchor.constraint(equalToConstant: 40),
             resetButton.heightAnchor.constraint(equalToConstant: 22),
+            //resetButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 50),
+            resetButton.widthAnchor.constraint(equalToConstant: naturalWidth + 20),
             
             requestMoreButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             requestMoreButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -8),
@@ -300,9 +304,31 @@ extension ContexMenuSettingsViewController: NSTableViewDelegate, NSTableViewData
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
         // 根据行索引返回不同的高度
         let item = menuItems[row]
-        if item.type == .regular{
-            return 30
+        
+        // 对于带有单选按钮的单元格，需要计算文本高度
+        if item.type == .withRadioButtons {
+            // 获取文本内容
+            let text = NSLocalizedString(item.title, comment: item.comment)
+            
+            // 创建属性字符串来计算高度
+            let font = NSFont.systemFont(ofSize: 12)
+            let attributes: [NSAttributedString.Key: Any] = [.font: font]
+            let attributedString = NSAttributedString(string: text, attributes: attributes)
+            
+            // 计算文本在限定宽度内的高度
+            let textRect = attributedString.boundingRect(
+                with: NSSize(width: 100, height: CGFloat.greatestFiniteMagnitude),
+                options: [.usesLineFragmentOrigin]
+            )
+            
+            // 文本高度加上上下边距，确保有足够的空间
+            let textHeight = textRect.height
+            let minHeight: CGFloat = 30 // 最小高度
+            
+            // 返回计算出的高度，但不小于最小高度
+            return max(textHeight + 16, minHeight)
         } else {
+            // 其他类型的单元格使用固定高度
             return 30
         }
     }

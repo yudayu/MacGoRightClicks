@@ -41,6 +41,7 @@ class MenuItemRadioButtonsCell: MenuItemCell {
         label.backgroundColor = .clear
         label.isBezeled = false
         label.isEditable = false
+        label.lineBreakMode = .byWordWrapping
         return label
     }()
     
@@ -51,6 +52,7 @@ class MenuItemRadioButtonsCell: MenuItemCell {
         label.backgroundColor = .clear
         label.isBezeled = false
         label.isEditable = false
+        label.lineBreakMode = .byWordWrapping
         return label
     }()
     
@@ -62,6 +64,8 @@ class MenuItemRadioButtonsCell: MenuItemCell {
         addSubview(radioLabel1)
         addSubview(radioButton2)
         addSubview(radioLabel2)
+        
+        titleLabel.lineBreakMode = .byWordWrapping
         
         // 设置约束
         iconImageView.translatesAutoresizingMaskIntoConstraints = false
@@ -85,8 +89,8 @@ class MenuItemRadioButtonsCell: MenuItemCell {
             
             titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 16),
             titleLabel.centerYAnchor.constraint(equalTo: iconImageView.centerYAnchor, constant: 0),
-            titleLabel.widthAnchor.constraint(equalToConstant: 160),
-            titleLabel.heightAnchor.constraint(equalToConstant: 14),
+            titleLabel.widthAnchor.constraint(equalToConstant: 100),
+            titleLabel.heightAnchor.constraint(greaterThanOrEqualToConstant: 14),
             
             // 第一个单选按钮
             radioButton1.trailingAnchor.constraint(equalTo: radioLabel1.leadingAnchor, constant: -2),
@@ -97,8 +101,8 @@ class MenuItemRadioButtonsCell: MenuItemCell {
             // 第一个单选按钮标签
             radioLabel1.trailingAnchor.constraint(equalTo: radioButton2.leadingAnchor, constant: -10),
             radioLabel1.centerYAnchor.constraint(equalTo: radioButton1.centerYAnchor, constant: 0),
-            radioLabel1.widthAnchor.constraint(equalToConstant: 80),
-            radioLabel1.heightAnchor.constraint(equalToConstant: 14),
+            radioLabel1.widthAnchor.constraint(equalToConstant: 70),
+            radioLabel1.heightAnchor.constraint(greaterThanOrEqualToConstant: 14),
             
             // 第二个单选按钮
             radioButton2.trailingAnchor.constraint(equalTo: radioLabel2.leadingAnchor, constant: -2),
@@ -109,8 +113,8 @@ class MenuItemRadioButtonsCell: MenuItemCell {
             // 第二个单选按钮标签
             radioLabel2.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 0),
             radioLabel2.centerYAnchor.constraint(equalTo: radioButton2.centerYAnchor, constant: 0),
-            radioLabel2.widthAnchor.constraint(equalToConstant: 80),
-            radioLabel2.heightAnchor.constraint(equalToConstant: 14),
+            radioLabel2.widthAnchor.constraint(equalToConstant: 70),
+            radioLabel2.heightAnchor.constraint(greaterThanOrEqualToConstant: 14),
         ])
     }
     

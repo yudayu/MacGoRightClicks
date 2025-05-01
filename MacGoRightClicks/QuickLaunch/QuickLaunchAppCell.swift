@@ -34,8 +34,8 @@ class QuickLaunchAppCell: NSTableCellView {
     lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleEnabled))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
         return button
     }()
@@ -43,9 +43,27 @@ class QuickLaunchAppCell: NSTableCellView {
     lazy var showInMainMenuSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleShowInMainMenu))
         button.setButtonType(.switch)
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
+        return button
+    }()
+    
+    lazy var enableSwitchClickableArea: NSButton = {
+        let button = NSButton(frame: .zero)
+        button.isBordered = false
+        button.isTransparent = true
+        button.target = self
+        button.action = #selector(enableSwitchAreaClicked)
+        return button
+    }()
+    
+    lazy var showInMainMenuClickableArea: NSButton = {
+        let button = NSButton(frame: .zero)
+        button.isBordered = false
+        button.isTransparent = true
+        button.target = self
+        button.action = #selector(showInMainMenuAreaClicked)
         return button
     }()
     
@@ -66,12 +84,16 @@ class QuickLaunchAppCell: NSTableCellView {
         addSubview(showInMainMenuSwitch)
         addSubview(iconImageView)
         addSubview(titleLabel)
+//        addSubview(enableSwitchClickableArea)
+//        addSubview(showInMainMenuClickableArea)
         
         // 设置约束
         iconImageView.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         enableSwitch.translatesAutoresizingMaskIntoConstraints = false
         showInMainMenuSwitch.translatesAutoresizingMaskIntoConstraints = false
+        enableSwitchClickableArea.translatesAutoresizingMaskIntoConstraints = false
+        showInMainMenuClickableArea.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: 4),
@@ -93,6 +115,18 @@ class QuickLaunchAppCell: NSTableCellView {
             titleLabel.centerYAnchor.constraint(equalTo: enableSwitch.centerYAnchor, constant: 0),
             titleLabel.widthAnchor.constraint(equalToConstant: 140),
             titleLabel.heightAnchor.constraint(equalToConstant: 17),
+            
+//            // 扩大 enableSwitch 的点击区域
+//            enableSwitchClickableArea.leadingAnchor.constraint(equalTo: self.leadingAnchor),
+//            enableSwitchClickableArea.trailingAnchor.constraint(equalTo: showInMainMenuSwitch.leadingAnchor),
+//            enableSwitchClickableArea.topAnchor.constraint(equalTo: self.topAnchor),
+//            enableSwitchClickableArea.bottomAnchor.constraint(equalTo: self.bottomAnchor),
+//            
+//            // 扩大 showInMainMenuSwitch 的点击区域
+//            showInMainMenuClickableArea.leadingAnchor.constraint(equalTo: showInMainMenuSwitch.leadingAnchor),
+//            showInMainMenuClickableArea.trailingAnchor.constraint(equalTo: iconImageView.leadingAnchor),
+//            showInMainMenuClickableArea.topAnchor.constraint(equalTo: self.topAnchor),
+//            showInMainMenuClickableArea.bottomAnchor.constraint(equalTo: self.bottomAnchor),
         ])
     }
     
@@ -154,4 +188,13 @@ class QuickLaunchAppCell: NSTableCellView {
         delegate?.cell(self, didChangeShowInMainMenu: sender.state == .on)
     }
     
+    @objc func enableSwitchAreaClicked() {
+        enableSwitch.state = enableSwitch.state == .on ? .off : .on
+        toggleEnabled(enableSwitch)
+    }
+    
+    @objc func showInMainMenuAreaClicked() {
+        showInMainMenuSwitch.state = showInMainMenuSwitch.state == .on ? .off : .on
+        toggleShowInMainMenu(showInMainMenuSwitch)
+    }
 }

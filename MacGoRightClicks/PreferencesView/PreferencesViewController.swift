@@ -38,7 +38,7 @@ class PreferencesViewController: NSViewController {
     private lazy var launchAtStartupCheckbox:NSButton = {
         let button = NSButton(checkboxWithTitle:  NSLocalizedString("开机自动启动", comment: ""), target: self, action: #selector(launchAtStartupClicked(_:)))
         button.imagePosition = .imageLeft
-        let font = NSFont.systemFont(ofSize: 12)
+        let font = NSFont.systemFont(ofSize: 12, weight: .medium)
         let color = NSColor.black
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
@@ -49,16 +49,16 @@ class PreferencesViewController: NSViewController {
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
-        button.font = .systemFont(ofSize: 12)
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
+        button.font = .systemFont(ofSize: 12, weight: .medium)
         return button
     }()
     
     private lazy var enableContexMenuCheckbox:NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("启用右键菜单",comment: ""), target: self, action: #selector(enableContexMenuClicked(_:)))
         button.imagePosition = .imageLeft
-        let font = NSFont.systemFont(ofSize: 12)
+        let font = NSFont.systemFont(ofSize: 12, weight: .medium)
         let color = NSColor.black
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
@@ -69,16 +69,16 @@ class PreferencesViewController: NSViewController {
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
-        button.font = .systemFont(ofSize: 12)
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
+        button.font = .systemFont(ofSize: 12, weight: .medium)
         return button
     }()
     
     private lazy var showMenuBarIconCheckbox:NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("显示菜单栏图标",comment: ""), target: self, action: #selector(showMenuBarIconClicked(_:)))
         button.imagePosition = .imageLeft
-        let font = NSFont.systemFont(ofSize: 12)
+        let font = NSFont.systemFont(ofSize: 12, weight: .medium)
         let color = NSColor.black
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
@@ -89,16 +89,16 @@ class PreferencesViewController: NSViewController {
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
-        button.font = .systemFont(ofSize: 12)
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
+        button.font = .systemFont(ofSize: 12, weight: .medium)
         return button
     }()
     
     private lazy var autoCheckUpdateCheckbox:NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("自动检查更新",comment: ""), target: self, action: #selector(autoCheckUpdateClicked(_:)))
         button.imagePosition = .imageLeft
-        let font = NSFont.systemFont(ofSize: 12)
+        let font = NSFont.systemFont(ofSize: 12, weight: .medium)
         let color = NSColor.black
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
@@ -109,9 +109,9 @@ class PreferencesViewController: NSViewController {
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
         button.attributedTitle = attributedTitle
-        button.image = NSImage(named: "SwitchOff")
-        button.alternateImage = NSImage(named: "SwitchOn")
-        button.font = .systemFont(ofSize: 12)
+//        button.image = NSImage(named: "SwitchOff")
+//        button.alternateImage = NSImage(named: "SwitchOn")
+        button.font = .systemFont(ofSize: 12, weight: .medium)
         return button
     }()
     
@@ -155,7 +155,7 @@ class PreferencesViewController: NSViewController {
         popup.layer?.cornerRadius = 4
         popup.isBordered = false
         
-        popup.font = .systemFont(ofSize: 12)
+        popup.font = .systemFont(ofSize: 12, weight: .medium)
         popup.contentTintColor = .black
         popup.target = self
         popup.action = #selector(languageChanged(_:))
@@ -171,20 +171,20 @@ class PreferencesViewController: NSViewController {
     
     private lazy var permissionLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("开启/关闭", comment: ""))
-        label.font = .systemFont(ofSize: 12)
+        label.font = .systemFont(ofSize: 12, weight: .medium)
         return label
     }()
     
     private lazy var accessibilityButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("已授权辅助功能权限", comment: ""), target: self, action: #selector(accessibilityClicked(_:)))
-        button.font = .systemFont(ofSize: 12)
+        button.font = .systemFont(ofSize: 12, weight: .medium)
         button.contentTintColor = .black
         return button
     }()
     
     private lazy var automationButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("授权自动化权限", comment: ""), target: self, action: #selector(automationClicked(_:)))
-        button.font = .systemFont(ofSize: 12)
+        button.font = .systemFont(ofSize: 12, weight: .medium)
         button.contentTintColor = .black
         return button
     }()
@@ -193,7 +193,7 @@ class PreferencesViewController: NSViewController {
         let button = NSButton(title: NSLocalizedString("授权访达扩展", comment: ""), target: self, action: #selector(enableFinderSyncClicked(_:)))
         button.bezelStyle = .regularSquare
         button.isBordered = false
-        button.font = .systemFont(ofSize: 12)
+        button.font = .systemFont(ofSize: 12, weight: .medium)
         button.contentTintColor = .black
         
         button.wantsLayer = true
@@ -207,7 +207,7 @@ class PreferencesViewController: NSViewController {
         let button = NSButton(title: NSLocalizedString("授权文件夹权限", comment: ""), target: self, action: #selector(authFolderClicked(_:)))
         button.bezelStyle = .regularSquare
         button.isBordered = false
-        button.font = .systemFont(ofSize: 12)
+        button.font = .systemFont(ofSize: 12, weight: .medium)
         button.contentTintColor = .black
         
         button.wantsLayer = true
@@ -221,7 +221,7 @@ class PreferencesViewController: NSViewController {
         let button = NSButton(title: NSLocalizedString("授权完全磁盘访问权限", comment: ""), target: self, action: #selector(grantFullDiskAccessClicked(_:)))
         button.bezelStyle = .regularSquare
         button.isBordered = false
-        button.font = .systemFont(ofSize: 12)
+        button.font = .systemFont(ofSize: 12, weight: .medium)
         button.contentTintColor = .black
         
         button.wantsLayer = true
@@ -240,14 +240,14 @@ class PreferencesViewController: NSViewController {
     
     private lazy var descriptionLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("为了更好的使用右键功能，需要授权以下权限", comment: ""))
-        label.font = .systemFont(ofSize: 12)
+        label.font = .systemFont(ofSize: 12, weight: .medium)
         label.textColor = .black
         return label
     }()
     
     private lazy var howToButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("点击查看如何设置权限", comment: ""), target: self, action: #selector(automationClicked(_:)))
-        button.font = .systemFont(ofSize: 12)
+        button.font = .systemFont(ofSize: 12, weight: .medium)
         button.isBordered = false
         let color = NSColor.red
         let attributes: [NSAttributedString.Key: Any] = [
