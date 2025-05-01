@@ -99,8 +99,7 @@ class ContexMenuSettingsViewController: NSViewController {
         
         button.wantsLayer = true
         button.layer?.masksToBounds = true
-//        button.layer?.backgroundColor = NSColor.controlAccentColor.cgColor //NSColor(red: 0, green: 0.478, blue: 1, alpha: 1.0).cgColor
-        button.layer?.cornerRadius = 5
+        button.layer?.cornerRadius = 4
 
         return button
     }()
@@ -177,8 +176,8 @@ class ContexMenuSettingsViewController: NSViewController {
         resetButton.translatesAutoresizingMaskIntoConstraints = false
         requestMoreButton.translatesAutoresizingMaskIntoConstraints = false
         
-        resetButton.sizeToFit()
-        let naturalWidth = resetButton.frame.width
+//        resetButton.sizeToFit()
+//        let naturalWidth = resetButton.frame.width
         
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
@@ -201,7 +200,7 @@ class ContexMenuSettingsViewController: NSViewController {
             resetButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -15),
             resetButton.heightAnchor.constraint(equalToConstant: 22),
             //resetButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 50),
-            resetButton.widthAnchor.constraint(equalToConstant: naturalWidth + 20),
+//            resetButton.widthAnchor.constraint(equalToConstant: naturalWidth + 20),
             
             requestMoreButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             requestMoreButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -8),

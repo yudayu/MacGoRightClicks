@@ -91,7 +91,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var addFolderButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("添加目标文件夹", comment: "Add target folder button title"), target: self, action: #selector(addFolderClicked))
+        let button = AccentColorButton(title: NSLocalizedString("添加目标文件夹", comment: "Add target folder button title"), target: self, action: #selector(addFolderClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
 
@@ -114,7 +114,7 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var addWebButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("添加目标网页", comment: "Add target webpage button title"), target: self, action: #selector(addWebButtonClicked))
+        let button = AccentColorButton(title: NSLocalizedString("添加目标网页", comment: "Add target webpage button title"), target: self, action: #selector(addWebButtonClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
 //        button.bezelStyle = .texturedRounded
@@ -141,26 +141,23 @@ class QuickAccessFoldersViewController: NSViewController {
     }()
     
     private lazy var resetButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
+        let button = AccentColorButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
         button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
-        button.contentTintColor = .white
-                
         return button
     }()
     
     private lazy var deleteButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(deleteButtonClicked))
+        let button = AccentColorButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(deleteButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
         button.imagePosition = .imageRight
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white
@@ -224,11 +221,11 @@ class QuickAccessFoldersViewController: NSViewController {
         resetButton.translatesAutoresizingMaskIntoConstraints = false
         deleteButton.translatesAutoresizingMaskIntoConstraints = false
         
-        deleteButton.sizeToFit()
-        let naturalDeleteButtonWidth =  deleteButton.frame.width
-        
-        resetButton.sizeToFit()
-        let naturalResetButtonWidth =  resetButton.frame.width
+//        deleteButton.sizeToFit()
+//        let naturalDeleteButtonWidth =  deleteButton.frame.width
+//        
+//        resetButton.sizeToFit()
+//        let naturalResetButtonWidth =  resetButton.frame.width
         
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
@@ -249,22 +246,22 @@ class QuickAccessFoldersViewController: NSViewController {
             
             addFolderButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
             addFolderButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -15),
-            addFolderButton.widthAnchor.constraint(equalToConstant: 90),
+//            addFolderButton.widthAnchor.constraint(equalToConstant: 90),
             addFolderButton.heightAnchor.constraint(equalToConstant: 22),
             
             addWebButton.leadingAnchor.constraint(equalTo: addFolderButton.trailingAnchor, constant: 12),
             addWebButton.centerYAnchor.constraint(equalTo:addFolderButton.centerYAnchor, constant: 0),
-            addWebButton.widthAnchor.constraint(equalToConstant: 90),
+//            addWebButton.widthAnchor.constraint(equalToConstant: 90),
             addWebButton.heightAnchor.constraint(equalToConstant: 22),
             
             resetButton.trailingAnchor.constraint(equalTo: deleteButton.leadingAnchor, constant: -10),
             resetButton.centerYAnchor.constraint(equalTo:addFolderButton.centerYAnchor, constant: 0),
-            resetButton.widthAnchor.constraint(equalToConstant: naturalResetButtonWidth + 20),
+//            resetButton.widthAnchor.constraint(equalToConstant: naturalResetButtonWidth + 20),
             resetButton.heightAnchor.constraint(equalToConstant: 22),
             
             deleteButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             deleteButton.centerYAnchor.constraint(equalTo:addFolderButton.centerYAnchor, constant: 0),
-            deleteButton.widthAnchor.constraint(equalToConstant: naturalDeleteButtonWidth + 20),
+//            deleteButton.widthAnchor.constraint(equalToConstant: naturalDeleteButtonWidth + 20),
             deleteButton.heightAnchor.constraint(equalToConstant: 22),
         ])
     }

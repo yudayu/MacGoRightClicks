@@ -94,55 +94,36 @@ class CopyAndMoveFilesViewController: NSViewController {
     }()
     
     private lazy var addFileButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("添加目标文件夹", comment: "Add target folder button title"), target: self, action: #selector(addFolderButtonClicked))
+        let button = AccentColorButton(title: NSLocalizedString("添加目标文件夹", comment: "Add target folder button title"), target: self, action: #selector(addFolderButtonClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
-        
-        
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .center
-        let font = NSFont.systemFont(ofSize: 10)
-        let color = NSColor.white
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: color,
-            .paragraphStyle: paragraphStyle
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
+        button.font = .systemFont(ofSize: 10)
         return button
     }()
 
     private lazy var resetButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
+        let button = AccentColorButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
-        button.contentTintColor = .white
         button.font = .systemFont(ofSize: 10)
         
         return button
     }()
     
     private lazy var deleteButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(deleteButtonClicked))
+        let button = AccentColorButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(deleteButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
-        button.imagePosition = .imageTrailing
+        button.imagePosition = .imageRight
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
-        button.contentTintColor = .white
         button.font = .systemFont(ofSize: 10)
-
         return button
     }()
     
@@ -200,9 +181,6 @@ class CopyAndMoveFilesViewController: NSViewController {
         resetButton.translatesAutoresizingMaskIntoConstraints = false
         deleteButton.translatesAutoresizingMaskIntoConstraints = false
         
-        deleteButton.sizeToFit()
-        let originalDeleteButtonWidth = deleteButton.frame.width
-        
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
@@ -227,7 +205,7 @@ class CopyAndMoveFilesViewController: NSViewController {
             
             resetButton.trailingAnchor.constraint(equalTo: deleteButton.leadingAnchor, constant: -10),
             resetButton.centerYAnchor.constraint(equalTo:addFileButton.centerYAnchor, constant: 0),
-            resetButton.widthAnchor.constraint(equalToConstant: originalDeleteButtonWidth + 20),
+//            resetButton.widthAnchor.constraint(equalToConstant: originalDeleteButtonWidth + 20),
             resetButton.heightAnchor.constraint(equalToConstant: 22),
             
             deleteButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),

@@ -106,24 +106,22 @@ class QuickLaunchAppViewController: NSViewController {
     }()
     
     private lazy var addAppButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("添加应用程序", comment: "Add application button title"), target: self, action: #selector(addAppClicked))
+        let button = AccentColorButton(title: NSLocalizedString("添加应用程序", comment: "Add application button title"), target: self, action: #selector(addAppClicked))
         button.image = NSImage(named: "AddIcon")
         button.imagePosition = .imageLeft
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
-        button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white        
         return button
     }()
     
     private lazy var resetButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
+        let button = AccentColorButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
         //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
+//        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white
@@ -132,13 +130,13 @@ class QuickLaunchAppViewController: NSViewController {
     }()
     
     private lazy var deleteButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(deletetButtonClicked))
+        let button = AccentColorButton(title: NSLocalizedString("删除", comment: "Delete button title"), target: self, action: #selector(deletetButtonClicked))
         button.image = NSImage(named: "DeleteIcon")
         button.imagePosition = .imageRight
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
-        button.layer?.cornerRadius = 4
+//        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
+//        button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white
         
@@ -239,11 +237,11 @@ class QuickLaunchAppViewController: NSViewController {
         deleteButton.translatesAutoresizingMaskIntoConstraints = false
         tableView.translatesAutoresizingMaskIntoConstraints = false
         
-        resetButton.sizeToFit()
-        let naturalResetButtonWidth = resetButton.frame.width
-        
-        deleteButton.sizeToFit()
-        let naturalDeleteButtonWidth = deleteButton.frame.width
+//        resetButton.sizeToFit()
+//        let naturalResetButtonWidth = resetButton.frame.width
+//        
+//        deleteButton.sizeToFit()
+//        let naturalDeleteButtonWidth = deleteButton.frame.width
         
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
@@ -283,12 +281,12 @@ class QuickLaunchAppViewController: NSViewController {
             
             resetButton.trailingAnchor.constraint(equalTo: deleteButton.leadingAnchor, constant: -10),
             resetButton.centerYAnchor.constraint(equalTo:addAppButton.centerYAnchor, constant: 0),
-            resetButton.widthAnchor.constraint(equalToConstant: naturalResetButtonWidth + 20),
+//            resetButton.widthAnchor.constraint(equalToConstant: naturalResetButtonWidth + 20),
             resetButton.heightAnchor.constraint(equalToConstant: 22),
             
             deleteButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             deleteButton.centerYAnchor.constraint(equalTo:addAppButton.centerYAnchor, constant: 0),
-            deleteButton.widthAnchor.constraint(equalToConstant: naturalDeleteButtonWidth + 20),
+//            deleteButton.widthAnchor.constraint(equalToConstant: naturalDeleteButtonWidth + 20),
             deleteButton.heightAnchor.constraint(equalToConstant: 22),
         ])
     }
