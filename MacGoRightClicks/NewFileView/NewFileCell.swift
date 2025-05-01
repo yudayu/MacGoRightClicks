@@ -23,7 +23,7 @@ class NewFileCell: NSTableCellView {
     lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: "")
         label.font = NSFont.systemFont(ofSize: 12)
-        label.textColor = .black
+//        label.textColor = .black
         label.backgroundColor = .clear
         label.isBezeled = false
         label.isEditable = false

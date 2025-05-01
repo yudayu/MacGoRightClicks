@@ -43,7 +43,7 @@ class ContactUsViewController: NSViewController {
         button.bezelStyle = .inline
         button.isBordered = false
         button.font = .systemFont(ofSize: 14, weight: .medium)
-        button.contentTintColor = .black
+//    button.contentTintColor = .black
         
         // 添加下划线
         let attributedTitle = NSMutableAttributedString(string: NSLocalizedString("人工支持 >>", comment: "Manual support >>"))
@@ -67,7 +67,7 @@ class ContactUsViewController: NSViewController {
         button.bezelStyle = .inline
         button.isBordered = false
         button.font = .systemFont(ofSize: 14, weight: .medium)
-        button.contentTintColor = .black
+//        button.contentTintColor = .black
         
         // 添加下划线
 //        let attributedTitle = NSMutableAttributedString(string: "Serve@macgo.cn")

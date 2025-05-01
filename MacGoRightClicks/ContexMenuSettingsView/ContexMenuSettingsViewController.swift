@@ -52,7 +52,7 @@ class ContexMenuSettingsViewController: NSViewController {
 //        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.font = .systemFont(ofSize: 12)
-        button.contentTintColor = .black
+//        button.contentTintColor = .black
 
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.firstLineHeadIndent = 6
@@ -74,7 +74,7 @@ class ContexMenuSettingsViewController: NSViewController {
         button.state = .off
         button.imagePosition = .imageLeft
         button.font = .systemFont(ofSize: 12)
-        button.contentTintColor = .black
+//        button.contentTintColor = .black
         
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.firstLineHeadIndent = 6
@@ -89,7 +89,7 @@ class ContexMenuSettingsViewController: NSViewController {
     }()
     
     private lazy var resetButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
+        let button = AccentColorButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
         
         button.bezelStyle = .regularSquare
         button.contentTintColor = .white
@@ -99,7 +99,7 @@ class ContexMenuSettingsViewController: NSViewController {
         
         button.wantsLayer = true
         button.layer?.masksToBounds = true
-        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1.0).cgColor
+//        button.layer?.backgroundColor = NSColor.controlAccentColor.cgColor //NSColor(red: 0, green: 0.478, blue: 1, alpha: 1.0).cgColor
         button.layer?.cornerRadius = 5
 
         return button

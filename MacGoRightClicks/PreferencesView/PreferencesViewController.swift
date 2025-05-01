@@ -24,14 +24,14 @@ class PreferencesViewController: NSViewController {
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString:  NSLocalizedString("偏好设置",comment: "") )
         label.font = .systemFont(ofSize: 14, weight: .regular)
-        label.textColor = .black
+//        label.textColor = .black
         return label
     }()
     
     private lazy var generalLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("常规",comment: ""))
         label.font = .systemFont(ofSize: 16, weight: .regular)
-        label.textColor = .black
+//        label.textColor = .black
         return label
     }()
     
@@ -39,12 +39,12 @@ class PreferencesViewController: NSViewController {
         let button = NSButton(checkboxWithTitle:  NSLocalizedString("开机自动启动", comment: ""), target: self, action: #selector(launchAtStartupClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12, weight: .medium)
-        let color = NSColor.black
+//        let color = NSColor.black
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: color,
+//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -59,12 +59,12 @@ class PreferencesViewController: NSViewController {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("启用右键菜单",comment: ""), target: self, action: #selector(enableContexMenuClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12, weight: .medium)
-        let color = NSColor.black
+//        let color = NSColor.black
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: color,
+//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -79,12 +79,12 @@ class PreferencesViewController: NSViewController {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("显示菜单栏图标",comment: ""), target: self, action: #selector(showMenuBarIconClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12, weight: .medium)
-        let color = NSColor.black
+//        let color = NSColor.black
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: color,
+//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -99,12 +99,12 @@ class PreferencesViewController: NSViewController {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("自动检查更新",comment: ""), target: self, action: #selector(autoCheckUpdateClicked(_:)))
         button.imagePosition = .imageLeft
         let font = NSFont.systemFont(ofSize: 12, weight: .medium)
-        let color = NSColor.black
+//        let color = NSColor.black
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .right
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: color,
+//            .foregroundColor: color,
             .paragraphStyle: paragraphStyle
         ]
         let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
@@ -118,7 +118,7 @@ class PreferencesViewController: NSViewController {
     private lazy var languageLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("语言", comment: ""))
         label.font = .systemFont(ofSize: 16)
-        label.textColor = .black
+//        label.textColor = .black
         return label
     }()
     
@@ -165,7 +165,7 @@ class PreferencesViewController: NSViewController {
     private lazy var cloudLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("在iCloud、One Drive文件夹中显示菜单", comment: ""))
         label.font = .systemFont(ofSize: 16.8)
-        label.textColor = .black
+//        label.textColor = .black
         return label
     }()
     
@@ -178,14 +178,14 @@ class PreferencesViewController: NSViewController {
     private lazy var accessibilityButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("已授权辅助功能权限", comment: ""), target: self, action: #selector(accessibilityClicked(_:)))
         button.font = .systemFont(ofSize: 12, weight: .medium)
-        button.contentTintColor = .black
+//        button.contentTintColor = .black
         return button
     }()
     
     private lazy var automationButton: NSButton = {
         let button = NSButton(title: NSLocalizedString("授权自动化权限", comment: ""), target: self, action: #selector(automationClicked(_:)))
         button.font = .systemFont(ofSize: 12, weight: .medium)
-        button.contentTintColor = .black
+//        button.contentTintColor = .black
         return button
     }()
     
@@ -234,14 +234,14 @@ class PreferencesViewController: NSViewController {
     private lazy var permissionsLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("权限", comment: ""))
         label.font = .systemFont(ofSize: 16)
-        label.textColor = .black
+//        label.textColor = .black
         return label
     }()
     
     private lazy var descriptionLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("为了更好的使用右键功能，需要授权以下权限", comment: ""))
         label.font = .systemFont(ofSize: 12, weight: .medium)
-        label.textColor = .black
+//        label.textColor = .black
         return label
     }()
     

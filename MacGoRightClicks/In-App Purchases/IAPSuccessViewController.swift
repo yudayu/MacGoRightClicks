@@ -72,7 +72,7 @@ class IAPSuccessViewController: NSViewController {
                                       NSLocalizedString("您已经购买该软件终身使用权", comment: "Lifetime access message") :
                                       NSLocalizedString("您已经成功订阅该软件", comment: "Subscription message"))
         messageLabel.font = NSFont.systemFont(ofSize: 20, weight: .medium)
-        messageLabel.textColor = .black
+//        messageLabel.textColor = .black
         messageLabel.alignment = .center
         messageLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(messageLabel)
@@ -85,7 +85,7 @@ class IAPSuccessViewController: NSViewController {
             additionalInfoLabel.stringValue =  NSLocalizedString("过期不自动续费", comment: "Subscription will not auto-renew")
         }
         additionalInfoLabel.font = NSFont.systemFont(ofSize: 20, weight: .medium)
-        additionalInfoLabel.textColor = .black
+//        additionalInfoLabel.textColor = .black
         additionalInfoLabel.alignment = .center
         additionalInfoLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(additionalInfoLabel)

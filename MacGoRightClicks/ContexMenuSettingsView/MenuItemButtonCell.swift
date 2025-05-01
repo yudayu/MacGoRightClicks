@@ -38,7 +38,7 @@ class MenuItemButtonCell: MenuItemCell, NSComboBoxDelegate {
         bt.layer?.backgroundColor = NSColor(red: 0.399, green: 0.399, blue: 0.399, alpha: 1.0).cgColor
         bt.layer?.cornerRadius = 4
         bt.font = .systemFont(ofSize: 10)
-        bt.contentTintColor = .white
+//        bt.contentTintColor = .white
         
         bt.target = self
         bt.action = #selector(buttonClicked(_:))

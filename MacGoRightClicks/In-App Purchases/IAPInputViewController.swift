@@ -29,7 +29,7 @@ class IAPInputViewController: NSViewController {
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("订购", comment: "Purchase title"))
         label.font = NSFont.systemFont(ofSize: 14, weight: .medium)
-        label.textColor = .black
+//        label.textColor = .black
         label.alignment = .center
         return label
     }()

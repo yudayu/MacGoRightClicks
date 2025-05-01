@@ -25,7 +25,7 @@ class QuickLaunchAppCell: NSTableCellView {
         let label = NSTextField(labelWithString: "")
         label.font = NSFont.systemFont(ofSize: 12)
         label.textColor = .black
-        label.backgroundColor = .clear
+//        label.backgroundColor = .clear
         label.isBezeled = false
         label.isEditable = false
         return label

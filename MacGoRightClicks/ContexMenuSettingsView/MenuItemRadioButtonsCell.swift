@@ -21,14 +21,14 @@ class MenuItemRadioButtonsCell: MenuItemCell {
     }
     
     lazy var radioButton1: NSButton = {
-        let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(radioButton1Clicked))
+        let button = NSButton(radioButtonWithTitle: "", target: self, action: #selector(radioButton1Clicked))
         button.setButtonType(.radio)
         button.state = .on
         return button
     }()
     
     lazy var radioButton2: NSButton = {
-        let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(radioButton2Clicked))
+        let button = NSButton(radioButtonWithTitle: "", target: self, action: #selector(radioButton2Clicked))
         button.setButtonType(.radio)
         button.state = .off
         return button
@@ -37,7 +37,7 @@ class MenuItemRadioButtonsCell: MenuItemCell {
     lazy var radioLabel1: NSTextField = {
         let label = NSTextField(labelWithString: "")
         label.font = NSFont.systemFont(ofSize: 10)
-        label.textColor = .black
+//        label.textColor = .black
         label.backgroundColor = .clear
         label.isBezeled = false
         label.isEditable = false
@@ -48,7 +48,7 @@ class MenuItemRadioButtonsCell: MenuItemCell {
     lazy var radioLabel2: NSTextField = {
         let label = NSTextField(labelWithString: "")
         label.font = NSFont.systemFont(ofSize: 10)
-        label.textColor = .black
+//        label.textColor = .black
         label.backgroundColor = .clear
         label.isBezeled = false
         label.isEditable = false

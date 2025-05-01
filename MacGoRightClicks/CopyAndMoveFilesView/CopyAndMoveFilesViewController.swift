@@ -56,7 +56,7 @@ class CopyAndMoveFilesViewController: NSViewController {
 //        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.font = .systemFont(ofSize: 12)
-        button.contentTintColor = .black
+//        button.contentTintColor = .black
 
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.firstLineHeadIndent = 6
@@ -79,7 +79,7 @@ class CopyAndMoveFilesViewController: NSViewController {
         button.imagePosition = .imageLeft
         
         button.font = .systemFont(ofSize: 12)
-        button.contentTintColor = .black
+//        button.contentTintColor = .black
 
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.firstLineHeadIndent = 6

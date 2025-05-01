@@ -100,7 +100,7 @@ class NewFileViewController: NSViewController {
         button.imagePosition = .imageLeft
         
         button.font = .systemFont(ofSize: 12)
-        button.contentTintColor = .black
+//        button.contentTintColor = .black
 
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.firstLineHeadIndent = 6

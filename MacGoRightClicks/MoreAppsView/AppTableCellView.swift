@@ -20,7 +20,7 @@ class AppTableCellView: NSTableCellView {
         let label = NSTextField(labelWithString: "")
         label.translatesAutoresizingMaskIntoConstraints = false
         label.font = .systemFont(ofSize: 14)
-        label.textColor = .black
+//        label.textColor = .black
         label.lineBreakMode = .byTruncatingTail
         return label
     }()
@@ -29,7 +29,7 @@ class AppTableCellView: NSTableCellView {
         let label = NSTextField(labelWithString: "")
         label.translatesAutoresizingMaskIntoConstraints = false
         label.font = .systemFont(ofSize: 10)
-        label.textColor = .black
+//        label.textColor = .black
         label.lineBreakMode = .byWordWrapping
         label.cell?.wraps = true // 允许多行
         label.cell?.usesSingleLineMode = false

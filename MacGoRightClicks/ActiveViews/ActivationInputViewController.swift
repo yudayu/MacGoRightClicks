@@ -17,7 +17,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("激活软件", comment: "Activate software title"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
-        label.textColor = .black
+//        label.textColor = .black
         return label
     }()
     
@@ -30,7 +30,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         }
         let label = NSTextField(labelWithString: subtitle)
         label.font = .systemFont(ofSize: 20, weight: .medium)
-        label.textColor = .black
+//        label.textColor = .black
         label.alignment = .center
         return label
     }()
@@ -38,7 +38,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var emailLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("授权邮箱:", comment: "License email label"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
-        label.textColor = .black
+//        label.textColor = .black
         return label
     }()
     
@@ -99,7 +99,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var activationCodeLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("激活码:", comment: "Activation code label"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
-        label.textColor = .black
+//        label.textColor = .black
         return label
     }()
     

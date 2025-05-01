@@ -28,19 +28,19 @@ class RightClickSettingViewController: NSViewController {
         button.imagePosition = .imageAbove
         button.title = NSLocalizedString("右键功能设置", comment: "Right-click settings button title")
         button.font = .systemFont(ofSize: 12, weight: .medium)
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: button.font!,
-            .foregroundColor: NSColor.black,
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
-        let attributedAlternate: [NSAttributedString.Key: Any] = [
-            .font: button.font!,
-            .foregroundColor: NSColor.black,
-        ]
-        let attributedAlternateTitle = NSAttributedString(string: button.title, attributes: attributedAlternate)
-        button.attributedAlternateTitle = attributedAlternateTitle
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: button.font!,
+//            .foregroundColor: NSColor.black,
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
+//        
+//        let attributedAlternate: [NSAttributedString.Key: Any] = [
+//            .font: button.font!,
+//            .foregroundColor: NSColor.black,
+//        ]
+//        let attributedAlternateTitle = NSAttributedString(string: button.title, attributes: attributedAlternate)
+//        button.attributedAlternateTitle = attributedAlternateTitle
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
@@ -55,19 +55,19 @@ class RightClickSettingViewController: NSViewController {
         button.imagePosition = .imageAbove
         button.title = NSLocalizedString("快速启动应用程序设置", comment: "Quick launch app settings button title")
         button.font = .systemFont(ofSize: 12, weight: .medium)
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: button.font!,
-            .foregroundColor: NSColor.black,
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
-        let attributedAlternate: [NSAttributedString.Key: Any] = [
-            .font: button.font!,
-            .foregroundColor: NSColor.black,
-        ]
-        let attributedAlternateTitle = NSAttributedString(string: button.title, attributes: attributedAlternate)
-        button.attributedAlternateTitle = attributedAlternateTitle
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: button.font!,
+//            .foregroundColor: NSColor.black,
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
+//        
+//        let attributedAlternate: [NSAttributedString.Key: Any] = [
+//            .font: button.font!,
+//            .foregroundColor: NSColor.black,
+//        ]
+//        let attributedAlternateTitle = NSAttributedString(string: button.title, attributes: attributedAlternate)
+//        button.attributedAlternateTitle = attributedAlternateTitle
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
@@ -82,19 +82,19 @@ class RightClickSettingViewController: NSViewController {
         button.imagePosition = .imageAbove
         button.title = NSLocalizedString("快速访问文件夹设置", comment: "Quick access folders settings button title")
         button.font = .systemFont(ofSize: 12, weight: .medium)
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: button.font!,
-            .foregroundColor: NSColor.black,
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
-        let attributedAlternate: [NSAttributedString.Key: Any] = [
-            .font: button.font!,
-            .foregroundColor: NSColor.black,
-        ]
-        let attributedAlternateTitle = NSAttributedString(string: button.title, attributes: attributedAlternate)
-        button.attributedAlternateTitle = attributedAlternateTitle
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: button.font!,
+//            .foregroundColor: NSColor.black,
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
+//        
+//        let attributedAlternate: [NSAttributedString.Key: Any] = [
+//            .font: button.font!,
+//            .foregroundColor: NSColor.black,
+//        ]
+//        let attributedAlternateTitle = NSAttributedString(string: button.title, attributes: attributedAlternate)
+//        button.attributedAlternateTitle = attributedAlternateTitle
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
@@ -109,19 +109,19 @@ class RightClickSettingViewController: NSViewController {
         button.imagePosition = .imageAbove
         button.title = NSLocalizedString("快速移动/复制设置", comment: "Copy and move files settings button title")
         button.font = .systemFont(ofSize: 12, weight: .medium)
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: button.font!,
-            .foregroundColor: NSColor.black,
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
-        let attributedAlternate: [NSAttributedString.Key: Any] = [
-            .font: button.font!,
-            .foregroundColor: NSColor.black,
-        ]
-        let attributedAlternateTitle = NSAttributedString(string: button.title, attributes: attributedAlternate)
-        button.attributedAlternateTitle = attributedAlternateTitle
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: button.font!,
+////            .foregroundColor: NSColor.black,
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
+//        
+//        let attributedAlternate: [NSAttributedString.Key: Any] = [
+//            .font: button.font!,
+////            .foregroundColor: NSColor.black,
+//        ]
+//        let attributedAlternateTitle = NSAttributedString(string: button.title, attributes: attributedAlternate)
+//        button.attributedAlternateTitle = attributedAlternateTitle
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
@@ -137,19 +137,19 @@ class RightClickSettingViewController: NSViewController {
         button.imagePosition = .imageAbove
         button.title = NSLocalizedString("新建空白文件设置", comment: "New file settings button title")
         button.font = .systemFont(ofSize: 12, weight: .medium)
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: button.font!,
-            .foregroundColor: NSColor.black,
-        ]
-        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
-        button.attributedTitle = attributedTitle
-        
-        let attributedAlternate: [NSAttributedString.Key: Any] = [
-            .font: button.font!,
-            .foregroundColor: NSColor.black,
-        ]
-        let attributedAlternateTitle = NSAttributedString(string: button.title, attributes: attributedAlternate)
-        button.attributedAlternateTitle = attributedAlternateTitle
+//        let attributes: [NSAttributedString.Key: Any] = [
+//            .font: button.font!,
+//            .foregroundColor: NSColor.black,
+//        ]
+//        let attributedTitle = NSAttributedString(string: button.title, attributes: attributes)
+//        button.attributedTitle = attributedTitle
+//        
+//        let attributedAlternate: [NSAttributedString.Key: Any] = [
+//            .font: button.font!,
+//            .foregroundColor: NSColor.black,
+//        ]
+//        let attributedAlternateTitle = NSAttributedString(string: button.title, attributes: attributedAlternate)
+//        button.attributedAlternateTitle = attributedAlternateTitle
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()

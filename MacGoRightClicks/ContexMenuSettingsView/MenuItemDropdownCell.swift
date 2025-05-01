@@ -37,7 +37,7 @@ class MenuItemDropdownCell: MenuItemCell {
         popupButton.layer?.cornerRadius = 4
         
         // 设置文本颜色和字体
-        popupButton.contentTintColor = .white
+//        popupButton.contentTintColor = .white
         
         // 移除边框
         popupButton.isBordered = false
