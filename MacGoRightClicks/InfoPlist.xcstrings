@@ -71,42 +71,6 @@
         }
       }
     },
-    "NSDesktopFolderUsageDescription" : {
-      "comment" : "Privacy - Desktop Folder Usage Description",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "应用需要访问您的桌面文件夹以处理文件"
-          }
-        }
-      }
-    },
-    "NSDocumentsFolderUsageDescription" : {
-      "comment" : "Privacy - Documents Folder Usage Description",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "应用需要访问您的文档文件夹以处理文件"
-          }
-        }
-      }
-    },
-    "NSDownloadsFolderUsageDescription" : {
-      "comment" : "Privacy - Downloads Folder Usage Description",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "应用需要访问您的下载文件夹以处理文件"
-          }
-        }
-      }
-    },
     "NSHumanReadableCopyright" : {
       "comment" : "Copyright (human-readable)",
       "extractionState" : "extracted_with_value",
@@ -115,18 +79,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : ""
-          }
-        }
-      }
-    },
-    "NSSystemAdministrationUsageDescription" : {
-      "comment" : "Privacy - System Administration Usage Description",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "应用需要完全磁盘访问权限来处理文件操作"
           }
         }
       }

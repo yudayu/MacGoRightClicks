@@ -16,7 +16,6 @@ class ActivationSuccessViewController: NSViewController {
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("激活软件", comment: "Activate software title"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
-        label.textColor = .black
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -29,7 +28,6 @@ class ActivationSuccessViewController: NSViewController {
         }
         let label = NSTextField(labelWithString: successTitle)
         label.font = .systemFont(ofSize: 20, weight: .regular)
-        label.textColor = .black
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -38,17 +36,15 @@ class ActivationSuccessViewController: NSViewController {
     private lazy var emailTitleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("授权邮箱：", comment: "License email label"))
         label.font = .systemFont(ofSize: 16, weight: .regular)
-        label.textColor = .black
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
     
     private lazy var emailLabel: NSTextField = {
-        let email = ActivationManager.shared.getActivationEmail() ?? "yudayu@me.com"
+        let email = ActivationManager.shared.getActivationEmail() ?? ""
         let label = NSTextField(labelWithString: email)
         label.font = .systemFont(ofSize: 16, weight: .regular)
-        label.textColor = .black
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -90,7 +86,7 @@ class ActivationSuccessViewController: NSViewController {
     private lazy var tipLabel: NSTextField = {
         let label = NSTextField(wrappingLabelWithString: NSLocalizedString("如果需要更换设备请点击上方更换设备按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定", comment: "Device change tip"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
-        label.textColor = .darkGray
+        label.textColor = .secondaryLabelColor
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -99,7 +95,7 @@ class ActivationSuccessViewController: NSViewController {
     private lazy var versionLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("版本：专业版", comment: "Pro version label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
-        label.textColor = .darkGray
+        label.textColor = .secondaryLabelColor
         label.alignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -115,9 +111,9 @@ class ActivationSuccessViewController: NSViewController {
         visualEffectView.wantsLayer = true
 
         // 设置模糊效果
-        visualEffectView.blendingMode = .behindWindow  // 设定模糊效果类型
-        visualEffectView.material = .titlebar     // 选择适当的材质效果，例如 .light, .dark, .titlebar, .fullScreenUI 等
-        visualEffectView.state = .followsWindowActiveState              // 激活毛玻璃效果（可用 .inactive，或 .active）
+        visualEffectView.blendingMode = .behindWindow
+        visualEffectView.material = .titlebar
+        visualEffectView.state = .followsWindowActiveState
 
         // 添加到当前视图
         self.view.addSubview(visualEffectView)
@@ -140,6 +136,11 @@ class ActivationSuccessViewController: NSViewController {
         view.addSubview(deactivateButton)
         view.addSubview(tipLabel)
         view.addSubview(versionLabel)
+        
+        if emailLabel.stringValue == "" {
+            emailLabel.isHidden = true
+            emailTitleLabel.isHidden = true
+        }
         
         NSLayoutConstraint.activate([
             titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 16),

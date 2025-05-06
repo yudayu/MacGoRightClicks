@@ -169,7 +169,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var purchaseHintLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("没有激活码？请点击下方链接前往购买", comment: "No activation code hint"))
         label.font = .systemFont(ofSize: 14, weight: .regular)
-        label.textColor = .darkGray
+        label.textColor = .secondaryLabelColor
         label.alignment = .center
         return label
     }()
@@ -178,8 +178,8 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
         let button = NSButton(title: NSLocalizedString("前往购买激活码", comment: "Purchase activation code button title"), target: self, action: #selector(purchaseButtonClicked))
         button.bezelStyle = .inline
         button.isBordered = false
-        button.font = .systemFont(ofSize: 12)
-        button.contentTintColor = .systemBlue
+        button.font = .systemFont(ofSize: 12) //english
+        button.contentTintColor = .linkColor //english
         return button
     }()
     
@@ -197,7 +197,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
 //        let color = NSColor.white
 //        let attributes: [NSAttributedString.Key: Any] = [
 //            .font: button.font as Any,
-//            .foregroundColor: NSColor.white,
+//            .foregroundColdfadsdsor: NSColor.white,
 //            //.paragraphStyle: paragraphStyle
 //        ]
 //        let attributedTitle = NSAttributedString(string: NSLocalizedString("确定", comment: "Confirm button title"), attributes: attributes)
@@ -209,7 +209,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     private lazy var versionLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("版本:试用版", comment: "Trial version label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
-        label.textColor = .darkGray
+        label.textColor = .secondaryLabelColor
         label.alignment = .center
         return label
     }()

@@ -52,11 +52,8 @@ class QuickLaunchAppViewController: NSViewController {
     private lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("全部启用", comment: "Enable quick launch switch title"), target: self, action: #selector(toggleAll))
         button.setButtonType(.switch)
-//        button.image = NSImage(named: "SwitchOff")
-//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.font = .systemFont(ofSize: 12)
-        button.contentTintColor = .black
 
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.firstLineHeadIndent = 6
@@ -73,12 +70,9 @@ class QuickLaunchAppViewController: NSViewController {
     private lazy var showIconSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: NSLocalizedString("显示图标", comment: "Show icon switch title"), target: self, action: #selector(toggleShowQuickLaunchIcon))
         button.setButtonType(.switch)
-//        button.image = NSImage(named: "SwitchOff")
-//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .off
         button.font = .systemFont(ofSize: 12)
-        button.contentTintColor = .black
-
+    
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.firstLineHeadIndent = 6
         
@@ -94,14 +88,12 @@ class QuickLaunchAppViewController: NSViewController {
     private lazy var enableLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("启动", comment: "Launch label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
-        label.textColor = .black
         return label
     }()
     
     private lazy var enableInMainMenuLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("在主菜单显示", comment: "Show in main menu label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
-        label.textColor = .black
         return label
     }()
     
@@ -118,10 +110,8 @@ class QuickLaunchAppViewController: NSViewController {
     
     private lazy var resetButton: NSButton = {
         let button = AccentColorButton(title: NSLocalizedString("重置", comment: "Reset button title"), target: self, action: #selector(resetButtonClicked))
-        //button.bezelStyle = .texturedRounded
         button.isBordered = false
         button.wantsLayer = true
-//        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
         button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
         button.contentTintColor = .white
@@ -135,10 +125,7 @@ class QuickLaunchAppViewController: NSViewController {
         button.imagePosition = .imageRight
         button.isBordered = false
         button.wantsLayer = true
-//        button.layer?.backgroundColor = NSColor(red: 0, green: 0.478, blue: 1, alpha: 1).cgColor
-//        button.layer?.cornerRadius = 4
         button.font = .systemFont(ofSize: 10)
-        button.contentTintColor = .white
         
         return button
     }()

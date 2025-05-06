@@ -15,26 +15,26 @@ class ContactUsViewController: NSViewController {
     }
     
     private let containerView: NSView = {
-            let view = NSView()
+            let view = InnerFrame()
             view.wantsLayer = true
-            view.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.6).cgColor
-            view.layer?.borderColor = NSColor.white.cgColor
-            view.layer?.borderWidth = 1
-            view.layer?.cornerRadius = 8
+//            view.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.6).cgColor
+//            view.layer?.borderColor = NSColor.white.cgColor
+//            view.layer?.borderWidth = 1
+            view.layer?.cornerRadius = 10
             return view
         }()
     
     private let titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("用户支持", comment: "User Support"))
         label.font = .systemFont(ofSize: 16, weight: .medium)
-        label.textColor = .black
+        label.textColor = .labelColor
         return label
     }()
     
     private let supportLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("官网用户支持：", comment: "Official website user support:"))
         label.font = .systemFont(ofSize: 14, weight: .light)
-        label.textColor =  NSColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
+        label.textColor = .labelColor  //NSColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
         return label
     }()
     
@@ -43,7 +43,7 @@ class ContactUsViewController: NSViewController {
         button.bezelStyle = .inline
         button.isBordered = false
         button.font = .systemFont(ofSize: 14, weight: .medium)
-//    button.contentTintColor = .black
+        button.contentTintColor = .linkColor
         
         // 添加下划线
         let attributedTitle = NSMutableAttributedString(string: NSLocalizedString("人工支持 >>", comment: "Manual support >>"))
@@ -58,7 +58,7 @@ class ContactUsViewController: NSViewController {
     private let emailLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("邮箱：", comment: "Email:"))
         label.font = .systemFont(ofSize: 14, weight: .light)
-        label.textColor = NSColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
+        label.textColor = .labelColor //NSColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
         return label
     }()
     
@@ -67,14 +67,14 @@ class ContactUsViewController: NSViewController {
         button.bezelStyle = .inline
         button.isBordered = false
         button.font = .systemFont(ofSize: 14, weight: .medium)
-//        button.contentTintColor = .black
+        button.contentTintColor = .linkColor
         
         // 添加下划线
-//        let attributedTitle = NSMutableAttributedString(string: "Serve@macgo.cn")
-//        attributedTitle.addAttribute(.underlineStyle, 
-//                                   value: NSUnderlineStyle.single.rawValue, 
-//                                   range: NSRange(location: 0, length: attributedTitle.length))
-//        button.attributedTitle = attributedTitle
+        let attributedTitle = NSMutableAttributedString(string: "Serve@macgo.cn")
+        attributedTitle.addAttribute(.underlineStyle, 
+                                   value: NSUnderlineStyle.single.rawValue, 
+                                   range: NSRange(location: 0, length: attributedTitle.length))
+        button.attributedTitle = attributedTitle
         
         return button
     }()
@@ -98,7 +98,7 @@ class ContactUsViewController: NSViewController {
     private let qqTitleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("用户交流", comment: "User Communication"))
         label.font = .systemFont(ofSize: 16, weight: .medium)
-        label.textColor = .black
+        label.textColor = .labelColor
         return label
     }()
     
@@ -106,7 +106,7 @@ class ContactUsViewController: NSViewController {
         let label = NSTextField(wrappingLabelWithString: NSLocalizedString("在QQ群内与其他Mac用户或者官方人员直接交流", comment: "Communicate directly with other Mac users or official staff in QQ group"))
         label.isSelectable = false
         label.font = .systemFont(ofSize: 13, weight: .light)
-        label.textColor = NSColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
+        label.textColor = .labelColor //NSColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
         return label
     }()
     
@@ -121,7 +121,7 @@ class ContactUsViewController: NSViewController {
     private let wechatTitleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("资讯通知", comment: "Information Notification"))
         label.font = .systemFont(ofSize: 16, weight: .medium)
-        label.textColor = .black
+        label.textColor = .labelColor
         return label
     }()
     
@@ -129,7 +129,7 @@ class ContactUsViewController: NSViewController {
         let label = NSTextField(wrappingLabelWithString: NSLocalizedString("关注微信公众号第一时间获取最新资讯\n或者通过微信公众号给我们留言", comment: "Follow the WeChat official account to get the latest information immediately\nor leave us a message through the WeChat official account"))
         label.isSelectable = false 
         label.font = .systemFont(ofSize: 14, weight: .light)
-        label.textColor = NSColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
+        label.textColor = .labelColor //NSColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
         return label
     }()
     

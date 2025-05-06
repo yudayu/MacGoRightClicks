@@ -90,7 +90,7 @@ class IAPInputViewController: NSViewController {
     private lazy var bottomInfoLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("已经购买过的用户，请单击恢复购买", comment: "Bottom info text"))
         label.font = NSFont.systemFont(ofSize: 10)
-        label.textColor = NSColor.darkGray
+        label.textColor = .secondaryLabelColor
         label.alignment = .center
         label.isEditable = false
         label.isBordered = false
@@ -105,7 +105,7 @@ class IAPInputViewController: NSViewController {
         button.bezelStyle = .inline
         button.isBordered = false
         button.font = NSFont.systemFont(ofSize: 12)
-        button.contentTintColor = NSColor.darkGray
+        button.contentTintColor = .secondaryLabelColor
         // 文字靠右
         button.alignment = .right
         return button
@@ -118,7 +118,7 @@ class IAPInputViewController: NSViewController {
         button.bezelStyle = .inline
         button.isBordered = false
         button.font = NSFont.systemFont(ofSize: 12)
-        button.contentTintColor = NSColor.darkGray
+        button.contentTintColor = .secondaryLabelColor
         // 文字靠左
         button.alignment = .left
         return button
@@ -186,7 +186,7 @@ class IAPInputViewController: NSViewController {
         // 信息图标
         let infoImageView = NSImageView()
         infoImageView.image = NSImage(named: "info")
-//        infoImageView.contentTintColor = NSColor.secondaryLabelColor
+        infoImageView.contentTintColor = NSColor.secondaryLabelColor
         infoImageView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(infoImageView)
         

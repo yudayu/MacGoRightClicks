@@ -19,16 +19,8 @@
 			</array>
 		</dict>
 	</array>
-	<key>NSApplicationsFolderUsageDescription</key>
-	<string>应用需要访问您的应用程序文件夹</string>
-	<key>NSMoviesFolderUsageDescription</key>
-	<string>应用需要访问您的影片文件夹以处理视频文件</string>
-	<key>NSMusicFolderUsageDescription</key>
-	<string>应用需要访问您的音乐文件夹以处理音频文件</string>
 	<key>NSNetworkUsageDescription</key>
 	<string>${PRODUCT_NAME} ${MARKETING_VERSION}</string>
-	<key>NSPicturesFolderUsageDescription</key>
-	<string>应用需要访问您的图片文件夹以处理图片</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>${PRODUCT_NAME} ${MARKETING_VERSION}</string>
 </dict>

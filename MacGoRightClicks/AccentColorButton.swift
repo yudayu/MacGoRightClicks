@@ -172,3 +172,74 @@ class NoDefaultDrawingButtonCell: NSButtonCell {
         // 不绘制系统图标和文字
     }
 }
+
+class InnerFrame: NSView {
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        commonInit()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        commonInit()
+    }
+    
+    private func commonInit() {
+        self.wantsLayer = true
+        self.layer?.cornerRadius = 10.0
+        updateAppearance()
+    }
+    
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateAppearance()
+    }
+    
+    private func updateAppearance() {
+        guard let layer = self.layer else { return }
+        
+        // 使用自定义的resolvedColor函数获取当前外观下的颜色
+        let color = self.resolvedColor(named: "InnerFrame")
+        
+        layer.backgroundColor = color.cgColor
+        
+        layer.masksToBounds = false
+        layer.shadowColor = NSColor.black.withAlphaComponent(0.15).cgColor
+        layer.shadowOffset = NSSize(width: 0, height: -10)
+        layer.shadowRadius = 10
+        layer.shadowOpacity = 1.0
+    }
+    
+    // 自定义函数：根据当前外观模式从Assets中获取正确的颜色
+    private func resolvedColor(named colorName: String) -> NSColor {
+        // 判断当前外观模式
+        let isDarkMode = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        
+        // 设置当前上下文的外观，确保以正确的外观获取颜色
+        //let originalAppearance = NSAppearance.current
+        
+        if isDarkMode {
+            // 深色模式
+            NSAppearance.current = NSAppearance(named: .darkAqua)
+            if let darkColor = NSColor(named: colorName) {
+                // 恢复原始外观
+                //NSAppearance.current = originalAppearance
+                return darkColor
+            }
+        } else {
+            // 浅色模式
+            NSAppearance.current = NSAppearance(named: .aqua)
+            if let lightColor = NSColor(named: colorName) {
+                // 恢复原始外观
+                //NSAppearance.current = originalAppearance
+                return lightColor
+            }
+        }
+        
+        // 恢复原始外观
+        //NSAppearance.current = originalAppearance
+        
+        // 回退方案：如果无法获取指定颜色，返回默认颜色
+        return isDarkMode ? NSColor(calibratedWhite: 0.2, alpha: 1.0) : NSColor(calibratedWhite: 0.95, alpha: 1.0)
+    }
+}

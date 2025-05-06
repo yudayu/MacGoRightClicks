@@ -24,8 +24,6 @@ class QuickLaunchAppCell: NSTableCellView {
     lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: "")
         label.font = NSFont.systemFont(ofSize: 12)
-        label.textColor = .black
-//        label.backgroundColor = .clear
         label.isBezeled = false
         label.isEditable = false
         return label
@@ -34,8 +32,6 @@ class QuickLaunchAppCell: NSTableCellView {
     lazy var enableSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleEnabled))
         button.setButtonType(.switch)
-//        button.image = NSImage(named: "SwitchOff")
-//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
         return button
     }()
@@ -43,8 +39,6 @@ class QuickLaunchAppCell: NSTableCellView {
     lazy var showInMainMenuSwitch: NSButton = {
         let button = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleShowInMainMenu))
         button.setButtonType(.switch)
-//        button.image = NSImage(named: "SwitchOff")
-//        button.alternateImage = NSImage(named: "SwitchOn")
         button.state = .on
         return button
     }()

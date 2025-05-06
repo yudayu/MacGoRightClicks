@@ -95,7 +95,7 @@ class IAPSuccessViewController: NSViewController {
         privacyPolicyButton.bezelStyle = .inline
         privacyPolicyButton.isBordered = false
         privacyPolicyButton.font = NSFont.systemFont(ofSize: 12)
-        privacyPolicyButton.contentTintColor = NSColor.darkGray
+        privacyPolicyButton.contentTintColor = .secondaryLabelColor
         privacyPolicyButton.translatesAutoresizingMaskIntoConstraints = false
         privacyPolicyButton.alignment = .right
         view.addSubview(privacyPolicyButton)
@@ -104,7 +104,7 @@ class IAPSuccessViewController: NSViewController {
         termsButton.bezelStyle = .inline
         termsButton.isBordered = false
         termsButton.font = NSFont.systemFont(ofSize: 12)
-        termsButton.contentTintColor = NSColor.darkGray
+        termsButton.contentTintColor = .secondaryLabelColor
         termsButton.translatesAutoresizingMaskIntoConstraints = false
         termsButton.alignment = .left
         view.addSubview(termsButton)
@@ -112,7 +112,7 @@ class IAPSuccessViewController: NSViewController {
         // 信息图标
         let infoImageView = NSImageView()
         infoImageView.image = NSImage(named: "info")
-//        infoImageView.contentTintColor = NSColor.secondaryLabelColor
+        infoImageView.contentTintColor = .secondaryLabelColor
         infoImageView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(infoImageView)
         

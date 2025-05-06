@@ -34,12 +34,10 @@ class MoreAppsViewController: NSViewController {
     ]
     
     private let containerView: NSView = {
-            let view = NSView()
+            let view = InnerFrame() //InnerFrame
             view.wantsLayer = true
-            view.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.6).cgColor
-            view.layer?.borderColor = NSColor.white.cgColor
-            view.layer?.borderWidth = 1
-            view.layer?.cornerRadius = 8
+//            view.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.6).cgColor
+            view.layer?.cornerRadius = 10
             return view
         }()
     
@@ -53,7 +51,6 @@ class MoreAppsViewController: NSViewController {
     private let titleLabel: NSTextField = {
         let label = NSTextField(wrappingLabelWithString: NSLocalizedString("强大易用的Mac软件，装机必备", comment: "Powerful and easy-to-use Mac software, essential for your computer"))
         label.font = .systemFont(ofSize: 16)
-        label.textColor = .black
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
