@@ -1,0 +1,548 @@
+//
+//  AppDelegate.swift
+//  MacGoContextMenu
+//
+//  Created by Yu Dayu on 2025/2/13.
+//
+
+import Cocoa
+import Foundation
+import StoreKit
+
+class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+
+    var mainWindow: NSWindow! // 声明 mainWindow 属性
+    private var contentViewController: CustomContentViewController! // 添加这行
+    
+    //判断是否由 url scheme 调起进程
+    var isLaunchedByURLScheme = false
+    var pendingURL: URL?
+
+    // 添加全局访问 CustomContentView 的方法
+    static func getCustomContentView() -> CustomContentView? {
+        return NSApp.mainWindow?.contentViewController?.view as? CustomContentView
+    }
+    
+    static func getContentViewController() -> NSViewController? {
+        return NSApp.mainWindow?.contentViewController as? NSViewController
+    }
+
+    // 添加属性来保存延时执行的工作项
+    private var unresponsiveAlertWorkItem: DispatchWorkItem?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        
+        // 确保 StatusBarManager 被初始化
+        _ = StatusBarManager.shared
+        
+//        let defaults = UserDefaults.standard
+//        let appDomain = Bundle.main.bundleIdentifier!
+//        defaults.removePersistentDomain(forName: appDomain)
+//        defaults.synchronize()
+        
+        // 无论是App Store版本还是Standalone版本，都通过接口检查激活和试用状态
+        // 对于App Store版本，将同时检查IAP状态和服务器试用状态
+#if APP_STORE
+        Task {
+            // 初始化IAP
+            do {
+                await IAPManager.shared.setup()
+                let _ = try await IAPManager.shared.loadProducts()
+                
+                // 不管IAP状态如何，都检查服务器的激活/试用状态
+                // 这样可以确保即使没有购买也能使用服务器下发的试用期
+                ActivationManager.shared.checkActivation()
+            } catch {
+                print("IAP初始化失败: \(error)")
+                // 即使IAP初始化失败，仍然检查服务器激活状态
+                ActivationManager.shared.checkActivation()
+            }
+        }
+#endif
+        
+        
+        //处理试用期时间：
+        ActivationManager.shared.recordFirstLaunch()
+        
+        //如果是试用期/订阅过期 直接禁用右键功能
+        if PurchaseManager.shared.canUseApp == false {
+            //            LaunchAtStartupManager.shared.setAppEnable(false)
+        }
+        
+        setupNotificationObserver()
+        setupMainWindow()
+        setupMainMenu()
+        
+#if STANDALONE
+        // STANDALONE版本直接检查激活状态
+        ActivationManager.shared.checkActivation()
+#endif
+    }
+    
+    // 判断是否应该在启动时显示主窗口
+    private func shouldShowMainWindowOnLaunch() -> Bool {
+        // 如果是通过 URL Scheme 启动的，不显示主窗口
+        if isLaunchedByURLScheme {
+            return false
+        }
+        
+        // 检查是否是通过登录项启动的
+        let isLaunchedAtLogin = NSWorkspace.shared.launchedAsLogInItem
+        
+        // 只有用户手动启动应用时才显示主窗口
+        return !isLaunchedAtLogin
+    }
+    
+    public func echoFinderSync(){
+        DistributedNotificationCenter.default().postNotificationName(
+            .macGOEcho,
+            object: nil,
+            userInfo: nil,
+            deliverImmediately: true
+        )
+        
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.showFinderSyncUnresponsiveAlert()
+        }
+        self.unresponsiveAlertWorkItem = workItem
+        
+        // 延时执行工作项
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0, execute: workItem)
+    }
+    
+    
+    @objc private func openContexMenuSetting() {
+        showMainWindowWithDockIcon()
+        NotificationCenter.default.post(name: .showRightClickSettingView, object: nil)
+    }
+    
+    @objc private func openPreferences() {
+        showMainWindowWithDockIcon()
+        NotificationCenter.default.post(name: .showPreferencesView, object: nil)
+    }
+    
+    @objc private func openActiveView() {
+        showMainWindowWithDockIcon()
+        NotificationCenter.default.post(name: .showActiveView, object: nil)
+    }
+    
+    @objc private func hiding() {
+        hideMainWindowWithoutDockIcon()
+    }
+    
+    @objc private func about() {
+        // 创建自定义窗口类
+        class CustomWindow: NSWindow {
+            override var canBecomeKey: Bool {
+                return true
+            }
+        }
+        
+        // 使用 weak 变量来存储窗口引用
+        weak var aboutWindow: CustomWindow?
+        
+        let window = CustomWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 440),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        
+        aboutWindow = window
+        
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.hasShadow = true
+        window.acceptsMouseMovedEvents = true
+        
+        // 创建自定义视图作为内容视图
+        class ContentView: NSView {
+            weak var parentWindow: CustomWindow?
+            
+            override func draw(_ dirtyRect: NSRect) {
+                let gradient = NSGradient(colors: [
+                    NSColor(red: 0.95, green: 0.95, blue: 1.0, alpha: 1.0),
+                    NSColor(red: 1.0, green: 0.95, blue: 0.95, alpha: 1.0)
+                ])
+                
+                let path = NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10)
+                gradient?.draw(in: path, angle: 45)
+            }
+            
+            override func mouseDown(with event: NSEvent) {
+                if let window = self.window {
+                    window.orderOut(nil)
+                    // 让系统自动处理窗口的释放
+                    DispatchQueue.main.async {
+                        self.parentWindow = nil
+                    }
+                }
+            }
+        }
+        
+        let contentView = ContentView()
+        contentView.parentWindow = window
+        window.contentView = contentView
+        
+        // 图标
+        let imageView = NSImageView(frame: NSRect(x: 160, y: 287, width: 80, height: 80))
+        imageView.image = NSImage(named: "AppIcon")
+        imageView.imageScaling = .scaleProportionallyUpOrDown
+        contentView.addSubview(imageView)
+        
+        // 应用名称
+        let titleLabel = NSTextField(labelWithString: NSLocalizedString("MacGo右键", comment: "App name"))
+        titleLabel.font = .systemFont(ofSize: 26, weight: .medium)
+        titleLabel.frame = NSRect(x: 0, y: 214, width: 400, height: 36)
+        titleLabel.alignment = .center
+        contentView.addSubview(titleLabel)
+        
+        // 版本号
+        var version = "版本：1.0.0 (20250213)"
+        
+//        if let path = Bundle.main.path(forResource: "build_date", ofType: "txt"),
+//           let buildVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
+//           let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+//            //print("编译日期是：\(buildDate)")
+//            version = "版本：\(ver) (\(buildVersion))"
+//        }
+        if let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+            version = "版本：\(ver)"
+        }
+        if let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
+        //if let buildVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+            print("编译日期是：\(buildNumber)")
+            version = version + " (\(buildNumber))"
+        }
+        let versionLabel = NSTextField(labelWithString: version)
+        versionLabel.font = .systemFont(ofSize: 14)
+        versionLabel.textColor = .secondaryLabelColor
+        versionLabel.frame = NSRect(x: 0, y: 184, width: 400, height: 20)
+        versionLabel.alignment = .center
+        contentView.addSubview(versionLabel)
+        
+        // 网站链接
+        let x = (400.0-65.0)/2.0
+        let linkButton = NSButton(frame: NSRect(x: x, y: 133, width: 65, height: 20))
+        let attributedTitle = NSAttributedString(
+            string: "macgo.cn",
+            attributes: [
+                .foregroundColor: NSColor.linkColor,
+                .underlineStyle: NSUnderlineStyle.single.rawValue,
+                .font: NSFont.systemFont(ofSize: 14)
+            ]
+        )
+        linkButton.attributedTitle = attributedTitle
+        linkButton.bezelStyle = .inline
+        linkButton.isBordered = false
+        linkButton.target = self
+        linkButton.action = #selector(openWebsite)
+        contentView.addSubview(linkButton)
+        
+        // 版权信息
+        let copyrightLabel = NSTextField(labelWithString: NSLocalizedString("©2021-2025 Guangzhou Huamai Digital Technology\nCo., Ltd. All Rights Reserved", comment: "Copyright text"))
+        copyrightLabel.font = .systemFont(ofSize: 12)
+        copyrightLabel.textColor = .secondaryLabelColor
+        copyrightLabel.frame = NSRect(x: 20, y: 47, width: 380, height: 40)
+        copyrightLabel.alignment = .center
+        copyrightLabel.isSelectable = false
+        contentView.addSubview(copyrightLabel)
+        
+        window.level = .floating
+        window.center()  // 确保窗口居中
+        
+        // 激活窗口并显示在最前面
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    
+    @objc private func openWebsite() {
+        if let url = URL(string: "https://macgo.cn") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+    
+    @objc private func quit() {
+        NSApp.terminate(nil)
+    }
+    
+    func applicationWillTerminate(_ aNotification: Notification) {
+        // Insert code here to tear down your application
+    }
+
+    func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
+        return true
+    }
+    
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        guard sender == mainWindow else {return true}
+        hideMainWindowWithoutDockIcon() // 隐藏窗口并隐藏Dock图标
+        return false // 阻止实际关闭
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                  let command = components.host.flatMap({ MainAppCommand(rawValue: $0) }) else {
+                continue
+            }
+            
+            // 解析参数
+            let queryItems = components.queryItems ?? []
+            let pathsString = queryItems.first(where: { $0.name == "paths" })?.value ?? ""
+            let paths = pathsString.split(separator: ",").map { String($0) }
+            
+            // 获取通知名称
+            let notificationName = queryItems.first(where: { $0.name == "notification" })?.value
+            
+            // 处理命令
+            switch command {
+            case .requestAuthorization:
+                if let path = paths.first, !path.isEmpty {
+                    let folderURL = URL(fileURLWithPath: path)
+                    showAuthorizationPanel(for: folderURL, notificationName: notificationName)
+                }
+            // 其他命令处理...
+            default:
+                // 处理其他命令
+                if !paths.isEmpty {
+                    let urls = paths.map { URL(fileURLWithPath: $0) }
+                    FinderSyncHelper.handleCommand(command, forURLs: urls)
+                }
+            }
+        }
+    }
+
+    func showAuthorizationPanel(for url: URL, notificationName: String?) {
+        let panel = AuthorizationPanel(for: url)
+        panel.notificationName = notificationName // 传递通知名称
+        panel.beginAuthorization {}
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        // 如果窗口存在但被隐藏了，就重新显示并显示Dock图标
+        showMainWindowWithDockIcon()
+        return true
+    }
+
+    @objc private func handleFinderSyncEchoResponse(_ notification: Notification) {
+        NSLog("recv echo msg")
+        // 直接取消警告显示
+        unresponsiveAlertWorkItem?.cancel()
+        unresponsiveAlertWorkItem = nil
+    }
+
+    /// 当未收到 Finder Sync Extension 的响应时显示警告
+    public func showFinderSyncUnresponsiveAlert() {
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("Finder 扩展未响应", comment: "Finder extension unresponsive title")
+        alert.informativeText = NSLocalizedString("MacGO右键的 Finder 扩展可能未正确加载。请前往偏好设置中的\"修复工具\"进行修复。", comment: "Finder extension unresponsive message")
+        alert.alertStyle = .warning
+        
+        // 添加"打开偏好设置"按钮
+        alert.addButton(withTitle: NSLocalizedString("打开偏好设置", comment: "Open preferences button"))
+        alert.addButton(withTitle: NSLocalizedString("稍后处理", comment: "Dismiss button"))
+        
+        alert.beginSheetModal(for: mainWindow) { response in
+            if response == .alertFirstButtonReturn {
+                // 用户点击了"打开偏好设置"
+                self.openPreferences()
+            }
+        }
+    }
+
+    public func firstRunningPromptForExtension(_ window: NSWindow) {
+        // 显示提示框
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("激活右键菜单插件", comment: "Activate extension title")
+        alert.informativeText = NSLocalizedString("为了使用MacGO右键菜单功能，您需要在系统设置中激活扩展。点击\"激活扩展\"按钮前往设置。", comment: "Activate extension message")
+        alert.alertStyle = .informational
+        
+        alert.addButton(withTitle: NSLocalizedString("激活扩展", comment: "Activate extension button"))
+        alert.addButton(withTitle: NSLocalizedString("稍后再说", comment: "Later button"))
+        
+        // 显示提示框
+        if  window != nil  {
+            alert.beginSheetModal(for: window) { response in
+                if response == .alertFirstButtonReturn {
+                // 用户点击了"激活扩展"，调用系统设置界面
+                    
+                    RightClickMenuKit.installScript(script: MacGoScript.enableExtension){ _ in}
+                    // 调用系统设置界面
+                    //RightClickMenuKit.showExtensionPreferences()
+                }
+            }
+        } else {
+            // 如果主窗口还没准备好，使用普通模态对话框
+            let response = alert.runModal()
+            if response == .alertFirstButtonReturn {
+                RightClickMenuKit.showExtensionPreferences()
+            }
+        }
+    }
+    
+    //MARK: 初始化主界面
+    private func setupNotificationObserver(){
+        // 监听打开偏好设置的通知
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(openPreferences),
+                                               name: Notification.Name("OpenPreferences"),
+                                               object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(openContexMenuSetting),
+                                               name: Notification.Name("OpenContexMenuSetting"),
+                                               object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(openActiveView),
+                                               name: Notification.Name("OpenActiveView"),
+                                               object: nil)
+        
+        DistributedNotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleFinderSyncEchoResponse(_:)),
+            name: .finderSyncEcho,
+            object: nil
+        )
+    }
+    
+    @MainActor private func setupMainWindow() {
+        // 创建窗口
+        let windowSize = NSSize(width: 206.0, height: 660.0)
+        let windowRect = NSRect(origin: .zero, size: windowSize)
+        mainWindow = NSWindow(contentRect: windowRect, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
+        
+        // 设置窗口背景为透明
+        mainWindow.isOpaque = false
+        mainWindow.backgroundColor = NSColor.clear
+        
+        // 设置窗口标题栏透明
+        mainWindow.titlebarAppearsTransparent = true
+        mainWindow.titleVisibility = .hidden
+        
+        // 初始化并设置内容视图控制器
+        contentViewController = CustomContentViewController()
+        mainWindow.contentViewController = contentViewController
+        
+        mainWindow.delegate = self
+        
+        // 在显示主窗口之前，先显示试用提醒面板
+        let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
+        if shouldShowMainWindow {
+//            self.showMainWindowWithDockIcon()
+// TODO:
+            let currentStatus = PurchaseManager.shared.currentStatus
+            if currentStatus == .expiredSubscription ||
+                currentStatus == .never || currentStatus == .expiredTrial  {
+                // 显示试用提醒面板，并在用户点击继续后显示主窗口
+                TrialReminderPanel.show { [weak self] in
+                    self?.showMainWindowWithDockIcon()
+                }
+            } else {
+                self.showMainWindowWithDockIcon()
+            }
+        } else {
+            if NSWorkspace.shared.launchedAsLogInItem == true {
+                let currentStatus = PurchaseManager.shared.currentStatus
+                if currentStatus == .expiredSubscription ||
+                    currentStatus == .never || currentStatus == .expiredTrial  {
+                    TrialReminderPanel.show{}
+                }
+            }
+            // 如果不显示主窗口，则设置为辅助应用（无Dock图标）
+            NSApp.setActivationPolicy(.accessory)
+                
+        }
+    }
+    
+    private func setupMainMenu() {
+        // 创建主菜单
+        let mainMenu = NSMenu()
+        NSApp.mainMenu = mainMenu
+        
+        // 添加应用菜单
+        let appMenuItem = NSMenuItem()
+        mainMenu.addItem(appMenuItem)
+        
+        let appMenu = NSMenu(title: "App")
+        appMenuItem.submenu = appMenu
+        
+        // "关于"菜单项
+        let aboutItem = NSMenuItem(title: NSLocalizedString("关于MacGO右键", comment: "About menu item"), action: #selector(about), keyEquivalent: "")
+        aboutItem.target = self
+        appMenu.addItem(aboutItem)
+        
+        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
+        
+        let openPreferencesItem = NSMenuItem(title: NSLocalizedString("偏好设置", comment: "Preferences menu item"), action: #selector(openPreferences), keyEquivalent: "")
+        aboutItem.target = self
+        appMenu.addItem(openPreferencesItem)
+        
+        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
+        
+        //隐藏MacGO右键
+        let hidingItem = NSMenuItem(title: NSLocalizedString("隐藏MacGO右键", comment: "Hide menu item"), action: #selector(hiding), keyEquivalent: "")
+        aboutItem.target = self
+        appMenu.addItem(hidingItem)
+        
+        appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
+        
+        // "退出"菜单项
+        let quitItem = NSMenuItem(title: NSLocalizedString("退出", comment: "Quit menu item"), action: #selector(quit), keyEquivalent: "q")
+        quitItem.target = self
+        appMenu.addItem(quitItem)
+    }
+    
+    // MARK: 检查更新
+    public func checkNewVersion() {
+        var version = "0.0.0"
+        if let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String{
+            version = ver
+        }
+        NetworkService.shared.checkForUpdates(currentVersion: version) { _,_,_ in
+        }
+    }
+
+    // 显示主窗口并显示Dock图标
+    private func showMainWindowWithDockIcon() {
+        // 设置为常规应用（有Dock图标）
+        NSApp.setActivationPolicy(.regular)
+        
+        // 显示主窗口
+        mainWindow.center()
+        mainWindow.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    // 隐藏主窗口并隐藏Dock图标
+    private func hideMainWindowWithoutDockIcon() {
+        // 先隐藏窗口
+        mainWindow.orderOut(nil)
+        
+        // 设置为辅助应用（无Dock图标）
+        NSApp.setActivationPolicy(.accessory)
+    }
+    
+    func requestFullDiskAccess() {
+        // 尝试访问TCC数据库，这会触发系统将应用添加到Full Disk Access列表
+        let tccPath = "/Library/Application Support/com.apple.TCC/TCC.db"
+        do {
+            // 只尝试读取文件属性，不实际读取文件内容
+            try FileManager.default.attributesOfItem(atPath: tccPath)
+            print("成功访问TCC数据库")
+        } catch {
+            print("需要完全磁盘访问权限: \(error)")
+        }
+    }
+}
+
+extension NSWorkspace {
+    var launchedAsLogInItem: Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent else { return false }
+        return
+            event.eventID == kAEOpenApplication &&
+            event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+    }
+    
+}

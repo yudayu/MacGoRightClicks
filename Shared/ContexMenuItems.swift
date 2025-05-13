@@ -1,0 +1,1159 @@
+//
+//  ContexMenuItems.swift
+//  MacGo右键
+//
+//  Created by Yu Dayu on 2025/2/23.
+//
+
+import Foundation
+import Cocoa
+import OSLog
+
+class ContexMenuItems {
+    
+    // MARK: NewFile
+    public static func defaultNewFileItems() -> [NewFileItem] {
+        return [
+            //NewFileItem(fileType: .newFile),
+            NewFileItem(fileType: .TXT),
+            NewFileItem(fileType: .RTF),
+            NewFileItem(fileType: .Word),
+            NewFileItem(fileType: .Excel),
+            NewFileItem(fileType: .PPT),
+            NewFileItem(fileType: .WPS_Word),
+            NewFileItem(fileType: .WPS_Excel),
+            NewFileItem(fileType: .WPS_PPT),
+            NewFileItem(fileType: .Pages),
+            NewFileItem(fileType: .Numbers),
+            NewFileItem(fileType: .Keynote),
+            NewFileItem(fileType: .AI),
+            NewFileItem(fileType: .PSD),
+            NewFileItem(fileType: .XML),
+        ]
+    }
+    
+    public static func loadNewFileItems() -> [NewFileItem] {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.newFileItems) else {
+            return defaultNewFileItems()  // 返回默认菜单项
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([NewFileItem].self, from: data)
+        } catch {
+//            os_log(.info, NSLocalizedString("加载菜单项失败: %@", comment: "Load menu items failed"), error)
+            return defaultNewFileItems()
+        }
+    }
+    
+    public static func saveNewFileItems(_ menuItems :[NewFileItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.newFileItems)
+                sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .newFileItemsUpdated,
+                    object: nil
+                )
+            }
+        } catch {
+            print(NSLocalizedString("保存菜单项失败: %@", comment: "Save menu items failed"), error)
+        }
+    }
+    
+    // MARK: CopyAndMoveItems
+    public static func defaultCopyAndMoveItems() -> [CopyAndMoveItem] {
+        // 创建带有本地化名称的项目
+        let paths = ["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop"]
+        var items: [CopyAndMoveItem] = []
+        
+        for path in paths {
+            // 将带波浪号的路径转换为绝对路径
+            let absolutePath: String
+            
+            if path.hasPrefix("~/") {
+                // 使用 getpwuid 获取真实的用户主目录
+                if let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                    absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                } else {
+                    absolutePath = path
+                    print(NSLocalizedString("无法获取用户主目录", comment: "Unable to get user home directory"))
+                }
+            } else {
+                absolutePath = path
+            }
+            
+            // 获取文件夹的本地化名称
+            let url = URL(fileURLWithPath: absolutePath)
+            var localizedName: String?
+            do {
+                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                localizedName = resourceValues.localizedName
+            } catch {
+                print(NSLocalizedString("错误: %@", comment: "Error message"), error)
+            }
+            
+            // 创建项目，使用本地化名称或原始名称
+            if let localizedName = localizedName {
+                let folderIcon = NSWorkspace.shared.icon(forFile: absolutePath)
+                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+                let iconPath = saveIconToSandbox(resizedIcon, withName: localizedName)
+                items.append(CopyAndMoveItem(icon: iconPath, title: localizedName, path: path))
+            } else {
+                items.append(CopyAndMoveItem(path: path))
+            }
+        }
+        
+        return items
+    }
+    
+    public static func loadCopyAndMoveItems() -> [CopyAndMoveItem] {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.copyAndMoveItems) else {
+            return defaultCopyAndMoveItems()  // 返回默认菜单项
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([CopyAndMoveItem].self, from: data)
+        } catch {
+//            os_log(.info, NSLocalizedString("加载菜单项失败: %@", comment: "Load menu items failed"), error)
+            return defaultCopyAndMoveItems()
+        }
+    }
+    
+    public static func saveCopyAndMoveItems(_ menuItems :[CopyAndMoveItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.copyAndMoveItems)
+                sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .copyAndMoveItemsUpdated,
+                    object: nil
+                )
+            }
+        } catch {
+            print(NSLocalizedString("保存菜单项失败: %@", comment: "Save menu items failed"), error)
+        }
+    }
+    
+    // MARK: QuickAccessItems
+    public static func defaultQuickAccessItems() -> [QuickAccessItem] {
+        // 创建带有本地化名称的文件夹项目
+        let folderPaths = ["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
+        var items: [QuickAccessItem] = []
+        
+        for path in folderPaths {
+            // 将带波浪号的路径转换为绝对路径
+            let absolutePath: String
+            
+            if path.hasPrefix("~/") {
+                // 使用 getpwuid 获取真实的用户主目录
+                if let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                    absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                } else {
+                    absolutePath = path
+                    print(NSLocalizedString("无法获取用户主目录", comment: "Unable to get user home directory"))
+                }
+            } else {
+                absolutePath = path
+            }
+            
+            // 获取文件夹的本地化名称
+            let url = URL(fileURLWithPath: absolutePath)
+            var localizedName: String?
+            do {
+                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                localizedName = resourceValues.localizedName
+            } catch {
+                print(NSLocalizedString("错误: %@", comment: "Error message"), error)
+            }
+            
+            // 创建项目，使用本地化名称或原始名称
+            if let localizedName = localizedName {
+                let folderIcon = NSWorkspace.shared.icon(forFile: absolutePath)
+                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+                let iconPath = saveIconToSandbox(resizedIcon, withName: localizedName)
+                items.append(QuickAccessItem(icon: iconPath, title: localizedName, path: path, type: .folder))
+            } else {
+                items.append(QuickAccessItem(path: path))
+            }
+        }
+        
+        // 添加网页链接
+        items.append(QuickAccessItem(icon: "", title: "Google", path: "https://google.com", type: .webLink))
+        
+        return items
+    }
+    
+    public static func loadQuickAccessItems() -> [QuickAccessItem] {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickAccessItems) else {
+            return defaultQuickAccessItems()  // 返回默认菜单项
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([QuickAccessItem].self, from: data)
+        } catch {
+//            os_log(.info, NSLocalizedString("加载菜单项失败: %@", comment: "Load menu items failed"), error)
+            return defaultQuickAccessItems()
+        }
+    }
+    
+    public static func saveQuickAccessItems(_ menuItems :[QuickAccessItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.quickAccessItems)
+                sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .quickAccessItemsUpdated,
+                    object: nil
+                )
+            }
+        } catch {
+            print(NSLocalizedString("保存菜单项失败: %@", comment: "Save menu items failed"), error)
+        }
+    }
+    
+    // MARK: ContexMenuItems
+    
+    public static func defaultMenuItems() -> [MenuItem] {
+        let subMenuItem1 = SubMenuItem(icon: nil, title: "MD5", actionType: .md5Hash, isEnabled: true)
+        let subMenuItem2 = SubMenuItem(icon: nil, title: "SHA1", actionType: .sha1Hash, isEnabled: true)
+        let subMenuItem3 = SubMenuItem(icon: nil, title: "SHA256", actionType: .sha256Hash, isEnabled: true)
+        let subMenuItem4 = SubMenuItem(icon: nil, title: "SHA512", actionType: .sha512Hash, isEnabled: true)
+
+//        let screenCaptureSubMenuItem1 = SubMenuItem(icon: "icon_screenshot", title: NSLocalizedString("截图保存到剪贴板", comment: "Screenshot to clipboard menu item"), actionType: .screenshot2clipboard, isEnabled: true)
+//        let screenCaptureSubMenuItem2 = SubMenuItem(icon: "icon_screenshot", title: NSLocalizedString("截图保存到桌面", comment: "Screenshot to desktop menu item"), actionType: .screenshot2desktop, isEnabled: true)
+//        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: NSLocalizedString("截图保存到文件夹", comment: "Screenshot to folder menu item"), actionType: .screenshot2folder, isEnabled: true)
+//        let screenCaptureSubMenuItem4 = SubMenuItem(icon: "icon_screenrecording", title: NSLocalizedString("录屏保存到桌面", comment: "Screen recording to desktop menu item"), actionType: .video2folder, isEnabled: true)
+        
+        let screenCaptureSubMenuItem1 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到剪贴板", actionType: .screenshot2clipboard, isEnabled: true)
+        let screenCaptureSubMenuItem2 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到桌面", actionType: .screenshot2desktop, isEnabled: true)
+//        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到文件夹", actionType: .screenshot2folder, isEnabled: true)
+        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenrecording", title: "录屏保存到桌面", actionType: .video2folder, isEnabled: true)
+
+        
+#if APP_STORE
+        return [
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!,
+                title: "发送快捷方式到桌面",
+                isEnabled: true,
+                actionType: .sendToDesktop,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder])])],
+                comment: "Send shortcut to desktop menu item"
+            ),
+            
+//            MenuItem(
+//                icon: NSImage(named: "icon_modifyopeningmethod")!,
+//                title: "打开方式",
+//                isEnabled: true,
+//                actionType: .openWith,
+//                selectedOption: nil,
+//                type: .regular,
+//                dropdownOptions: nil,
+//                displayConditions: [.and([.file, .single])],
+//                comment: "Open with menu item"
+//            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_fileinformation")!,
+                title: "文件信息",
+                isEnabled: true,
+                actionType: .fileInfo,
+                selectedOption: nil,
+                type: .withSubMenu,
+                dropdownOptions: nil,
+                displayConditions: [.and([.file, .single])],
+                subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4],
+                comment: "File info menu item"
+            ),
+            MenuItem(
+                icon: NSImage(named: "screencapture")!,
+                title: "录屏截屏",
+                isEnabled: true,
+                actionType: .screencapture,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3],
+                comment: "Screen capture menu item"
+            ),
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_airdrop")!,
+                title: "隔空投送",
+                isEnabled: true,
+                actionType: .airdrop,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.file, .folder],
+                comment: "AirDrop menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_copyname")!,
+                title: "拷贝文件（夹）名称",
+                isEnabled: true,
+                actionType: .copyName,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder, .volumes])])],
+                comment: "Copy file/folder name menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!,
+                title: "根据文件名新建文件夹",
+                isEnabled: true,
+                actionType: .createFolder,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.file, .single])],
+                comment: "Create folder from filename menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_cut")!,
+                title: "剪切",
+                isEnabled: true,
+                actionType: .cut,
+                selectedOption: nil,
+                type: .withRadioButtons,
+                dropdownOptions: [
+                    "不隐藏",
+                    "隐藏",
+//                    NSLocalizedString("不隐藏", comment: ""),
+//                    NSLocalizedString("隐藏", comment: ""),
+                ],
+                dropdownSeletedIndex: 1,
+                displayConditions: [.file, .folder],
+                comment: "Cut menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "icon_paste")!,
+                title: "粘贴",
+                isEnabled: true,
+                actionType: .paste,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.emptySpace, .hasCutFiles])],
+                comment: "Paste menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "拷贝文件夹路径")!,
+                title: "拷贝文件（夹）路径",
+                isEnabled: true,
+                actionType: .copyPath,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder, .volumes])])],
+                comment: "Copy file/folder path menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "添加到快速访问")!,
+                title: "添加到快速访问",
+                isEnabled: true,
+                actionType: .addToQuickAccess,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder, .volumes])])],
+                comment: "Add to quick access menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_del")!,
+                title: "彻底删除",
+                isEnabled: true,
+                actionType: .delete,
+                selectedOption: nil,
+                type: .withRadioButtons,
+                dropdownOptions: [
+                    "需要再次确认",
+                    "不需要再次确认"
+//                    NSLocalizedString("需要确认", comment: ""),
+//                    NSLocalizedString("不需要确认", comment: "")
+                ],
+                dropdownSeletedIndex: 0,
+                displayConditions: [.file, .folder, .multiple],
+                comment: "Delete permanently menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_Authorize")!,
+                title: "授予选择的文件写入权限",
+                isEnabled: true,
+                actionType: .authorize,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.file, .folder],
+                comment: "Grant write permission menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_show")!,
+                title: "取消隐藏所有文件",
+                isEnabled: true,
+                actionType: .showHiddenFiles,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                comment: "Show all hidden files menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_hide")!,
+                title: "隐藏所有文件",
+                isEnabled: true,
+                actionType: .hideFiles,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                comment: "Hide all files menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_enterterminal")!,
+                title: "进入终端",
+                isEnabled: true,
+                actionType: .openTerminal,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                comment: "Open terminal menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "heic")!,
+                title: "转为jpg格式图片",
+                isEnabled: true,
+                actionType: .convertToJPG,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .not(.imageFormat("jpg"))])],
+                comment: "Convert to JPG menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "heic")!,
+                title: "转为heic格式图片",
+                isEnabled: true,
+                actionType: .convertToHEIC,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .not(.imageFormat("heic"))])],
+                comment: "Convert to HEIC menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "heic")!,
+                title: "转为png格式图片",
+                isEnabled: true,
+                actionType: .convertToPNG,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .not(.imageFormat("png"))])],
+                comment: "Convert to PNG menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "right_icon_convertformaticons")!,
+                title: "转为icns格式",
+                isEnabled: true,
+                actionType: .convertToICNS,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .imageFormat("png")])],
+                comment: "Convert to ICNS menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "right_icon_macicons")!,
+                title: "转为Mac的图标集",
+                isEnabled: true,
+                actionType: .convertToMacIconSet,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .imageFormat("png")])],
+                comment: "Convert to Mac icon set menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "转为 iOS的图标集")!,
+                title: "转为iOS的图标集",
+                isEnabled: true,
+                actionType: .convertToIOSIconSet,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .imageFormat("png")])],
+                comment: "Convert to iOS icon set menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "压缩为 zip")!,
+                title: "压缩为zip",
+                isEnabled: true,
+                actionType: .compressToZip,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.file, .folder],
+                comment: "Compress to ZIP menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "解压到当前文件夹")!,
+                title: "解压到当前文件夹",
+                isEnabled: true,
+                actionType: .extract,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.archive, .single])],
+                comment: "Extract here menu item"
+            )
+        ]
+        #else
+        return [
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_sendtodesktop")!,
+                title: "发送快捷方式到桌面",
+                isEnabled: true,
+                actionType: .sendToDesktop,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder])])],
+                comment: "Send shortcut to desktop menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "icon_modifyopeningmethod")!,
+                title: "打开方式",
+                isEnabled: true,
+                actionType: .openWith,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.file, .single])],
+                comment: "Open with menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_fileinformation")!,
+                title: "文件信息",
+                isEnabled: true,
+                actionType: .fileInfo,
+                selectedOption: nil,
+                type: .withSubMenu,
+                dropdownOptions: nil,
+                displayConditions: [.and([.file, .single])],
+                subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4],
+                comment: "File info menu item"
+            ),
+            MenuItem(
+                icon: NSImage(named: "screencapture")!,
+                title: "录屏截屏",
+                isEnabled: true,
+                actionType: .screencapture,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3],
+                comment: "Screen capture menu item"
+            ),
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_airdrop")!,
+                title: "隔空投送",
+                isEnabled: true,
+                actionType: .airdrop,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.file, .folder],
+                comment: "AirDrop menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_copyname")!,
+                title: "拷贝文件（夹）名称",
+                isEnabled: true,
+                actionType: .copyName,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder, .volumes])])],
+                comment: "Copy file/folder name menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_createanewfolderbyname")!,
+                title: "根据文件名新建文件夹",
+                isEnabled: true,
+                actionType: .createFolder,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.file, .single])],
+                comment: "Create folder from filename menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_cut")!,
+                title: "剪切",
+                isEnabled: true,
+                actionType: .cut,
+                selectedOption: nil,
+                type: .withRadioButtons,
+                dropdownOptions: [
+                    "不隐藏",
+                    "隐藏",
+//                    NSLocalizedString("不隐藏", comment: ""),
+//                    NSLocalizedString("隐藏", comment: ""),
+                ],
+                dropdownSeletedIndex: 1,
+                displayConditions: [.file, .folder],
+                comment: "Cut menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "icon_paste")!,
+                title: "粘贴",
+                isEnabled: true,
+                actionType: .paste,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.emptySpace, .hasCutFiles])],
+                comment: "Paste menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "拷贝文件夹路径")!,
+                title: "拷贝文件（夹）路径",
+                isEnabled: true,
+                actionType: .copyPath,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .folder, .volumes])])],
+                comment: "Copy file/folder path menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "添加到快速访问")!,
+                title: "添加到快速访问",
+                isEnabled: true,
+                actionType: .addToQuickAccess,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .or([.file, .volumes])])],
+                comment: "Add to quick access menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_del")!,
+                title: "彻底删除",
+                isEnabled: true,
+                actionType: .delete,
+                selectedOption: nil,
+                type: .withRadioButtons,
+                dropdownOptions: [
+                    "需要再次确认",
+                    "不需要再次确认"
+//                    NSLocalizedString("需要确认", comment: ""),
+//                    NSLocalizedString("不需要确认", comment: "")
+                ],
+                dropdownSeletedIndex: 0,
+                displayConditions: [.file, .folder, .multiple],
+                comment: "Delete permanently menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_Authorize")!,
+                title: "授予选择的文件写入权限",
+                isEnabled: true,
+                actionType: .authorize,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.file, .folder],
+                comment: "Grant write permission menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_show")!,
+                title: "取消隐藏所有文件",
+                isEnabled: true,
+                actionType: .showHiddenFiles,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                comment: "Show all hidden files menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_hide")!,
+                title: "隐藏所有文件",
+                isEnabled: true,
+                actionType: .hideFiles,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                comment: "Hide all files menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "rightclicksettings_icon_enterterminal")!,
+                title: "进入终端",
+                isEnabled: true,
+                actionType: .openTerminal,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.emptySpace],
+                comment: "Open terminal menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "heic")!,
+                title: "转为jpg格式图片",
+                isEnabled: true,
+                actionType: .convertToJPG,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .not(.imageFormat("jpg"))])],
+                comment: "Convert to JPG menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "heic")!,
+                title: "转为heic格式图片",
+                isEnabled: true,
+                actionType: .convertToHEIC,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .not(.imageFormat("heic"))])],
+                comment: "Convert to HEIC menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "heic")!,
+                title: "转为png格式图片",
+                isEnabled: true,
+                actionType: .convertToPNG,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .not(.imageFormat("png"))])],
+                comment: "Convert to PNG menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "right_icon_convertformaticons")!,
+                title: "转为icns格式",
+                isEnabled: true,
+                actionType: .convertToICNS,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .imageFormat("png")])],
+                comment: "Convert to ICNS menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "right_icon_macicons")!,
+                title: "转为Mac的图标集",
+                isEnabled: true,
+                actionType: .convertToMacIconSet,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .imageFormat("png")])],
+                comment: "Convert to Mac icon set menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "转为 iOS的图标集")!,
+                title: "转为iOS的图标集",
+                isEnabled: true,
+                actionType: .convertToIOSIconSet,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.single, .image, .imageFormat("png")])],
+                comment: "Convert to iOS icon set menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "压缩为 zip")!,
+                title: "压缩为zip",
+                isEnabled: true,
+                actionType: .compressToZip,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.file, .folder],
+                comment: "Compress to ZIP menu item"
+            ),
+            
+            MenuItem(
+                icon: NSImage(named: "解压到当前文件夹")!,
+                title: "解压到当前文件夹",
+                isEnabled: true,
+                actionType: .extract,
+                selectedOption: nil,
+                type: .regular,
+                dropdownOptions: nil,
+                displayConditions: [.and([.archive, .single])],
+                comment: "Extract here menu item"
+            )
+        ]
+
+        #endif
+    }
+    
+    public static func checkSharedMenusAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) else {
+            return false
+        }
+        return true
+    }
+    
+    public static func checkSharedQuickAccessAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.quickAccessItems) else {
+            return false
+        }
+        return true
+    }
+    
+    public static func checkSharedQuickLaunchAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.quickLauchItems) else {
+            return false
+        }
+        return true
+    }
+    
+    public static func checkSharedCopyAndMoveAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.copyAndMoveItems) else {
+            return false
+        }
+        return true
+    }
+    
+    public static func checkSharedNewFileAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.newFileItems) else {
+            return false
+        }
+        return true
+    }
+    
+    public static func loadMenuItems() -> [MenuItem] {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) else {
+            return defaultMenuItems()  // 返回默认菜单项
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([MenuItem].self, from: data)
+        } catch {
+//            os_log(.info, NSLocalizedString("加载菜单项失败: %@", comment: "Load menu items failed"), error)
+            return defaultMenuItems()
+        }
+    }
+    
+    public static func saveMenuItems(_ menuItems :[MenuItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.menuItems)
+                sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .menuItemsUpdated,
+                    object: nil
+                )
+            }
+        } catch {
+            print(NSLocalizedString("保存菜单项失败: %@", comment: "Save menu items failed"), error)
+        }
+    }
+    
+    // MARK: QuickLaunch
+    public static var QuickLaunchItems: [QuickLaunchItem] = []
+    
+    public static func defaultQuickLaunchItems() -> [QuickLaunchItem] {
+        // 应用程序路径列表
+        let appPaths = [
+            "/Applications/Safari.app",
+            "/System/Applications/Notes.app",
+            "/System/Applications/Mail.app",
+            "/System/Applications/Messages.app",
+            "/System/Applications/FaceTime.app",
+            "/System/Applications/Photos.app",
+            "/System/Applications/Calendar.app",
+            "/System/Applications/Reminders.app"
+        ]
+        
+        var items: [QuickLaunchItem] = []
+        
+        for path in appPaths {
+            // 获取应用程序的绝对路径
+            let absolutePath = path
+            
+            // 创建 URL 对象
+            let url = URL(fileURLWithPath: absolutePath)
+            
+            // 获取应用程序的本地化名称
+            var localizedName: String?
+            do {
+                let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+                localizedName = resourceValues.localizedName
+            } catch {
+                print("Error: \(error)")
+            }
+            
+            // 如果找不到本地化名称，则使用文件名
+            let title = localizedName ?? url.deletingPathExtension().lastPathComponent
+            
+            // 获取应用图标
+            let appIcon = NSWorkspace.shared.icon(forFile: absolutePath)
+            let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+            let iconPath = saveIconToSandbox(resizedIcon, withName: title)
+            
+            // 创建带有本地化名称的 QuickLaunchItem
+            let item = QuickLaunchItem(
+                icon: iconPath,
+                title: title,
+                path: path,
+                isEnabled: true,
+                isShowInMainMenu: false
+            )
+            
+            items.append(item)
+        }
+        
+        return items
+    }
+    
+    public static func loadQuickLaunchItems() -> [QuickLaunchItem] {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickLauchItems) else {
+            return defaultQuickLaunchItems()
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([QuickLaunchItem].self, from: data)
+        } catch {
+            os_log(.info, "加载菜单项失败: \(error)")
+            return defaultQuickLaunchItems()
+        }
+    }
+    
+    public static func saveQuickLaunchItems(_ menuItems :[QuickLaunchItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.quickLauchItems)
+                sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .quickLaunchItemsUpdated,
+                    object: nil
+                )
+            }
+        } catch {
+            print("保存菜单项失败: \(error)")
+        }
+    }
+    
+    public static func resetContextMenu(){
+        saveMenuItems(defaultMenuItems())
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
+        }
+    }
+    
+    public static func createDefaultMenuItems() {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
+//            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
+            
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
+            
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+            
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
+            
+        }
+            
+        saveMenuItems(defaultMenuItems())
+        saveQuickLaunchItems(defaultQuickLaunchItems())
+        saveQuickAccessItems(defaultQuickAccessItems())
+        saveCopyAndMoveItems(defaultCopyAndMoveItems())
+        saveNewFileItems(defaultNewFileItems())
+        
+    }
+    
+    public static func resizeIcon(_ icon: NSImage, to size: NSSize) -> NSImage {
+        let resizedIcon = NSImage(size: size)
+        resizedIcon.lockFocus()
+        icon.draw(in: NSRect(origin: .zero, size: size),
+                  from: NSRect(origin: .zero, size: icon.size),
+                  operation: .sourceOver,
+                  fraction: 1.0)
+        resizedIcon.unlockFocus()
+        return resizedIcon
+    }
+    
+    // 辅助方法：保存图标到沙盒
+    public static func saveIconToSandbox(_ icon: NSImage, withName name: String) -> String {
+        let fileManager = FileManager.default
+        guard let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            return ""
+        }
+        
+        // 创建应用支持目录
+        let appDirectory = appSupport.appendingPathComponent("MacGoRightClicks/Icons")
+        try? fileManager.createDirectory(at: appDirectory, withIntermediateDirectories: true)
+        
+        // 生成唯一的文件名
+        let fileName = "\(name)_\(UUID().uuidString).png"
+        let fileURL = appDirectory.appendingPathComponent(fileName)
+        
+        // 将图标保存为PNG
+        if let pngData = icon.tiffRepresentation,
+           let bitmap = NSBitmapImageRep(data: pngData),
+           let pngData = bitmap.representation(using: .png, properties: [:]) {
+            try? pngData.write(to: fileURL)
+            return fileURL.path
+        }
+        
+        return ""
+    }
+}
+
+extension URL {
+    // 获取原始路径（不进行URL编码）
+    var originalPath: String {
+        if let decodedPath = path.removingPercentEncoding {
+            return decodedPath
+        }
+        return path
+    }
+    
+    // 获取原始最后一个组件（不进行URL编码）
+    var originalLastPathComponent: String {
+        if let decodedLastComponent = lastPathComponent.removingPercentEncoding {
+            return decodedLastComponent
+        }
+        return lastPathComponent
+    }
+    
+    // 获取原始路径扩展名（不进行URL编码）
+    var originalPathExtension: String {
+        if let decodedExtension = pathExtension.removingPercentEncoding {
+            return decodedExtension
+        }
+        return pathExtension
+    }
+    
+    // 获取不含扩展名的原始最后一个组件（不进行URL编码）
+    var originalLastPathComponentWithoutExtension: String {
+        if let decodedLastComponent = deletingPathExtension().lastPathComponent.removingPercentEncoding {
+            return decodedLastComponent
+        }
+        return deletingPathExtension().lastPathComponent
+    }
+}
+
+// 扩展String以处理shell命令中的路径
+extension String {
+    // 已有的escaped()方法...
+    
+    // 处理路径中的特殊字符（包括中文）
+    func escapedPath() -> String {
+        return self.replacingOccurrences(of: " ", with: "\\ ")
+            .replacingOccurrences(of: "(", with: "\\(")
+            .replacingOccurrences(of: ")", with: "\\)")
+            .replacingOccurrences(of: "[", with: "\\[")
+            .replacingOccurrences(of: "]", with: "\\]")
+            .replacingOccurrences(of: "'", with: "\\'")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+            .replacingOccurrences(of: "&", with: "\\&")
+            .replacingOccurrences(of: "|", with: "\\|")
+            .replacingOccurrences(of: ";", with: "\\;")
+            .replacingOccurrences(of: "<", with: "\\<")
+            .replacingOccurrences(of: ">", with: "\\>")
+            .replacingOccurrences(of: "$", with: "\\$")
+            .replacingOccurrences(of: "`", with: "\\`")
+    }
+}
+

@@ -1,0 +1,566 @@
+//
+//  MenuItem.swift
+//  MacGoRightClicks
+//
+//  Created by Yu Dayu on 2025/2/20.
+//
+
+import Cocoa
+import Foundation
+import UniformTypeIdentifiers
+
+extension Notification.Name {
+    static let menuItemsUpdated = Notification.Name("menuItemsUpdated")
+    static let quickLaunchItemsUpdated = Notification.Name("quickLaunchItemsUpdated")
+    static let quickAccessItemsUpdated = Notification.Name("quickAccessItemsUpdated")
+    static let copyAndMoveItemsUpdated = Notification.Name("copyAndMoveItemsUpdated")
+    static let newFileItemsUpdated = Notification.Name("newFileItemsUpdated")
+    
+    //语言切换事件
+    static let languageChanged = Notification.Name("languageChanged")
+    //外置硬盘挂接事件
+    static let observeVolumePath = Notification.Name("observeVolumePath")
+    static let stopObserveVolumePath = Notification.Name("stopObserveVolumePath")
+    
+    static let contexMunuEnable = Notification.Name("contexMunuEnable")
+    
+    static let macGOEcho = Notification.Name("macGOEcho")
+    static let finderSyncEcho = Notification.Name("finderSyncEcho")
+}
+
+// 添加 UserDefaults keys
+struct UserDefaultsKeys {
+    static let appGroup = "group.32PM2B225A.MacGo.RightMenu" //group.32PM2B225A.MacGo.RightMenu group.32PM2B225A.RightMenu
+    
+    static let contexMenuEnable = "com.macgo.rightclicks.contexMenuEnable"
+    static let appEnable = "com.macgo.rightclicks.appEnable"
+    
+    static let menuItems = "com.macgo.rightclicks.menuItems"
+    static let menuItemIconEnable = "com.macgo.rightclicks.menuItemIconEnable"
+    
+    static let quickLauchItems = "com.macgo.rightclicks.quickLauchItems"
+    //static let quickLauchEnable = "com.macgo.rightclicks.quickLauchEnable"
+    static let quickLauchIconEnable = "com.macgo.rightclicks.quickLauchIconEnable"
+    
+    static let quickAccessItems = "com.macgo.rightclicks.quickAccessItems"
+    static let quickAccessEnable = "com.macgo.rightclicks.quickAccessEnable"
+    static let quickAccessIconEnable = "com.macgo.rightclicks.quickAccessIconEnable"
+    
+    static let copyAndMoveItems = "com.macgo.rightclicks.copyAndMoveItems"
+    static let copyAndMoveEnable = "com.macgo.rightclicks.copyAndMoveEnable"
+    static let copyAndMoveIconEnable = "com.macgo.rightclicks.copyAndMoveIconEnable"
+    
+    static let newFileItems = "com.macgo.rightclicks.newFileItems"
+    static let newFileEnable = "com.macgo.rightclicks.newFileEnable"
+    static let newFileIconEnable = "com.macgo.rightclicks.newFileIconEnable"
+    static let newFileAutoOpenEnable = "com.macgo.rightclicks.newFileAutoOpenEnable"
+    
+    static let screencapturePath = "com.macgo.rightclicks.screencapturePath"
+    static let screenRecordingPath = "com.macgo.rightclicks.screenRecordingPath"
+    
+    static let appsLocalizedTitle = "com.macgo.rightclicks.appsLocalizedTitle"
+    static let forderLocalizedTitle = "com.macgo.rightclicks.forderLocalizedTitle"
+    
+    static let cutOption = "com.macgo.rightclicks.cutOption"
+    static let deleteOption = "com.macgo.rightclicks.deleteOption"
+}
+
+enum MainAppCommand: String {
+    case confirmDelete = "confirmDelete"
+    case MD5 = "md5"
+    case SHA1 = "sha1"
+    case SHA256 = "sha256"
+    case SHA512 = "sha512"
+    case openWith = "openWith"
+    case airDrop = "airDrop"
+    case newFile = "newFile"
+    case video2folder = "video2folder"
+    case stopScreenRecording = "stopScreenRecording"
+    
+    case showTrialExpiredPanel = "showTrialExpiredPanel"
+    case requestAuthorization = "requestAuthorization"
+}
+
+enum MenuItemType: String, Codable {
+    case regular
+    case withDropdown
+    case withButton
+    case withSubMenu
+    case withRadioButtons
+}
+
+
+// 定义动作处理器类型
+typealias ActionHandler = (URL, [URL], MenuItem?) -> Void
+
+enum MenuItemActionType: Int, Codable {
+    case none
+    case sendToDesktop
+    case airdrop
+    case fileInfo
+    case screencapture
+    case copyName
+    case createFolder
+    case cut
+    case paste
+    case copyPath
+    case addToQuickAccess
+    case delete
+    case authorize
+    case showHiddenFiles
+    case hideFiles
+    case openTerminal
+    case convertToJPG
+    case convertToHEIC
+    case convertToPNG
+    case convertToICNS
+    case convertToMacIconSet
+    case convertToIOSIconSet
+    case compressTo7z
+    case compressToZip
+    case extract
+    case convertToQR
+    case md5Hash
+    case sha1Hash
+    case sha256Hash
+    case sha512Hash
+    case openWith
+    case screenshot2clipboard
+    case screenshot2desktop
+    case screenshot2folder
+    case video2folder
+}
+
+enum ImageFormat {
+    case jpg
+    case png
+    case heic
+    // 可以根据需要添加其他格式
+}
+
+indirect enum MenuItemDisplayCondition: Codable, Hashable {
+    case file
+    case folder
+    case image
+    case archive
+    case volumes
+    case emptySpace
+    case multiple
+    case single
+    case any
+    case hasCutFiles
+    case and([MenuItemDisplayCondition])
+    case or([MenuItemDisplayCondition])
+    case not(MenuItemDisplayCondition)
+    case imageFormat(String)
+    
+    // 实现 Hashable 协议
+    func hash(into hasher: inout Hasher) {
+        switch self {
+        case .file:
+            hasher.combine(0)
+        case .folder:
+            hasher.combine(1)
+        case .image:
+            hasher.combine(2)
+        case .archive:
+            hasher.combine(3)
+        case .volumes:
+            hasher.combine(4)
+        case .emptySpace:
+            hasher.combine(5)
+        case .multiple:
+            hasher.combine(6)
+        case .single:
+            hasher.combine(7)
+        case .any:
+            hasher.combine(8)
+        case .hasCutFiles:
+            hasher.combine(9)
+        case .and(let conditions):
+            hasher.combine(10)
+            hasher.combine(conditions)
+        case .or(let conditions):
+            hasher.combine(11)
+            hasher.combine(conditions)
+        case .not(let condition):
+            hasher.combine(12)
+            hasher.combine(condition)
+        case .imageFormat(let format):
+            hasher.combine(13)
+            hasher.combine(format)
+        }
+    }
+}
+
+
+// 修改 MenuItem 结构体，添加 Codable 支持
+struct MenuItem: Codable {
+    let icon: String
+    let title: String
+    var isEnabled: Bool
+    let actionType: MenuItemActionType
+    var selectedOption: String?
+    let type: MenuItemType
+    let dropdownOptions: [String]?
+    var dropdownSeletedIndex: Int?
+    let displayConditions: Set<MenuItemDisplayCondition>
+    let subMenuItems: [SubMenuItem]?
+    let comment: String
+    let tag: Int
+    
+    init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSeletedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>, subMenuItems: [SubMenuItem]? = nil, comment: String = "") {
+        self.icon = icon.name() ?? ""
+        self.title = title
+        self.isEnabled = isEnabled
+        self.selectedOption = selectedOption
+        self.type = type
+        self.dropdownOptions = dropdownOptions
+        self.dropdownSeletedIndex = dropdownSeletedIndex
+        self.actionType = actionType
+        self.displayConditions = displayConditions
+        self.subMenuItems = subMenuItems
+        self.comment = comment
+        self.tag = actionType.rawValue
+    }
+}
+
+// 新增子菜单项结构体
+struct SubMenuItem: Codable {
+    let icon: String?
+    let title: String
+    let actionType: MenuItemActionType
+    var isEnabled: Bool
+    let comment: String
+    let tag:Int
+    
+    init(icon: String?, title: String, actionType: MenuItemActionType, isEnabled: Bool, comment: String = "", tag: Int = 0) {
+        self.icon = icon
+        self.title = title
+        self.actionType = actionType
+        self.isEnabled = isEnabled
+        self.comment = comment
+        self.tag = actionType.rawValue
+    }
+    
+}
+
+struct QuickLaunchItem : Codable {
+    let icon: String        // 图标路径
+    let title: String      // 应用名称
+    let path: String       // 应用路径
+    var isEnabled: Bool    // 是否启用
+    var isShowInMainMenu: Bool  // 是否在主菜单显示
+    
+    init(icon: String, title: String, path: String, isEnabled: Bool = true, isShowInMainMenu: Bool = false) {
+        self.icon = icon
+        self.title = title
+        self.path = path
+        self.isEnabled = isEnabled
+        self.isShowInMainMenu = isShowInMainMenu
+    }
+    
+    init?(path: String, isShowInMainMenu: Bool = false) {
+        self.isShowInMainMenu = isShowInMainMenu
+        self.isEnabled = true
+        self.path = path
+        
+        let appURL = URL(fileURLWithPath: path)
+        
+        // 获取应用程序信息
+        if let bundle = Bundle(url: appURL) {
+            let appPath = appURL.path
+            
+            // 获取当前系统语言（首选语言）
+            let preferredLanguage = Locale.preferredLanguages.first ?? "en"
+            
+            // 从 bundle.localizedInfoDictionary 读取本地化名称
+            var appName: String?
+            
+            if let localizations = bundle.infoDictionary?["CFBundleLocalizations"] as? [String] {
+                // 遍历本地化语言，尝试匹配用户语言
+                for language in localizations {
+                    if preferredLanguage.hasPrefix(language) {
+                        appName = bundle.localizedInfoDictionary?["CFBundleDisplayName"] as? String
+                        ?? bundle.localizedInfoDictionary?["CFBundleName"] as? String
+                        break
+                    }
+                }
+            }
+            
+            // 如果找不到本地化名称，则回退到默认方式
+            if appName == nil {
+                appName = bundle.infoDictionary?["CFBundleDisplayName"] as? String
+                ?? bundle.infoDictionary?["CFBundleName"] as? String
+                ?? appURL.deletingPathExtension().lastPathComponent
+            }
+
+            let appIcon = NSWorkspace.shared.icon(forFile: appPath)
+            let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+            let iconPath = AppHelper.saveIconToSandbox(resizedIcon, withName: appName ?? "UnknownApp")
+
+            self.title = appName!
+            self.icon = iconPath
+        } else {
+            return nil
+        }
+    }
+}
+
+enum QuickAccessType: String, Codable {
+    case folder
+    case webLink
+}
+
+struct QuickAccessItem : Codable {
+    let icon: String
+    var title: String
+    let path: String
+    let type: QuickAccessType
+    
+    init(icon: String, title: String, path: String, type: QuickAccessType) {
+        self.icon = icon
+        self.title = title
+        self.path = path
+        self.type = type
+    }
+    
+    init(path: String) {
+        self.path = path
+        self.type = .folder
+        
+        let url = URL(fileURLWithPath: NSString(string: path).expandingTildeInPath)
+        let folderPath = url.path
+        
+        var localizedName: String?
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+            localizedName = resourceValues.localizedName
+        } catch {
+            print("Error: \(error)")
+        }
+        if let localizedName = localizedName {
+            title = localizedName
+        } else {
+            title = url.lastPathComponent
+        }
+        
+        // 获取文件夹图标
+        let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
+        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+        let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: title)
+        self.icon = iconPath
+    }
+}
+
+struct CopyAndMoveItem : Codable {
+    let icon: String
+    let title: String
+    let path: String
+    
+    init(icon: String, title: String, path: String) {
+        self.icon = icon
+        self.title = title
+        self.path = path
+    }
+    
+    init(path: String) {
+        self.path = path
+        
+        let url = URL(fileURLWithPath: NSString(string: path).expandingTildeInPath)
+        let folderPath = url.path
+        
+        var localizedName: String?
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.localizedNameKey])
+            localizedName = resourceValues.localizedName
+        } catch {
+            print("Error: \(error)")
+        }
+        if let localizedName = localizedName {
+            title = localizedName
+        } else {
+            title = url.lastPathComponent
+        }
+        
+        // 获取文件夹图标
+        let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
+        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+        let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: title)
+        self.icon = iconPath
+    }
+}
+
+enum NewFileType: Int, Codable {
+    case newFile
+    case TXT
+    case RTF
+    case Word
+    case Excel
+    case PPT
+    case WPS_Word
+    case WPS_Excel
+    case WPS_PPT
+    case Pages
+    case Numbers
+    case Keynote
+    case AI
+    case PSD
+    case XML
+    case Custom
+}
+
+struct NewFileItem : Codable {
+    var isEnabled: Bool
+    let icon: String
+    let title: String
+    let fileType: NewFileType
+    let templatePath: String?
+
+    init(fileType: NewFileType, title: String = "", templatePath: String? = nil) {
+        self.fileType = fileType
+        self.isEnabled = true
+        self.templatePath = templatePath
+    
+        switch fileType {
+        case .newFile:
+            self.icon = "icon_newviawindow"
+            self.title = "通过窗口新建文件"//NSLocalizedString("通过窗口新建文件", comment: "Create new file via window")
+        case .TXT:
+            self.icon = "icon_txt"
+            self.title = "TXT"
+        case .RTF:
+            self.icon = "icon_rtf"
+            self.title = "RTF"
+        case .Word:
+            self.icon = "icon_word"
+            self.title = "Word"
+        case .Excel:
+            self.icon = "icon_excel"
+            self.title = "Excel"
+        case .PPT:
+            self.icon = "icon_ppt"
+            self.title = "PPT"
+        case .WPS_Word:
+            self.icon = "icon_wps_word"
+            self.title = "WPS文字"//NSLocalizedString("WPS 文字", comment: "WPS Word")
+        case .WPS_Excel:
+            self.icon = "icon_wps_excel"
+            self.title = "WPS表格"//NSLocalizedString("WPS 表格", comment: "WPS Excel")
+        case .WPS_PPT:
+            self.icon = "icon_wps_ppt"
+            self.title = "WPS PPT"
+        case .Pages:
+            self.icon = "icon_pages"
+            self.title = "Pages"
+        case .Numbers:
+            self.icon = "icon_numbers"
+            self.title = "Numbers"
+        case .Keynote:
+            self.icon = "icon_keynote"
+            self.title = "Keynote"
+        case .AI:
+            self.icon = "icon_ai"
+            self.title = "AI"
+        case .PSD:
+            self.icon = "icon_psd"
+            self.title = "PSD"
+        case .XML:
+            self.icon = "icon_xml"
+            self.title = "XML"
+        case .Custom:
+            self.icon = "empty_file"
+            self.title = title
+        }
+    }
+}
+
+extension URL {
+    var isFile: Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: self.path, isDirectory: &isDirectory) && !isDirectory.boolValue
+    }
+    
+    var isDirectory: Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: self.path, isDirectory: &isDirectory) && isDirectory.boolValue && !isVolumes
+    }
+    
+    var isImage: Bool {
+        guard let type = try? self.resourceValues(forKeys: [.contentTypeKey]).contentType else {
+            return false
+        }
+        return type.conforms(to: .image)
+    }
+    
+    var isVolumes: Bool {
+        return self.path.hasPrefix("/Volumes/")
+    }
+    
+    var isArchive: Bool {
+        // 常见压缩文件扩展名
+        let archiveExtensions = ["zip", "7z", "rar", "tar", "gz", "bz2", "xz", "tgz"]
+        let fileExtension = self.pathExtension.lowercased()
+        
+        // 首先检查扩展名
+        if archiveExtensions.contains(fileExtension) {
+            return true
+        }
+        
+        // 然后检查UTType
+        guard let type = try? self.resourceValues(forKeys: [.contentTypeKey]).contentType else {
+            return false
+        }
+        
+        // 检查是否为压缩文件类型
+        return type.conforms(to: UTType("public.archive")!) ||
+               type.conforms(to: UTType("public.zip-archive")!) ||
+               type.conforms(to: UTType("org.7-zip.7-zip-archive")!) ||
+               type.conforms(to: UTType("com.pkware.zip-archive")!)
+    }
+}
+
+class AppHelper {
+    // 辅助方法：缩放图标
+    public static func resizeIcon(_ icon: NSImage, to size: NSSize) -> NSImage {
+        let resizedIcon = NSImage(size: size)
+        resizedIcon.lockFocus()
+        icon.draw(in: NSRect(origin: .zero, size: size),
+                  from: NSRect(origin: .zero, size: icon.size),
+                  operation: .sourceOver,
+                  fraction: 1.0)
+        resizedIcon.unlockFocus()
+        return resizedIcon
+    }
+    
+    // 辅助方法：保存图标到沙盒
+    public static func saveIconToSandbox(_ icon: NSImage, withName name: String) -> String {
+        let fileManager = FileManager.default
+        guard let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            return ""
+        }
+        
+        // 创建应用支持目录
+        let appDirectory = appSupport.appendingPathComponent("MacGoRightClicks/Icons")
+        try? fileManager.createDirectory(at: appDirectory, withIntermediateDirectories: true)
+        
+        // 生成唯一的文件名
+        let fileName = "\(name)_\(UUID().uuidString).png"
+        let fileURL = appDirectory.appendingPathComponent(fileName)
+        
+        // 将图标保存为PNG
+        if let pngData = icon.tiffRepresentation,
+           let bitmap = NSBitmapImageRep(data: pngData),
+           let pngData = bitmap.representation(using: .png, properties: [:]) {
+            try? pngData.write(to: fileURL)
+            return fileURL.path
+        }
+        
+        return ""
+    }
+
+}
+
+
+
+

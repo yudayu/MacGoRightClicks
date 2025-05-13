@@ -1,0 +1,183 @@
+//
+//  AuthorizationPanel.swift
+//  MacGoRightClicks
+//
+//  Created by Yu Dayu on 2025/3/26.
+//
+
+
+import Cocoa
+
+class AuthorizationPanel: NSOpenPanel {
+    
+    private var targetURL: URL?
+    var notificationName: String?
+    
+    convenience init(for url: URL) {
+        self.init(contentRect: .zero, styleMask: .titled, backing: .buffered, defer: false)
+        
+        self.targetURL = url
+        
+        // 基础配置
+        self.canChooseFiles = false
+        self.canChooseDirectories = true
+        self.allowsMultipleSelection = false
+        self.canCreateDirectories = false
+        
+        // 设置初始目录为目标URL
+        self.directoryURL = url
+        
+        // 自定义标题和按钮
+        self.message = NSLocalizedString("请授权 MacGO 访问您的文件夹以获得更流畅的体验", comment: "Authorization message")
+        self.prompt = NSLocalizedString("授权", comment: "Authorization button prompt")
+        
+        // 添加自定义视图
+        setupCustomView()
+        
+        // 确保 accessoryView 默认展开
+        self.isAccessoryViewDisclosed = true
+    }
+    
+    convenience init() {
+        let homeDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
+        self.init(for: homeDirectoryURL)
+    }
+    
+    func beginAuthorization(completion: @escaping () -> Void) {
+        self.begin() { [weak self] response in
+            guard let self = self,
+                  response == .OK,
+                  let selectedURL = self.url else { return }
+            
+            if self.handleFolderSelection(selectedURL) == true {
+                completion()
+            }
+        }
+    }
+    
+    /// 请求用户授权访问指定文件夹
+    /// - Parameter completion: 授权结果回调，成功为 true，失败为 false
+    func requestAccess(completion: @escaping (Bool) -> Void) {
+        self.begin { [weak self] response in
+            guard let self = self,
+                  response == .OK,
+                  let selectedURL = self.url else {
+                completion(false)
+                return
+            }
+            
+            let success = self.handleFolderSelection(selectedURL)
+            completion(success)
+        }
+    }
+    
+    private func setupCustomView() {
+        let customView = NSView(frame: NSRect(x: 0, y: 0, width: 450, height: 80))
+        
+        let acceptButton = NSButton(frame: NSRect(x: 340, y: 16, width: 80, height: 20))
+        acceptButton.title = NSLocalizedString("同意", comment: "Accept button title")
+        acceptButton.target = self
+        acceptButton.action = #selector(handleacceptClick)
+        let button2 = NSButton(frame: NSRect(x: 340, y: 42, width: 80, height: 20))
+        button2.title = NSLocalizedString("了解更多", comment: "Learn more button title")
+        
+        var tipInfo = NSLocalizedString("MacGO 无法访问此文件夹，请点击“授权”。为避免重复提示，建议授权整个文件系统。", comment: "Tip information")
+        if self.directoryURL == URL(fileURLWithPath: "/") {
+            tipInfo = NSLocalizedString("请点击“授权”以允许 MacGO 访问整个文件系统。", comment: "Root directory tip information")
+            acceptButton.isHidden = true
+        }
+        
+        let label = NSTextField(wrappingLabelWithString: tipInfo)
+        label.isSelectable = false
+        label.frame = NSRect(x: 0, y: 10, width: 320, height: 50)
+        customView.addSubview(label)
+        
+        customView.addSubview(acceptButton)
+        customView.addSubview(button2)
+        button2.isHidden = true
+    
+        // 设置为 accessory view
+        self.accessoryView = customView
+    }
+    
+    private func handleFolderSelection(_ url: URL) -> Bool {
+        NSLog("🎯 开始处理文件夹选择")
+        NSLog("📂 选择的路径: \(url.path)")
+        
+        var success = false
+        
+        do {
+            NSLog("💾 尝试保存访问权限")
+            try AuthorizationManager.shared.saveAccess(for: url)
+            success = true
+            NSLog("✅ 成功保存访问权限")
+        } catch {
+            NSLog("❌ 保存访问权限失败: \(error.localizedDescription)")
+            let alert = NSAlert()
+            alert.messageText = NSLocalizedString("授权失败", comment: "Authorization failure alert title")
+            alert.informativeText = String(format: NSLocalizedString("无法保存文件夹访问权限：%@", comment: "Authorization failure alert message"), error.localizedDescription)
+            alert.alertStyle = .warning
+            alert.addButton(withTitle: NSLocalizedString("确定", comment: "OK button title"))
+            alert.runModal()
+        }
+        
+        // 发送授权完成通知
+        if let notificationName = self.notificationName {
+            NSLog("📤 准备发送授权完成通知")
+            NSLog("🏷 通知名称: \(notificationName)")
+            
+            // 将授权结果和实际授权的路径保存到 AppGroup
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                NSLog("📱 成功访问 AppGroup UserDefaults")
+                
+                // 保存授权结果
+                sharedDefaults.set(success, forKey: "AuthResult_\(notificationName)")
+                NSLog("💾 保存授权结果: \(success)")
+                
+                // 保存用户实际选择的路径
+                sharedDefaults.set(url.path, forKey: "AuthPath_\(notificationName)")
+                NSLog("💾 保存授权路径: \(url.path)")
+                
+                let syncResult = sharedDefaults.synchronize()
+                NSLog("🔄 同步 UserDefaults 结果: \(syncResult)")
+                
+                // 验证数据是否正确保存
+                let savedSuccess = sharedDefaults.bool(forKey: "AuthResult_\(notificationName)")
+                let savedPath = sharedDefaults.string(forKey: "AuthPath_\(notificationName)")
+                NSLog("✅ 验证保存的数据:")
+                NSLog("   - 授权结果: \(savedSuccess)")
+                NSLog("   - 授权路径: \(savedPath ?? "nil")")
+            } else {
+                NSLog("❌ 无法访问 AppGroup UserDefaults")
+            }
+            
+            // 发送通知
+            NSLog("📢 发送分布式通知")
+            let center = DistributedNotificationCenter.default()
+            center.postNotificationName(NSNotification.Name(notificationName),
+                                       object: nil,
+                                       userInfo: nil,
+                                       deliverImmediately: true)
+            NSLog("✅ 通知发送完成")
+        } else {
+            NSLog("⚠️ 没有通知名称，跳过通知发送")
+        }
+        
+        NSLog("📋 文件夹选择处理完成，结果: \(success)")
+        return success
+    }
+    
+    @objc private func handleacceptClick() {
+        guard let currentURL = self.directoryURL else { return }
+        
+        let rootURL = URL(fileURLWithPath: "/")
+        if currentURL == rootURL {
+            return
+        }
+        
+        self.close()
+        let panel = AuthorizationPanel(for: rootURL)
+        panel.notificationName = notificationName
+        panel.beginAuthorization {}
+    }
+}

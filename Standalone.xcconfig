@@ -1,0 +1,11 @@
+//
+//  Standalone.xcconfig
+//  MacGoRightClicks
+//
+//  Created by Yu Dayu on 2025/3/9.
+//
+
+// Configuration settings file format documentation can be found at:
+// https://help.apple.com/xcode/#/dev745c5c974
+APP_VARIANT = STANDALONE
+//PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks
