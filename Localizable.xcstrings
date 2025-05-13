@@ -3747,7 +3747,7 @@
       }
     },
     "全部启用" : {
-      "comment" : "Enable all switch title\nEnable quick access switch title\nEnable quick launch switch title\nEnable quick move/copy to target folder switch title",
+      "comment" : "Enable all switch title\nEnable quick access switch title\nEnable quick launch switch title\nEnable quick move/copy to target folder switch title\nLaunch label",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6857,6 +6857,7 @@
     },
     "启动" : {
       "comment" : "Launch label",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

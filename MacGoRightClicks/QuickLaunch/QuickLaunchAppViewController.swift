@@ -86,7 +86,7 @@ class QuickLaunchAppViewController: NSViewController {
     }()
     
     private lazy var enableLabel: NSTextField = {
-        let label = NSTextField(labelWithString: NSLocalizedString("启动", comment: "Launch label"))
+        let label = NSTextField(labelWithString: NSLocalizedString("全部启用", comment: "Launch label"))
         label.font = .systemFont(ofSize: 12, weight: .regular)
         return label
     }()
@@ -233,7 +233,7 @@ class QuickLaunchAppViewController: NSViewController {
         NSLayoutConstraint.activate([
             enableSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
             enableSwitch.topAnchor.constraint(equalTo: view.topAnchor, constant: 23),
-//            enableSwitch.widthAnchor.constraint(equalToConstant: 110),
+            enableSwitch.widthAnchor.constraint(equalToConstant: 110),
             enableSwitch.heightAnchor.constraint(equalToConstant: 16),
             
             showIconSwitch.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 139),
