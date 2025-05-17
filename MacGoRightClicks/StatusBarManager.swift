@@ -46,7 +46,7 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         statusBarMenu.addItem(NSMenuItem.separator())
         
         // 添加试用时间菜单项（禁用点击）
-        trialMenuItem = NSMenuItem(title: NSLocalizedString("正在计算试用时间...", comment: "Calculating trial time menu item"), action: #selector(checkForUpdates), keyEquivalent: "")
+        trialMenuItem = NSMenuItem(title: NSLocalizedString("正在计算试用时间...", comment: "Calculating trial time menu item"), action: nil, keyEquivalent: "")
         trialMenuItem?.image = NSImage(named: "Clock")
         trialMenuItem?.isEnabled = true
         statusBarMenu.addItem(trialMenuItem!)

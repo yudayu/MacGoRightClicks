@@ -271,6 +271,10 @@ class TrialReminderPanel: NSPanel {
     }
     
     @objc private func purchaseButtonTapped() {
+        DispatchQueue.main.async{
+            NSApp.stopModal()
+            self.close()
+        }
 #if APP_STORE
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
 #else
@@ -278,8 +282,6 @@ class TrialReminderPanel: NSPanel {
             NSWorkspace.shared.open(url)
         }
 #endif
-        NSApp.stopModal()
-        self.close()
     }
 }
 
@@ -302,25 +304,26 @@ extension TrialReminderPanel {
             timeLabel.stringValue = NSLocalizedString("您的试用期已过", comment: "Trial has expired")
             remainingTime = TimeInterval(0)
             continueButton.title = NSLocalizedString("关闭", comment: "Close")
-        }
-        
-        let remainingDays = Int(remainingTime / (24 * 60 * 60))
-        let remainingHours = Int((remainingTime.truncatingRemainder(dividingBy: 24 * 60 * 60)) / (60 * 60))
-        
-        if remainingHours == 0 {
-            timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %d 天", comment: "Trial time remaining: %d days"), remainingDays)
         } else {
-            timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %1$d 天 %2$d 小时", comment: "Trial time remaining: %d days %d hours"), remainingDays, remainingHours)
-        }
-        
-        let remaining = remainingDays + (remainingHours >= 12 ? 1 : 0)
-        for (index, progressIndicator) in progressIndicators.enumerated() {
-            if index < remaining {
-                progressIndicator.layer?.backgroundColor = NSColor(red: 0.946, green: 0.477, blue: 0.477, alpha: 1).cgColor;
+            
+            let remainingDays = Int(remainingTime / (24 * 60 * 60))
+            let remainingHours = Int((remainingTime.truncatingRemainder(dividingBy: 24 * 60 * 60)) / (60 * 60))
+            
+            if remainingHours == 0 {
+                timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %d 天", comment: "Trial time remaining: %d days"), remainingDays)
             } else {
-                progressIndicator.layer?.backgroundColor = NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1).cgColor;
+                timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %1$d 天 %2$d 小时", comment: "Trial time remaining: %d days %d hours"), remainingDays, remainingHours)
             }
             
+            let remaining = remainingDays + (remainingHours >= 12 ? 1 : 0)
+            for (index, progressIndicator) in progressIndicators.enumerated() {
+                if index < remaining {
+                    progressIndicator.layer?.backgroundColor = NSColor(red: 0.946, green: 0.477, blue: 0.477, alpha: 1).cgColor;
+                } else {
+                    progressIndicator.layer?.backgroundColor = NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1).cgColor;
+                }
+                
+            }
         }
     }
 }

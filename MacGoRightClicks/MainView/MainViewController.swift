@@ -42,8 +42,16 @@ class MainViewController: NSViewController {
         self.view = MainView(frame: NSRect(x: 0, y: 0, width: 206.0, height: 660.0))
     }
     
+    override func viewDidAppear() {
+        AppDelegate().showFinderSyncUnresponsiveAlert()
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20){
+            AppDelegate().showSetLauchAtStartup()
+        }
         
         // 设置UI控件
         setupUIControls()

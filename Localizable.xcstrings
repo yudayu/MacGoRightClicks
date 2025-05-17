@@ -209,6 +209,83 @@
         }
       }
     },
+    "1. 打开\"系统设置\"\n2. 点击\"隐私与安全性\"\n3. 选择\"扩展\" > \"Finder 扩展\"\n4. 勾选\"MacGO右键\"\n您也可以稍后在设置中手动启用。" : {
+      "comment" : "Steps for enabling Finder extension in system settings",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "١. افتح إعدادات النظام\n٢. اضغط على الخصوصية والأمان\n٣. اختر الامتدادات > امتدادات Finder\n٤. فعّل RightFlow\nيمكنك أيضًا تفعيله لاحقًا يدويًا من الإعدادات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Öffne Systemeinstellungen\n2. Klicke auf Datenschutz & Sicherheit\n3. Wähle Erweiterungen > Finder-Erweiterungen\n4. Aktiviere RightFlow\nDu kannst es auch später manuell in den Einstellungen aktivieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Open System Settings\n2. Click Privacy & Security\n3. Select Extensions > Finder Extensions\n4. Check RightFlow\nYou can also enable it manually later in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Abre Configuración del sistema\n2. Haz clic en Privacidad y seguridad\n3. Selecciona Extensiones > Extensiones de Finder\n4. Marca RightFlow\nTambién puedes activarlo manualmente más tarde en la configuración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Ouvrez Réglages Système\n2. Cliquez sur Confidentialité et sécurité\n3. Sélectionnez Extensions > Extensions du Finder\n4. Cochez RightFlow\nVous pouvez aussi l’activer manuellement plus tard dans les réglages."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. सिस्टम सेटिंग्स खोलें\t\n2. गोपनीयता और सुरक्षा पर क्लिक करें\n3. एक्सटेंशन > Finder एक्सटेंशन चुनें\n4. RightFlow को चेक करें\nआप इसे बाद में सेटिंग्स में मैन्युअली भी सक्षम कर सकते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Apri le Impostazioni di sistema\n2. Fai clic su Privacy e sicurezza\n3. Seleziona Estensioni > Estensioni del Finder\n4. Spunta RightFlow\nPuoi anche attivarlo manualmente più tardi nelle impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 「システム設定」を開く\n2. 「プライバシーとセキュリティ」をクリック\n3. 「機能拡張」>「Finder機能拡張」を選択\n4. 「RightFlow」にチェックを入れる\n後で設定から手動で有効にすることもできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 시스템 설정을 엽니다\n2. 개인 정보 보호 및 보안을 클릭합니다\n3. 확장 기능 > Finder 확장 기능을 선택합니다\n4. RightFlow를 체크합니다\n설정에서 나중에 수동으로 활성화할 수도 있습니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Abra as Definições do Sistema\n2. Clique em Privacidade e Segurança\n3. Selecione Extensões > Extensões do Finder\n4. Marque RightFlow\nVocê também pode ativá-lo manualmente mais tarde nas configurações."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 打开\"系统设置\"\n2. 点击\"隐私与安全性\"\n3. 选择\"扩展\" > \"Finder 扩展\"\n4. 勾选\"MacGO右键\"\n您也可以稍后在设置中手动启用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1.打開「系統設定」\n2.點擊「隱私與安全性」\n3.選擇「擴充功能」 > 「Finder 擴充功能」\n4.勾選「MacGO右鍵」\n您也可以稍後在設定中手動啟用。"
+          }
+        }
+      }
+    },
     "1年会员" : {
       "comment" : "IAP product name\nOne year",
       "localizations" : {
@@ -641,6 +718,7 @@
     },
     "Finder 扩展未响应" : {
       "comment" : "Finder extension unresponsive title",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -962,6 +1040,7 @@
     },
     "MacGO右键的 Finder 扩展可能未正确加载。请前往偏好设置中的\"修复工具\"进行修复。" : {
       "comment" : "Finder extension unresponsive message",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2678,6 +2757,7 @@
     },
     "为了使用MacGO右键菜单功能，您需要在系统设置中激活扩展。点击\"激活扩展\"按钮前往设置。" : {
       "comment" : "Activate extension message",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6851,6 +6931,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名稱"
+          }
+        }
+      }
+    },
+    "否" : {
+      "comment" : "No",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नहीं"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いいえ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아니요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "否"
           }
         }
       }
@@ -11240,6 +11397,83 @@
         }
       }
     },
+    "您可以在设置中随时更改此选项。" : {
+      "comment" : "You can change this option in settings at any time.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك تغيير هذا الخيار في أي وقت من الإعدادات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie können diese Option jederzeit in den Einstellungen ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change this option anytime in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cambiar esta opción en la configuración en cualquier momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez modifier cette option à tout moment dans les réglages."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप इस विकल्प को कभी भी सेटिंग्स में बदल सकते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi modificare questa opzione in qualsiasi momento nelle Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このオプションは設定でいつでも変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 옵션은 설정에서 언제든지 변경할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan til enhver tid ændre denne indstilling i Indstillinger."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode alterar esta opção a qualquer momento nas configurações."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您可以隨時在設定中更改此選項。"
+          }
+        }
+      }
+    },
     "您已经成功订阅该软件" : {
       "comment" : "Subscription message",
       "localizations" : {
@@ -13585,6 +13819,7 @@
     },
     "打开偏好设置" : {
       "comment" : "Open preferences button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16799,6 +17034,160 @@
         }
       }
     },
+    "是" : {
+      "comment" : "Yes",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نعم"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हाँ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sì"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はい"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sim"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "是"
+          }
+        }
+      }
+    },
+    "是否设置为开机自动启动？" : {
+      "comment" : "Ask user to enable launch at startup",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل ترغب في التشغيل التلقائي عند بدء التشغيل؟"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Systemstart automatisch starten?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Would you like to launch at startup?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Deseas iniciar automáticamente al encender el equipo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souhaitez-vous lancer l’application au démarrage ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या आप चाहते हैं कि यह स्टार्टअप पर अपने आप शुरू हो?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avviare automaticamente all’accensione?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動時に自動的に開始しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작 시 자동으로 실행하시겠습니까?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du starte automatisk ved opstart?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deseja iniciar automaticamente ao ligar o sistema?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "是否設定為開機自動啟動？"
+          }
+        }
+      }
+    },
     "显示图标" : {
       "comment" : "Show icon switch title",
       "localizations" : {
@@ -19372,6 +19761,7 @@
     },
     "激活右键菜单插件" : {
       "comment" : "Activate extension title",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19479,6 +19869,7 @@
     },
     "激活扩展" : {
       "comment" : "Activate extension button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22258,6 +22649,7 @@
     },
     "稍后再说" : {
       "comment" : "Later button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22365,6 +22757,7 @@
     },
     "稍后处理" : {
       "comment" : "Dismiss button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23814,6 +24207,9 @@
         }
       }
     },
+    "要启用完整功能，请在系统设置中启用 Finder 扩展" : {
+      "comment" : "Instruction for enabling Finder extension in system settings"
+    },
     "解压到当前文件夹" : {
       "comment" : "Extract to current folder",
       "extractionState" : "stale",
@@ -24375,6 +24771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configurer l'extension Finder"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder एक्सटेंशन सेट करें"
           }
         },
         "it" : {

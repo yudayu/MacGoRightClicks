@@ -8,6 +8,7 @@
 import Cocoa
 import Foundation
 import StoreKit
+import FinderSync
 
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
@@ -102,7 +103,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         )
         
         let workItem = DispatchWorkItem { [weak self] in
-            self?.showFinderSyncUnresponsiveAlert()
+            // 不再通过echo 显示 提示
+//            self?.showFinderSyncUnresponsiveAlert()
         }
         self.unresponsiveAlertWorkItem = workItem
         
@@ -305,10 +307,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             // 其他命令处理...
             default:
                 // 处理其他命令
-                if !paths.isEmpty {
-                    let urls = paths.map { URL(fileURLWithPath: $0) }
-                    FinderSyncHelper.handleCommand(command, forURLs: urls)
-                }
+                let urls = paths.map { URL(fileURLWithPath: $0) }
+                FinderSyncHelper.handleCommand(command, forURLs: urls)
             }
         }
     }
@@ -334,49 +334,45 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     /// 当未收到 Finder Sync Extension 的响应时显示警告
     public func showFinderSyncUnresponsiveAlert() {
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Finder 扩展未响应", comment: "Finder extension unresponsive title")
-        alert.informativeText = NSLocalizedString("MacGO右键的 Finder 扩展可能未正确加载。请前往偏好设置中的\"修复工具\"进行修复。", comment: "Finder extension unresponsive message")
-        alert.alertStyle = .warning
-        
-        // 添加"打开偏好设置"按钮
-        alert.addButton(withTitle: NSLocalizedString("打开偏好设置", comment: "Open preferences button"))
-        alert.addButton(withTitle: NSLocalizedString("稍后处理", comment: "Dismiss button"))
-        
-        alert.beginSheetModal(for: mainWindow) { response in
-            if response == .alertFirstButtonReturn {
-                // 用户点击了"打开偏好设置"
-                self.openPreferences()
+        if FIFinderSyncController.isExtensionEnabled == false {
+            EnableFinderSyncGuidePanel.show {
+                let currentVersion = ProcessInfo.processInfo.operatingSystemVersion
+                if currentVersion.majorVersion < 15 {
+                    FIFinderSyncController.showExtensionManagementInterface()
+                } else {
+                    // 创建并配置 NSTask 来打开终端
+                    // 用户点击了"立即设置"按钮
+                    // 可以在这里复制命令到剪贴板
+                    let pasteboard = NSPasteboard.general
+                    pasteboard.clearContents()
+                    pasteboard.setString("pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt;killall Finder", forType: .string)
+                    
+                    // 打开终端
+                    let task = Process()
+                    task.launchPath = "/usr/bin/open"
+                    task.arguments = ["-a", "Terminal"]
+                    try? task.run()
+                }
             }
         }
     }
-
-    public func firstRunningPromptForExtension(_ window: NSWindow) {
-        // 显示提示框
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("激活右键菜单插件", comment: "Activate extension title")
-        alert.informativeText = NSLocalizedString("为了使用MacGO右键菜单功能，您需要在系统设置中激活扩展。点击\"激活扩展\"按钮前往设置。", comment: "Activate extension message")
-        alert.alertStyle = .informational
-        
-        alert.addButton(withTitle: NSLocalizedString("激活扩展", comment: "Activate extension button"))
-        alert.addButton(withTitle: NSLocalizedString("稍后再说", comment: "Later button"))
-        
-        // 显示提示框
-        if  window != nil  {
-            alert.beginSheetModal(for: window) { response in
+    
+    public func showSetLauchAtStartup(){
+        let defaults = UserDefaults.standard
+        let hasAskedForLaunchAtStartup = defaults.bool(forKey: "HasAskedForLaunchAtStartup")
+        if !hasAskedForLaunchAtStartup && !LaunchAtStartupManager.shared.isEnabled {
+            DispatchQueue.main.async {
+                let alert = NSAlert()
+                alert.messageText = NSLocalizedString("是否设置为开机自动启动？", comment: "Ask user to enable launch at startup")
+                alert.informativeText = NSLocalizedString("您可以在设置中随时更改此选项。", comment: "You can change this option in settings at any time.")
+                alert.addButton(withTitle: NSLocalizedString("是", comment: "Yes"))
+                alert.addButton(withTitle: NSLocalizedString("否", comment: "No"))
+                let response = alert.runModal()
                 if response == .alertFirstButtonReturn {
-                // 用户点击了"激活扩展"，调用系统设置界面
-                    
-                    RightClickMenuKit.installScript(script: MacGoScript.enableExtension){ _ in}
-                    // 调用系统设置界面
-                    //RightClickMenuKit.showExtensionPreferences()
+                    // 设置开机自启动
+                    LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
                 }
-            }
-        } else {
-            // 如果主窗口还没准备好，使用普通模态对话框
-            let response = alert.runModal()
-            if response == .alertFirstButtonReturn {
-                RightClickMenuKit.showExtensionPreferences()
+                defaults.set(true, forKey: "HasAskedForLaunchAtStartup")
             }
         }
     }
@@ -428,13 +424,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         mainWindow.delegate = self
         
         // 在显示主窗口之前，先显示试用提醒面板
+        var appStoreVer = false
+        
+#if APP_STORE
+        appStoreVer = true
+#endif
+        
         let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
         if shouldShowMainWindow {
-//            self.showMainWindowWithDockIcon()
-// TODO:
             let currentStatus = PurchaseManager.shared.currentStatus
-            if currentStatus == .expiredSubscription ||
-                currentStatus == .never || currentStatus == .expiredTrial  {
+            if (currentStatus == .expiredSubscription ||
+                currentStatus == .never || currentStatus == .expiredTrial) && !appStoreVer  {
                 // 显示试用提醒面板，并在用户点击继续后显示主窗口
                 TrialReminderPanel.show { [weak self] in
                     self?.showMainWindowWithDockIcon()

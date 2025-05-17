@@ -6,6 +6,7 @@
 //
 
 import Cocoa
+import FinderSync
 
 class ContexMenuSettingsViewController: NSViewController {
     
@@ -125,6 +126,10 @@ class ContexMenuSettingsViewController: NSViewController {
     // MARK: - Lifecycle
     override func loadView() {
         self.view = ContexMenuSettingsView(frame: NSRect(x: 0, y: 0, width: 412, height: 660))
+    }
+    
+    override func viewDidAppear() {
+        AppDelegate().showFinderSyncUnresponsiveAlert()
     }
     
     override func viewDidLoad() {

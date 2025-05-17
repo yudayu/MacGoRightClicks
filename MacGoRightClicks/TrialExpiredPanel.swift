@@ -177,7 +177,7 @@ class TrialExpiredPanel: NSPanel {
     }
     
     @objc private func purchaseButtonTapped() {
-#if APP_STOR
+#if APP_STORE
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
 #else
         if let url = URL(string: "http://www.macgo.cn/rightmenu/buy") {

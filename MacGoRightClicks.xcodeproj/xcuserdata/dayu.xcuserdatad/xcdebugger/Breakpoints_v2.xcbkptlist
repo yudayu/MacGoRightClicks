@@ -480,6 +480,36 @@
             endingLineNumber = "135"
             landmarkName = "runEnableScript()"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "15ADD8D7-CF6F-4AED-9BEE-AE79175DBCB5 - 560bcf9e4fa413ff"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 @Sendable (Swift.Optional&lt;Swift.Error&gt;) -&gt; () in static RightFlow.RightClickMenuKit.runEnableScript() -&gt; ()"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/RightClickMenuKit.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "135"
+                  endingLineNumber = "135">
+               </Location>
+               <Location
+                  uuid = "15ADD8D7-CF6F-4AED-9BEE-AE79175DBCB5 - a79e2bb627a68231"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 (Swift.Error) -&gt; () in closure #1 @Sendable (Swift.Optional&lt;Swift.Error&gt;) -&gt; () in static RightFlow.RightClickMenuKit.runEnableScript() -&gt; ()"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/RightClickMenuKit.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "135"
+                  endingLineNumber = "135">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy

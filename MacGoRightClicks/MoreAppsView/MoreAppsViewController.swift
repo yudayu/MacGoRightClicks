@@ -114,6 +114,8 @@ class MoreAppsViewController: NSViewController {
             
             appsIcon.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 25),
             appsIcon.topAnchor.constraint(equalTo: view.topAnchor, constant: 30),
+            appsIcon.widthAnchor.constraint(equalToConstant: 20),
+            appsIcon.heightAnchor.constraint(equalToConstant: 20),
             
             titleLabel.centerYAnchor.constraint(equalTo: appsIcon.centerYAnchor),
             titleLabel.leadingAnchor.constraint(equalTo: appsIcon.trailingAnchor, constant: 12),

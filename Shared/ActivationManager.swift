@@ -242,7 +242,7 @@ class ActivationManager {
     func getFirstLaunchDate() -> Date? {
         guard let timestampString = getData(key: firstLaunchKey),
               let timestamp = Double(timestampString) else {
-            return nil
+            return nil //
         }
         return Date(timeIntervalSince1970: timestamp)
     }

@@ -771,7 +771,7 @@ class FinderSync: FIFinderSync {
         }
         
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
             FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: [])
             return
         }

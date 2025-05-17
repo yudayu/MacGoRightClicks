@@ -10,6 +10,11 @@ import Cocoa
 
 class EnableFinderSyncGuidePanel: NSPanel {
     
+    var currentVersion: OperatingSystemVersion = {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        return version
+    }()
+    
     private lazy var titleLabel: NSTextField = {
         let label = NSTextField(labelWithString: NSLocalizedString("设置Finder扩展", comment: "Set up Finder Extension"))
         label.font = .systemFont(ofSize: 18, weight: .regular)
@@ -66,7 +71,7 @@ class EnableFinderSyncGuidePanel: NSPanel {
     }()
     
     private var countdownTimer: Timer?
-    private var countdown = 5
+    private var countdown = 6
     
     private class GradientBackgroundView: NSView {
         override func draw(_ dirtyRect: NSRect) {
@@ -131,6 +136,13 @@ class EnableFinderSyncGuidePanel: NSPanel {
         // 将容器视图添加到渐变背景视图上
         self.contentView?.addSubview(containerView)
         
+        if currentVersion.majorVersion < 15 {
+            descriptionLabel.stringValue = NSLocalizedString("要启用完整功能，请在系统设置中启用 Finder 扩展", comment: "Instruction for enabling Finder extension in system settings")
+            stepsLabel.stringValue = NSLocalizedString("1. 打开\"系统设置\"\n2. 点击\"隐私与安全性\"\n3. 选择\"扩展\" > \"Finder 扩展\"\n4. 勾选\"MacGO右键\"\n您也可以稍后在设置中手动启用。", comment: "Steps for enabling Finder extension in system settings")
+            countdownBackgroundView.isHidden = true
+            countdownLabel.isHidden = true
+        }
+        
         // 设置容器视图的约束
         NSLayoutConstraint.activate([
             containerView.leadingAnchor.constraint(equalTo: self.contentView!.leadingAnchor),
@@ -193,8 +205,10 @@ class EnableFinderSyncGuidePanel: NSPanel {
             setupButton.heightAnchor.constraint(equalToConstant: 30)
         ])
         
-        setupButton.isEnabled = false
-        startCountdown()
+        if currentVersion.majorVersion >= 15 {
+            setupButton.isEnabled = false
+            startCountdown()
+        }
     }
     
     private func startCountdown() {
@@ -204,18 +218,16 @@ class EnableFinderSyncGuidePanel: NSPanel {
     
     @objc private func updateCountdown() {
         countdown -= 1
-        countdownLabel.stringValue = "\(countdown)"
+        countdownLabel.stringValue = "\(countdown - 1)"
         
         if countdown <= 0 {
             countdownTimer?.invalidate()
             countdownTimer = nil
             
             // 倒计时结束后1秒隐藏倒计时标签和背景并启用按钮
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                self.countdownBackgroundView.isHidden = true
-                self.countdownLabel.isHidden = true
-                self.setupButton.isEnabled = true
-            }
+            self.countdownBackgroundView.isHidden = true
+            self.countdownLabel.isHidden = true
+            self.setupButton.isEnabled = true
         }
     }
     

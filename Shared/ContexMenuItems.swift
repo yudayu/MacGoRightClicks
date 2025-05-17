@@ -1063,14 +1063,36 @@ class ContexMenuItems {
     }
     
     public static func resizeIcon(_ icon: NSImage, to size: NSSize) -> NSImage {
-        let resizedIcon = NSImage(size: size)
-        resizedIcon.lockFocus()
-        icon.draw(in: NSRect(origin: .zero, size: size),
+        // 以像素为单位创建 bitmap
+        let pixelWidth = Int(size.width)
+        let pixelHeight = Int(size.height)
+        guard let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: pixelWidth,
+            pixelsHigh: pixelHeight,
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) else {
+            return icon
+        }
+
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        // 这里用像素为单位绘制
+        icon.draw(in: NSRect(x: 0, y: 0, width: size.width, height: size.height),
                   from: NSRect(origin: .zero, size: icon.size),
                   operation: .sourceOver,
                   fraction: 1.0)
-        resizedIcon.unlockFocus()
-        return resizedIcon
+        NSGraphicsContext.restoreGraphicsState()
+
+        let resizedImage = NSImage(size: size)
+        resizedImage.addRepresentation(rep)
+        return resizedImage
     }
     
     // 辅助方法：保存图标到沙盒

@@ -9,6 +9,7 @@
 import Cocoa
 import Combine
 import UserNotifications
+import FinderSync
 
 class PreferencesViewController: NSViewController {
     
@@ -267,6 +268,10 @@ class PreferencesViewController: NSViewController {
         self.view = PreferencesView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
     }
     
+    override func viewDidAppear() {
+        AppDelegate().showFinderSyncUnresponsiveAlert()
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
@@ -504,6 +509,7 @@ class PreferencesViewController: NSViewController {
 #if STANDALONE
         authFolderButton.isHidden = true
 #else
+        autoCheckUpdateCheckbox.isHidden = true
         authFolderButton.isHidden = true
         grantFullDiskAccessButton.isHidden = true
 #endif
@@ -632,11 +638,18 @@ class PreferencesViewController: NSViewController {
     
     @objc private func showMenuBarIconClicked(_ sender: NSButton) {
         StatusBarManager.shared.isEnabled = (sender.state == .on)
+        
+        if StatusBarManager.shared.isEnabled == true {
+            AppDelegate().showFinderSyncUnresponsiveAlert()
+        }
     }
     
     //enableContexMenuClicked
     @objc private func enableContexMenuClicked(_ sender: NSButton) {
         LaunchAtStartupManager.shared.setContexMenuEnable(sender.state == .on ? true : false)
+        if sender.state == .on {
+            AppDelegate().showFinderSyncUnresponsiveAlert()
+        }
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             sender.state = LaunchAtStartupManager.shared.isContexMenuEnabled ? .on : .off
@@ -659,27 +672,25 @@ class PreferencesViewController: NSViewController {
     }
     
     @objc private func enableFinderSyncClicked(_ sender: NSButton) {
-        #if APP_STORE
         EnableFinderSyncGuidePanel.show {
-            // 创建并配置 NSTask 来打开终端
-            // 用户点击了"立即设置"按钮
-            // 可以在这里复制命令到剪贴板
-            let pasteboard = NSPasteboard.general
-            pasteboard.clearContents()
-            pasteboard.setString("pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt;killall Finder", forType: .string)
-            
-            // 打开终端
-            let task = Process()
-            task.launchPath = "/usr/bin/open"
-            task.arguments = ["-a", "Terminal"]
-            try? task.run()
+            let currentVersion = ProcessInfo.processInfo.operatingSystemVersion
+            if currentVersion.majorVersion < 15 {
+                FIFinderSyncController.showExtensionManagementInterface()
+            } else {
+                // 创建并配置 NSTask 来打开终端
+                // 用户点击了"立即设置"按钮
+                // 可以在这里复制命令到剪贴板
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                pasteboard.setString("pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt;killall Finder", forType: .string)
+                
+                // 打开终端
+                let task = Process()
+                task.launchPath = "/usr/bin/open"
+                task.arguments = ["-a", "Terminal"]
+                try? task.run()
+            }
         }
-        #else
-        if RightClickMenuKit.checkScriptInstallation(script: MacGoScript.enableExtension) == false {
-            RightClickMenuKit.installScript(script: MacGoScript.enableExtension){ _ in}
-        }
-        RightClickMenuKit.runEnableScript()
-        #endif
     }
     
     @objc private func authFolderClicked(_ sender: NSButton) {
