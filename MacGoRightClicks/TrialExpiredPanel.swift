@@ -167,7 +167,7 @@ class TrialExpiredPanel: NSPanel {
     }
     
     @objc private func activateButtonTapped() {
-#if APP_STOR
+#if APP_STORE
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
 #else
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)

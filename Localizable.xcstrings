@@ -824,8 +824,12 @@
         }
       }
     },
+    "MacGO 无法访问此文件夹，请点击\"授权\"。为避免重复提示，建议授权整个文件系统。" : {
+      "comment" : "Tip information"
+    },
     "MacGO 无法访问此文件夹，请点击“授权”。为避免重复提示，建议授权整个文件系统。" : {
       "comment" : "Tip information",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24208,7 +24212,81 @@
       }
     },
     "要启用完整功能，请在系统设置中启用 Finder 扩展" : {
-      "comment" : "Instruction for enabling Finder extension in system settings"
+      "comment" : "Instruction for enabling Finder extension in system settings",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لتفعيل جميع الميزات، فعّل امتداد Finder في إعدادات النظام."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um den vollen Funktionsumfang zu aktivieren, aktivieren Sie bitte die Finder-Erweiterung in den Systemeinstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To enable full functionality, please enable the Finder extension in System Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para habilitar todas las funciones, activa la extensión de Finder en Configuración del sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour activer toutes les fonctionnalités, veuillez activer l’extension Finder dans les Réglages système."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्ण कार्यक्षमता सक्षम करने के लिए, सिस्टम सेटिंग्स में Finder एक्सटेंशन को सक्षम करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per abilitare tutte le funzionalità, attiva l’estensione di Finder nelle Impostazioni di sistema."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての機能を有効にするには、システム設定で Finder 機能拡張を有効にしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 기능을 사용하려면 시스템 설정에서 Finder 확장 기능을 활성화하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For at aktivere alle funktioner skal du aktivere Finder-udvidelsen i Systemindstillinger."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ativar todos os recursos, ative a extensão do Finder nas Configurações do sistema."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要啟用完整功能，請在系統設定中啟用 Finder 擴充功能。"
+          }
+        }
+      }
     },
     "解压到当前文件夹" : {
       "comment" : "Extract to current folder",
@@ -25989,8 +26067,12 @@
         }
       }
     },
+    "请点击\"授权\"以允许 MacGO 访问整个文件系统。" : {
+      "comment" : "Root directory tip information"
+    },
     "请点击“授权”以允许 MacGO 访问整个文件系统。" : {
       "comment" : "Root directory tip information",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

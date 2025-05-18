@@ -72,30 +72,65 @@ class AuthorizationPanel: NSOpenPanel {
     }
     
     private func setupCustomView() {
-        let customView = NSView(frame: NSRect(x: 0, y: 0, width: 450, height: 80))
-        
-        let acceptButton = NSButton(frame: NSRect(x: 340, y: 16, width: 80, height: 20))
+        let customView = NSView()//(frame: NSRect(x: 0, y: 0, width: 450, height: 80))
+        customView.translatesAutoresizingMaskIntoConstraints = false
+         customView.setContentHuggingPriority(.defaultHigh, for: .vertical)
+        // customView.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+
+        // 提示信息
+        var tipInfo = NSLocalizedString("MacGO 无法访问此文件夹，请点击\"授权\"。为避免重复提示，建议授权整个文件系统。", comment: "Tip information")
+        if self.directoryURL == URL(fileURLWithPath: "/") {
+            tipInfo = NSLocalizedString("请点击\"授权\"以允许 MacGO 访问整个文件系统。", comment: "Root directory tip information")
+        }
+        let label = NSTextField(wrappingLabelWithString: tipInfo)
+        label.isSelectable = false
+        label.translatesAutoresizingMaskIntoConstraints = false
+
+        // 按钮
+        let acceptButton = AccentColorButton()
         acceptButton.title = NSLocalizedString("同意", comment: "Accept button title")
         acceptButton.target = self
         acceptButton.action = #selector(handleacceptClick)
-        let button2 = NSButton(frame: NSRect(x: 340, y: 42, width: 80, height: 20))
+        acceptButton.padding = NSEdgeInsets(top: 2, left: 12, bottom: 2, right: 12)
+        acceptButton.translatesAutoresizingMaskIntoConstraints = false
+
+        let button2 = AccentColorButton()
         button2.title = NSLocalizedString("了解更多", comment: "Learn more button title")
-        
-        var tipInfo = NSLocalizedString("MacGO 无法访问此文件夹，请点击“授权”。为避免重复提示，建议授权整个文件系统。", comment: "Tip information")
+        button2.translatesAutoresizingMaskIntoConstraints = false
+        button2.isHidden = true
+
         if self.directoryURL == URL(fileURLWithPath: "/") {
-            tipInfo = NSLocalizedString("请点击“授权”以允许 MacGO 访问整个文件系统。", comment: "Root directory tip information")
             acceptButton.isHidden = true
         }
-        
-        let label = NSTextField(wrappingLabelWithString: tipInfo)
-        label.isSelectable = false
-        label.frame = NSRect(x: 0, y: 10, width: 320, height: 50)
+
+        // 按钮横向排列
+        let buttonStack = NSStackView(views: [button2, acceptButton])
+        buttonStack.orientation = .horizontal
+        buttonStack.spacing = 12
+        buttonStack.alignment = .centerY
+        buttonStack.translatesAutoresizingMaskIntoConstraints = false
+
+        // 添加到 customView
         customView.addSubview(label)
+        customView.addSubview(buttonStack)
+
+
         
-        customView.addSubview(acceptButton)
-        customView.addSubview(button2)
-        button2.isHidden = true
-    
+        NSLayoutConstraint.activate([
+            customView.heightAnchor.constraint(equalToConstant: 80),
+                    // label 垂直居中，左对齐
+                    label.centerYAnchor.constraint(equalTo: customView.centerYAnchor),
+                    label.leadingAnchor.constraint(equalTo: customView.leadingAnchor, constant: 16),
+                    // label 右边到 buttonStack 左边，间距 20
+                    label.trailingAnchor.constraint(equalTo: buttonStack.leadingAnchor, constant: -20),
+
+                    // buttonStack 垂直居中，右对齐
+                    buttonStack.centerYAnchor.constraint(equalTo: customView.centerYAnchor),
+                    buttonStack.trailingAnchor.constraint(equalTo: customView.trailingAnchor, constant: -16)
+                ])
+        label.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        buttonStack.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+
         // 设置为 accessory view
         self.accessoryView = customView
     }

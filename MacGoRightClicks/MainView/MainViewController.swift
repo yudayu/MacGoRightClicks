@@ -303,6 +303,7 @@ class MainViewController: NSViewController {
                 button.state = .off
             }
         }
+        activeAppButton.state = .off
         NotificationCenter.default.post(name: .rightClickSettingClicked, object: nil)
     }
     
@@ -312,6 +313,7 @@ class MainViewController: NSViewController {
                 button.state = .off
             }
         }
+        activeAppButton.state = .off
         NotificationCenter.default.post(name: .preferencesClicked, object: nil)
     }
     
@@ -321,6 +323,7 @@ class MainViewController: NSViewController {
                 button.state = .off
             }
         }
+        activeAppButton.state = .off
         NotificationCenter.default.post(name: .tutorialClicked, object: nil)
     }
     
@@ -330,6 +333,7 @@ class MainViewController: NSViewController {
                 button.state = .off
             }
         }
+        activeAppButton.state = .off
         NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
     }
     
@@ -339,18 +343,21 @@ class MainViewController: NSViewController {
                 button.state = .off
             }
         }
+        activeAppButton.state = .off
         NotificationCenter.default.post(name: .contactUsClicked, object: nil)
     }
     
     @objc private func showRightClickSettingView(notification: Notification) {
         guard buttons[0].state == .off else {return}
         buttons[0].state = .on
+        activeAppButton.state = .off
         self.rightClickSettingClicked(buttons[0])
     }
     
     @objc private func showPreferencesView(notification: Notification) {
         guard buttons[1].state == .off else {return}
         buttons[1].state = .on
+        activeAppButton.state = .off
         self.preferencesClicked(buttons[1])
     }
     
