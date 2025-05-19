@@ -43,11 +43,50 @@ class NetworkService {
         let timestamp = String(Int(Date().timeIntervalSince1970 * 1000))
         let sign = generateSign(timestamp: timestamp)
         
+        var langCode: String = "en" // 默认英语
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let userLanguage = sharedDefaults.string(forKey: "selectedLanguage"), !userLanguage.isEmpty {
+            langCode = userLanguage
+        } else if let preferred = Locale.preferredLanguages.first {
+            langCode = preferred
+        }
+        let langMap: [String: String] = [
+            "zh": "zh",
+            "en": "en",
+            "ko": "kor", "kor": "kor",
+            "fr": "fra", "fra": "fra",
+            "th": "th",
+            "ar": "ara", "ara": "ara",
+            "pt": "pt",
+            "de": "de",
+            "el": "el",
+            "nl": "nl",
+            "bg": "bul", "bul": "bul",
+            "et": "est", "est": "est",
+            "fi": "fin", "fin": "fin",
+            "cs": "cs",
+            "sl": "slo", "slo": "slo",
+            "sv": "swe", "swe": "swe",
+            "zh-Hant": "cht", "zh_TW": "cht", "cht": "cht",
+            "vi": "vie", "vie": "vie",
+            "ja": "jp", "jp": "jp",
+            "es": "spa", "spa": "spa",
+            "ru": "ru",
+            "it": "it",
+            "pl": "pl",
+            "da": "dan", "dan": "dan",
+            "ro": "rom", "rom": "rom",
+            "hu": "hu"
+        ]
+        let mainLang = langCode.components(separatedBy: CharacterSet(charactersIn: "-_")).first ?? langCode
+        let xLan = langMap[langCode] ?? langMap[mainLang] ?? "en"
+        
         return [
             "Content-Type": "application/json",
             "appId": appId,
             "timestamp": timestamp,
-            "sign": sign
+            "sign": sign,
+            "x-lan": xLan
         ]
     }
     
@@ -674,6 +713,106 @@ extension NetworkService {
                 }
                 completion(false, errorMessage)
             }
+        }
+    }
+}
+
+// 外链产品信息
+struct LinkAppInfo: Codable {
+    let appName: String
+    let logo: String
+    let title: String
+    let appstoreUrl: String?
+    let appUrl: String
+    let appNameLan: [String: String]?
+    let titleLan: [String: String]?
+}
+
+// 响应模型
+struct LinkListResponse: Codable {
+    let code: Int
+    let msg: String
+    let data: [LinkAppInfo]?
+}
+
+extension NetworkService {
+    /// 获取外链列表（支持强制刷新）
+    func fetchLinkList(forceRefresh: Bool = false, completion: @escaping (Result<[LinkAppInfo], NetworkError>) -> Void) {
+        if forceRefresh {
+            fetchLinkListFromNetwork(completion)
+            return
+        }
+        // 优先本地缓存
+        if let cached = loadLinkListFromCache(), !cached.isEmpty {
+            completion(.success(cached))
+            // 可选：同时后台刷新
+            fetchLinkListFromNetwork { _ in }
+            return
+        }
+        // 无缓存则走网络
+        fetchLinkListFromNetwork(completion)
+    }
+
+    // 真正的网络请求
+    private func fetchLinkListFromNetwork(_ completion: @escaping (Result<[LinkAppInfo], NetworkError>) -> Void) {
+        let endpoint = "/api/app/getLinkList"
+        guard let url = URL(string: baseURL + endpoint) else {
+            completion(.failure(.invalidURL))
+            return
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        let headers = generateHeaders()
+        headers.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
+
+        let task = URLSession.shared.dataTask(with: request) { data, response, error in
+            if let error = error {
+                completion(.failure(.networkError(error)))
+                return
+            }
+            guard let data = data else {
+                completion(.failure(.noData))
+                return
+            }
+            do {
+                let decoder = JSONDecoder()
+                let resp = try decoder.decode(LinkListResponse.self, from: data)
+                if resp.code == 200, let apps = resp.data {
+                    self.saveLinkListToCache(apps)
+                    completion(.success(apps))
+                } else {
+                    completion(.failure(.serverError(resp.msg)))
+                }
+            } catch {
+                completion(.failure(.decodingError))
+            }
+        }
+        task.resume()
+    }
+
+    private var linkListCacheURL: URL {
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
+        return caches.appendingPathComponent("MacGoLinkListCache.json")
+    }
+
+    private func saveLinkListToCache(_ apps: [LinkAppInfo]) {
+        do {
+            let data = try JSONEncoder().encode(apps)
+            try data.write(to: linkListCacheURL)
+        } catch {
+            print("保存外链列表到本地失败: \(error)")
+        }
+    }
+
+    private func loadLinkListFromCache() -> [LinkAppInfo]? {
+        guard FileManager.default.fileExists(atPath: linkListCacheURL.path) else { return nil }
+        do {
+            let data = try Data(contentsOf: linkListCacheURL)
+            let apps = try JSONDecoder().decode([LinkAppInfo].self, from: data)
+            return apps
+        } catch {
+            print("读取本地外链列表失败: \(error)")
+            return nil
         }
     }
 } 

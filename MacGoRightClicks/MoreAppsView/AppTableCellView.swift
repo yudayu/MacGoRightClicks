@@ -71,9 +71,34 @@ class AppTableCellView: NSTableCellView {
         ])
     }
     
-    func configure(with appInfo: AppInfo) {
-        iconImageView.image = NSImage(named: appInfo.icon)
-        titleLabel.stringValue = appInfo.title
-        subtitleLabel.stringValue = appInfo.subtitle
+    func configure(with appInfo: LinkAppInfo) {
+        // 加载 logo 图片（异步）
+        iconImageView.image = nil
+        ImageCacheManager.shared.loadImage(from: appInfo.logo) { [weak self] image in
+            self?.iconImageView.image = image
+        }
+        // 获取当前语言
+        let langCode: String = {
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+               let userLanguage = sharedDefaults.string(forKey: "selectedLanguage"), !userLanguage.isEmpty {
+                return userLanguage
+            } else if let preferred = Locale.preferredLanguages.first {
+                // 只取主语言
+                return preferred.components(separatedBy: CharacterSet(charactersIn: "-_ ")).first ?? preferred
+            }
+            return "en"
+        }()
+        // 设置标题
+        if let nameLan = appInfo.appNameLan, let name = nameLan[langCode] {
+            titleLabel.stringValue = name
+        } else {
+            titleLabel.stringValue = appInfo.appName
+        }
+        // 设置副标题
+        if let titleLan = appInfo.titleLan, let sub = titleLan[langCode] {
+            subtitleLabel.stringValue = sub
+        } else {
+            subtitleLabel.stringValue = appInfo.title
+        }
     }
 } 
