@@ -328,7 +328,7 @@ class ActivationInputViewController: NSViewController, URLSessionDelegate, NSTex
     }
     
     @objc private func purchaseButtonClicked() {
-        if let url = URL(string: "http://www.macgo.cn/rightmenu/buy") {
+        if let url = URL(string: "https://www.macgopro.com/rightflow/buy") {
             NSWorkspace.shared.open(url)
         }
     }

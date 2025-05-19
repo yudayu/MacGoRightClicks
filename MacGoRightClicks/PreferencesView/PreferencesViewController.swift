@@ -699,6 +699,15 @@ class PreferencesViewController: NSViewController {
     }
     
     @objc private func grantFullDiskAccessClicked(_ sender: NSButton) {
+        
+        let protectedPath = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Mail")
+        do {
+                _ = try FileManager.default.contentsOfDirectory(at: protectedPath, includingPropertiesForKeys: nil)
+                print("Accessed protected directory.")
+        } catch {
+            print("Failed to access protected directory: \(error.localizedDescription)")
+        }
+        
         let osVersion = ProcessInfo.processInfo.operatingSystemVersion
         if osVersion.majorVersion >= 13 { // macOS Ventura 及更新
             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
