@@ -494,7 +494,8 @@ extension URL {
     }
     
     var isVolumes: Bool {
-        return self.path.hasPrefix("/Volumes/")
+        let components = self.pathComponents.filter { $0 != "/" }
+        return self.path.hasPrefix("/Volumes/") && components.count == 2
     }
     
     var isArchive: Bool {

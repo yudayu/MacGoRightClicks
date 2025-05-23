@@ -79,14 +79,50 @@ class AppTableCellView: NSTableCellView {
         }
         // 获取当前语言
         let langCode: String = {
+            let langMap: [String: String] = [
+                "zh": "zh",
+                "en": "en",
+                "ko": "kor", "kor": "kor",
+                "fr": "fra", "fra": "fra",
+                "th": "th",
+                "ar": "ara", "ara": "ara",
+                "pt": "pt",
+                "de": "de",
+                "el": "el",
+                "nl": "nl",
+                "bg": "bul", "bul": "bul",
+                "et": "est", "est": "est",
+                "fi": "fin", "fin": "fin",
+                "cs": "cs",
+                "sl": "slo", "slo": "slo",
+                "sv": "swe", "swe": "swe",
+                "zh-Hant": "cht", "zh_TW": "cht", "cht": "cht",
+                "vi": "vie", "vie": "vie",
+                "ja": "jp", "jp": "jp",
+                "es": "spa", "spa": "spa",
+                "ru": "ru",
+                "it": "it",
+                "pl": "pl",
+                "da": "dan", "dan": "dan",
+                "ro": "rom", "rom": "rom",
+                "hu": "hu"
+            ]
+            
+            // 获取原始语言代码
+            let originalLangCode: String
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
                let userLanguage = sharedDefaults.string(forKey: "selectedLanguage"), !userLanguage.isEmpty {
-                return userLanguage
+                originalLangCode = userLanguage
             } else if let preferred = Locale.preferredLanguages.first {
                 // 只取主语言
-                return preferred.components(separatedBy: CharacterSet(charactersIn: "-_ ")).first ?? preferred
+                originalLangCode = preferred.components(separatedBy: CharacterSet(charactersIn: "-_ ")).first ?? preferred
+            } else {
+                originalLangCode = "en"
             }
-            return "en"
+            
+            // 转换语言代码
+            let mainLang = originalLangCode.components(separatedBy: CharacterSet(charactersIn: "-_")).first ?? originalLangCode
+            return langMap[originalLangCode] ?? langMap[mainLang] ?? "en"
         }()
         // 设置标题
         if let nameLan = appInfo.appNameLan, let name = nameLan[langCode] {

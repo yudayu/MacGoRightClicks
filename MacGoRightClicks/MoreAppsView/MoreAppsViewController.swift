@@ -79,7 +79,7 @@ class MoreAppsViewController: NSViewController {
         super.viewDidLoad()
         setupUI()
         // 拉取外链应用列表
-        NetworkService.shared.fetchLinkList(forceRefresh: false) { [weak self] result in
+        NetworkService.shared.fetchLinkList(forceRefresh: true) { [weak self] result in
             DispatchQueue.main.async {
                 switch result {
                 case .success(let apps):

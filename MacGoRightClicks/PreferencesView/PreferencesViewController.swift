@@ -699,25 +699,29 @@ class PreferencesViewController: NSViewController {
     }
     
     @objc private func grantFullDiskAccessClicked(_ sender: NSButton) {
+        // 尝试访问受保护目录，这将触发系统将应用添加到完全磁盘访问列表（未选中状态）
+        let homeDir = FileManager.default.homeDirectoryForCurrentUser
+        let libraryPath = homeDir.appendingPathComponent("Library")
         
-        let protectedPath = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Mail")
+        // 尝试列出Library目录内容，这通常需要完全磁盘访问权限
         do {
-                _ = try FileManager.default.contentsOfDirectory(at: protectedPath, includingPropertiesForKeys: nil)
-                print("Accessed protected directory.")
+            let _ = try FileManager.default.contentsOfDirectory(atPath: libraryPath.path)
         } catch {
-            print("Failed to access protected directory: \(error.localizedDescription)")
+            // 预期会失败，这会触发系统将应用添加到完全磁盘访问列表
+            print("访问受限目录失败，这有助于将应用添加到完全磁盘访问列表: \(error)")
         }
         
-        let osVersion = ProcessInfo.processInfo.operatingSystemVersion
-        if osVersion.majorVersion >= 13 { // macOS Ventura 及更新
-            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
-                NSWorkspace.shared.open(url)
-            }
-        } else { // macOS Monterey 及更早版本
-            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy") {
-                NSWorkspace.shared.open(url)
-            }
-        }
+         // 打开系统偏好设置的隐私与安全性面板
+         let osVersion = ProcessInfo.processInfo.operatingSystemVersion
+         if osVersion.majorVersion >= 13 { // macOS Ventura 及更新
+             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                 NSWorkspace.shared.open(url)
+             }
+         } else { // macOS Monterey 及更早版本
+             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy") {
+                 NSWorkspace.shared.open(url)
+             }
+         }
     }
     
     deinit {
