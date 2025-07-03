@@ -136,7 +136,7 @@ class EnableFinderSyncGuidePanel: NSPanel {
         // 将容器视图添加到渐变背景视图上
         self.contentView?.addSubview(containerView)
         
-        if currentVersion.majorVersion < 15 {
+        if currentVersion.majorVersion < 15 || (currentVersion.majorVersion == 15 && currentVersion.minorVersion > 2) {
             descriptionLabel.stringValue = NSLocalizedString("要启用完整功能，请在系统设置中启用 Finder 扩展", comment: "Instruction for enabling Finder extension in system settings")
             stepsLabel.stringValue = NSLocalizedString("1. 打开\"系统设置\"\n2. 点击\"隐私与安全性\"\n3. 选择\"扩展\" > \"Finder 扩展\"\n4. 勾选\"MacGO右键\"\n您也可以稍后在设置中手动启用。", comment: "Steps for enabling Finder extension in system settings")
             countdownBackgroundView.isHidden = true
@@ -205,7 +205,7 @@ class EnableFinderSyncGuidePanel: NSPanel {
             setupButton.heightAnchor.constraint(equalToConstant: 30)
         ])
         
-        if currentVersion.majorVersion >= 15 {
+        if currentVersion.majorVersion == 15 && currentVersion.minorVersion < 2  {
             setupButton.isEnabled = false
             startCountdown()
         }

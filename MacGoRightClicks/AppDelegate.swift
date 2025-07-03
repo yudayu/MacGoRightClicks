@@ -337,7 +337,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if FIFinderSyncController.isExtensionEnabled == false {
             EnableFinderSyncGuidePanel.show {
                 let currentVersion = ProcessInfo.processInfo.operatingSystemVersion
-                if currentVersion.majorVersion < 15 {
+                if currentVersion.majorVersion < 15 || (currentVersion.majorVersion == 15 && currentVersion.minorVersion > 2) {
                     FIFinderSyncController.showExtensionManagementInterface()
                 } else {
                     // 创建并配置 NSTask 来打开终端

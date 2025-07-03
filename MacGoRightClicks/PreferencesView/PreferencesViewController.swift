@@ -269,7 +269,9 @@ class PreferencesViewController: NSViewController {
     }
     
     override func viewDidAppear() {
+        super.viewDidAppear()
         AppDelegate().showFinderSyncUnresponsiveAlert()
+        triggerFullDiskAccessPrompt()
     }
     
     override func viewDidLoad() {
@@ -496,6 +498,17 @@ class PreferencesViewController: NSViewController {
         }
     }
     
+    /// 尝试访问受保护目录，促使系统将App加入完全磁盘访问权限列表
+    private func triggerFullDiskAccessPrompt() {
+        let homeDir = FileManager.default.homeDirectoryForCurrentUser
+        let libraryPath = homeDir.appendingPathComponent("Library")
+        do {
+            let _ = try FileManager.default.contentsOfDirectory(atPath: libraryPath.path)
+        } catch {
+            print("访问受限目录失败，这有助于将应用添加到完全磁盘访问列表: \(error)")
+        }
+    }
+    
     // MARK: - Private Methods
     private func setupUI() {
         // Add subviews
@@ -674,7 +687,7 @@ class PreferencesViewController: NSViewController {
     @objc private func enableFinderSyncClicked(_ sender: NSButton) {
         EnableFinderSyncGuidePanel.show {
             let currentVersion = ProcessInfo.processInfo.operatingSystemVersion
-            if currentVersion.majorVersion < 15 {
+            if currentVersion.majorVersion < 15 || (currentVersion.majorVersion == 15 && currentVersion.minorVersion > 2){
                 FIFinderSyncController.showExtensionManagementInterface()
             } else {
                 // 创建并配置 NSTask 来打开终端

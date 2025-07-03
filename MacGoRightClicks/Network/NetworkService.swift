@@ -16,7 +16,7 @@ class NetworkService {
     
     static let shared = NetworkService()
     #if DEBUG
-    private let baseURL = "https://open.test.macgo.cn"
+    private let baseURL = "https://open.macgo.cn" //"https://open.test.macgo.cn"
     #else
     private let baseURL = "https://open.macgo.cn"
     #endif
@@ -129,7 +129,7 @@ class NetworkService {
                 if response.code == 200, let data = response.data {
                     // 如果 expireTime 为空字符串或null，则为终身用户
                     let expireTime = data.expireTime ?? ""
-                    let isLifetime = expireTime.isEmpty || expireTime.contains("2099")
+                    let isLifetime = expireTime.isEmpty || expireTime.contains("2999")
                     ActivationManager.shared.saveActivation(
                         code: code,
                         email: email,
@@ -147,13 +147,13 @@ class NetworkService {
     /// 检查激活码
     /// - Parameters:
     ///   - completion: 完成回调
-    func productCheck(_ code: String, completion: @escaping (Result<ApiResponse<ActivationData>, NetworkError>) -> Void) {
+    func productCheck(_ code: String, completion: @escaping (Result<ApiResponse<CheckActivationData>, NetworkError>) -> Void) {
         let endpoint = "/api/product/check"
         let parameters: [String: Any] = [
             "deviceNo": getDeviceIdentifier()
         ]
         
-        post(endpoint: endpoint, parameters: parameters) { (result: Result<ApiResponse<ActivationData>, NetworkError>) in
+        post(endpoint: endpoint, parameters: parameters) { (result: Result<ApiResponse<CheckActivationData>, NetworkError>) in
             switch result {
             case .success(let response):
                 if response.code == 200 {
@@ -193,7 +193,7 @@ class NetworkService {
     ///   - code: 激活码
     ///   - completion: 完成回调
     func productCancel(_ code: String, completion: @escaping (Result<ApiResponse<EmptyData>, NetworkError>) -> Void) {
-        let endpoint = "/api/product/cancel"
+        let endpoint =  "/api/product/cancel"
         let parameters: [String: Any] = [
             "code": code,
             "deviceNo": getDeviceIdentifier()
@@ -339,6 +339,10 @@ class NetworkService {
             return
         }
         
+        // 日志输出请求的URL和参数
+        print("\n➡️ 请求URL: \(url.absoluteString)")
+        print("➡️ 请求参数: \(parameters)\n")
+        
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         
@@ -451,12 +455,19 @@ struct ApiResponse<T: Codable>: Codable {
 //    let warn: Bool?
 }
 
+/// 检测激活数据模型
+struct CheckActivationData: Codable {
+    let activeTime: String?
+    let expireTime: String?
+    let activeCount: Int?
+    let type: Int
+}
+
 /// 激活数据模型
 struct ActivationData: Codable {
     let activeTime: String?
     let expireTime: String?
     let activeCount: Int?
-    let type: Int
 }
 
 /// 空数据响应模型(用于 data 为 null 的接口)
@@ -560,7 +571,7 @@ extension NetworkService {
     }
     
     // 检查激活码并处理结果
-    func checkActivationCode(code: String, completion: @escaping (Bool, String, ActivationData?) -> Void) {
+    func checkActivationCode(code: String, completion: @escaping (Bool, String, CheckActivationData?) -> Void) {
         productCheck(code) { result in
             switch result {
             case .success(let response):
@@ -738,7 +749,7 @@ struct LinkListResponse: Codable {
 extension NetworkService {
     /// 获取外链列表（支持强制刷新）
     func fetchLinkList(forceRefresh: Bool = false, completion: @escaping (Result<[LinkAppInfo], NetworkError>) -> Void) {
-        if forceRefresh {
+        if true {
             fetchLinkListFromNetwork(completion)
             return
         }
@@ -760,6 +771,8 @@ extension NetworkService {
             completion(.failure(.invalidURL))
             return
         }
+        // 日志输出GET请求的URL
+        print("\n➡️ 请求URL: \(url.absoluteString) [GET]\n")
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         let headers = generateHeaders()
