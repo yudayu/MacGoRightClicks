@@ -2659,6 +2659,7 @@
     },
     "专业版" : {
       "comment" : "Activate software button\nActive subscription button\nLifetime member button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3195,6 +3196,7 @@
     },
     "使用教程" : {
       "comment" : "Main menu button - Tutorial",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3622,7 +3624,7 @@
       }
     },
     "偏好设置" : {
-      "comment" : "Main menu button - Preferences\nPreferences menu item",
+      "comment" : "Preferences menu item",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6413,6 +6415,7 @@
     },
     "右键功能" : {
       "comment" : "Main menu button - Right-click functions",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17522,6 +17525,7 @@
     },
     "更多免费Apps" : {
       "comment" : "Main menu button - More free apps",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20201,7 +20205,7 @@
       }
     },
     "激活软件" : {
-      "comment" : "Activate Software\nActivate software button\nActivate software title",
+      "comment" : "Activate Software\nActivate software title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20523,6 +20527,7 @@
     },
     "版本:%@" : {
       "comment" : "Version label format",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20738,6 +20743,7 @@
     },
     "版本：1.0.0" : {
       "comment" : "Default version label",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23898,6 +23904,7 @@
     },
     "联系我们" : {
       "comment" : "Main menu button - Contact us",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
