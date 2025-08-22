@@ -9,22 +9,7 @@
 import SwiftUI
 import AppKit
 
-// 使用 NSVisualEffectView 实现毛玻璃（sidebar）效果
-struct VisualEffectSidebar: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .sidebar
-        view.blendingMode = .behindWindow
-        view.state = .active
-        return view
-    }
-    
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
-        nsView.material = .sidebar
-        nsView.blendingMode = .behindWindow
-        nsView.state = .active
-    }
-}
+
 
 // 为避免与现有 AppKit 的 MainView 重名，这里命名为 SwiftUIMainView
 struct SwiftUIMainView: View {
@@ -40,7 +25,10 @@ struct SwiftUIMainView: View {
     
     var body: some View {
         ZStack(alignment: .topLeading) {
-            VisualEffectSidebar()
+            // 圆角矩形内容区域
+            RoundedRectangle(cornerRadius: 20)
+                .fill(Color.white)
+                .frame(width: 238, height: 604)
                 .ignoresSafeArea()
             
             VStack(alignment:.leading, spacing: 6){
@@ -178,7 +166,7 @@ struct PreferenceCardView: View {
             isHovered = hovering
         }
         .onTapGesture {
-            // 发送通知触发偏好设置页面显示
+            // 发送通知触发偏好设置页面显示/隐藏
             NotificationCenter.default.post(name: .preferencesClicked, object: nil)
         }
     }

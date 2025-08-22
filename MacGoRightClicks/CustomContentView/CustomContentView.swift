@@ -7,6 +7,7 @@
 
 
 import Cocoa
+import SwiftUI
 
 class CustomContentView: NSView {
 
@@ -124,11 +125,11 @@ class CustomContentView: NSView {
     }
     
     @objc func handlePreferencesClicked() {
-        if currentViewController is PreferencesViewController {
+        if currentViewController is NSHostingController<RedTestView> {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
-            let viewController = PreferencesViewController()
-            showViewController(viewController, width: 542)
+            let hostingController = NSHostingController(rootView: RedTestView())
+            showViewController(hostingController, width: 542)
         }
     }
     
@@ -205,5 +206,22 @@ class CustomContentView: NSView {
     
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+}
+
+// 白色测试视图
+struct RedTestView: View {
+    var body: some View {
+        ZStack {
+            // 完全透明的背景
+            Color.clear
+                .ignoresSafeArea()
+            
+            // 圆角矩形内容
+            RoundedRectangle(cornerRadius: 20)
+                .fill(Color.white)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea()
+        }
     }
 }
