@@ -9,6 +9,7 @@ import Cocoa
 import OSLog
 import ServiceManagement
 import Darwin
+import SwiftUI
 
 class MainViewController: NSViewController {
     
@@ -16,15 +17,16 @@ class MainViewController: NSViewController {
     // 现在只是一个空白的红色视图
     
     override func loadView() {
-        // 创建一个空白的红色视图
-        let blankView = NSView(frame: NSRect(x: 0, y: 0, width: 238.0, height: 604.0))
-        blankView.wantsLayer = true
-        blankView.layer?.backgroundColor = NSColor.red.cgColor
-        self.view = blankView
+        // 使用 SwiftUI 构建视图，并通过 NSHostingController 托管在 AppKit 中
+        let hosting = NSHostingController(rootView: SwiftUIMainView())
+        self.view = hosting.view
+        self.view.frame = NSRect(x: 0, y: 0, width: 238.0, height: 604.0)
+        addChild(hosting)
     }
     
     override func viewDidAppear() {
-        AppDelegate().showFinderSyncUnresponsiveAlert()
+        //做界面，暂时屏蔽
+       // AppDelegate().showFinderSyncUnresponsiveAlert()
     }
     
     override func viewDidLoad() {
@@ -32,18 +34,20 @@ class MainViewController: NSViewController {
         
         // 延迟执行启动设置
         DispatchQueue.main.asyncAfter(deadline: .now() + 20){
-            AppDelegate().showSetLauchAtStartup()
+            //做界面，暂时屏蔽
+//            AppDelegate().showSetLauchAtStartup()
         }
         
         // 检查并初始化菜单（保留核心功能）
-        checkAndInitializeMenus()
+        //做界面，暂时屏蔽
+//        checkAndInitializeMenus()
         
-        // 延迟执行Finder同步检查
-        DispatchQueue.main.asyncAfter(deadline: .now() + 20.0) {
-            if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
-                appDelegate.echoFinderSync()
-            }
-        }
+        // 延迟执行Finder同步检查 //做界面，暂时屏蔽
+//        DispatchQueue.main.asyncAfter(deadline: .now() + 20.0) {
+//            if let appDelegate = NSApplication.shared.delegate as? AppDelegate {
+//                appDelegate.echoFinderSync()
+//            }
+//        }
     }
     
     // 保留核心的菜单初始化功能

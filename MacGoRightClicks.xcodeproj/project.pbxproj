@@ -71,6 +71,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		692E27AC2E5875AC0092E782 /* Exceptions for "MacGoRightClicks" folder in "FinderSyncExt" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Assets.xcassets,
+			);
+			target = 6950E43C2D98168700CE8758 /* FinderSyncExt */;
+		};
 		694F716B2D808ABB00B0ACCF /* Exceptions for "MacGoRightClicks" folder in "RightFlow" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -82,7 +89,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				ActionManager.swift,
-				Assets.xcassets,
 				FinderSync.swift,
 				Template/EmptyTemplate.ai,
 				Template/EmptyTemplate.key,
@@ -115,6 +121,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				694F716B2D808ABB00B0ACCF /* Exceptions for "MacGoRightClicks" folder in "RightFlow" target */,
+				692E27AC2E5875AC0092E782 /* Exceptions for "MacGoRightClicks" folder in "FinderSyncExt" target */,
 			);
 			path = MacGoRightClicks;
 			sourceTree = "<group>";
