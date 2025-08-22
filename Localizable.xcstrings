@@ -7564,6 +7564,9 @@
         }
       }
     },
+    "在iCloud、One Drive文件夹中使用右键菜单" : {
+
+    },
     "在iCloud、One Drive文件夹中显示菜单" : {
       "comment" : "Cloud storage menu display",
       "localizations" : {
@@ -9705,6 +9708,9 @@
           }
         }
       }
+    },
+    "常规设置" : {
+
     },
     "年度订阅" : {
       "comment" : "IAP product name",
@@ -21178,6 +21184,9 @@
           }
         }
       }
+    },
+    "版本信息" : {
+
     },
     "环境操作菜单" : {
 

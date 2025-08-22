@@ -53,14 +53,29 @@ class CustomContentView: NSView {
     private func showViewController(_ viewController: NSViewController, width: CGFloat) {
         // 移除当前视图控制器
         if let currentVC = currentViewController {
-            currentVC.view.removeFromSuperview()
-            currentVC.removeFromParent()
+            // 如果是 SwiftUI 视图，先触发隐藏动画
+            if let hostingController = currentVC as? NSHostingController<AnimatedSecondaryView<SUIPreferencesView>> {
+                // 发送通知让 SwiftUI 视图开始隐藏动画
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                // 等待动画完成后再移除
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    currentVC.view.removeFromSuperview()
+                    currentVC.removeFromParent()
+                }
+            } else {
+                // 其他视图使用简单的隐藏动画
+                currentVC.view.animator().alphaValue = 0.0
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    currentVC.view.removeFromSuperview()
+                    currentVC.removeFromParent()
+                }
+            }
         }
         
         // 更新窗口大小
         if let window = self.window {
             let newWidth = width == 0 ? 238.0 : 238.0 + width + 4.0
-            window.setContentSize(NSSize(width: newWidth, height: window.frame.height))
+            window.animator().setContentSize(NSSize(width: newWidth, height: window.frame.height))
         }
         
         if width == 0 {
@@ -70,8 +85,10 @@ class CustomContentView: NSView {
         
         // 添加新的视图控制器
         addSubview(viewController.view)
-    
         viewController.view.translatesAutoresizingMaskIntoConstraints = false
+        
+        // 设置初始状态（用于动画）
+        viewController.view.alphaValue = 0.0
         
         NSLayoutConstraint.activate([
             viewController.view.leadingAnchor.constraint(equalTo: mainViewController.view.trailingAnchor, constant: 4),
@@ -79,6 +96,12 @@ class CustomContentView: NSView {
             viewController.view.widthAnchor.constraint(equalToConstant: width),
             viewController.view.heightAnchor.constraint(equalToConstant: 604)
         ])
+        
+        // 将二级页面放到主界面后面
+        viewController.view.layer?.zPosition = -1
+        
+        // 简单的显示动画
+        viewController.view.animator().alphaValue = 1.0
         
         currentViewController = viewController
     }
@@ -125,10 +148,12 @@ class CustomContentView: NSView {
     }
     
     @objc func handlePreferencesClicked() {
-        if currentViewController is NSHostingController<RedTestView> {
+        if currentViewController is NSHostingController<AnimatedSecondaryView<SUIPreferencesView>> {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
-            let hostingController = NSHostingController(rootView: RedTestView())
+            let hostingController = NSHostingController(rootView: AnimatedSecondaryView(width: 542) {
+                SUIPreferencesView()
+            })
             showViewController(hostingController, width: 542)
         }
     }
@@ -209,8 +234,18 @@ class CustomContentView: NSView {
     }
 }
 
-// 白色测试视图
-struct RedTestView: View {
+// 通用的二级页面动画容器
+struct AnimatedSecondaryView<Content: View>: View {
+    let content: Content
+    let width: CGFloat
+    @State private var isVisible = false
+    @State private var slideOffset: CGFloat = -1000  // 初始位置在左侧很远的地方
+    
+    init(width: CGFloat, @ViewBuilder content: () -> Content) {
+        self.width = width
+        self.content = content()
+    }
+    
     var body: some View {
         ZStack {
             // 完全透明的背景
@@ -219,9 +254,28 @@ struct RedTestView: View {
             
             // 圆角矩形内容
             RoundedRectangle(cornerRadius: 20)
-                .fill(Color.white)
+                .fill(.clear)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .ignoresSafeArea()
+            
+            // 显示传入的内容
+            content
+        }
+        .opacity(isVisible ? 1.0 : 0.0)
+        .offset(x: slideOffset)
+        .zIndex(-1)  // Z轴比主界面靠后
+        .animation(.spring(response: 0.6, dampingFraction: 0.8, blendDuration: 0), value: slideOffset)
+        .onAppear {
+            // 延迟一帧再开始动画，确保视图已经布局完成
+            DispatchQueue.main.async {
+                slideOffset = 0  // 滑入到正常位置
+                isVisible = true
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .hideSecondaryView)) { _ in
+            slideOffset = -width  // 从当前位置向左滑出，滑出距离等于页面宽度
+            isVisible = false
         }
     }
 }

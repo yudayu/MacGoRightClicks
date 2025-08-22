@@ -27,8 +27,9 @@ struct SwiftUIMainView: View {
         ZStack(alignment: .topLeading) {
             // 圆角矩形内容区域
             RoundedRectangle(cornerRadius: 20)
-                .fill(Color.white)
+                .fill(.clear)
                 .frame(width: 238, height: 604)
+                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .ignoresSafeArea()
             
             VStack(alignment:.leading, spacing: 6){
