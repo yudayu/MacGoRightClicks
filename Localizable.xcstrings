@@ -8427,6 +8427,9 @@
         }
       }
     },
+    "完全磁盘访问权限" : {
+
+    },
     "官网用户支持：" : {
       "comment" : "Official website user support:",
       "localizations" : {
@@ -8750,6 +8753,9 @@
           }
         }
       }
+    },
+    "屏幕录制权限" : {
+
     },
     "已到期 请重新订购" : {
       "comment" : "Expired subscription button",
@@ -17645,6 +17651,9 @@
         }
       }
     },
+    "更新:" : {
+
+    },
     "更新已下载，准备安装" : {
       "comment" : "Update ready to install status",
       "localizations" : {
@@ -20324,6 +20333,9 @@
           }
         }
       }
+    },
+    "激活软件:" : {
+
     },
     "点击查看如何设置权限" : {
       "comment" : "View permission settings",
@@ -25031,6 +25043,9 @@
         }
       }
     },
+    "访达扩展" : {
+
+    },
     "试用时长还剩 (remainingDays) 天" : {
       "comment" : "Trial time remaining: (remainingDays) days",
       "localizations" : {
@@ -25566,6 +25581,9 @@
         }
       }
     },
+    "语言:" : {
+
+    },
     "语言设置已更改，请重启应用以使更改生效。" : {
       "comment" : "语言设置变更提示",
       "localizations" : {
@@ -25672,6 +25690,9 @@
           }
         }
       }
+    },
+    "语言选择" : {
+
     },
     "请在Screenshot.app中点击停止按钮结束录制" : {
       "comment" : "Stop screen recording instruction",
@@ -27068,6 +27089,9 @@
         }
       }
     },
+    "购买激活码" : {
+
+    },
     "资讯通知" : {
       "comment" : "Information Notification",
       "localizations" : {
@@ -28145,6 +28169,9 @@
         }
       }
     },
+    "输入激活码" : {
+
+    },
     "过期不自动续费" : {
       "comment" : "Subscription will not auto-renew",
       "localizations" : {
@@ -28781,6 +28808,9 @@
           }
         }
       }
+    },
+    "选择你想要的语言" : {
+
     },
     "选择文件夹" : {
       "comment" : "Choose folder button title",
@@ -30822,6 +30852,9 @@
           }
         }
       }
+    },
+    "需要开启的权限:" : {
+
     },
     "需要确认" : {
       "comment" : "操作确认提示",
