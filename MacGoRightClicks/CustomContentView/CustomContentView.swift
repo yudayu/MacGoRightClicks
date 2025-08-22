@@ -53,30 +53,14 @@ class CustomContentView: NSView {
     private func showViewController(_ viewController: NSViewController, width: CGFloat) {
         // 移除当前视图控制器
         if let currentVC = currentViewController {
-            // 如果是 SwiftUI 视图，先触发隐藏动画
-            if let hostingController = currentVC as? NSHostingController<AnimatedSecondaryView<SUIPreferencesView>> {
-                // 发送通知让 SwiftUI 视图开始隐藏动画
-                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
-                // 等待动画完成后再移除
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    currentVC.view.removeFromSuperview()
-                    currentVC.removeFromParent()
-                }
-            } else if let hostingController = currentVC as? NSHostingController<AnimatedSecondaryView<SUITutorialView>> {
-                // 发送通知让 SwiftUI 视图开始隐藏动画
-                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
-                // 等待动画完成后再移除
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    currentVC.view.removeFromSuperview()
-                    currentVC.removeFromParent()
-                }
-            } else {
-                // 其他视图使用简单的隐藏动画
-                currentVC.view.animator().alphaValue = 0.0
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    currentVC.view.removeFromSuperview()
-                    currentVC.removeFromParent()
-                }
+            // 所有 SwiftUI 页面都使用统一的隐藏动画
+            NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+            // 等待动画完成后再移除
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                currentVC.view.removeFromSuperview()
+                currentVC.removeFromParent()
+                // 动画完成后再设置为 nil
+                self.currentViewController = nil
             }
         }
         
@@ -87,7 +71,7 @@ class CustomContentView: NSView {
         }
         
         if width == 0 {
-            currentViewController = nil
+            // 不立即设置为 nil，等待动画完成后再设置
             return
         }
         
@@ -156,14 +140,44 @@ class CustomContentView: NSView {
     }
     
     @objc func handlePreferencesClicked() {
-        if currentViewController is NSHostingController<AnimatedSecondaryView<SUIPreferencesView>> {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let hostingController = NSHostingController(rootView: AnimatedSecondaryView(width: 542) {
-                SUIPreferencesView()
-            })
-            showViewController(hostingController, width: 542)
+        print("🏃 handlePreferencesClicked - currentViewController: \(String(describing: currentViewController))")
+        
+        // 检查当前是否显示的是设置页面
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            print("🏃 类型转换成功，pageType: \(hostingController.rootView.pageType)")
+            if hostingController.rootView.pageType == "preferences" {
+                print("🏃 当前显示的是设置页面，准备隐藏")
+                // 发送隐藏通知，让动画执行
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                // 等待动画完成后再移除
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    // 重置窗口大小
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
         }
+        
+        print("🏃 显示设置页面")
+        // 如果当前有页面显示，先立即移除（不等待动画）
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        // 显示设置页面
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "preferences") {
+            SUIPreferencesView()
+        })
+        showViewController(hostingController, width: 542)
     }
     
     @objc private func handleContactUsClicked() {
@@ -185,14 +199,44 @@ class CustomContentView: NSView {
     }
         
     @objc private func handleTutorialClicked() {
-        if currentViewController is NSHostingController<AnimatedSecondaryView<SUITutorialView>> {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let hostingController = NSHostingController(rootView: AnimatedSecondaryView(width: 542) {
-                SUITutorialView()
-            })
-            showViewController(hostingController, width: 542)
+        print("🏃 handleTutorialClicked - currentViewController: \(String(describing: currentViewController))")
+        
+        // 检查当前是否显示的是教程页面
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            print("🏃 类型转换成功，pageType: \(hostingController.rootView.pageType)")
+            if hostingController.rootView.pageType == "tutorial" {
+                print("🏃 当前显示的是教程页面，准备隐藏")
+                // 发送隐藏通知，让动画执行
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                // 等待动画完成后再移除
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    // 重置窗口大小
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
         }
+        
+        print("🏃 显示教程页面")
+        // 如果当前有页面显示，先立即移除（不等待动画）
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        // 显示教程页面
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "tutorial") {
+            SUITutorialView()
+        })
+        showViewController(hostingController, width: 542)
     }
     
     @objc private func handleActiveAppClicked() {
@@ -244,16 +288,17 @@ class CustomContentView: NSView {
     }
 }
 
-// 通用的二级页面动画容器
-struct AnimatedSecondaryView<Content: View>: View {
-    let content: Content
+// 简单的二级页面容器（带简单动画）
+struct SimpleAnimatedView: View {
+    let content: AnyView
     let width: CGFloat
+    let pageType: String  // 页面类型标识符
     @State private var isVisible = false
-    @State private var slideOffset: CGFloat = -1000  // 初始位置在左侧很远的地方
     
-    init(width: CGFloat, @ViewBuilder content: () -> Content) {
+    init<Content: View>(width: CGFloat, pageType: String, @ViewBuilder content: () -> Content) {
         self.width = width
-        self.content = content()
+        self.pageType = pageType
+        self.content = AnyView(content())
     }
     
     var body: some View {
@@ -273,19 +318,17 @@ struct AnimatedSecondaryView<Content: View>: View {
             content
         }
         .opacity(isVisible ? 1.0 : 0.0)
-        .offset(x: slideOffset)
-        .zIndex(-1)  // Z轴比主界面靠后
-        .animation(.spring(response: 0.6, dampingFraction: 0.8, blendDuration: 0), value: slideOffset)
+        .offset(x: isVisible ? 0 : -width)
+        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: isVisible)
         .onAppear {
-            // 延迟一帧再开始动画，确保视图已经布局完成
             DispatchQueue.main.async {
-                slideOffset = 0  // 滑入到正常位置
                 isVisible = true
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .hideSecondaryView)) { _ in
-            slideOffset = -width  // 从当前位置向左滑出，滑出距离等于页面宽度
-            isVisible = false
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                isVisible = false
+            }
         }
     }
 }
