@@ -177,6 +177,10 @@ struct PreferenceCardView: View {
         .onHover { hovering in
             isHovered = hovering
         }
+        .onTapGesture {
+            // 发送通知触发偏好设置页面显示
+            NotificationCenter.default.post(name: .preferencesClicked, object: nil)
+        }
     }
 }
 

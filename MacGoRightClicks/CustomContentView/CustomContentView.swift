@@ -58,7 +58,7 @@ class CustomContentView: NSView {
         
         // 更新窗口大小
         if let window = self.window {
-            let newWidth = width == 0 ? 238.0 : 238.0 + width + 8.0
+            let newWidth = width == 0 ? 238.0 : 238.0 + width + 4.0
             window.setContentSize(NSSize(width: newWidth, height: window.frame.height))
         }
         
@@ -73,7 +73,7 @@ class CustomContentView: NSView {
         viewController.view.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            viewController.view.leadingAnchor.constraint(equalTo: mainViewController.view.trailingAnchor, constant: 8),
+            viewController.view.leadingAnchor.constraint(equalTo: mainViewController.view.trailingAnchor, constant: 4),
             viewController.view.topAnchor.constraint(equalTo: self.topAnchor),
             viewController.view.widthAnchor.constraint(equalToConstant: width),
             viewController.view.heightAnchor.constraint(equalToConstant: 604)
@@ -128,7 +128,7 @@ class CustomContentView: NSView {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
             let viewController = PreferencesViewController()
-            showViewController(viewController, width: 558)
+            showViewController(viewController, width: 542)
         }
     }
     

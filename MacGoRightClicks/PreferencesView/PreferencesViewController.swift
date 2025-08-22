@@ -265,7 +265,7 @@ class PreferencesViewController: NSViewController {
         
     // MARK: - View Lifecycle
     override func loadView() {
-        self.view = PreferencesView(frame: NSRect(x: 0, y: 0, width: 558, height: 660))
+        self.view = PreferencesView(frame: NSRect(x: 0, y: 0, width: 542, height: 604))
     }
     
     override func viewDidAppear() {
