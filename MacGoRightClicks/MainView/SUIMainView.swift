@@ -1,3 +1,11 @@
+//
+//  SwiftUIMainView.swift
+//  MacGoContextMenu
+//
+//  Created by Yu Dayu on 2025/8/22.
+//
+
+
 import SwiftUI
 import AppKit
 
@@ -69,10 +77,16 @@ struct SwiftUIMainView: View {
 // Components
 
 struct EnvironmentMenuCardView: View {
+    @State private var isHovered = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color(nsColor: .quaternaryLabelColor).opacity(0.12))
+                .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.2 : 0.12))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.hex("0AD265").opacity(isHovered ? 0.8 : 0), lineWidth: 2)
+                )
             Text("环境操作菜单")
                 .font(
                     Font.system(size: 16)
@@ -90,19 +104,26 @@ struct EnvironmentMenuCardView: View {
                 .padding(.top, 2)
                 .padding(.trailing, 2)
         }
+        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .animation(.easeInOut(duration: 0.2), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }
 
 struct ObjectMenuCardView: View {
+    @State private var isHovered = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color(nsColor: .quaternaryLabelColor).opacity(0.12))
-            Text("对象操作菜单")
-                .font(
-                    Font.system(size: 16)
-                        .weight(.semibold)
+                .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.2 : 0.12))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.hex("0AD265").opacity(isHovered ? 0.8 : 0), lineWidth: 2)
                 )
+            Text("对象操作菜单")
                 .foregroundColor(.primary)
                 .padding(.top, 10)
                 .padding(.leading, 12)
@@ -115,17 +136,24 @@ struct ObjectMenuCardView: View {
                 .padding(.top, 2)
                 .padding(.trailing, 2)
         }
+        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .animation(.easeInOut(duration: 0.2), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }
 
 struct PreferenceCardView: View {
+    @State private var isHovered = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.3), lineWidth: 0.5)
+                .stroke(Color.hex("0AD265").opacity(isHovered ? 0.6 : 0.3), lineWidth: isHovered ? 1.0 : 0.5)
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color.clear)
+                        .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.08 : 0))
                 )
             Text("偏好设置")
                 .font(
@@ -144,17 +172,24 @@ struct PreferenceCardView: View {
                 .padding(.top, 8)
                 .padding(.leading, 8)
         }
+        .scaleEffect(isHovered ? 1.05 : 1.0)
+        .animation(.easeInOut(duration: 0.15), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }
 
 struct TutorialCardView: View {
+    @State private var isHovered = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.3), lineWidth: 0.5)
+                .stroke(Color.hex("0AD265").opacity(isHovered ? 0.6 : 0.3), lineWidth: isHovered ? 1.0 : 0.5)
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color.clear)
+                        .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.08 : 0))
                 )
             Text("使用教程")
                 .font(
@@ -173,17 +208,24 @@ struct TutorialCardView: View {
                 .padding(.top, 8)
                 .padding(.leading, 8)
         }
+        .scaleEffect(isHovered ? 1.05 : 1.0)
+        .animation(.easeInOut(duration: 0.15), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }
 
 struct SupportCardView: View {
+    @State private var isHovered = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.3), lineWidth: 0.5)
+                .stroke(Color.hex("0AD265").opacity(isHovered ? 0.6 : 0.3), lineWidth: isHovered ? 1.0 : 0.5)
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color.clear)
+                        .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.08 : 0))
                 )
             Text("好评支持")
                 .font(
@@ -202,17 +244,24 @@ struct SupportCardView: View {
                 .padding(.top, 8)
                 .padding(.leading, 8)
         }
+        .scaleEffect(isHovered ? 1.05 : 1.0)
+        .animation(.easeInOut(duration: 0.15), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }
 
 struct MoreAppsCardView: View {
+    @State private var isHovered = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.3), lineWidth: 0.5)
+                .stroke(Color.hex("0AD265").opacity(isHovered ? 0.6 : 0.3), lineWidth: isHovered ? 1.0 : 0.5)
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color.clear)
+                        .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.08 : 0))
                 )
             Text("更多Apps")
                 .font(
@@ -224,6 +273,18 @@ struct MoreAppsCardView: View {
                 .padding(.leading, 8)
         }
         .frame(width: 106, height: 74)
+        .overlay(alignment: .topLeading) {
+            Image("apps")
+                .resizable()
+                .frame(width: 20, height: 20)
+                .padding(.top, 8)
+                .padding(.leading, 8)
+        }
+        .scaleEffect(isHovered ? 1.05 : 1.0)
+        .animation(.easeInOut(duration: 0.15), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }
 
