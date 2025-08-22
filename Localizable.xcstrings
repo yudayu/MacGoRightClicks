@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "" : {
+
+    },
     "©2021-2025 Guangzhou Huamai Digital Technology\nCo., Ltd. All Rights Reserved" : {
       "comment" : "Copyright text",
       "localizations" : {
@@ -715,6 +718,9 @@
           }
         }
       }
+    },
+    "Copyright ©2025 MacGO.All rights reserved." : {
+
     },
     "Finder 扩展未响应" : {
       "comment" : "Finder extension unresponsive title",
@@ -4799,6 +4805,9 @@
           }
         }
       }
+    },
+    "前往：MacGO 官网" : {
+
     },
     "前往购买" : {
       "comment" : "Go to Purchase",
@@ -15779,6 +15788,9 @@
         }
       }
     },
+    "支持：" : {
+
+    },
     "教程" : {
       "comment" : "Video tutorial label",
       "localizations" : {
@@ -23936,7 +23948,6 @@
     },
     "联系我们" : {
       "comment" : "Main menu button - Contact us",
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -25690,9 +25701,6 @@
           }
         }
       }
-    },
-    "语言选择" : {
-
     },
     "请在Screenshot.app中点击停止按钮结束录制" : {
       "comment" : "Stop screen recording instruction",
@@ -29885,6 +29893,9 @@
         }
       }
     },
+    "隐私：" : {
+
+    },
     "隐私政策" : {
       "comment" : "Privacy Policy button",
       "localizations" : {
@@ -30099,6 +30110,9 @@
           }
         }
       }
+    },
+    "隐私策略" : {
+
     },
     "隐藏" : {
       "comment" : "界面元素隐藏操作",
