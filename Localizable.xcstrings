@@ -398,6 +398,7 @@
     },
     "bilibili官方号" : {
       "comment" : "Bilibili official account label",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14182,6 +14183,7 @@
     },
     "技术支持" : {
       "comment" : "Technical support label",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14289,6 +14291,7 @@
     },
     "抖音官方号" : {
       "comment" : "TikTok official account label",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15793,6 +15796,7 @@
     },
     "教程" : {
       "comment" : "Video tutorial label",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

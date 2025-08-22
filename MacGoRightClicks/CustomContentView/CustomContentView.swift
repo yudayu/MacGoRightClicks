@@ -62,6 +62,14 @@ class CustomContentView: NSView {
                     currentVC.view.removeFromSuperview()
                     currentVC.removeFromParent()
                 }
+            } else if let hostingController = currentVC as? NSHostingController<AnimatedSecondaryView<SUITutorialView>> {
+                // 发送通知让 SwiftUI 视图开始隐藏动画
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                // 等待动画完成后再移除
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    currentVC.view.removeFromSuperview()
+                    currentVC.removeFromParent()
+                }
             } else {
                 // 其他视图使用简单的隐藏动画
                 currentVC.view.animator().alphaValue = 0.0
@@ -177,11 +185,13 @@ class CustomContentView: NSView {
     }
         
     @objc private func handleTutorialClicked() {
-        if currentViewController is TutorialViewController {
+        if currentViewController is NSHostingController<AnimatedSecondaryView<SUITutorialView>> {
             showViewController(NSViewController(), width: 0) // 隐藏当前视图
         } else {
-            let viewController = TutorialViewController()
-            showViewController(viewController, width: 558)
+            let hostingController = NSHostingController(rootView: AnimatedSecondaryView(width: 542) {
+                SUITutorialView()
+            })
+            showViewController(hostingController, width: 542)
         }
     }
     
@@ -279,3 +289,5 @@ struct AnimatedSecondaryView<Content: View>: View {
         }
     }
 }
+
+

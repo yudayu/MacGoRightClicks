@@ -98,6 +98,10 @@ struct EnvironmentMenuCardView: View {
         .onHover { hovering in
             isHovered = hovering
         }
+        .onTapGesture {
+            // 发送通知触发环境操作菜单页面显示/隐藏
+            NotificationCenter.default.post(name: .rightClickSettingClicked, object: nil)
+        }
     }
 }
 
@@ -129,6 +133,10 @@ struct ObjectMenuCardView: View {
         .animation(.easeInOut(duration: 0.2), value: isHovered)
         .onHover { hovering in
             isHovered = hovering
+        }
+        .onTapGesture {
+            // 发送通知触发对象操作菜单页面显示/隐藏
+            NotificationCenter.default.post(name: .rightClickSettingClicked, object: nil)
         }
     }
 }
@@ -206,6 +214,10 @@ struct TutorialCardView: View {
         .onHover { hovering in
             isHovered = hovering
         }
+        .onTapGesture {
+            // 发送通知触发使用教程页面显示/隐藏
+            NotificationCenter.default.post(name: .tutorialClicked, object: nil)
+        }
     }
 }
 
@@ -242,6 +254,10 @@ struct SupportCardView: View {
         .onHover { hovering in
             isHovered = hovering
         }
+        .onTapGesture {
+            // 发送通知触发好评支持页面显示/隐藏
+            NotificationCenter.default.post(name: .contactUsClicked, object: nil)
+        }
     }
 }
 
@@ -277,6 +293,10 @@ struct MoreAppsCardView: View {
         .animation(.easeInOut(duration: 0.15), value: isHovered)
         .onHover { hovering in
             isHovered = hovering
+        }
+        .onTapGesture {
+            // 发送通知触发更多Apps页面显示/隐藏
+            NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
         }
     }
 }
