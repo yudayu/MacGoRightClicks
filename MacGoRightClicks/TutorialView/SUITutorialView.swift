@@ -9,59 +9,174 @@ import SwiftUI
 
 // 使用教程页面
 struct SUITutorialView: View {
+    @State private var douyinHovered = false
+    @State private var bilibiliHovered = false
+    
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // 标题
-            HStack {
-                Image(systemName: "book.fill")
-                    .foregroundColor(.blue)
-                    .font(.title2)
-                Text("使用教程")
-                    .font(.title)
-                    .fontWeight(.bold)
-            }
-            .padding(.top, 20)
-            .padding(.leading, 20)
+        ZStack {
+            // 圆角矩形内容
+            RoundedRectangle(cornerRadius: 20)
+                .fill(.clear)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
+                .ignoresSafeArea()
             
-            // 教程内容
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    TutorialSection(
-                        title: "基本操作",
-                        icon: "hand.tap",
-                        description: "右键点击文件或文件夹即可使用MacGo右键菜单"
-                    )
-                    
-                    TutorialSection(
-                        title: "环境操作菜单",
-                        icon: "folder.fill",
-                        description: "快速访问常用文件夹和系统功能"
-                    )
-                    
-                    TutorialSection(
-                        title: "对象操作菜单",
-                        icon: "doc.fill",
-                        description: "对选中的文件进行复制、移动、删除等操作"
-                    )
-                    
-                    TutorialSection(
-                        title: "新建文件",
-                        icon: "plus.rectangle.fill",
-                        description: "快速创建各种类型的文件"
-                    )
-                    
-                    TutorialSection(
-                        title: "快速启动",
-                        icon: "rocket.fill",
-                        description: "一键启动常用应用程序"
-                    )
+            VStack(){
+                HStack(alignment: .top, spacing: 16) {
+                    SupportView()
+                    TutorialView()
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
+                .padding(.top, -10)
+                
+                // 二维码区域
+                HStack(spacing: 18) {
+                    // 抖音二维码
+                    VStack() {
+                        Image("WeChat") // 请确保有对应的图片资源
+                            .resizable()
+                            .frame(width: 108, height: 108)
+                            .cornerRadius(8)
+                        
+                        Text("抖音官方号")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(.primary)
+                    }
+                    .scaleEffect(douyinHovered ? 1.05 : 1.0)
+                    .animation(.easeInOut(duration: 0.15), value: douyinHovered)
+                    .onHover { hovering in
+                        douyinHovered = hovering
+                    }
+                    
+                    // BiliBili二维码
+                    VStack() {
+                        Image("WeChat") // 请确保有对应的图片资源
+                            .resizable()
+                            .frame(width: 108, height: 108)
+                            .cornerRadius(8)
+                        
+                        Text("BiliBili官方账号")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(.primary)
+                    }
+                    .scaleEffect(bilibiliHovered ? 1.05 : 1.0)
+                    .animation(.easeInOut(duration: 0.15), value: bilibiliHovered)
+                    .onHover { hovering in
+                        bilibiliHovered = hovering
+                    }
+                    Spacer()
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 18)
+                
+                Spacer()
+                
             }
             
-            Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// 技术支持视图组件
+struct SupportView: View {
+    @State private var isHovered = false
+    
+    var body: some View {
+        ZStack {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text("技术支持")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(.primary)
+                    Spacer()
+                }
+                .padding(.top, 16)
+                .padding(.horizontal, 16)
+                
+                Spacer()
+            }
+            
+            // 右下角图片
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    Image("support_img")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 147, height: 93)
+                        .padding(.trailing, 16)
+                        .padding(.bottom, 16)
+                }
+            }
+        }
+        .frame(width: 247, height: 230)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(.regularMaterial)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.hex("0AD265").opacity(isHovered ? 0.6 : 0.3), lineWidth: isHovered ? 1.5 : 1.0)
+        )
+        .cornerRadius(16)
+        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .animation(.easeInOut(duration: 0.2), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
+    }
+}
+
+// 教程视图组件
+struct TutorialView: View {
+    @State private var isHovered = false
+    
+    var body: some View {
+        ZStack {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text("教程")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.primary)
+                    Spacer()
+                }
+                .padding(.top, 16)
+                .padding(.horizontal, 16)
+                
+                Spacer()
+            }
+            
+            // 右下角图片
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    Image("tutorial_img")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 149, height: 93)
+                        .padding(.trailing, 16)
+                        .padding(.bottom, 16)
+                }
+            }
+        }
+        .frame(width: 247, height: 230)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(.regularMaterial)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.hex("0AD265").opacity(isHovered ? 0.6 : 0.3), lineWidth: isHovered ? 1.5 : 1.0)
+        )
+        .cornerRadius(16)
+        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .animation(.easeInOut(duration: 0.2), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }
 
