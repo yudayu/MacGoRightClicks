@@ -500,10 +500,11 @@ class PreferencesViewController: NSViewController {
     
     /// 尝试访问受保护目录，促使系统将App加入完全磁盘访问权限列表
     private func triggerFullDiskAccessPrompt() {
-        let homeDir = FileManager.default.homeDirectoryForCurrentUser
-        let libraryPath = homeDir.appendingPathComponent("Library")
+//        let homeDir = FileManager.default.homeDirectoryForCurrentUser
+//        let libraryPath = homeDir.appendingPathComponent("Library")
         do {
-            let _ = try FileManager.default.contentsOfDirectory(atPath: libraryPath.path)
+            let list = try FileManager.default.contentsOfDirectory(atPath: "/Library")
+            print("Library \(list)")
         } catch {
             print("访问受限目录失败，这有助于将应用添加到完全磁盘访问列表: \(error)")
         }
@@ -521,10 +522,11 @@ class PreferencesViewController: NSViewController {
         
 #if STANDALONE
         authFolderButton.isHidden = true
+        grantFullDiskAccessButton.isHidden = true
 #else
         autoCheckUpdateCheckbox.isHidden = true
         authFolderButton.isHidden = true
-        grantFullDiskAccessButton.isHidden = true
+        grantFullDiskAccessButton.isHidden = false
 #endif
     
         

@@ -248,7 +248,23 @@ class FinderSyncHelper {
         // 检查屏幕录制权限
         checkScreenCapturePermission { permissionGranted in
             if permissionGranted {
-                startScreenRecording(url: url)
+                // 直接打开 Screenshot.app
+                let screenshotAppURL = URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app")
+                let fileManager = FileManager.default
+                if !fileManager.fileExists(atPath: screenshotAppURL.path) {
+                    NSLog("找不到Screenshot.app应用")
+                    return
+                }
+                NSWorkspace.shared.open(screenshotAppURL)
+                
+                // 显示通知告知用户如何使用 Screenshot.app
+                DispatchQueue.main.async {
+                    let notification = NSUserNotification()
+                    notification.title = NSLocalizedString("屏幕录制已启动", comment: "Screen recording started")
+                    notification.informativeText = NSLocalizedString("请在Screenshot.app中选择录制选项，录制完成后文件将保存到您选择的位置", comment: "Screen recording instruction")
+                    notification.soundName = NSUserNotificationDefaultSoundName
+                    NSUserNotificationCenter.default.deliver(notification)
+                }
             } else {
                 NSLog("屏幕录制权限未授予")
                 DispatchQueue.main.async {
@@ -258,9 +274,7 @@ class FinderSyncHelper {
                     alert.alertStyle = .warning
                     alert.addButton(withTitle: NSLocalizedString("打开系统偏好设置", comment: "Open system preferences button"))
                     alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel button"))
-                    
                     NSApp.activate(ignoringOtherApps: true)
-                    
                     let response = alert.runModal()
                     if response == .alertFirstButtonReturn {
                         // 打开系统偏好设置

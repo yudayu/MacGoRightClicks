@@ -1213,6 +1213,9 @@ class ActionManager {
             }
         }
         actionHandlers[.video2folder] = { target, urls, _ in
+            FinderSync.ensureMainAppRunning(withCommand: .video2folder, urls: [target])
+            return
+            
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
             
