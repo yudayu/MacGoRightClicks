@@ -39,7 +39,7 @@ class MainViewController: NSViewController {
     let buttonIcons = ["home_icon_rightclicksettings", "home_icon_Preferences", "home_icon_Tutorial", "home_icon_morefreeapps", "home_icon_Contact"]
     
     override func loadView() {
-        self.view = MainView(frame: NSRect(x: 0, y: 0, width: 206.0, height: 660.0))
+        self.view = MainView(frame: NSRect(x: 0, y: 0, width: 238.0, height: 604.0))
     }
     
     override func viewDidAppear() {

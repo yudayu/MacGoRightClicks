@@ -405,7 +405,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     
     @MainActor private func setupMainWindow() {
         // 创建窗口
-        let windowSize = NSSize(width: 206.0, height: 660.0)
+        let windowSize = NSSize(width: 238.0, height: 604.0)
         let windowRect = NSRect(origin: .zero, size: windowSize)
         mainWindow = NSWindow(contentRect: windowRect, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         
@@ -420,6 +420,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 初始化并设置内容视图控制器
         contentViewController = CustomContentViewController()
         mainWindow.contentViewController = contentViewController
+        
+        // 设置窗口圆角
+        mainWindow.contentView?.wantsLayer = true
+        mainWindow.contentView?.layer?.cornerRadius = 20
+        mainWindow.contentView?.layer?.masksToBounds = true
+        
+        // 彻底隐藏黄灯和绿灯，只保留红灯
+        setupWindowButtons()
         
         mainWindow.delegate = self
         
@@ -492,6 +500,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let quitItem = NSMenuItem(title: NSLocalizedString("退出", comment: "Quit menu item"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         appMenu.addItem(quitItem)
+    }
+    
+    // MARK: 窗口按钮设置
+    private func setupWindowButtons() {
+        // 获取标准窗口按钮
+        let closeButton = mainWindow.standardWindowButton(.closeButton)
+        let miniaturizeButton = mainWindow.standardWindowButton(.miniaturizeButton)
+        let zoomButton = mainWindow.standardWindowButton(.zoomButton)
+        
+        // 彻底隐藏黄灯和绿灯
+        miniaturizeButton?.isHidden = true
+        zoomButton?.isHidden = true
+        
+        // 确保红灯可见
+        closeButton?.isHidden = false
+        closeButton?.frame.origin = CGPoint(x: 10, y: 0)
     }
     
     // MARK: 检查更新

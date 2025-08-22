@@ -42,8 +42,8 @@ class CustomContentView: NSView {
         NSLayoutConstraint.activate([
             mainViewController.view.leadingAnchor.constraint(equalTo: leadingAnchor),
             mainViewController.view.topAnchor.constraint(equalTo: topAnchor),
-            mainViewController.view.widthAnchor.constraint(equalToConstant: 206),
-            mainViewController.view.heightAnchor.constraint(equalToConstant: 660),
+            mainViewController.view.widthAnchor.constraint(equalToConstant: 238),
+            mainViewController.view.heightAnchor.constraint(equalToConstant: 604),
         ])
         
         setupNotifications()
@@ -58,7 +58,7 @@ class CustomContentView: NSView {
         
         // 更新窗口大小
         if let window = self.window {
-            let newWidth = width == 0 ? 206.0 : 206.0 + width + 8.0
+            let newWidth = width == 0 ? 238.0 : 238.0 + width + 8.0
             window.setContentSize(NSSize(width: newWidth, height: window.frame.height))
         }
         
@@ -76,7 +76,7 @@ class CustomContentView: NSView {
             viewController.view.leadingAnchor.constraint(equalTo: mainViewController.view.trailingAnchor, constant: 8),
             viewController.view.topAnchor.constraint(equalTo: self.topAnchor),
             viewController.view.widthAnchor.constraint(equalToConstant: width),
-            viewController.view.heightAnchor.constraint(equalToConstant: 660)
+            viewController.view.heightAnchor.constraint(equalToConstant: 604)
         ])
         
         currentViewController = viewController

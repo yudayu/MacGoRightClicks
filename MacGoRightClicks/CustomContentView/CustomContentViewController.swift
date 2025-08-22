@@ -14,7 +14,7 @@ class CustomContentViewController: NSViewController {
     }
     
     override func loadView() {
-        self.view = CustomContentView(frame: NSRect(x: 0, y: 0, width: 206.0, height: 660.0))
+        self.view = CustomContentView(frame: NSRect(x: 0, y: 0, width: 238.0, height: 604.0))
     }
     
     override func viewDidLoad() {
