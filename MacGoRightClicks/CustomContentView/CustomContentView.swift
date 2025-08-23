@@ -128,6 +128,53 @@ class CustomContentView: NSView {
                                              selector: #selector(handleActiveAppClicked),
                                                name: .activeAppClicked,
                                              object: nil)
+        
+        // 对象菜单的三个功能通知
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleRightClickOperationsClicked),
+                                               name: .rightClickOperationsClicked,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleQuickMoveCopyClicked),
+                                               name: .quickMoveCopyClicked,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleCustomIconsClicked),
+                                               name: .customIconsClicked,
+                                             object: nil)
+        
+        // 环境菜单的六个功能通知
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleCreateBlankFileClicked),
+                                               name: .createBlankFileClicked,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleDuplicateFileCleanupClicked),
+                                               name: .duplicateFileCleanupClicked,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleLaunchSwitchAppClicked),
+                                               name: .launchSwitchAppClicked,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleExecuteScriptClicked),
+                                               name: .executeScriptClicked,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleAccessFolderWebClicked),
+                                               name: .accessFolderWebClicked,
+                                             object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleScreenRecordScreenshotClicked),
+                                               name: .screenRecordScreenshotClicked,
+                                             object: nil)
     }
     
     @objc private func handleRightClickSettingClicked() {
@@ -255,6 +302,311 @@ class CustomContentView: NSView {
             showViewController(viewController, width: 558)
         }
 #endif
+    }
+    
+    // MARK: - 对象菜单功能处理方法
+    @objc private func handleRightClickOperationsClicked() {
+        print("🏃 handleRightClickOperationsClicked")
+        
+        // 检查当前是否显示的是右键操作功能页面
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            if hostingController.rootView.pageType == "rightClickOperations" {
+                print("🏃 当前显示的是右键操作功能页面，准备隐藏")
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
+        }
+        
+        // 显示右键操作功能页面
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "rightClickOperations") {
+            SUIRightClickOperationsModalView()
+        })
+        showViewController(hostingController, width: 542)
+    }
+    
+    @objc private func handleQuickMoveCopyClicked() {
+        print("🏃 handleQuickMoveCopyClicked")
+        
+        // 检查当前是否显示的是快速移动/复制页面
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            if hostingController.rootView.pageType == "quickMoveCopy" {
+                print("🏃 当前显示的是快速移动/复制页面，准备隐藏")
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
+        }
+        
+        // 显示快速移动/复制页面
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "quickMoveCopy") {
+            SUIQuickMoveCopyModalView()
+        })
+        showViewController(hostingController, width: 542)
+    }
+    
+    @objc private func handleCustomIconsClicked() {
+        print("🏃 handleCustomIconsClicked")
+        
+        // 检查当前是否显示的是自定义图标页面
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            if hostingController.rootView.pageType == "customIcons" {
+                print("🏃 当前显示的是自定义图标页面，准备隐藏")
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
+        }
+        
+        // 显示自定义图标页面
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "customIcons") {
+            SUICustomIconsModalView()
+        })
+        showViewController(hostingController, width: 542)
+    }
+    
+    // MARK: - 环境菜单功能处理方法
+    @objc private func handleCreateBlankFileClicked() {
+        print("🏃 handleCreateBlankFileClicked")
+        
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            if hostingController.rootView.pageType == "createBlankFile" {
+                print("🏃 当前显示的是新建空白文件页面，准备隐藏")
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
+        }
+        
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "createBlankFile") {
+            SUICreateBlankFileModalView()
+        })
+        showViewController(hostingController, width: 542)
+    }
+    
+    @objc private func handleDuplicateFileCleanupClicked() {
+        print("🏃 handleDuplicateFileCleanupClicked")
+        
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            if hostingController.rootView.pageType == "duplicateFileCleanup" {
+                print("🏃 当前显示的是重复文件清理页面，准备隐藏")
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
+        }
+        
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "duplicateFileCleanup") {
+            SUIDuplicateFileCleanupModalView()
+        })
+        showViewController(hostingController, width: 542)
+    }
+    
+    @objc private func handleLaunchSwitchAppClicked() {
+        print("🏃 handleLaunchSwitchAppClicked")
+        
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            if hostingController.rootView.pageType == "launchSwitchApp" {
+                print("🏃 当前显示的是启动/切换应用页面，准备隐藏")
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
+        }
+        
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "launchSwitchApp") {
+            SUILaunchSwitchAppModalView()
+        })
+        showViewController(hostingController, width: 542)
+    }
+    
+    @objc private func handleExecuteScriptClicked() {
+        print("🏃 handleExecuteScriptClicked")
+        
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            if hostingController.rootView.pageType == "executeScript" {
+                print("🏃 当前显示的是执行脚本页面，准备隐藏")
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
+        }
+        
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "executeScript") {
+            SUIExecuteScriptModalView()
+        })
+        showViewController(hostingController, width: 542)
+    }
+    
+    @objc private func handleAccessFolderWebClicked() {
+        print("🏃 handleAccessFolderWebClicked")
+        
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            if hostingController.rootView.pageType == "accessFolderWeb" {
+                print("🏃 当前显示的是访问文件夹/网页页面，准备隐藏")
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
+        }
+        
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "accessFolderWeb") {
+            SUIAccessFolderWebModalView()
+        })
+        showViewController(hostingController, width: 542)
+    }
+    
+    @objc private func handleScreenRecordScreenshotClicked() {
+        print("🏃 handleScreenRecordScreenshotClicked")
+        
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            if hostingController.rootView.pageType == "screenRecordScreenshot" {
+                print("🏃 当前显示的是录屏/截屏页面，准备隐藏")
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
+        }
+        
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "screenRecordScreenshot") {
+            SUIScreenRecordScreenshotModalView()
+        })
+        showViewController(hostingController, width: 542)
     }
     
     private func showContextMenuSettingsView() {

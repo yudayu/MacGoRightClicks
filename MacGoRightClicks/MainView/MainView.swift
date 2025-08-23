@@ -39,6 +39,19 @@ extension Notification.Name {
     static let moreAppsClicked = Notification.Name("moreAppsClicked")
     static let contactUsClicked = Notification.Name("contactUsClicked")
     
+    // 对象菜单的三个功能通知
+    static let rightClickOperationsClicked = Notification.Name("rightClickOperationsClicked")
+    static let quickMoveCopyClicked = Notification.Name("quickMoveCopyClicked")
+    static let customIconsClicked = Notification.Name("customIconsClicked")
+    
+    // 环境菜单的六个功能通知
+    static let createBlankFileClicked = Notification.Name("createBlankFileClicked")
+    static let duplicateFileCleanupClicked = Notification.Name("duplicateFileCleanupClicked")
+    static let launchSwitchAppClicked = Notification.Name("launchSwitchAppClicked")
+    static let executeScriptClicked = Notification.Name("executeScriptClicked")
+    static let accessFolderWebClicked = Notification.Name("accessFolderWebClicked")
+    static let screenRecordScreenshotClicked = Notification.Name("screenRecordScreenshotClicked")
+    
     static let showRightClickSettingView = Notification.Name("showRightClickSettingView")
     static let showPreferencesView = Notification.Name("showPreferencesView")
     static let showActiveView = Notification.Name("showActiveView")

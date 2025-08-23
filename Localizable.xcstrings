@@ -2775,6 +2775,9 @@
         }
       }
     },
+    "为Mac系统提供可灵活定制的右键菜单，扩展文件、文件夹等对象的实用操作功能" : {
+
+    },
     "为了使用MacGO右键菜单功能，您需要在系统设置中激活扩展。点击\"激活扩展\"按钮前往设置。" : {
       "comment" : "Activate extension message",
       "extractionState" : "stale",
@@ -6640,6 +6643,9 @@
         }
       }
     },
+    "右键操作功能" : {
+
+    },
     "右键菜单设置" : {
       "comment" : "Right-click menu settings menu item",
       "localizations" : {
@@ -7145,6 +7151,9 @@
           }
         }
       }
+    },
+    "启动/切换应用" : {
+
     },
     "启用右键菜单" : {
       "comment" : "Enable right-click menu",
@@ -7901,6 +7910,9 @@
         }
       }
     },
+    "在桌面或文件夹空白处右键，即可唤出环境操作菜单，便捷进行常用管理与功能操作" : {
+
+    },
     "复制" : {
       "comment" : "Copy menu item",
       "localizations" : {
@@ -8551,9 +8563,6 @@
       }
     },
     "对象操作菜单" : {
-
-    },
-    "对象操作菜单内容" : {
 
     },
     "屏幕录制已启动" : {
@@ -10269,6 +10278,9 @@
         }
       }
     },
+    "录屏/截屏" : {
+
+    },
     "录屏保存到桌面" : {
       "comment" : "Screen recording to desktop menu item",
       "localizations" : {
@@ -10913,6 +10925,9 @@
           }
         }
       }
+    },
+    "快速移动/复制" : {
+
     },
     "快速移动/复制设置" : {
       "comment" : "Copy and move files settings button title",
@@ -14187,6 +14202,9 @@
         }
       }
     },
+    "执行脚本" : {
+
+    },
     "技术支持" : {
       "comment" : "Technical support label",
       "localizations" : {
@@ -16441,6 +16459,9 @@
           }
         }
       }
+    },
+    "新建空白文件" : {
+
     },
     "新建空白文件设置" : {
       "comment" : "New file settings button title",
@@ -21222,9 +21243,6 @@
     "环境操作菜单" : {
 
     },
-    "环境操作菜单内容" : {
-
-    },
     "现在重启" : {
       "comment" : "Restart now",
       "localizations" : {
@@ -24278,6 +24296,9 @@
         }
       }
     },
+    "自定义图标" : {
+
+    },
     "要启用完整功能，请在系统设置中启用 Finder 扩展" : {
       "comment" : "Instruction for enabling Finder extension in system settings",
       "localizations" : {
@@ -25065,6 +25086,9 @@
       }
     },
     "访达扩展" : {
+
+    },
+    "访问文件夹/网页" : {
 
     },
     "试用时长还剩 (remainingDays) 天" : {
@@ -28291,6 +28315,33 @@
         }
       }
     },
+    "这里将显示右键操作功能的具体内容" : {
+
+    },
+    "这里将显示启动/切换应用的具体内容" : {
+
+    },
+    "这里将显示录屏/截屏的具体内容" : {
+
+    },
+    "这里将显示快速移动/复制的具体内容" : {
+
+    },
+    "这里将显示执行脚本的具体内容" : {
+
+    },
+    "这里将显示新建空白文件的具体内容" : {
+
+    },
+    "这里将显示自定义图标的具体内容" : {
+
+    },
+    "这里将显示访问文件夹/网页的具体内容" : {
+
+    },
+    "这里将显示重复文件清理的具体内容" : {
+
+    },
     "进入终端" : {
       "comment" : "Enter Terminal",
       "extractionState" : "stale",
@@ -29150,6 +29201,9 @@
           }
         }
       }
+    },
+    "重复文件清理" : {
+
     },
     "重新检查" : {
       "comment" : "Check again button",
