@@ -20,9 +20,9 @@ struct SUIObjectMenuView: View {
                 .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .ignoresSafeArea()
             
-                        // 内容区域
+            // 内容区域
             VStack(alignment: .leading, spacing: 0) {
-                // 顶部导航栏 - 返回按钮和三个图标按钮
+                // 顶部导航栏：返回按钮 + 三个图标按钮
                 HStack(spacing: 10) {
                     // 返回按钮
                     Circle()
@@ -90,15 +90,14 @@ struct SUIObjectMenuView: View {
                             .fill(Color(nsColor: .quaternaryLabelColor).opacity(0.12))
                     )
                     .frame(width: 162, height: 46)
-                    
-                    Spacer()
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 38)
+                .padding(.leading, 10)
                 
                 // 这里将添加对象操作菜单的其他内容
+                Spacer()
             }
-            .padding(.leading, 10)
-            .padding(.trailing, 10)
         }
         .frame(width: 238, height: 604)
     }

@@ -27,32 +27,42 @@ struct SwiftUIMainView: View {
     
     var body: some View {
         ZStack(alignment: .topLeading) {
-            // 圆角矩形内容区域
-            RoundedRectangle(cornerRadius: 20)
-                .fill(.clear)
-                .frame(width: 238, height: 604)
-                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
-                .ignoresSafeArea()
+            // 圆角矩形内容区域 - 只在主视图时显示背景
+            if currentView == .main {
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(.clear)
+                    .frame(width: 238, height: 604)
+                    .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
+                    .ignoresSafeArea()
+            }
             
             // 视图内容 - 使用 ZStack 实现同时动画
             ZStack {
-                // 主视图
-                MainContentView(appDisplayName: appDisplayName, onObjectMenuTap: {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                        currentView = .objectMenu
-                    }
-                })
-                .offset(x: currentView == .main ? 0 : -238)
-                .opacity(currentView == .main ? 1 : 0)
+                // 主视图 - 只在 main 状态时显示
+                if currentView == .main {
+                    MainContentView(appDisplayName: appDisplayName, onObjectMenuTap: {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                            currentView = .objectMenu
+                        }
+                    })
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .leading).combined(with: .opacity),
+                        removal: .move(edge: .leading).combined(with: .opacity)
+                    ))
+                }
                 
-                // 对象操作菜单视图
-                SUIObjectMenuView(onBackTap: {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                        currentView = .main
-                    }
-                })
-                .offset(x: currentView == .objectMenu ? 0 : 238)
-                .opacity(currentView == .objectMenu ? 1 : 0)
+                // 对象操作菜单视图 - 只在 objectMenu 状态时显示
+                if currentView == .objectMenu {
+                    SUIObjectMenuView(onBackTap: {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                            currentView = .main
+                        }
+                    })
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .trailing).combined(with: .opacity),
+                        removal: .move(edge: .trailing).combined(with: .opacity)
+                    ))
+                }
             }
         }
         .frame(width: 238, height: 604)
