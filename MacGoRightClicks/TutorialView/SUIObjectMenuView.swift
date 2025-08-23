@@ -61,7 +61,8 @@ struct SUIObjectMenuContent: View {
                         
                         // 设置按钮
                         Button(action: {
-                            // 设置功能
+                            // 发送通知触发偏好设置页面显示/隐藏
+                            NotificationCenter.default.post(name: .preferencesClicked, object: nil)
                         }) {
                             Image("setting")
                                 .resizable()
@@ -78,7 +79,8 @@ struct SUIObjectMenuContent: View {
                         
                         // 教程按钮
                         Button(action: {
-                            // 教程功能
+                            // 发送通知触发使用教程页面显示/隐藏
+                            NotificationCenter.default.post(name: .tutorialClicked, object: nil)
                         }) {
                             Image("tutorial")
                                 .resizable()
@@ -95,7 +97,7 @@ struct SUIObjectMenuContent: View {
                     .frame(width: 162, height: 46)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 38)
+                .padding(.top, 25)
                 .padding(.leading, 10)
                 
             // 这里将添加对象操作菜单的其他内容
