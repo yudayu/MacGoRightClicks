@@ -34,27 +34,26 @@ struct SwiftUIMainView: View {
                 .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .ignoresSafeArea()
             
-            // 视图内容
-            Group {
-                switch currentView {
-                case .main:
-                    MainContentView(appDisplayName: appDisplayName, onObjectMenuTap: {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            currentView = .objectMenu
-                        }
-                    })
-                case .objectMenu:
-                    SUIObjectMenuView(onBackTap: {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            currentView = .main
-                        }
-                    })
-                }
+            // 视图内容 - 使用 ZStack 实现同时动画
+            ZStack {
+                // 主视图
+                MainContentView(appDisplayName: appDisplayName, onObjectMenuTap: {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                        currentView = .objectMenu
+                    }
+                })
+                .offset(x: currentView == .main ? 0 : -238)
+                .opacity(currentView == .main ? 1 : 0)
+                
+                // 对象操作菜单视图
+                SUIObjectMenuView(onBackTap: {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                        currentView = .main
+                    }
+                })
+                .offset(x: currentView == .objectMenu ? 0 : 238)
+                .opacity(currentView == .objectMenu ? 1 : 0)
             }
-            .transition(.asymmetric(
-                insertion: .move(edge: .trailing).combined(with: .opacity),
-                removal: .move(edge: .leading).combined(with: .opacity)
-            ))
         }
         .frame(width: 238, height: 604)
     }
