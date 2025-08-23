@@ -17,7 +17,7 @@ struct SUIPreferencesView: View {
                 .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .ignoresSafeArea()
             
-            // 标题
+            // 内容区域
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("偏好设置")
@@ -29,7 +29,7 @@ struct SUIPreferencesView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
                 
-                // 设置选项列表
+                // 可滚动内容区域
                 ScrollView {
                     VStack(spacing: 12) {
                         GeneralSettingsView()

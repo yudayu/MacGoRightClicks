@@ -6643,9 +6643,6 @@
         }
       }
     },
-    "右键操作功能" : {
-
-    },
     "右键菜单设置" : {
       "comment" : "Right-click menu settings menu item",
       "localizations" : {
@@ -7151,9 +7148,6 @@
           }
         }
       }
-    },
-    "启动/切换应用" : {
-
     },
     "启用右键菜单" : {
       "comment" : "Enable right-click menu",
@@ -10278,9 +10272,6 @@
         }
       }
     },
-    "录屏/截屏" : {
-
-    },
     "录屏保存到桌面" : {
       "comment" : "Screen recording to desktop menu item",
       "localizations" : {
@@ -10925,9 +10916,6 @@
           }
         }
       }
-    },
-    "快速移动/复制" : {
-
     },
     "快速移动/复制设置" : {
       "comment" : "Copy and move files settings button title",
@@ -14202,9 +14190,6 @@
         }
       }
     },
-    "执行脚本" : {
-
-    },
     "技术支持" : {
       "comment" : "Technical support label",
       "localizations" : {
@@ -16459,9 +16444,6 @@
           }
         }
       }
-    },
-    "新建空白文件" : {
-
     },
     "新建空白文件设置" : {
       "comment" : "New file settings button title",
@@ -24296,9 +24278,6 @@
         }
       }
     },
-    "自定义图标" : {
-
-    },
     "要启用完整功能，请在系统设置中启用 Finder 扩展" : {
       "comment" : "Instruction for enabling Finder extension in system settings",
       "localizations" : {
@@ -25086,9 +25065,6 @@
       }
     },
     "访达扩展" : {
-
-    },
-    "访问文件夹/网页" : {
 
     },
     "试用时长还剩 (remainingDays) 天" : {
@@ -29201,9 +29177,6 @@
           }
         }
       }
-    },
-    "重复文件清理" : {
-
     },
     "重新检查" : {
       "comment" : "Check again button",

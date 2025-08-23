@@ -164,28 +164,11 @@ struct ObjectMenuItemView: View {
 // MARK: - 右键操作功能弹窗视图
 struct SUIRightClickOperationsModalView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("右键操作功能")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.primary)
-                
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            
-            // 内容区域
-            ScrollView {
-                VStack(spacing: 12) {
-                    Text("这里将显示右键操作功能的具体内容")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-            }
+        SUISecondaryPageContainer(title: "右键操作功能") {
+            Text("这里将显示右键操作功能的具体内容")
+                .font(.system(size: 13))
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -193,28 +176,11 @@ struct SUIRightClickOperationsModalView: View {
 // MARK: - 快速移动/复制弹窗视图
 struct SUIQuickMoveCopyModalView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("快速移动/复制")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.primary)
-                
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            
-            // 内容区域
-            ScrollView {
-                VStack(spacing: 12) {
-                    Text("这里将显示快速移动/复制的具体内容")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-            }
+        SUISecondaryPageContainer(title: "快速移动/复制") {
+            Text("这里将显示快速移动/复制的具体内容")
+                .font(.system(size: 13))
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -222,28 +188,11 @@ struct SUIQuickMoveCopyModalView: View {
 // MARK: - 自定义图标弹窗视图
 struct SUICustomIconsModalView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("自定义图标")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.primary)
-                
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            
-            // 内容区域
-            ScrollView {
-                VStack(spacing: 12) {
-                    Text("这里将显示自定义图标的具体内容")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-            }
+        SUISecondaryPageContainer(title: "自定义图标") {
+            Text("这里将显示自定义图标的具体内容")
+                .font(.system(size: 13))
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -459,165 +408,114 @@ struct SUIMenuNavigationBar: View {
     SUIEnvironmentMenuView(onBackTap: {})
 }
 
-// MARK: - 环境菜单弹窗视图组件
-struct SUICreateBlankFileModalView: View {
+// MARK: - 统一的二级页面容器
+struct SUISecondaryPageContainer<Content: View>: View {
+    let title: String
+    let content: Content
+    
+    init(title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+    
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("新建空白文件")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.primary)
-                
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
+        ZStack {
+            // 圆角矩形内容
+            RoundedRectangle(cornerRadius: 20)
+                .fill(.clear)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
+                .ignoresSafeArea()
             
-            ScrollView {
-                VStack(spacing: 12) {
-                    Text("这里将显示新建空白文件的具体内容")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+            // 内容区域
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(title)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(.primary)
+                    
+                    Spacer()
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
+                
+                // 可滚动内容区域
+                ScrollView {
+                    VStack(spacing: 12) {
+                        content
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+// MARK: - 环境菜单弹窗视图组件
+struct SUICreateBlankFileModalView: View {
+    var body: some View {
+        SUISecondaryPageContainer(title: "新建空白文件") {
+            Text("这里将显示新建空白文件的具体内容")
+                .font(.system(size: 13))
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
 struct SUIDuplicateFileCleanupModalView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("重复文件清理")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.primary)
-                
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            
-            ScrollView {
-                VStack(spacing: 12) {
-                    Text("这里将显示重复文件清理的具体内容")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-            }
+        SUISecondaryPageContainer(title: "重复文件清理") {
+            Text("这里将显示重复文件清理的具体内容")
+                .font(.system(size: 13))
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
 struct SUILaunchSwitchAppModalView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("启动/切换应用")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.primary)
-                
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            
-            ScrollView {
-                VStack(spacing: 12) {
-                    Text("这里将显示启动/切换应用的具体内容")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-            }
+        SUISecondaryPageContainer(title: "启动/切换应用") {
+            Text("这里将显示启动/切换应用的具体内容")
+                .font(.system(size: 13))
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
 struct SUIExecuteScriptModalView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("执行脚本")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.primary)
-                
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            
-            ScrollView {
-                VStack(spacing: 12) {
-                    Text("这里将显示执行脚本的具体内容")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-            }
+        SUISecondaryPageContainer(title: "执行脚本") {
+            Text("这里将显示执行脚本的具体内容")
+                .font(.system(size: 13))
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
 struct SUIAccessFolderWebModalView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("访问文件夹/网页")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.primary)
-                
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            
-            ScrollView {
-                VStack(spacing: 12) {
-                    Text("这里将显示访问文件夹/网页的具体内容")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-            }
+        SUISecondaryPageContainer(title: "访问文件夹/网页") {
+            Text("这里将显示访问文件夹/网页的具体内容")
+                .font(.system(size: 13))
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
 struct SUIScreenRecordScreenshotModalView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("录屏/截屏")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.primary)
-                
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            
-            ScrollView {
-                VStack(spacing: 12) {
-                    Text("这里将显示录屏/截屏的具体内容")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-            }
+        SUISecondaryPageContainer(title: "录屏/截屏") {
+            Text("这里将显示录屏/截屏的具体内容")
+                .font(.system(size: 13))
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
