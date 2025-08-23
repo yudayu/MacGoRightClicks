@@ -26,46 +26,38 @@ struct SwiftUIMainView: View {
     }
     
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            // 圆角矩形内容区域 - 只在主视图时显示背景
+        // 视图内容 - 使用条件渲染实现导航
+        Group {
+            // 主视图 - 只在 main 状态时显示
             if currentView == .main {
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(.clear)
-                    .frame(width: 238, height: 604)
-                    .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
-                    .ignoresSafeArea()
-            }
-            
-            // 视图内容 - 使用 ZStack 实现同时动画
-            ZStack {
-                // 主视图 - 只在 main 状态时显示
-                if currentView == .main {
+                SUIBackgroundContainer {
                     MainContentView(appDisplayName: appDisplayName, onObjectMenuTap: {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
                             currentView = .objectMenu
                         }
                     })
-                    .transition(.asymmetric(
-                        insertion: .move(edge: .leading).combined(with: .opacity),
-                        removal: .move(edge: .leading).combined(with: .opacity)
-                    ))
                 }
-                
-                // 对象操作菜单视图 - 只在 objectMenu 状态时显示
-                if currentView == .objectMenu {
-                    SUIObjectMenuView(onBackTap: {
+                .transition(.asymmetric(
+                    insertion: .move(edge: .leading).combined(with: .opacity),
+                    removal: .move(edge: .leading).combined(with: .opacity)
+                ))
+            }
+            
+            // 对象操作菜单视图 - 只在 objectMenu 状态时显示
+            if currentView == .objectMenu {
+                SUIBackgroundContainer {
+                    SUIObjectMenuContent(onBackTap: {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
                             currentView = .main
                         }
                     })
-                    .transition(.asymmetric(
-                        insertion: .move(edge: .trailing).combined(with: .opacity),
-                        removal: .move(edge: .trailing).combined(with: .opacity)
-                    ))
                 }
+                .transition(.asymmetric(
+                    insertion: .move(edge: .trailing).combined(with: .opacity),
+                    removal: .move(edge: .trailing).combined(with: .opacity)
+                ))
             }
         }
-        .frame(width: 238, height: 604)
     }
 }
 

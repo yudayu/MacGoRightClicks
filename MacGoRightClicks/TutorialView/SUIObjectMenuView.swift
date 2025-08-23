@@ -12,16 +12,19 @@ struct SUIObjectMenuView: View {
     let onBackTap: () -> Void
     
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            // 圆角矩形内容区域
-            RoundedRectangle(cornerRadius: 20)
-                .fill(.clear)
-                .frame(width: 238, height: 604)
-                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
-                .ignoresSafeArea()
-            
-            // 内容区域
-            VStack(alignment: .leading, spacing: 0) {
+        SUIBackgroundContainer {
+            SUIObjectMenuContent(onBackTap: onBackTap)
+        }
+    }
+}
+
+// MARK: - 对象操作菜单内容组件
+struct SUIObjectMenuContent: View {
+    let onBackTap: () -> Void
+    
+    var body: some View {
+        // 内容区域
+        VStack(alignment: .leading, spacing: 0) {
                 // 顶部导航栏：返回按钮 + 三个图标按钮
                 HStack(spacing: 10) {
                     // 返回按钮
@@ -95,11 +98,9 @@ struct SUIObjectMenuView: View {
                 .padding(.top, 38)
                 .padding(.leading, 10)
                 
-                // 这里将添加对象操作菜单的其他内容
-                Spacer()
-            }
+            // 这里将添加对象操作菜单的其他内容
+            Spacer()
         }
-        .frame(width: 238, height: 604)
     }
 }
 
