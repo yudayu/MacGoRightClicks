@@ -31,11 +31,17 @@ struct SwiftUIMainView: View {
             // 主视图 - 只在 main 状态时显示
             if currentView == .main {
                 SUIBackgroundContainer {
-                    MainContentView(appDisplayName: appDisplayName, onObjectMenuTap: {
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                            currentView = .objectMenu
-                        }
-                    })
+                    MainContentView(appDisplayName: appDisplayName, 
+                                  onObjectMenuTap: {
+                                      withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                                          currentView = .objectMenu
+                                      }
+                                  },
+                                  onEnvironmentMenuTap: {
+                                      withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                                          currentView = .environmentMenu
+                                      }
+                                  })
                 }
                 .transition(.asymmetric(
                     insertion: .move(edge: .leading).combined(with: .opacity),
@@ -45,13 +51,24 @@ struct SwiftUIMainView: View {
             
             // 对象操作菜单视图 - 只在 objectMenu 状态时显示
             if currentView == .objectMenu {
-                SUIBackgroundContainer {
-                    SUIObjectMenuContent(onBackTap: {
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                            currentView = .main
-                        }
-                    })
-                }
+                SUIObjectMenuView(onBackTap: {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                        currentView = .main
+                    }
+                })
+                .transition(.asymmetric(
+                    insertion: .move(edge: .trailing).combined(with: .opacity),
+                    removal: .move(edge: .trailing).combined(with: .opacity)
+                ))
+            }
+            
+            // 环境操作菜单视图 - 只在 environmentMenu 状态时显示
+            if currentView == .environmentMenu {
+                SUIEnvironmentMenuView(onBackTap: {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                        currentView = .main
+                    }
+                })
                 .transition(.asymmetric(
                     insertion: .move(edge: .trailing).combined(with: .opacity),
                     removal: .move(edge: .trailing).combined(with: .opacity)
@@ -65,6 +82,7 @@ struct SwiftUIMainView: View {
 
 struct EnvironmentMenuCardView: View {
     @State private var isHovered = false
+    let onTap: () -> Void
     
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -97,8 +115,7 @@ struct EnvironmentMenuCardView: View {
             isHovered = hovering
         }
         .onTapGesture {
-            // 发送通知触发环境操作菜单页面显示/隐藏
-            NotificationCenter.default.post(name: .rightClickSettingClicked, object: nil)
+            onTap()
         }
     }
 }
@@ -273,12 +290,14 @@ struct MoreAppsCardView: View {
 enum ViewType {
     case main
     case objectMenu
+    case environmentMenu
 }
 
 // MARK: - 主内容视图
 struct MainContentView: View {
     let appDisplayName: String
     let onObjectMenuTap: () -> Void
+    let onEnvironmentMenuTap: () -> Void
     
     var body: some View {
         VStack(alignment:.leading, spacing: 6){
@@ -293,7 +312,7 @@ struct MainContentView: View {
             .padding(.top, 20)
             .padding(.bottom, 14)
             
-            EnvironmentMenuCardView()
+            EnvironmentMenuCardView(onTap: onEnvironmentMenuTap)
             ObjectMenuCardView(onTap: onObjectMenuTap)
             
             HStack(spacing: 6){
