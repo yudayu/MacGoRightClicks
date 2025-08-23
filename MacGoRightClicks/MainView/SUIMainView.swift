@@ -13,6 +13,8 @@ import AppKit
 
 // 为避免与现有 AppKit 的 MainView 重名，这里命名为 SwiftUIMainView
 struct SwiftUIMainView: View {
+    @State private var currentView: ViewType = .main
+    
     private var appDisplayName: String {
         if let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String {
             return name
@@ -32,32 +34,27 @@ struct SwiftUIMainView: View {
                 .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .ignoresSafeArea()
             
-            VStack(alignment:.leading, spacing: 6){
-                HStack(spacing: 4) {
-                    Image("logo40")
-                        .resizable()
-                        .frame(width: 40, height: 40)
-                    Text(appDisplayName)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(.primary)
+            // 视图内容
+            Group {
+                switch currentView {
+                case .main:
+                    MainContentView(appDisplayName: appDisplayName, onObjectMenuTap: {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            currentView = .objectMenu
+                        }
+                    })
+                case .objectMenu:
+                    SUIObjectMenuView(onBackTap: {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            currentView = .main
+                        }
+                    })
                 }
-                .padding(.top, 20)
-                .padding(.bottom, 14)
-                
-                EnvironmentMenuCardView()
-                ObjectMenuCardView()
-                
-                HStack(spacing: 6){
-                    PreferenceCardView()
-                    TutorialCardView()
-                }
-                
-                HStack(spacing: 6){
-                    SupportCardView()
-                    MoreAppsCardView()
-                }
-                
-            }.padding(.leading, 10)
+            }
+            .transition(.asymmetric(
+                insertion: .move(edge: .trailing).combined(with: .opacity),
+                removal: .move(edge: .leading).combined(with: .opacity)
+            ))
         }
         .frame(width: 238, height: 604)
     }
@@ -105,41 +102,7 @@ struct EnvironmentMenuCardView: View {
     }
 }
 
-struct ObjectMenuCardView: View {
-    @State private var isHovered = false
-    
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.2 : 0.12))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color.hex("0AD265").opacity(isHovered ? 0.8 : 0), lineWidth: 2)
-                )
-            Text("对象操作菜单")
-                .foregroundColor(.primary)
-                .padding(.top, 10)
-                .padding(.leading, 12)
-        }
-        .frame(width: 218, height: 132)
-        .overlay(alignment: .topTrailing) {
-            Image("enter")
-                .resizable()
-                .frame(width: 32, height: 32)
-                .padding(.top, 2)
-                .padding(.trailing, 2)
-        }
-        .scaleEffect(isHovered ? 1.02 : 1.0)
-        .animation(.easeInOut(duration: 0.2), value: isHovered)
-        .onHover { hovering in
-            isHovered = hovering
-        }
-        .onTapGesture {
-            // 发送通知触发对象操作菜单页面显示/隐藏
-            NotificationCenter.default.post(name: .rightClickSettingClicked, object: nil)
-        }
-    }
-}
+// 原来的 ObjectMenuCardView 已被新的版本替换
 
 struct PreferenceCardView: View {
     @State private var isHovered = false
@@ -303,6 +266,84 @@ struct MoreAppsCardView: View {
 
 #Preview {
     SwiftUIMainView()
+}
+
+// MARK: - 视图类型枚举
+enum ViewType {
+    case main
+    case objectMenu
+}
+
+// MARK: - 主内容视图
+struct MainContentView: View {
+    let appDisplayName: String
+    let onObjectMenuTap: () -> Void
+    
+    var body: some View {
+        VStack(alignment:.leading, spacing: 6){
+            HStack(spacing: 4) {
+                Image("logo40")
+                    .resizable()
+                    .frame(width: 40, height: 40)
+                Text(appDisplayName)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(.primary)
+            }
+            .padding(.top, 20)
+            .padding(.bottom, 14)
+            
+            EnvironmentMenuCardView()
+            ObjectMenuCardView(onTap: onObjectMenuTap)
+            
+            HStack(spacing: 6){
+                PreferenceCardView()
+                TutorialCardView()
+            }
+            
+            HStack(spacing: 6){
+                SupportCardView()
+                MoreAppsCardView()
+            }
+            
+        }.padding(.leading, 10)
+    }
+}
+
+// MARK: - 修改后的 ObjectMenuCardView
+struct ObjectMenuCardView: View {
+    @State private var isHovered = false
+    let onTap: () -> Void
+    
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.2 : 0.12))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.hex("0AD265").opacity(isHovered ? 0.8 : 0), lineWidth: 2)
+                )
+            Text("对象操作菜单")
+                .foregroundColor(.primary)
+                .padding(.top, 10)
+                .padding(.leading, 12)
+        }
+        .frame(width: 218, height: 132)
+        .overlay(alignment: .topTrailing) {
+            Image("enter")
+                .resizable()
+                .frame(width: 32, height: 32)
+                .padding(.top, 2)
+                .padding(.trailing, 2)
+        }
+        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .animation(.easeInOut(duration: 0.2), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
+        .onTapGesture {
+            onTap()
+        }
+    }
 }
 
 
