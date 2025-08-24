@@ -87,10 +87,18 @@ struct EnvironmentMenuCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.2 : 0.12))
+                .fill(.regularMaterial)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color.hex("0AD265").opacity(isHovered ? 0.8 : 0), lineWidth: 2)
+                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 2)
                 )
             Text("环境操作菜单")
                 .font(
@@ -128,10 +136,18 @@ struct PreferenceCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.hex("0AD265").opacity(isHovered ? 0.6 : 0.3), lineWidth: isHovered ? 1.0 : 0.5)
-                .background(
+                .fill(.regularMaterial)
+                .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.08 : 0))
+                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
                 )
             Text("偏好设置")
                 .font(
@@ -168,10 +184,18 @@ struct TutorialCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.hex("0AD265").opacity(isHovered ? 0.6 : 0.3), lineWidth: isHovered ? 1.0 : 0.5)
-                .background(
+                .fill(.regularMaterial)
+                .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.08 : 0))
+                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(isHovered ? Color.hex("0AD265").opacity(0.16) : Color.clear, lineWidth: 1.0)
                 )
             Text("使用教程")
                 .font(
@@ -208,10 +232,18 @@ struct SupportCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.hex("0AD265").opacity(isHovered ? 0.6 : 0.3), lineWidth: isHovered ? 1.0 : 0.5)
-                .background(
+                .fill(.regularMaterial)
+                .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.08 : 0))
+                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(isHovered ? Color.hex("0AD265").opacity(0.16) : Color.clear, lineWidth: 1.0)
                 )
             Text("好评支持")
                 .font(
@@ -248,10 +280,18 @@ struct MoreAppsCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.hex("0AD265").opacity(isHovered ? 0.6 : 0.3), lineWidth: isHovered ? 1.0 : 0.5)
-                .background(
+                .fill(.regularMaterial)
+                .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.08 : 0))
+                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
                 )
             Text("更多Apps")
                 .font(
@@ -337,10 +377,18 @@ struct ObjectMenuCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.2 : 0.12))
+                .fill(.regularMaterial)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color.hex("0AD265").opacity(isHovered ? 0.8 : 0), lineWidth: 2)
+                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 2)
                 )
             Text("对象操作菜单")
                 .foregroundColor(.primary)

@@ -137,10 +137,18 @@ struct ObjectMenuItemView: View {
         Button(action: action) {
             ZStack(alignment: .bottomLeading) {
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.15 : 0.08))
+                    .fill(.regularMaterial)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(Color.hex("0AD265").opacity(isHovered ? 0.4 : 0), lineWidth: 1)
+                            .fill(isHovered ? Color("InnerFrame") : Color.clear)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(Color("InnerBorder"), lineWidth: 1.0)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
                     )
                     .frame(width: 106, height: 88)
                 
@@ -241,10 +249,18 @@ struct EnvironmentMenuItemView: View {
         Button(action: action) {
             ZStack(alignment: .bottomLeading) {
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(Color(nsColor: .quaternaryLabelColor).opacity(isHovered ? 0.15 : 0.08))
+                    .fill(.regularMaterial)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(Color.hex("0AD265").opacity(isHovered ? 0.4 : 0), lineWidth: 1)
+                            .fill(isHovered ? Color("InnerFrame") : Color.clear)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(Color("InnerBorder"), lineWidth: 1.0)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
                     )
                     .frame(width: 106, height: 88)
                 
@@ -294,7 +310,11 @@ struct SUIMenuNavigationBar: View {
         HStack(spacing: 10) {
             // 返回按钮
             Circle()
-                .fill(Color(nsColor: .quaternaryLabelColor).opacity(0.12))
+                .fill(.regularMaterial)
+                .overlay(
+                    Circle()
+                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
+                )
                 .frame(width: 46, height: 46)
                 .overlay(
                     Image("back")
@@ -321,7 +341,7 @@ struct SUIMenuNavigationBar: View {
                 
                 // 分隔线
                 Rectangle()
-                    .fill(Color(nsColor: .separatorColor))
+                    .fill(Color("InnerBorder"))
                     .frame(width: 1, height: 18)
                 
                 // 设置按钮
@@ -339,7 +359,7 @@ struct SUIMenuNavigationBar: View {
                 
                 // 分隔线
                 Rectangle()
-                    .fill(Color(nsColor: .separatorColor))
+                    .fill(Color("InnerBorder"))
                     .frame(width: 1, height: 18)
                 
                 // 教程按钮
@@ -357,7 +377,11 @@ struct SUIMenuNavigationBar: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: 23)
-                    .fill(Color(nsColor: .quaternaryLabelColor).opacity(0.12))
+                    .fill(.regularMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 23)
+                            .stroke(Color("InnerBorder"), lineWidth: 1.0)
+                    )
             )
             .frame(width: 162, height: 46)
         }

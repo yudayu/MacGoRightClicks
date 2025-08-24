@@ -312,7 +312,7 @@ struct CheckboxToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack {
             Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
-                .foregroundColor(configuration.isOn ? .accentColor : .secondary)
+                .foregroundColor(configuration.isOn ? Color("AccentColor") : .secondary)
                 .font(.system(size: 16))
                 .onTapGesture {
                     configuration.isOn.toggle()
@@ -334,7 +334,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .padding(.vertical, 6)
             .background(
                 RoundedRectangle(cornerRadius: 6)
-                    .fill(Color(.controlBackgroundColor))
+                    .fill(Color(.buttonFace))
                     .overlay(
                         RoundedRectangle(cornerRadius: 6)
                             .stroke(Color(.separatorColor), lineWidth: 0.5)
@@ -354,7 +354,7 @@ struct PermissionButtonStyle: ButtonStyle {
             .padding(.vertical, 5)
             .background(
                 RoundedRectangle(cornerRadius: 5)
-                    .fill(Color(.controlBackgroundColor))
+                    .fill(Color(.buttonFace))
                     .overlay(
                         RoundedRectangle(cornerRadius: 5)
                             .stroke(Color(.separatorColor), lineWidth: 0.5)
