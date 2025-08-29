@@ -559,6 +559,10 @@ class CustomContentView: NSView {
                     if let window = self.window {
                         window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
                     }
+                    
+                    // 页面关闭完成后，发送 pageClosed 通知
+                    print("页面关闭完成，发送 pageClosed 通知，页面类型：executeScript")
+                    NotificationCenter.default.post(name: .pageClosed, object: "executeScript")
                 }
                 return
             }
@@ -592,6 +596,10 @@ class CustomContentView: NSView {
                     if let window = self.window {
                         window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
                     }
+                    
+                    // 页面关闭完成后，发送 pageClosed 通知
+                    print("页面关闭完成，发送 pageClosed 通知，页面类型：accessFolderWeb")
+                    NotificationCenter.default.post(name: .pageClosed, object: "accessFolderWeb")
                 }
                 return
             }
@@ -625,6 +633,10 @@ class CustomContentView: NSView {
                     if let window = self.window {
                         window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
                     }
+                    
+                    // 页面关闭完成后，发送 pageClosed 通知
+                    print("页面关闭完成，发送 pageClosed 通知，页面类型：screenRecordScreenshot")
+                    NotificationCenter.default.post(name: .pageClosed, object: "screenRecordScreenshot")
                 }
                 return
             }

@@ -219,8 +219,8 @@ struct SUIEnvironmentMenuView: View {
                         EnvironmentMenuItemView(
                             title: "重复文件清理", 
                             icon: Image("cleanupNoise"),
-                            selectedIcon: nil,
-                            selectedBackgroundColor: nil,
+                            selectedIcon: Image("cleanupSelected"),
+                            selectedBackgroundColor: Color(hex: "E6F4FF"),
                             isSelected: $cleanupSelected
                         ) { 
                             // 发送通知触发页面展开
@@ -233,8 +233,8 @@ struct SUIEnvironmentMenuView: View {
                         EnvironmentMenuItemView(
                             title: "启动/切换应用", 
                             icon: Image("switchApps"),
-                            selectedIcon: nil,
-                            selectedBackgroundColor: nil,
+                            selectedIcon: Image("switchAppsSelected"),
+                            selectedBackgroundColor: Color(hex: "FFF3F7"),
                             isSelected: $switchAppsSelected
                         ) {
                             // 发送通知触发页面展开
@@ -244,8 +244,8 @@ struct SUIEnvironmentMenuView: View {
                         EnvironmentMenuItemView(
                             title: "执行脚本", 
                             icon: Image("script"),
-                            selectedIcon: nil,
-                            selectedBackgroundColor: nil,
+                            selectedIcon: Image("scriptSelected"),
+                            selectedBackgroundColor: Color(hex: "F0FEFE"),
                             isSelected: $scriptSelected
                         ) {
                             // 发送通知触发页面展开
@@ -258,8 +258,8 @@ struct SUIEnvironmentMenuView: View {
                         EnvironmentMenuItemView(
                             title: "访问文件夹/网页", 
                             icon: Image("quickAccess"),
-                            selectedIcon: nil,
-                            selectedBackgroundColor: nil,
+                            selectedIcon: Image("quickAccessSelected"),
+                            selectedBackgroundColor: Color(hex: "F3F2EF"),
                             isSelected: $accessFolderSelected
                         ) {
                             // 发送通知触发页面展开
@@ -268,9 +268,9 @@ struct SUIEnvironmentMenuView: View {
                         
                         EnvironmentMenuItemView(
                             title: "录屏/截屏", 
-                            icon: Image("sceenshot"),
-                            selectedIcon: nil,
-                            selectedBackgroundColor: nil,
+                            icon: Image("screenshot"),
+                            selectedIcon: Image("screenshotSelected"),
+                            selectedBackgroundColor: Color(hex: "E5F7EE"),
                             isSelected: $screenshotSelected
                         ) {
                             // 发送通知触发页面展开
@@ -379,19 +379,15 @@ struct EnvironmentMenuItemView: View {
     private var iconOverlay: some View {
         Group {
             if isSelected, let selectedIcon = selectedIcon {
-                // 选中态图标
+                // 选中态图标 - 完全按原始尺寸显示，只指定位置
                 selectedIcon
-                    .resizable()
-                    .frame(width: 42, height: 32)
                     .foregroundColor(.black)
                     .padding(.leading, 8)
                     .padding(.top, 8)
                     .allowsHitTesting(false)
             } else if let icon = icon {
-                // 普通图标
+                // 普通图标 - 完全按原始尺寸显示，只指定位置
                 icon
-                    .resizable()
-                    .frame(width: 24, height: 24)
                     .foregroundColor(.primary)
                     .padding(.leading, 8)
                     .padding(.top, 8)
