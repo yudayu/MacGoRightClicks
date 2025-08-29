@@ -56,4 +56,8 @@ extension Notification.Name {
     static let showPreferencesView = Notification.Name("showPreferencesView")
     static let showActiveView = Notification.Name("showActiveView")
     static let hideSecondaryView = Notification.Name("hideSecondaryView")
+    
+    // 页面状态通知 - 用于控制按钮选中状态
+    static let pageOpened = Notification.Name("pageOpened")
+    static let pageClosed = Notification.Name("pageClosed")
 }

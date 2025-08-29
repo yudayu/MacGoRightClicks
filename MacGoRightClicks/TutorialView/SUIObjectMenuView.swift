@@ -175,6 +175,13 @@ struct ObjectMenuItemView: View {
 struct SUIEnvironmentMenuView: View {
     let onBackTap: () -> Void
     
+    @State private var newFileSelected = false
+    @State private var cleanupSelected = false
+    @State private var switchAppsSelected = false
+    @State private var scriptSelected = false
+    @State private var accessFolderSelected = false
+    @State private var screenshotSelected = false
+    
     var body: some View {
         SUIMenuContainerView(onBackTap: onBackTap) {
             // 这里将添加环境操作菜单的具体内容
@@ -195,36 +202,78 @@ struct SUIEnvironmentMenuView: View {
                     .padding(.horizontal, 0)
                     .padding(.top, 5)
                 
-                VStack(spacing: 6) {
+                                VStack(spacing: 6) {
                     // 第一行：新建空白文件 和 重复文件清理
                     HStack(spacing: 6) {
-                        EnvironmentMenuItemView(title: "新建空白文件", icon: Image("newFile")) {
+                        EnvironmentMenuItemView(
+                            title: "新建空白文件", 
+                            icon: Image("newFile"), 
+                            selectedIcon: Image("newFileSelected"), 
+                            selectedBackgroundColor: Color(hex: "E5F7EE"),
+                            isSelected: $newFileSelected
+                        ) {
+                            // 发送通知触发页面展开
                             NotificationCenter.default.post(name: .createBlankFileClicked, object: nil)
                         }
                         
-                        EnvironmentMenuItemView(title: "重复文件清理", icon: Image("cleanupNoise")) { 
+                        EnvironmentMenuItemView(
+                            title: "重复文件清理", 
+                            icon: Image("cleanupNoise"),
+                            selectedIcon: nil,
+                            selectedBackgroundColor: nil,
+                            isSelected: $cleanupSelected
+                        ) { 
+                            // 发送通知触发页面展开
                             NotificationCenter.default.post(name: .duplicateFileCleanupClicked, object: nil)
                         }
                     }
                     
                     // 第二行：启动/切换应用 和 执行脚本
                     HStack(spacing: 6) {
-                        EnvironmentMenuItemView(title: "启动/切换应用", icon: Image("switchApps")) {
+                        EnvironmentMenuItemView(
+                            title: "启动/切换应用", 
+                            icon: Image("switchApps"),
+                            selectedIcon: nil,
+                            selectedBackgroundColor: nil,
+                            isSelected: $switchAppsSelected
+                        ) {
+                            // 发送通知触发页面展开
                             NotificationCenter.default.post(name: .launchSwitchAppClicked, object: nil)
                         }
                         
-                        EnvironmentMenuItemView(title: "执行脚本", icon: Image("script")) {
+                        EnvironmentMenuItemView(
+                            title: "执行脚本", 
+                            icon: Image("script"),
+                            selectedIcon: nil,
+                            selectedBackgroundColor: nil,
+                            isSelected: $scriptSelected
+                        ) {
+                            // 发送通知触发页面展开
                             NotificationCenter.default.post(name: .executeScriptClicked, object: nil)
                         }
                     }
                     
                     // 第三行：访问文件夹/网页 和 录屏/截屏
                     HStack(spacing: 6) {
-                        EnvironmentMenuItemView(title: "访问文件夹/网页", icon: Image("quickAccess")) {
+                        EnvironmentMenuItemView(
+                            title: "访问文件夹/网页", 
+                            icon: Image("quickAccess"),
+                            selectedIcon: nil,
+                            selectedBackgroundColor: nil,
+                            isSelected: $accessFolderSelected
+                        ) {
+                            // 发送通知触发页面展开
                             NotificationCenter.default.post(name: .accessFolderWebClicked, object: nil)
                         }
                         
-                        EnvironmentMenuItemView(title: "录屏/截屏", icon: Image("sceenshot")) {
+                        EnvironmentMenuItemView(
+                            title: "录屏/截屏", 
+                            icon: Image("sceenshot"),
+                            selectedIcon: nil,
+                            selectedBackgroundColor: nil,
+                            isSelected: $screenshotSelected
+                        ) {
+                            // 发送通知触发页面展开
                             NotificationCenter.default.post(name: .screenRecordScreenshotClicked, object: nil)
                         }
                     }
@@ -235,6 +284,49 @@ struct SUIEnvironmentMenuView: View {
             }
             .padding(.top, 24)
         }
+        // 监听页面状态通知，控制按钮选中状态
+        .onReceive(NotificationCenter.default.publisher(for: .pageOpened)) { notification in
+            if let pageType = notification.object as? String {
+                print("收到 pageOpened 通知，页面类型：\(pageType)")
+                switch pageType {
+                case "createBlankFile":
+                    newFileSelected = true
+                case "duplicateFileCleanup":
+                    cleanupSelected = true
+                case "launchSwitchApp":
+                    switchAppsSelected = true
+                case "executeScript":
+                    scriptSelected = true
+                case "accessFolderWeb":
+                    accessFolderSelected = true
+                case "screenRecordScreenshot":
+                    screenshotSelected = true
+                default:
+                    break
+                }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .pageClosed)) { notification in
+            if let pageType = notification.object as? String {
+                print("收到 pageClosed 通知，页面类型：\(pageType)")
+                switch pageType {
+                case "createBlankFile":
+                    newFileSelected = false
+                case "duplicateFileCleanup":
+                    cleanupSelected = false
+                case "launchSwitchApp":
+                    switchAppsSelected = false
+                case "executeScript":
+                    scriptSelected = false
+                case "accessFolderWeb":
+                    accessFolderSelected = false
+                case "screenRecordScreenshot":
+                    screenshotSelected = false
+                default:
+                    break
+                }
+            }
+        }
     }
 }
 
@@ -242,51 +334,90 @@ struct SUIEnvironmentMenuView: View {
 struct EnvironmentMenuItemView: View {
     let title: String
     let icon: Image?
+    let selectedIcon: Image?
+    let selectedBackgroundColor: Color?
     let action: () -> Void
+    @Binding var isSelected: Bool
     
-    init(title: String, icon: Image? = nil, action: @escaping () -> Void) {
+    init(title: String, icon: Image? = nil, selectedIcon: Image? = nil, selectedBackgroundColor: Color? = nil, isSelected: Binding<Bool>, action: @escaping () -> Void) {
         self.title = title
         self.icon = icon
+        self.selectedIcon = selectedIcon
+        self.selectedBackgroundColor = selectedBackgroundColor
+        self._isSelected = isSelected
         self.action = action
     }
     
     @State private var isHovered = false
     
+    private var backgroundRectangle: some View {
+        RoundedRectangle(cornerRadius: 16)
+            .fill(backgroundColor)
+            .overlay(overlayFrame)
+            .overlay(overlayStroke)
+            .frame(width: 106, height: 88)
+    }
+    
+    private var backgroundColor: Color {
+        if isSelected {
+            return selectedBackgroundColor ?? Color("AccentColor")
+        } else {
+            return Color(hex: "F5F5F7")
+        }
+    }
+    
+    private var overlayFrame: some View {
+        RoundedRectangle(cornerRadius: 16)
+            .fill(isHovered && !isSelected ? Color("InnerFrame") : Color.clear)
+    }
+    
+    private var overlayStroke: some View {
+        RoundedRectangle(cornerRadius: 16)
+            .stroke(isHovered && !isSelected ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
+    }
+    
+    private var iconOverlay: some View {
+        Group {
+            if isSelected, let selectedIcon = selectedIcon {
+                // 选中态图标
+                selectedIcon
+                    .resizable()
+                    .frame(width: 42, height: 32)
+                    .foregroundColor(.black)
+                    .padding(.leading, 8)
+                    .padding(.top, 8)
+                    .allowsHitTesting(false)
+            } else if let icon = icon {
+                // 普通图标
+                icon
+                    .resizable()
+                    .frame(width: 24, height: 24)
+                    .foregroundColor(.primary)
+                    .padding(.leading, 8)
+                    .padding(.top, 8)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+    
+    private var titleText: some View {
+        Text(title)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundColor(isSelected ? .black : .primary)
+            .multilineTextAlignment(.leading)
+            .padding(.leading, 8)
+            .padding(.bottom, 8)
+    }
+    
     var body: some View {
         Button(action: action) {
             ZStack(alignment: .bottomLeading) {
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(.regularMaterial)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(isHovered ? Color("InnerFrame") : Color.clear)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(Color("InnerBorder"), lineWidth: 1.0)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
-                    )
-                    .frame(width: 106, height: 88)
+                backgroundRectangle
                     .overlay(alignment: .topLeading) {
-                        if let icon = icon {
-                            icon
-                                .resizable()
-                                .frame(width: 24, height: 24)
-                                .padding(.leading, 8)
-                                .padding(.top, 8)
-                                .allowsHitTesting(false)
-                        }
+                        iconOverlay
                     }
                 
-                Text(title)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.primary)
-                    .multilineTextAlignment(.leading)
-                    .padding(.leading, 8)
-                    .padding(.bottom, 8)
+                titleText
             }
         }
         .buttonStyle(PlainButtonStyle())

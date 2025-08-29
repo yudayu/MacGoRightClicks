@@ -53,6 +53,12 @@ class CustomContentView: NSView {
     private func showViewController(_ viewController: NSViewController, width: CGFloat) {
         // 移除当前视图控制器
         if let currentVC = currentViewController {
+            // 获取页面类型，用于发送 pageClosed 通知
+            var pageType: String?
+            if let hostingController = currentVC as? NSHostingController<SimpleAnimatedView> {
+                pageType = hostingController.rootView.pageType
+            }
+            
             // 所有 SwiftUI 页面都使用统一的隐藏动画
             NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
             // 等待动画完成后再移除
@@ -61,6 +67,12 @@ class CustomContentView: NSView {
                 currentVC.removeFromParent()
                 // 动画完成后再设置为 nil
                 self.currentViewController = nil
+                
+                // 页面关闭完成后，发送 pageClosed 通知
+                if let pageType = pageType {
+                    print("页面关闭完成，发送 pageClosed 通知，页面类型：\(pageType)")
+                    NotificationCenter.default.post(name: .pageClosed, object: pageType)
+                }
             }
         }
         
@@ -96,6 +108,15 @@ class CustomContentView: NSView {
         viewController.view.animator().alphaValue = 1.0
         
         currentViewController = viewController
+        
+        // 页面展开完成后，发送 pageOpened 通知
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            if let hostingController = viewController as? NSHostingController<SimpleAnimatedView> {
+                let pageType = hostingController.rootView.pageType
+                print("页面展开完成，发送 pageOpened 通知，页面类型：\(pageType)")
+                NotificationCenter.default.post(name: .pageOpened, object: pageType)
+            }
+        }
     }
     
     private func setupNotifications() {
@@ -427,6 +448,10 @@ class CustomContentView: NSView {
                     if let window = self.window {
                         window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
                     }
+                    
+                    // 页面关闭完成后，发送 pageClosed 通知
+                    print("页面关闭完成，发送 pageClosed 通知，页面类型：createBlankFile")
+                    NotificationCenter.default.post(name: .pageClosed, object: "createBlankFile")
                 }
                 return
             }
@@ -460,6 +485,10 @@ class CustomContentView: NSView {
                     if let window = self.window {
                         window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
                     }
+                    
+                    // 页面关闭完成后，发送 pageClosed 通知
+                    print("页面关闭完成，发送 pageClosed 通知，页面类型：duplicateFileCleanup")
+                    NotificationCenter.default.post(name: .pageClosed, object: "duplicateFileCleanup")
                 }
                 return
             }
@@ -493,6 +522,10 @@ class CustomContentView: NSView {
                     if let window = self.window {
                         window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
                     }
+                    
+                    // 页面关闭完成后，发送 pageClosed 通知
+                    print("页面关闭完成，发送 pageClosed 通知，页面类型：launchSwitchApp")
+                    NotificationCenter.default.post(name: .pageClosed, object: "launchSwitchApp")
                 }
                 return
             }
