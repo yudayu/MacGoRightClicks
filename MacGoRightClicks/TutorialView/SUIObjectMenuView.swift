@@ -195,41 +195,41 @@ struct SUIEnvironmentMenuView: View {
                     .padding(.horizontal, 0)
                     .padding(.top, 5)
                 
-                // 第一行：新建空白文件 和 重复文件清理
-                HStack(spacing: 6) {
-                    EnvironmentMenuItemView(title: "新建空白文件") {
-                        NotificationCenter.default.post(name: .createBlankFileClicked, object: nil)
+                VStack(spacing: 6) {
+                    // 第一行：新建空白文件 和 重复文件清理
+                    HStack(spacing: 6) {
+                        EnvironmentMenuItemView(title: "新建空白文件", icon: Image("newFile")) {
+                            NotificationCenter.default.post(name: .createBlankFileClicked, object: nil)
+                        }
+                        
+                        EnvironmentMenuItemView(title: "重复文件清理", icon: Image("cleanupNoise")) { 
+                            NotificationCenter.default.post(name: .duplicateFileCleanupClicked, object: nil)
+                        }
                     }
                     
-                    EnvironmentMenuItemView(title: "重复文件清理") {
-                        NotificationCenter.default.post(name: .duplicateFileCleanupClicked, object: nil)
+                    // 第二行：启动/切换应用 和 执行脚本
+                    HStack(spacing: 6) {
+                        EnvironmentMenuItemView(title: "启动/切换应用", icon: Image("switchApps")) {
+                            NotificationCenter.default.post(name: .launchSwitchAppClicked, object: nil)
+                        }
+                        
+                        EnvironmentMenuItemView(title: "执行脚本", icon: Image("script")) {
+                            NotificationCenter.default.post(name: .executeScriptClicked, object: nil)
+                        }
+                    }
+                    
+                    // 第三行：访问文件夹/网页 和 录屏/截屏
+                    HStack(spacing: 6) {
+                        EnvironmentMenuItemView(title: "访问文件夹/网页", icon: Image("quickAccess")) {
+                            NotificationCenter.default.post(name: .accessFolderWebClicked, object: nil)
+                        }
+                        
+                        EnvironmentMenuItemView(title: "录屏/截屏", icon: Image("sceenshot")) {
+                            NotificationCenter.default.post(name: .screenRecordScreenshotClicked, object: nil)
+                        }
                     }
                 }
                 .padding(.top, 16)
-                
-                // 第二行：启动/切换应用 和 执行脚本
-                HStack(spacing: 6) {
-                    EnvironmentMenuItemView(title: "启动/切换应用") {
-                        NotificationCenter.default.post(name: .launchSwitchAppClicked, object: nil)
-                    }
-                    
-                    EnvironmentMenuItemView(title: "执行脚本") {
-                        NotificationCenter.default.post(name: .executeScriptClicked, object: nil)
-                    }
-                }
-                .padding(.top, 6)
-                
-                // 第三行：访问文件夹/网页 和 录屏/截屏
-                HStack(spacing: 6) {
-                    EnvironmentMenuItemView(title: "访问文件夹/网页") {
-                        NotificationCenter.default.post(name: .accessFolderWebClicked, object: nil)
-                    }
-                    
-                    EnvironmentMenuItemView(title: "录屏/截屏") {
-                        NotificationCenter.default.post(name: .screenRecordScreenshotClicked, object: nil)
-                    }
-                }
-                .padding(.top, 6)
                 
                 Spacer()
             }
@@ -241,7 +241,14 @@ struct SUIEnvironmentMenuView: View {
 // MARK: - 环境菜单项视图
 struct EnvironmentMenuItemView: View {
     let title: String
+    let icon: Image?
     let action: () -> Void
+    
+    init(title: String, icon: Image? = nil, action: @escaping () -> Void) {
+        self.title = title
+        self.icon = icon
+        self.action = action
+    }
     
     @State private var isHovered = false
     
@@ -263,9 +270,19 @@ struct EnvironmentMenuItemView: View {
                             .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
                     )
                     .frame(width: 106, height: 88)
+                    .overlay(alignment: .topLeading) {
+                        if let icon = icon {
+                            icon
+                                .resizable()
+                                .frame(width: 24, height: 24)
+                                .padding(.leading, 8)
+                                .padding(.top, 8)
+                                .allowsHitTesting(false)
+                        }
+                    }
                 
                 Text(title)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(.primary)
                     .multilineTextAlignment(.leading)
                     .padding(.leading, 8)

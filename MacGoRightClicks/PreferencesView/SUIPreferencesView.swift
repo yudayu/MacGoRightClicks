@@ -39,6 +39,7 @@ struct SUIPreferencesView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
                 }
+                .clipShape(RoundedRectangle(cornerRadius: 16))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
