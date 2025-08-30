@@ -6750,6 +6750,9 @@
         }
       }
     },
+    "合并显示菜单项" : {
+
+    },
     "同意" : {
       "comment" : "Accept button title",
       "localizations" : {
@@ -7149,6 +7152,9 @@
         }
       }
     },
+    "启用" : {
+
+    },
     "启用右键菜单" : {
       "comment" : "Enable right-click menu",
       "localizations" : {
@@ -7471,6 +7477,9 @@
           }
         }
       }
+    },
+    "图标" : {
+
     },
     "在iCloud，One Drive文件夹中显示菜单" : {
       "comment" : "Cloud storage menu display settings",
@@ -28291,9 +28300,6 @@
         }
       }
     },
-    "这里将显示右键操作功能的具体内容" : {
-
-    },
     "这里将显示启动/切换应用的具体内容" : {
 
     },
@@ -28963,6 +28969,9 @@
           }
         }
       }
+    },
+    "选项" : {
+
     },
     "通过窗口新建文件" : {
       "comment" : "Create new file via window",
