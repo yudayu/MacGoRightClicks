@@ -313,22 +313,25 @@ enum QuickAccessType: String, Codable {
     case webLink
 }
 
-struct QuickAccessItem : Codable {
+struct QuickAccessItem : Codable, Equatable {
     let icon: String
     var title: String
     let path: String
     let type: QuickAccessType
+    var isEnabled: Bool
     
     init(icon: String, title: String, path: String, type: QuickAccessType) {
         self.icon = icon
         self.title = title
         self.path = path
         self.type = type
+        self.isEnabled = true
     }
     
     init(path: String) {
         self.path = path
         self.type = .folder
+        self.isEnabled = true
         
         let url = URL(fileURLWithPath: NSString(string: path).expandingTildeInPath)
         let folderPath = url.path
