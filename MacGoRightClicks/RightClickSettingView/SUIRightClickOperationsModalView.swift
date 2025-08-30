@@ -142,18 +142,15 @@ struct SUIRightClickOperationsModalView: View {
             sharedDefaults.synchronize()
         }
     }
-
-    private func calculateThreeStateToggleState() -> ThreeStateSwitchToggleStyle.State {
-        if menuItems.isEmpty {
-            return .unchecked
-        }
+    
+    private func calculateThreeStateToggleState() -> ThreeStateToggleState {
         let allEnabled = menuItems.allSatisfy { $0.isEnabled }
         let allDisabled = menuItems.allSatisfy { !$0.isEnabled }
-
+        
         if allEnabled {
-            return .checked
+            return .on
         } else if allDisabled {
-            return .unchecked
+            return .off
         } else {
             return .mixed
         }
@@ -212,7 +209,7 @@ struct MenuItemRow: View {
                 get: { item.isEnabled },
                 set: { onToggle($0) }
             ))
-            .toggleStyle(CheckboxToggleStyle())
+            .toggleStyle(.checkbox)
             .labelsHidden()
             .frame(width: 60, alignment: .leading)
             
@@ -298,7 +295,7 @@ struct MenuItemOptions: View {
                             onDropdownChange(newValue ? 1 : 0)
                         }
                     ))
-                    .toggleStyle(CheckboxToggleStyle()) // 使用系统样式
+                    .toggleStyle(.checkbox)
                     .labelsHidden()
                     .scaleEffect(0.8)
                     
@@ -332,12 +329,12 @@ struct BottomControlArea: View {
             HStack(spacing: 32) {
                 // 显示图标checkbox
                 Toggle("显示图标", isOn: $showIcons)
-                    .toggleStyle(CheckboxToggleStyle()) // 使用系统默认的checkbox样式
+                    .toggleStyle(.checkbox)
                     .font(.system(size: 12))
                 
                 // 合并显示菜单项checkbox
                 Toggle("合并显示菜单项", isOn: $mergeMenuItems)
-                    .toggleStyle(CheckboxToggleStyle()) // 使用系统默认的checkbox样式
+                    .toggleStyle(.checkbox)
                     .font(.system(size: 12))
             }
             

@@ -22,11 +22,11 @@ struct SUISecondaryPageContainer<Content: View>: View {
     let description: String?
     let icon: Image?
     let toggleBinding: Binding<Bool>?
-    let threeStateToggleState: ThreeStateSwitchToggleStyle.State?
+    let threeStateToggleState: ThreeStateToggleState?
     let onThreeStateToggle: ((Bool) -> Void)?
     let content: Content
     
-    init(title: String, description: String? = nil, icon: Image? = nil, toggleBinding: Binding<Bool>? = nil, threeStateToggleState: ThreeStateSwitchToggleStyle.State? = nil, onThreeStateToggle: ((Bool) -> Void)? = nil, @ViewBuilder content: () -> Content) {
+    init(title: String, description: String? = nil, icon: Image? = nil, toggleBinding: Binding<Bool>? = nil, threeStateToggleState: ThreeStateToggleState? = nil, onThreeStateToggle: ((Bool) -> Void)? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
         self.description = description
         self.icon = icon
@@ -132,16 +132,16 @@ struct SUISecondaryPageContainer<Content: View>: View {
 
 // MARK: - 三态Switch Toggle
 struct ThreeStateSwitchToggle: View {
-    let state: ThreeStateSwitchToggleStyle.State
+    let state: ThreeStateToggleState
     let onToggle: (Bool) -> Void
     
     var body: some View {
         Button(action: {
             // 点击时的行为：
-            // unchecked -> checked
-            // mixed -> checked  
-            // checked -> unchecked
-            let newState = (state == .checked) ? false : true
+            // off -> on
+            // mixed -> on  
+            // on -> off
+            let newState = (state == .on) ? false : true
             onToggle(newState)
         }) {
             // 直接使用自定义的Switch视图
@@ -153,7 +153,7 @@ struct ThreeStateSwitchToggle: View {
 
 // MARK: - 自定义Switch视图
 struct CustomSwitchView: View {
-    let state: ThreeStateSwitchToggleStyle.State
+    let state: ThreeStateToggleState
     
     var body: some View {
         HStack(spacing: 0) {
@@ -185,33 +185,31 @@ struct CustomSwitchView: View {
     
     private var backgroundColor: Color {
         switch state {
-        case .unchecked:
+        case .off:
             return Color.gray.opacity(0.3)
         case .mixed:
             return Color("AccentColor").opacity(0.4)
-        case .checked:
+        case .on:
             return Color("AccentColor")
         }
     }
     
     private var sliderOffset: CGFloat {
         switch state {
-        case .unchecked:
+        case .off:
             return -7
         case .mixed:
             return 0
-        case .checked:
+        case .on:
             return 7
         }
     }
 }
 
 // MARK: - 三态Switch状态枚举
-enum ThreeStateSwitchToggleStyle {
-    enum State {
-        case unchecked
-        case mixed
-        case checked
-    }
+enum ThreeStateToggleState {
+    case off
+    case mixed
+    case on
 }
 
