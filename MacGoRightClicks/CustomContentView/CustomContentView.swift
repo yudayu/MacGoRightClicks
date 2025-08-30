@@ -258,12 +258,44 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleMoreAppsClicked() {
-        if currentViewController is MoreAppsViewController {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let viewController = MoreAppsViewController()
-            showViewController(viewController, width: 558)
+        print("🏃 handleMoreAppsClicked - currentViewController: \(String(describing: currentViewController))")
+        
+        // 检查当前是否显示的是更多应用页面
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            print("🏃 类型转换成功，pageType: \(hostingController.rootView.pageType)")
+            if hostingController.rootView.pageType == "moreApps" {
+                print("🏃 当前显示的是更多应用页面，准备隐藏")
+                // 发送隐藏通知，让动画执行
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                // 等待动画完成后再移除
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    // 重置窗口大小
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
         }
+        
+        print("🏃 显示更多应用页面")
+        // 如果当前有页面显示，先立即移除（不等待动画）
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        // 显示更多应用页面
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "moreApps") {
+            SUIMoreAppsView()
+        })
+        showViewController(hostingController, width: 542)
     }
         
     @objc private func handleTutorialClicked() {
