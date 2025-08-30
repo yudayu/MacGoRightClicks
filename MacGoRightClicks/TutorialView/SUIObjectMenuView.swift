@@ -288,6 +288,16 @@ struct SUIEnvironmentMenuView: View {
         .onReceive(NotificationCenter.default.publisher(for: .pageOpened)) { notification in
             if let pageType = notification.object as? String {
                 print("收到 pageOpened 通知，页面类型：\(pageType)")
+                
+                // 先取消所有按钮的选中态
+                newFileSelected = false
+                cleanupSelected = false
+                switchAppsSelected = false
+                scriptSelected = false
+                accessFolderSelected = false
+                screenshotSelected = false
+                
+                // 然后设置当前页面对应按钮的选中态
                 switch pageType {
                 case "createBlankFile":
                     newFileSelected = true
@@ -352,17 +362,17 @@ struct EnvironmentMenuItemView: View {
     
     private var backgroundRectangle: some View {
         RoundedRectangle(cornerRadius: 16)
-            .fill(backgroundColor)
+            .fill(backgroundFill)
             .overlay(overlayFrame)
             .overlay(overlayStroke)
             .frame(width: 106, height: 88)
     }
     
-    private var backgroundColor: Color {
+    private var backgroundFill: some ShapeStyle {
         if isSelected {
-            return selectedBackgroundColor ?? Color("AccentColor")
+            return AnyShapeStyle(selectedBackgroundColor ?? Color("AccentColor"))
         } else {
-            return Color(hex: "F5F5F7")
+            return AnyShapeStyle(.regularMaterial)
         }
     }
     
