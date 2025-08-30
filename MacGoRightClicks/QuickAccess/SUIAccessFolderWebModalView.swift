@@ -21,11 +21,11 @@ struct SUIAccessFolderWebModalView: View {
             icon: Image("quickAccessLink"),
             toggleBinding: $isEnabled,
             threeStateToggleState: calculateThreeStateToggleState(),
-            onThreeStateToggle: { enabled in
-                toggleAllItems(enabled)
+            onThreeStateToggle: { newState in
+                toggleAllItems(newState)
             }
         ) {
-            VStack(spacing: 0) {
+            VStack(spacing: 12) {
                 // 表头
                 AccessFolderWebTableHeader()
                     .padding(.top, 16)
@@ -64,14 +64,14 @@ struct SUIAccessFolderWebModalView: View {
                                     }
                                 }
                             }
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 0)
                         }
                         .padding(.horizontal, 0)
                         .padding(.vertical, 8)
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.vertical, 0)
                 
                 // 网页列表
                 ZStack {
@@ -107,15 +107,14 @@ struct SUIAccessFolderWebModalView: View {
                                     }
                                 }
                             }
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 0)
                         }
                         .padding(.horizontal, 0)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 0)
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .padding(.top, 4)
                 
                 // 底部控制区域
                 AccessFolderWebBottomControlArea(
