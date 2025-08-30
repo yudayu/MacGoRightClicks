@@ -8,13 +8,317 @@
 import SwiftUI
 
 struct SUIQuickMoveCopyModalView: View {
+    @State private var isEnabled = true
+    @State private var showIcons = true
+    @State private var copyAndMoveItems: [CopyAndMoveItem] = []
+    
     var body: some View {
-        SUISecondaryPageContainer(title: "快速移动/复制") {
-            Text("这里将显示快速移动/复制的具体内容")
-                .font(.system(size: 13))
+        let threeStateToggleState = calculateThreeStateToggleState()
+        let onThreeStateToggle: (Bool) -> Void = { newState in
+            toggleAllItems(enabled: newState)
+        }
+        
+        let contentView = VStack(spacing: 0) {
+            // 表头
+            QuickMoveCopyTableHeader()
+                .padding(.top, 16)
+            
+            // 项目列表（放在圆角矩形框中，带滚动）
+            ZStack {
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(.regularMaterial)
+                
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(Array(copyAndMoveItems.enumerated()), id: \.offset) { index, item in
+                            QuickMoveCopyItemRow(
+                                item: $copyAndMoveItems[index]
+                            )
+                            
+                            if index < copyAndMoveItems.count - 1 {
+                                Rectangle()
+                                    .fill(Color(hex: "D9D9D914"))
+                                    .frame(height: 1)
+                                    .padding(.horizontal, 12)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 8)
+                }
+                .padding(.horizontal, 0)
+                .padding(.vertical, 8)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+               
+            // 底部控制区域
+            QuickMoveCopyBottomControlArea(
+                showIcons: $showIcons,
+                onAddFolder: addFolder,
+                onReset: resetToDefaults,
+                onDelete: deleteSelectedItem
+            )
+            .background(Color.clear)
+        }
+        
+        return SUISecondaryPageContainer(
+            title: "快速移动/复制",
+            description: "便捷移动和复制文件，无需多窗口操作，支持自定义常用位置",
+            icon: Image("moveCopy"),
+            threeStateToggleState: threeStateToggleState,
+            onThreeStateToggle: onThreeStateToggle
+        ) {
+            contentView
+        }
+        .onAppear {
+            loadCopyAndMoveItems()
+            loadSettings()
+        }
+        .onChange(of: isEnabled) { newValue in
+            toggleAllItems(enabled: newValue)
+        }
+        .onChange(of: showIcons) { newValue in
+            saveIconSettings(enabled: newValue)
+        }
+        .onChange(of: copyAndMoveItems) { _ in
+            // 当项目列表发生变化时，自动保存数据
+            ContexMenuItems.saveCopyAndMoveItems(copyAndMoveItems)
+        }
+    }
+    
+    // MARK: - 数据加载和保存
+    private func loadCopyAndMoveItems() {
+        copyAndMoveItems = ContexMenuItems.loadCopyAndMoveItems()
+    }
+    
+    private func loadSettings() {
+        // 加载图标显示设置
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+        }
+        
+        // 设置主开关状态
+        isEnabled = copyAndMoveItems.allSatisfy { $0.isEnabled }
+    }
+    
+    private func toggleAllItems(enabled: Bool) {
+        copyAndMoveItems = copyAndMoveItems.map { item in
+            var newItem = item
+            newItem.isEnabled = enabled
+            return newItem
+        }
+        ContexMenuItems.saveCopyAndMoveItems(copyAndMoveItems)
+    }
+    
+    private func saveIconSettings(enabled: Bool) {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(enabled, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+        }
+    }
+    
+    private func addFolder() {
+        // TODO: 实现添加文件夹功能
+        print("添加文件夹")
+    }
+    
+    private func resetToDefaults() {
+        copyAndMoveItems = ContexMenuItems.defaultCopyAndMoveItems()
+        ContexMenuItems.saveCopyAndMoveItems(copyAndMoveItems)
+        loadSettings()
+    }
+    
+    private func deleteSelectedItem() {
+        // TODO: 实现删除选中项目功能
+        print("删除选中项目")
+    }
+    
+    private func calculateThreeStateToggleState() -> ThreeStateToggleState {
+        if copyAndMoveItems.isEmpty {
+            return .off
+        }
+        let allEnabled = copyAndMoveItems.allSatisfy { $0.isEnabled }
+        let allDisabled = copyAndMoveItems.allSatisfy { !$0.isEnabled }
+        
+        if allEnabled {
+            return .on
+        } else if allDisabled {
+            return .off
+        } else {
+            return .mixed
+        }
+    }
+}
+
+// MARK: - 表头
+struct QuickMoveCopyTableHeader: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            // 启用列 - 文字左对齐
+            HStack(spacing: 0) {
+                Text("启用")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                
+                Spacer(minLength: 0)
+            }
+            .frame(width: 60, alignment: .leading)
+            
+            // 图标列 - 文字左对齐
+            Text("图标")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 60, alignment: .leading)
+            
+            // 名称列 - 文字左对齐
+            Text("名称")
+                .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            
+            // 路径列 - 文字左对齐
+            Text("路径")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 200, alignment: .leading)
         }
+        .padding(.horizontal, 32)
+        .padding(.vertical, 0)
+    }
+}
+
+// MARK: - 项目行
+struct QuickMoveCopyItemRow: View {
+    @Binding var item: CopyAndMoveItem
+    
+    var body: some View {
+        HStack(spacing: 0) {
+            // 启用列
+            Toggle("", isOn: Binding(
+                get: { item.isEnabled },
+                set: { newValue in
+                    item.isEnabled = newValue
+                }
+            ))
+            .toggleStyle(.checkbox)
+            .labelsHidden()
+            .frame(width: 60, alignment: .leading)
+            
+            // 图标列
+            QuickMoveCopyItemIcon(icon: item.icon)
+                .frame(width: 60, alignment: .leading)
+            
+            // 名称列
+            Text(item.title)
+                .font(.system(size: 12))
+                .foregroundColor(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            
+            // 路径列
+            Text(item.path)
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(width: 200, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Color.clear)
+    }
+}
+
+// MARK: - 项目图标
+struct QuickMoveCopyItemIcon: View {
+    let icon: String?
+    
+    var body: some View {
+        if let iconName = icon, let icon = NSImage(named: iconName) {
+            Image(nsImage: icon)
+                .resizable()
+                .frame(width: 16, height: 16)
+                .foregroundColor(.primary)
+        } else {
+            // 默认文件夹图标
+            Image(systemName: "folder")
+                .resizable()
+                .frame(width: 16, height: 16)
+                .foregroundColor(.blue)
+        }
+    }
+}
+
+// MARK: - 底部控制区域
+struct QuickMoveCopyBottomControlArea: View {
+    @Binding var showIcons: Bool
+    let onAddFolder: () -> Void
+    let onReset: () -> Void
+    let onDelete: () -> Void
+    
+    var body: some View {
+        HStack {
+            // 左侧：显示图标checkbox + 添加文件夹按钮
+            HStack(spacing: 16) {
+                // 显示图标checkbox
+                Toggle("显示图标", isOn: $showIcons)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 12))
+                
+                // 添加文件夹按钮
+                Button(action: onAddFolder) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 10))
+                        Text("添加文件夹")
+                            .font(.system(size: 12))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color.accentColor)
+                    )
+                }
+                .buttonStyle(PlainButtonStyle())
+            }
+            
+            Spacer()
+            
+            // 右侧：重置和删除按钮
+            HStack(spacing: 8) {
+                Button("重置") {
+                    onReset()
+                }
+                .buttonStyle(QuickMoveCopyButtonStyle())
+                
+                Button("删除") {
+                    onDelete()
+                }
+                .buttonStyle(QuickMoveCopyButtonStyle())
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 16)
+    }
+}
+
+// MARK: - 按钮样式
+struct QuickMoveCopyButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+                .font(.system(size: 12))
+                .foregroundColor(.white)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color.gray.opacity(0.3))
+        )
+        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
     }
 }
 

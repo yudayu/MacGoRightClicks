@@ -206,10 +206,3 @@ struct CustomSwitchView: View {
     }
 }
 
-// MARK: - 三态Switch状态枚举
-enum ThreeStateToggleState {
-    case off
-    case mixed
-    case on
-}
-

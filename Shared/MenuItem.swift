@@ -354,18 +354,21 @@ struct QuickAccessItem : Codable {
     }
 }
 
-struct CopyAndMoveItem : Codable {
+struct CopyAndMoveItem : Codable, Equatable {
+    var isEnabled: Bool
     let icon: String
     let title: String
     let path: String
     
     init(icon: String, title: String, path: String) {
+        self.isEnabled = true
         self.icon = icon
         self.title = title
         self.path = path
     }
     
     init(path: String) {
+        self.isEnabled = true
         self.path = path
         
         let url = URL(fileURLWithPath: NSString(string: path).expandingTildeInPath)
