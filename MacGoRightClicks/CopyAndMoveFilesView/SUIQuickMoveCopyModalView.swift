@@ -204,7 +204,7 @@ struct QuickMoveCopyItemRow: View {
             .frame(width: 60, alignment: .leading)
             
             // 图标列
-            QuickMoveCopyItemIcon(icon: item.icon)
+            QuickMoveCopyItemIcon(icon: item.icon, path: item.path)
                 .frame(width: 60, alignment: .leading)
             
             // 名称列
@@ -230,20 +230,47 @@ struct QuickMoveCopyItemRow: View {
 // MARK: - 项目图标
 struct QuickMoveCopyItemIcon: View {
     let icon: String?
+    let path: String
     
     var body: some View {
-        if let iconName = icon, let icon = NSImage(named: iconName) {
-            Image(nsImage: icon)
-                .resizable()
-                .frame(width: 16, height: 16)
-                .foregroundColor(.primary)
-        } else {
-            // 默认文件夹图标
-            Image(systemName: "folder")
-                .resizable()
-                .frame(width: 16, height: 16)
-                .foregroundColor(.blue)
+        Group {
+            if let iconName = icon, !iconName.isEmpty, let icon = NSImage(named: iconName) {
+                // 使用自定义图标
+                Image(nsImage: icon)
+                    .resizable()
+                    .frame(width: 24, height: 24)
+                    .foregroundColor(.primary)
+            } else {
+                // 获取系统文件夹图标
+                let folderIcon = getSystemFolderIcon()
+                Image(nsImage: folderIcon)
+                    .resizable()
+                    .frame(width: 24, height: 24)
+                    .foregroundColor(.primary)
+            }
         }
+    }
+    
+    private func getSystemFolderIcon() -> NSImage {
+        // 将带波浪号的路径转换为绝对路径
+        let absolutePath: String
+        
+        if path.hasPrefix("~/") {
+            // 使用 getpwuid 获取真实的用户主目录
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+            } else {
+                absolutePath = path
+                print("无法获取用户主目录")
+            }
+        } else {
+            absolutePath = path
+        }
+        
+        // 获取系统文件夹图标
+        return NSWorkspace.shared.icon(forFile: absolutePath)
     }
 }
 

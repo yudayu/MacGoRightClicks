@@ -414,8 +414,9 @@ enum NewFileType: Int, Codable {
     case Custom
 }
 
-struct NewFileItem : Codable {
+struct NewFileItem : Codable, Equatable {
     var isEnabled: Bool
+    var showInMainMenu: Bool
     let icon: String
     let title: String
     let fileType: NewFileType
@@ -424,6 +425,7 @@ struct NewFileItem : Codable {
     init(fileType: NewFileType, title: String = "", templatePath: String? = nil) {
         self.fileType = fileType
         self.isEnabled = true
+        self.showInMainMenu = false
         self.templatePath = templatePath
     
         switch fileType {

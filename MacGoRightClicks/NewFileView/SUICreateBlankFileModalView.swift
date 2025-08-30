@@ -8,13 +8,413 @@
 import SwiftUI
 
 struct SUICreateBlankFileModalView: View {
+    @State private var isEnabled = true
+    @State private var showIcons = true
+    @State private var autoOpenAfterCreate = false
+    @State private var newFileItems: [NewFileItem] = []
+    @State private var selectedRowIndex: Int? = nil
+    
     var body: some View {
-        SUISecondaryPageContainer(title: "新建空白文件") {
-            Text("这里将显示新建空白文件的具体内容")
-                .font(.system(size: 13))
+        let threeStateToggleState = calculateThreeStateToggleState()
+        let onThreeStateToggle: (Bool) -> Void = { newState in
+            toggleAllItems(enabled: newState)
+        }
+        
+        let contentView = VStack(spacing: 0) {
+            // 表头
+            CreateBlankFileTableHeader()
+                .padding(.top, 16)
+            
+            // 文件类型列表（放在圆角矩形框中，带滚动）
+            ZStack {
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(.regularMaterial)
+                
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(Array(newFileItems.enumerated()), id: \.offset) { index, item in
+                            CreateBlankFileItemRow(
+                                item: $newFileItems[index],
+                                isSelected: selectedRowIndex == index,
+                                onToggle: { enabled in
+                                    newFileItems[index].isEnabled = enabled
+                                },
+                                onMainMenuToggle: { enabled in
+                                    newFileItems[index].showInMainMenu = enabled
+                                },
+                                onSelect: {
+                                    selectedRowIndex = index
+                                }
+                            )
+                            
+                            if index < newFileItems.count - 1 {
+                                Rectangle()
+                                    .fill(Color(hex: "D9D9D914"))
+                                    .frame(height: 1)
+                                    .padding(.horizontal, 12)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 8)
+                }
+                .padding(.horizontal, 0)
+                .padding(.vertical, 8)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+               
+            // 底部控制区域
+            CreateBlankFileBottomControlArea(
+                showIcons: $showIcons,
+                autoOpenAfterCreate: $autoOpenAfterCreate,
+                onAddTemplate: addFileTemplate,
+                onReset: resetToDefaults,
+                onDelete: deleteSelectedItem
+            )
+            .background(Color.clear)
+        }
+        
+        return SUISecondaryPageContainer(
+            title: "新建空白文件",
+            description: "支持在任意位置新建多种文件，自由添加文件类型",
+            icon: Image("newFile"),
+            threeStateToggleState: threeStateToggleState,
+            onThreeStateToggle: onThreeStateToggle
+        ) {
+            contentView
+        }
+        .onAppear {
+            loadNewFileItems()
+            loadSettings()
+        }
+        .onChange(of: isEnabled) { newValue in
+            toggleAllItems(enabled: newValue)
+        }
+        .onChange(of: showIcons) { newValue in
+            saveIconSettings(enabled: newValue)
+        }
+        .onChange(of: autoOpenAfterCreate) { newValue in
+            saveAutoOpenSettings(enabled: newValue)
+        }
+        .onChange(of: newFileItems) { _ in
+            // 当项目列表发生变化时，自动保存数据
+            ContexMenuItems.saveNewFileItems(newFileItems)
+        }
+    }
+    
+    // MARK: - 数据加载和保存
+    private func loadNewFileItems() {
+        newFileItems = ContexMenuItems.loadNewFileItems()
+    }
+    
+    private func loadSettings() {
+        // 加载图标显示设置
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.newFileIconEnable)
+            autoOpenAfterCreate = sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable)
+        }
+        
+        // 设置主开关状态
+        isEnabled = newFileItems.allSatisfy { $0.isEnabled }
+    }
+    
+    private func toggleAllItems(enabled: Bool) {
+        newFileItems = newFileItems.map { item in
+            var newItem = item
+            newItem.isEnabled = enabled
+            return newItem
+        }
+        ContexMenuItems.saveNewFileItems(newFileItems)
+    }
+    
+    private func saveIconSettings(enabled: Bool) {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(enabled, forKey: UserDefaultsKeys.newFileIconEnable)
+        }
+    }
+    
+    private func saveAutoOpenSettings(enabled: Bool) {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(enabled, forKey: UserDefaultsKeys.newFileAutoOpenEnable)
+        }
+    }
+    
+    private func addFileTemplate() {
+        // TODO: 实现添加文件模版功能
+        print("添加文件模版")
+    }
+    
+    private func resetToDefaults() {
+        newFileItems = ContexMenuItems.defaultNewFileItems()
+        ContexMenuItems.saveNewFileItems(newFileItems)
+        loadSettings()
+    }
+    
+    private func deleteSelectedItem() {
+        // TODO: 实现删除选中项目功能
+        print("删除选中项目")
+    }
+    
+    private func calculateThreeStateToggleState() -> ThreeStateToggleState {
+        if newFileItems.isEmpty {
+            return .off
+        }
+        let allEnabled = newFileItems.allSatisfy { $0.isEnabled }
+        let allDisabled = newFileItems.allSatisfy { !$0.isEnabled }
+        
+        if allEnabled {
+            return .on
+        } else if allDisabled {
+            return .off
+        } else {
+            return .mixed
+        }
+    }
+}
+
+// MARK: - 表头
+struct CreateBlankFileTableHeader: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            // 启用列 - 文字左对齐
+            HStack(spacing: 0) {
+                Text("启用")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                
+                Spacer(minLength: 0)
+            }
+            .frame(width: 60, alignment: .leading)
+            
+            // 图标列 - 文字左对齐
+            Text("图标")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 60, alignment: .leading)
+            
+            // 名称列 - 文字左对齐
+            Text("名称")
+                .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            
+            // 后缀列 - 文字左对齐
+            Text("后缀")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 80, alignment: .leading)
+            
+            // 主菜单显示列 - 文字左对齐
+            Text("主菜单显示")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 100, alignment: .leading)
         }
+        .padding(.horizontal, 32)
+        .padding(.vertical, 0)
+    }
+}
+
+// MARK: - 文件类型行
+struct CreateBlankFileItemRow: View {
+    @Binding var item: NewFileItem
+    let isSelected: Bool
+    let onToggle: (Bool) -> Void
+    let onMainMenuToggle: (Bool) -> Void
+    let onSelect: () -> Void
+    
+    var body: some View {
+        HStack(spacing: 0) {
+            // 启用列
+            Toggle("", isOn: Binding(
+                get: { item.isEnabled },
+                set: { newValue in
+                    item.isEnabled = newValue
+                    onToggle(newValue)
+                }
+            ))
+            .toggleStyle(.checkbox)
+            .labelsHidden()
+            .frame(width: 60, alignment: .leading)
+            
+            // 图标列
+            CreateBlankFileItemIcon(icon: item.icon)
+                .frame(width: 60, alignment: .leading)
+            
+            // 名称列
+            Text(item.title)
+                .font(.system(size: 12))
+                .foregroundColor(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            
+            // 后缀列
+            Text(getFileExtension())
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .frame(width: 80, alignment: .leading)
+            
+            // 主菜单显示列
+            Toggle("", isOn: Binding(
+                get: { item.showInMainMenu },
+                set: { newValue in
+                    item.showInMainMenu = newValue
+                    onMainMenuToggle(newValue)
+                }
+            ))
+            .toggleStyle(.checkbox)
+            .labelsHidden()
+            .frame(width: 100, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+        )
+        .onTapGesture {
+            onSelect()
+        }
+    }
+    
+    private func getFileExtension() -> String {
+        switch item.fileType {
+        case .newFile:
+            return ""
+        case .TXT:
+            return "txt"
+        case .RTF:
+            return "rtf"
+        case .Word:
+            return "docx"
+        case .Excel:
+            return "xlsx"
+        case .PPT:
+            return "pptx"
+        case .WPS_Word:
+            return "docx"
+        case .WPS_Excel:
+            return "xlsx"
+        case .WPS_PPT:
+            return "pptx"
+        case .Pages:
+            return "pages"
+        case .Numbers:
+            return "numbers"
+        case .Keynote:
+            return "keynote"
+        case .AI:
+            return "ai"
+        case .PSD:
+            return "psd"
+        case .XML:
+            return "xml"
+        case .Custom:
+            return item.templatePath?.components(separatedBy: ".").last ?? ""
+        }
+    }
+}
+
+// MARK: - 文件类型图标
+struct CreateBlankFileItemIcon: View {
+    let icon: String?
+    
+    var body: some View {
+        Group {
+            if let iconName = icon, !iconName.isEmpty, let icon = NSImage(named: iconName) {
+                // 使用自定义图标
+                Image(nsImage: icon)
+                    .resizable()
+                    .frame(width: 24, height: 24)
+                    .foregroundColor(.primary)
+            } else {
+                // 默认文件图标
+                Image(systemName: "doc")
+                    .resizable()
+                    .frame(width: 24, height: 24)
+                    .foregroundColor(.blue)
+            }
+        }
+    }
+}
+
+// MARK: - 底部控制区域
+struct CreateBlankFileBottomControlArea: View {
+    @Binding var showIcons: Bool
+    @Binding var autoOpenAfterCreate: Bool
+    let onAddTemplate: () -> Void
+    let onReset: () -> Void
+    let onDelete: () -> Void
+    
+    var body: some View {
+        HStack {
+            // 左侧：添加文件模版按钮 + 显示图标checkbox + 自动打开checkbox
+            HStack(spacing: 16) {
+                // 添加文件模版按钮
+                Button(action: onAddTemplate) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 10))
+                        Text("添加文件模版")
+                            .font(.system(size: 12))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color.accentColor)
+                    )
+                }
+                .buttonStyle(PlainButtonStyle())
+                
+                // 显示图标checkbox
+                Toggle("显示图标", isOn: $showIcons)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 12))
+                
+                // 新建后自动打开文件checkbox
+                Toggle("新建后自动打开文件", isOn: $autoOpenAfterCreate)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 12))
+            }
+            
+            Spacer()
+            
+            // 右侧：重置和删除按钮
+            HStack(spacing: 8) {
+                Button("重置") {
+                    onReset()
+                }
+                .buttonStyle(CreateBlankFileButtonStyle())
+                
+                Button("删除") {
+                    onDelete()
+                }
+                .buttonStyle(CreateBlankFileButtonStyle())
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 16)
+    }
+}
+
+// MARK: - 按钮样式
+struct CreateBlankFileButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+                .font(.system(size: 12))
+                .foregroundColor(.white)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color.gray.opacity(0.3))
+        )
+        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
     }
 }
 
