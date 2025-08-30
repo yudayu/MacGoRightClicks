@@ -86,14 +86,10 @@ struct SUISecondaryPageContainer<Content: View>: View {
                     }
                 }
                 
-                // 可滚动内容区域
-                ScrollView {
-                    VStack(spacing: 12) {
-                        content
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
-                }
+                // 内容区域（由content自己维护滚动）
+                content
+                    .padding(.horizontal, 0)
+                    .padding(.top, 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }

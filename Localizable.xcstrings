@@ -7152,9 +7152,6 @@
         }
       }
     },
-    "启用" : {
-
-    },
     "启用右键菜单" : {
       "comment" : "Enable right-click menu",
       "localizations" : {
@@ -30592,7 +30589,6 @@
     },
     "需要再次确认" : {
       "comment" : "Requires confirmation again",
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

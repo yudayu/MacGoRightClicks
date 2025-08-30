@@ -21,16 +21,57 @@ struct SUIRightClickOperationsModalView: View {
             toggleBinding: $isEnabled
         ) {
             VStack(spacing: 0) {
-                // 菜单项列表
-                MenuItemsTableView(menuItems: $menuItems)
+                // 表头
+                TableHeader(isEnabled: $isEnabled)
+                    .padding(.top, 16)
                 
+                // 菜单项列表（放在圆角矩形框中，带滚动）
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(.regularMaterial)
+                    
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            ForEach(Array(menuItems.enumerated()), id: \.offset) { index, item in
+                                MenuItemRow(
+                                    item: $menuItems[index],
+                                    onToggle: { enabled in
+                                        menuItems[index].isEnabled = enabled
+                                        ContexMenuItems.saveMenuItems(menuItems)
+                                    },
+                                    onDropdownChange: { selectedIndex in
+                                        menuItems[index].dropdownSeletedIndex = selectedIndex
+                                        ContexMenuItems.saveMenuItems(menuItems)
+                                        saveDropdownSettings(for: item, selectedIndex: selectedIndex)
+                                    }
+                                )
+                                
+                                // 使用自定义Rectangle实现分割线，避免Divider的空隙问题
+                                if index < menuItems.count - 1 {
+                                    Rectangle()
+                                        .fill(Color(hex: "D9D9D914"))
+                                        .frame(height: 1)
+                                        .padding(.horizontal, 12)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 8)
+                    }
+                    .padding(.horizontal, 0)
+                    .padding(.vertical, 8)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                   
                 // 底部控制区域
                 BottomControlArea(
                     showIcons: $showIcons,
                     mergeMenuItems: $mergeMenuItems,
                     onReset: resetToDefaults
                 )
+                .background(Color.clear) // 移除系统背景
             }
+            .background(Color.yellow.opacity(0.1)) // 调试：黄色背景
         }
         .onAppear {
             loadMenuItems()
@@ -41,6 +82,9 @@ struct SUIRightClickOperationsModalView: View {
         }
         .onChange(of: showIcons) { newValue in
             saveIconSettings(enabled: newValue)
+        }
+        .onChange(of: mergeMenuItems) { newValue in
+            saveMergeMenuItemsSettings(enabled: newValue)
         }
     }
     
@@ -53,6 +97,7 @@ struct SUIRightClickOperationsModalView: View {
         // 加载图标显示设置
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.menuItemIconEnable)
+            mergeMenuItems = sharedDefaults.bool(forKey: UserDefaultsKeys.mergeMenuItems)
         }
         
         // 设置主开关状态
@@ -74,46 +119,16 @@ struct SUIRightClickOperationsModalView: View {
         }
     }
     
+    private func saveMergeMenuItemsSettings(enabled: Bool) {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(enabled, forKey: UserDefaultsKeys.mergeMenuItems)
+        }
+    }
+    
     private func resetToDefaults() {
         ContexMenuItems.resetContextMenu()
         loadMenuItems()
         loadSettings()
-    }
-}
-
-// MARK: - 菜单项表格视图
-struct MenuItemsTableView: View {
-    @Binding var menuItems: [MenuItem]
-    
-    var body: some View {
-        VStack(spacing: 0) {
-            // 表头
-            TableHeader()
-            
-            // 菜单项列表
-            LazyVStack(spacing: 0) {
-                ForEach(Array(menuItems.enumerated()), id: \.offset) { index, item in
-                    MenuItemRow(
-                        item: $menuItems[index],
-                        onToggle: { enabled in
-                            menuItems[index].isEnabled = enabled
-                            ContexMenuItems.saveMenuItems(menuItems)
-                        },
-                        onDropdownChange: { selectedIndex in
-                            menuItems[index].dropdownSeletedIndex = selectedIndex
-                            ContexMenuItems.saveMenuItems(menuItems)
-                            saveDropdownSettings(for: item, selectedIndex: selectedIndex)
-                        }
-                    )
-                    
-                    if index < menuItems.count - 1 {
-                        Divider()
-                            .background(Color.gray.opacity(0.2))
-                    }
-                }
-            }
-        }
-        .background(Color.clear)
     }
     
     private func saveDropdownSettings(for item: MenuItem, selectedIndex: Int) {
@@ -130,35 +145,40 @@ struct MenuItemsTableView: View {
 
 // MARK: - 表头
 struct TableHeader: View {
+    @Binding var isEnabled: Bool
+    
     var body: some View {
         HStack(spacing: 0) {
-            // 启用列
-            Text("启用")
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .frame(width: 60, alignment: .leading)
+            // 启用列 - 复选框左对齐
+            HStack(spacing: 0) {
+                Toggle("", isOn: $isEnabled)
+                    .toggleStyle(RightClickCheckboxToggleStyle())
+                    .labelsHidden()
+                
+                Spacer(minLength: 0)
+            }
+            .frame(width: 60, alignment: .leading)
             
-            // 图标列
+            // 图标列 - 文字左对齐
             Text("图标")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(width: 60, alignment: .leading)
             
-            // 名称列
+            // 名称列 - 文字左对齐
             Text("名称")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
-            // 选项列
+            // 选项列 - 文字左对齐
             Text("选项")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(width: 120, alignment: .leading)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color.gray.opacity(0.1))
+        .padding(.horizontal, 32)
+        .padding(.vertical, 0)
     }
 }
 
@@ -249,21 +269,31 @@ struct MenuItemOptions: View {
             }
         case .withRadioButtons:
             if let options = item.dropdownOptions, !options.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-                        HStack(spacing: 6) {
-                            let selectedIndex = item.dropdownSeletedIndex ?? 0
-                            Circle()
-                                .fill(index == selectedIndex ? Color.green : Color.clear)
-                                .frame(width: 6, height: 6)
-                                .overlay(
-                                    Circle()
-                                        .stroke(Color.green, lineWidth: 1)
-                                )
-                            Text(option)
-                                .font(.system(size: 11))
-                                .foregroundColor(.secondary)
+                // 只显示一个checkbox，根据菜单项类型显示不同选项
+                HStack(spacing: 6) {
+                    let selectedIndex = item.dropdownSeletedIndex ?? 0
+                    let isChecked = selectedIndex == 1 // 第二个选项（隐藏/需要再次确认）缺省勾选
+                    
+                    Toggle("", isOn: Binding(
+                        get: { isChecked },
+                        set: { newValue in 
+                            // 根据checkbox状态设置选中索引：false=0, true=1
+                            onDropdownChange(newValue ? 1 : 0)
                         }
+                    ))
+                    .toggleStyle(RightClickCheckboxToggleStyle())
+                    .labelsHidden()
+                    .scaleEffect(0.8)
+                    
+                    // 根据菜单项类型显示不同文字
+                    if item.actionType == .cut {
+                        Text("隐藏")
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                    } else if item.actionType == .delete {
+                        Text("需要再次确认")
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
                     }
                 }
             }
@@ -280,52 +310,30 @@ struct BottomControlArea: View {
     let onReset: () -> Void
     
     var body: some View {
-        VStack(spacing: 16) {
-            Divider()
-                .background(Color.gray.opacity(0.2))
-            
-            HStack {
-                // 左侧复选框
-                VStack(alignment: .leading, spacing: 8) {
-                    Toggle("显示图标", isOn: $showIcons)
-                        .toggleStyle(RightClickCheckboxToggleStyle())
-                        .labelsHidden()
-                        .overlay(
-                            HStack {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(showIcons ? .green : .clear)
-                                    .font(.system(size: 10))
-                                Text("显示图标")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(.primary)
-                            }
-                        )
-                    
-                    Toggle("合并显示菜单项", isOn: $mergeMenuItems)
-                        .toggleStyle(RightClickCheckboxToggleStyle())
-                        .labelsHidden()
-                        .overlay(
-                            HStack {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(mergeMenuItems ? .green : .clear)
-                                    .font(.system(size: 10))
-                                Text("合并显示菜单项")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(.primary)
-                            }
-                        )
-                }
+        HStack {
+            // 左侧两个checkbox水平排布
+            HStack(spacing: 32) {
+                // 显示图标checkbox
+                Toggle("显示图标", isOn: $showIcons)
+                    .toggleStyle(RightClickCheckboxToggleStyle())
+                    .font(.system(size: 12))
                 
-                Spacer()
-                
-                // 右侧重置按钮
-                Button("重置") {
-                    onReset()
-                }
-                .buttonStyle(RightClickResetButtonStyle())
+                // 合并显示菜单项checkbox
+                Toggle("合并显示菜单项", isOn: $mergeMenuItems)
+                    .toggleStyle(RightClickCheckboxToggleStyle())
+                    .font(.system(size: 12))
             }
-            .padding(.horizontal, 16)
+            
+            Spacer()
+            
+            // 右侧重置按钮
+            Button("重置") {
+                onReset()
+            }
+            .buttonStyle(RightClickResetButtonStyle())
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
         .padding(.bottom, 16)
     }
 }
@@ -333,23 +341,29 @@ struct BottomControlArea: View {
 // MARK: - 自定义样式
 struct RightClickCheckboxToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
-        Button(action: {
-            configuration.isOn.toggle()
-        }) {
-            RoundedRectangle(cornerRadius: 2)
-                .fill(configuration.isOn ? Color.green : Color.clear)
-                .frame(width: 16, height: 16)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 2)
-                        .stroke(Color.green, lineWidth: 1)
-                )
-                .overlay(
-                    Image(systemName: "checkmark")
-                        .foregroundColor(configuration.isOn ? .white : .clear)
-                        .font(.system(size: 10))
-                )
+        HStack(spacing: 6) {
+            // Checkbox
+            Button(action: {
+                configuration.isOn.toggle()
+            }) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(configuration.isOn ? Color.green : Color.clear)
+                    .frame(width: 16, height: 16)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 2)
+                            .stroke(Color.green, lineWidth: 1)
+                    )
+                    .overlay(
+                        Image(systemName: "checkmark")
+                            .foregroundColor(configuration.isOn ? .white : .clear)
+                            .font(.system(size: 10))
+                    )
+            }
+            .buttonStyle(PlainButtonStyle())
+            
+            // Title 文字
+            configuration.label
         }
-        .buttonStyle(PlainButtonStyle())
     }
 }
 
