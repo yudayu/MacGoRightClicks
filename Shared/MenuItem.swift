@@ -246,7 +246,7 @@ struct SubMenuItem: Codable {
     
 }
 
-struct QuickLaunchItem : Codable {
+struct QuickLaunchItem : Codable, Equatable {
     let icon: String        // 图标路径
     let title: String      // 应用名称
     let path: String       // 应用路径

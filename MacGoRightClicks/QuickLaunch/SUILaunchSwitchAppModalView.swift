@@ -6,15 +6,374 @@
 //
 
 import SwiftUI
+import AppKit
+import UniformTypeIdentifiers
 
 struct SUILaunchSwitchAppModalView: View {
+    @State private var isEnabled = true
+    @State private var showIcons = false
+    @State private var quickLaunchItems: [QuickLaunchItem] = []
+    @State private var selectedRowIndex: Int? = nil
+    
     var body: some View {
-        SUISecondaryPageContainer(title: "启动/切换应用") {
-            Text("这里将显示启动/切换应用的具体内容")
-                .font(.system(size: 13))
+        SUISecondaryPageContainer(
+            title: "启动/切换应用",
+            description: "右键快速启动常用应用，自定义列表，高效便捷",
+            icon: Image("launchApp"),
+            toggleBinding: $isEnabled,
+            threeStateToggleState: calculateThreeStateToggleState(),
+            onThreeStateToggle: { enabled in
+                toggleAllItems(enabled)
+            }
+        ) {
+            VStack(spacing: 0) {
+                // 表头
+                LaunchSwitchAppTableHeader()
+                    .padding(.top, 16)
+                
+                // 应用列表（放在圆角矩形框中，带滚动）
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(.regularMaterial)
+                    
+                    if quickLaunchItems.isEmpty {
+                        Text("暂无应用")
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        ScrollView {
+                            VStack(spacing: 0) {
+                                ForEach(Array(quickLaunchItems.enumerated()), id: \.element.path) { index, item in
+                                    LaunchSwitchAppItemRow(
+                                        item: $quickLaunchItems[index],
+                                        isSelected: selectedRowIndex == index,
+                                        onToggle: { enabled in
+                                            quickLaunchItems[index].isEnabled = enabled
+                                        },
+                                        onMainMenuToggle: { enabled in
+                                            quickLaunchItems[index].isShowInMainMenu = enabled
+                                        },
+                                        onSelect: {
+                                            selectedRowIndex = index
+                                        }
+                                    )
+                                    
+                                    // 分割线
+                                    if index < quickLaunchItems.count - 1 {
+                                        Rectangle()
+                                            .fill(Color(hex: "D9D9D914"))
+                                            .frame(height: 1)
+                                            .padding(.horizontal, 12)
+                                    }
+                                }
+                            }
+                            .padding(.vertical, 8)
+                        }
+                        .padding(.horizontal, 0)
+                        .padding(.vertical, 8)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                
+                // 底部控制区域
+                LaunchSwitchAppBottomControlArea(
+                    showIcons: $showIcons,
+                    onAddApp: addApp,
+                    onReset: resetToDefaults,
+                    onDelete: deleteSelectedItem
+                )
+                .background(Color.clear) // 移除系统背景
+            }
+        }
+        .onAppear {
+            loadSettings()
+        }
+        .onChange(of: quickLaunchItems) { _ in
+            saveSettings()
+        }
+    }
+    
+    // MARK: - 私有方法
+    
+    private func calculateThreeStateToggleState() -> ThreeStateToggleState {
+        if quickLaunchItems.isEmpty {
+            return .off
+        } else if quickLaunchItems.allSatisfy({ $0.isEnabled }) {
+            return .on
+        } else if quickLaunchItems.allSatisfy({ !$0.isEnabled }) {
+            return .off
+        } else {
+            return .mixed
+        }
+    }
+    
+    private func toggleAllItems(_ enabled: Bool) {
+        for index in quickLaunchItems.indices {
+            quickLaunchItems[index].isEnabled = enabled
+        }
+        isEnabled = enabled
+    }
+    
+    private func loadSettings() {
+        quickLaunchItems = ContexMenuItems.loadQuickLaunchItems()
+        
+        // 加载显示图标设置
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)
+        }
+        
+        // 计算启用状态
+        isEnabled = !quickLaunchItems.isEmpty && quickLaunchItems.allSatisfy { $0.isEnabled }
+    }
+    
+    private func saveSettings() {
+        ContexMenuItems.saveQuickLaunchItems(quickLaunchItems)
+        
+        // 保存显示图标设置
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(showIcons, forKey: UserDefaultsKeys.quickLauchIconEnable)
+        }
+    }
+    
+    private func addApp() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        if #available(macOS 12.0, *) {
+            panel.allowedContentTypes = [UTType(filenameExtension: "app")!]
+        } else {
+            panel.allowedFileTypes = ["app"]
+        }
+        panel.directoryURL = URL(fileURLWithPath: NSString(string: "/Applications").expandingTildeInPath)
+        
+        panel.begin { response in
+            guard response == .OK,
+                  let appURL = panel.url else { return }
+            
+            // 获取应用程序信息
+            if let bundle = Bundle(url: appURL) {
+                let appPath = appURL.path
+                let appName = bundle.localizedInfoDictionary?["CFBundleDisplayName"] as? String 
+                    ?? bundle.infoDictionary?["CFBundleDisplayName"] as? String 
+                    ?? bundle.infoDictionary?["CFBundleName"] as? String 
+                    ?? appURL.deletingPathExtension().lastPathComponent
+                
+                let appIcon = NSWorkspace.shared.icon(forFile: appPath)
+                
+                // 缩放图标并保存到沙盒
+                let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+                let iconPath = AppHelper.saveIconToSandbox(resizedIcon, withName: appName)
+                
+                // 创建新的QuickLaunchItem
+                let newItem = QuickLaunchItem(
+                    icon: iconPath,
+                    title: appName,
+                    path: appPath,
+                    isEnabled: true,
+                    isShowInMainMenu: false
+                )
+                
+                // 添加到数据源
+                quickLaunchItems.append(newItem)
+                
+                // 更新UI
+                DispatchQueue.main.async {
+                    selectedRowIndex = quickLaunchItems.count - 1
+                }
+            }
+        }
+    }
+    
+    private func resetToDefaults() {
+        quickLaunchItems = ContexMenuItems.defaultQuickLaunchItems()
+        isEnabled = true
+    }
+    
+    private func deleteSelectedItem() {
+        guard let selectedIndex = selectedRowIndex,
+              selectedIndex >= 0 && selectedIndex < quickLaunchItems.count else { return }
+        
+        quickLaunchItems.remove(at: selectedIndex)
+        selectedRowIndex = nil
+    }
+}
+
+// MARK: - 表头
+struct LaunchSwitchAppTableHeader: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            // 启用列
+            Text("启用")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 60, alignment: .leading)
+            
+            // 图标列
+            Text("图标")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 60, alignment: .leading)
+            
+            // 名称列
+            Text("名称")
+                .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            
+            // 在主菜单显示列
+            Text("在主菜单显示")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 100, alignment: .leading)
         }
+        .padding(.horizontal, 32)
+        .padding(.vertical, 0)
+    }
+}
+
+// MARK: - 应用行
+struct LaunchSwitchAppItemRow: View {
+    @Binding var item: QuickLaunchItem
+    let isSelected: Bool
+    let onToggle: (Bool) -> Void
+    let onMainMenuToggle: (Bool) -> Void
+    let onSelect: () -> Void
+    
+    var body: some View {
+        HStack(spacing: 0) {
+            // 启用 checkbox
+            Toggle("", isOn: Binding(
+                get: { item.isEnabled },
+                set: { newValue in
+                    item.isEnabled = newValue
+                    onToggle(newValue)
+                }
+            ))
+            .toggleStyle(.checkbox)
+            .labelsHidden()
+            .frame(width: 60, alignment: .leading)
+            
+            // 图标 - 直接从应用路径获取
+            LaunchSwitchAppItemIconFromPath(appPath: item.path)
+                .frame(width: 60, alignment: .leading)
+            
+            // 名称
+            Text(item.title)
+                .font(.system(size: 12))
+                .foregroundColor(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            
+            // 在主菜单显示 checkbox
+            Toggle("", isOn: Binding(
+                get: { item.isShowInMainMenu },
+                set: { newValue in
+                    item.isShowInMainMenu = newValue
+                    onMainMenuToggle(newValue)
+                }
+            ))
+            .toggleStyle(.checkbox)
+            .labelsHidden()
+            .frame(width: 100, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+        .onTapGesture {
+            onSelect()
+        }
+    }
+}
+
+// MARK: - 从应用路径获取图标
+struct LaunchSwitchAppItemIconFromPath: View {
+    let appPath: String
+    
+    var body: some View {
+        Group {
+            let appIcon = NSWorkspace.shared.icon(forFile: appPath)
+            Image(nsImage: appIcon)
+                .resizable()
+                .frame(width: 24, height: 24)
+                .foregroundColor(.primary)
+        }
+    }
+}
+
+// MARK: - 底部控制区域
+struct LaunchSwitchAppBottomControlArea: View {
+    @Binding var showIcons: Bool
+    let onAddApp: () -> Void
+    let onReset: () -> Void
+    let onDelete: () -> Void
+    
+    var body: some View {
+        HStack {
+            // 左侧：添加应用按钮 + 显示图标checkbox
+            HStack(spacing: 16) {
+                // 添加常用应用按钮
+                Button(action: onAddApp) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 10))
+                        Text("添加常用应用")
+                            .font(.system(size: 12))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color.accentColor)
+                    )
+                }
+                .buttonStyle(PlainButtonStyle())
+                
+                // 显示图标checkbox
+                Toggle("显示图标", isOn: $showIcons)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 12))
+            }
+            
+            Spacer()
+            
+            // 右侧：重置和删除按钮
+            HStack(spacing: 8) {
+                Button("重置") {
+                    onReset()
+                }
+                .buttonStyle(LaunchSwitchAppButtonStyle())
+                
+                Button("删除") {
+                    onDelete()
+                }
+                .buttonStyle(LaunchSwitchAppButtonStyle())
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 16)
+    }
+}
+
+// MARK: - 按钮样式
+struct LaunchSwitchAppButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+                .font(.system(size: 12))
+                .foregroundColor(.white)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color.gray.opacity(0.3))
+        )
+        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
     }
 }
 
