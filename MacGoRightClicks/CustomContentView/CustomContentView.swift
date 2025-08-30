@@ -334,6 +334,10 @@ class CustomContentView: NSView {
             if hostingController.rootView.pageType == "rightClickOperations" {
                 print("🏃 当前显示的是右键操作功能页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                // 发送页面关闭通知
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    NotificationCenter.default.post(name: .pageClosed, object: "rightClickOperations")
+                }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     if let currentVC = self.currentViewController {
                         currentVC.view.removeFromSuperview()
@@ -369,6 +373,10 @@ class CustomContentView: NSView {
             if hostingController.rootView.pageType == "quickMoveCopy" {
                 print("🏃 当前显示的是快速移动/复制页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                // 发送页面关闭通知
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    NotificationCenter.default.post(name: .pageClosed, object: "quickMoveCopy")
+                }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     if let currentVC = self.currentViewController {
                         currentVC.view.removeFromSuperview()
@@ -404,6 +412,10 @@ class CustomContentView: NSView {
             if hostingController.rootView.pageType == "customIcons" {
                 print("🏃 当前显示的是自定义图标页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                // 发送页面关闭通知
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    NotificationCenter.default.post(name: .pageClosed, object: "customIcons")
+                }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     if let currentVC = self.currentViewController {
                         currentVC.view.removeFromSuperview()

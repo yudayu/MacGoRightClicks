@@ -29,6 +29,10 @@ struct SUIMenuContainerView: View {
 struct SUIObjectMenuView: View {
     let onBackTap: () -> Void
     
+    @State private var rightClickOperationsSelected = false
+    @State private var quickMoveCopySelected = false
+    @State private var customIconsSelected = false
+    
     var body: some View {
         SUIMenuContainerView(onBackTap: onBackTap) {
             // 这里将添加对象操作菜单的具体内容
@@ -49,31 +53,88 @@ struct SUIObjectMenuView: View {
                     .padding(.horizontal, 0)
                     .padding(.top, 5)
                 
-                // 第一行：右键操作功能 和 快速移动/复制
-                HStack(spacing: 6) {
-                    ObjectMenuItemView(title: "右键操作功能") {
-                        NotificationCenter.default.post(name: .rightClickOperationsClicked, object: nil)
+                VStack(spacing: 6) {
+                    // 第一行：右键操作功能 和 快速移动/复制
+                    HStack(spacing: 6) {
+                        EnvironmentMenuItemView(
+                            title: "右键操作功能",
+                            icon: Image("rightMenu"),
+                            selectedIcon: Image("rightMenuSelected"),
+                            selectedBackgroundColor: Color(hex: "E5F7EE"),
+                            isSelected: $rightClickOperationsSelected
+                        ) {
+                            NotificationCenter.default.post(name: .rightClickOperationsClicked, object: nil)
+                        }
+                        
+                        EnvironmentMenuItemView(
+                            title: "快速移动/复制",
+                            icon: Image("quickMove"),
+                            selectedIcon: Image("quickMoveSelected"),
+                            selectedBackgroundColor: Color(hex: "E6F4FF"),
+                            isSelected: $quickMoveCopySelected
+                        ) {
+                            NotificationCenter.default.post(name: .quickMoveCopyClicked, object: nil)
+                        }
                     }
                     
-                    ObjectMenuItemView(title: "快速移动/复制") {
-                        NotificationCenter.default.post(name: .quickMoveCopyClicked, object: nil)
+                    // 第二行：自定义图标
+                    HStack(spacing: 6) {
+                        EnvironmentMenuItemView(
+                            title: "自定义图标",
+                            icon: Image("customIcons"),
+                            selectedIcon: Image("customIconsSelected"),
+                            selectedBackgroundColor: Color(hex: "F0FEFE"),
+                            isSelected: $customIconsSelected
+                        ) {
+                            NotificationCenter.default.post(name: .customIconsClicked, object: nil)
+                        }
+                        
+                        Spacer()
                     }
                 }
                 .padding(.top, 16)
                 
-                // 第二行：自定义图标
-                HStack(spacing: 6) {
-                    ObjectMenuItemView(title: "自定义图标") {
-                        NotificationCenter.default.post(name: .customIconsClicked, object: nil)
-                    }
-                    
-                    Spacer()
-                }
-                .padding(.top, 6)
-                
                 Spacer()
             }
             .padding(.top, 24)
+        }
+        // 监听页面状态通知，控制按钮选中状态
+        .onReceive(NotificationCenter.default.publisher(for: .pageOpened)) { notification in
+            if let pageType = notification.object as? String {
+                print("收到 pageOpened 通知，页面类型：\(pageType)")
+                
+                // 先取消所有按钮的选中态
+                rightClickOperationsSelected = false
+                quickMoveCopySelected = false
+                customIconsSelected = false
+                
+                // 然后设置当前页面对应按钮的选中态
+                switch pageType {
+                case "rightClickOperations":
+                    rightClickOperationsSelected = true
+                case "quickMoveCopy":
+                    quickMoveCopySelected = true
+                case "customIcons":
+                    customIconsSelected = true
+                default:
+                    break
+                }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .pageClosed)) { notification in
+            if let pageType = notification.object as? String {
+                print("收到 pageClosed 通知，页面类型：\(pageType)")
+                switch pageType {
+                case "rightClickOperations":
+                    rightClickOperationsSelected = false
+                case "quickMoveCopy":
+                    quickMoveCopySelected = false
+                case "customIcons":
+                    customIconsSelected = false
+                default:
+                    break
+                }
+            }
         }
     }
 }
