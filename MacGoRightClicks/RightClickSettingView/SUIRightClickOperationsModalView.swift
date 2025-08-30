@@ -15,10 +15,13 @@ struct SUIRightClickOperationsModalView: View {
     
     var body: some View {
         SUISecondaryPageContainer(
-            title: "右键操作功能", 
-            description: "右键选中对象，菜单随类型动态变化，支持个性化定制各类选项",
+            title: "右键操作功能",
+            description: "右键选中对象,菜单随类型动态变化,支持个性化定制各类选项",
             icon: Image("rightClickSetting"),
-            toggleBinding: $isEnabled
+            threeStateToggleState: calculateThreeStateToggleState(),
+            onThreeStateToggle: { newState in
+                toggleAllMenuItems(enabled: newState)
+            }
         ) {
             VStack(spacing: 0) {
                 // 表头
@@ -46,7 +49,6 @@ struct SUIRightClickOperationsModalView: View {
                                     }
                                 )
                                 
-                                // 使用自定义Rectangle实现分割线，避免Divider的空隙问题
                                 if index < menuItems.count - 1 {
                                     Rectangle()
                                         .fill(Color(hex: "D9D9D914"))
@@ -71,7 +73,6 @@ struct SUIRightClickOperationsModalView: View {
                 )
                 .background(Color.clear) // 移除系统背景
             }
-            .background(Color.yellow.opacity(0.1)) // 调试：黄色背景
         }
         .onAppear {
             loadMenuItems()
@@ -141,6 +142,22 @@ struct SUIRightClickOperationsModalView: View {
             sharedDefaults.synchronize()
         }
     }
+
+    private func calculateThreeStateToggleState() -> ThreeStateSwitchToggleStyle.State {
+        if menuItems.isEmpty {
+            return .unchecked
+        }
+        let allEnabled = menuItems.allSatisfy { $0.isEnabled }
+        let allDisabled = menuItems.allSatisfy { !$0.isEnabled }
+
+        if allEnabled {
+            return .checked
+        } else if allDisabled {
+            return .unchecked
+        } else {
+            return .mixed
+        }
+    }
 }
 
 // MARK: - 表头
@@ -149,11 +166,11 @@ struct TableHeader: View {
     
     var body: some View {
         HStack(spacing: 0) {
-            // 启用列 - 复选框左对齐
+            // 启用列 - 文字左对齐
             HStack(spacing: 0) {
-                Toggle("", isOn: $isEnabled)
-                    .toggleStyle(RightClickCheckboxToggleStyle())
-                    .labelsHidden()
+                Text("启用")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
                 
                 Spacer(minLength: 0)
             }
@@ -195,7 +212,7 @@ struct MenuItemRow: View {
                 get: { item.isEnabled },
                 set: { onToggle($0) }
             ))
-            .toggleStyle(RightClickCheckboxToggleStyle())
+            .toggleStyle(CheckboxToggleStyle())
             .labelsHidden()
             .frame(width: 60, alignment: .leading)
             
@@ -281,7 +298,7 @@ struct MenuItemOptions: View {
                             onDropdownChange(newValue ? 1 : 0)
                         }
                     ))
-                    .toggleStyle(RightClickCheckboxToggleStyle())
+                    .toggleStyle(CheckboxToggleStyle()) // 使用系统样式
                     .labelsHidden()
                     .scaleEffect(0.8)
                     
@@ -315,12 +332,12 @@ struct BottomControlArea: View {
             HStack(spacing: 32) {
                 // 显示图标checkbox
                 Toggle("显示图标", isOn: $showIcons)
-                    .toggleStyle(RightClickCheckboxToggleStyle())
+                    .toggleStyle(CheckboxToggleStyle()) // 使用系统默认的checkbox样式
                     .font(.system(size: 12))
                 
                 // 合并显示菜单项checkbox
                 Toggle("合并显示菜单项", isOn: $mergeMenuItems)
-                    .toggleStyle(RightClickCheckboxToggleStyle())
+                    .toggleStyle(CheckboxToggleStyle()) // 使用系统默认的checkbox样式
                     .font(.system(size: 12))
             }
             
@@ -339,34 +356,6 @@ struct BottomControlArea: View {
 }
 
 // MARK: - 自定义样式
-struct RightClickCheckboxToggleStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 6) {
-            // Checkbox
-            Button(action: {
-                configuration.isOn.toggle()
-            }) {
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(configuration.isOn ? Color.green : Color.clear)
-                    .frame(width: 16, height: 16)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 2)
-                            .stroke(Color.green, lineWidth: 1)
-                    )
-                    .overlay(
-                        Image(systemName: "checkmark")
-                            .foregroundColor(configuration.isOn ? .white : .clear)
-                            .font(.system(size: 10))
-                    )
-            }
-            .buttonStyle(PlainButtonStyle())
-            
-            // Title 文字
-            configuration.label
-        }
-    }
-}
-
 struct RightClickResetButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack {
