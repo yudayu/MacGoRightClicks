@@ -8,6 +8,7 @@
 
 import Cocoa
 import SwiftUI
+import StoreKit // 导入 StoreKit 框架
 
 class CustomContentView: NSView {
 
@@ -91,8 +92,14 @@ class CustomContentView: NSView {
         addSubview(viewController.view)
         viewController.view.translatesAutoresizingMaskIntoConstraints = false
         
-        // 设置初始状态（用于动画）
-        viewController.view.alphaValue = 0.0
+        // 检查是否是使用 SimpleAnimatedView 的 SwiftUI 视图控制器
+        let isSimpleAnimatedView = viewController is NSHostingController<SimpleAnimatedView>
+        
+        // 只有非 SimpleAnimatedView 的视图控制器才设置 alpha 动画
+        if !isSimpleAnimatedView {
+            // 设置初始状态（用于动画）
+            viewController.view.alphaValue = 0.0
+        }
         
         NSLayoutConstraint.activate([
             viewController.view.leadingAnchor.constraint(equalTo: mainViewController.view.trailingAnchor, constant: 4),
@@ -104,8 +111,11 @@ class CustomContentView: NSView {
         // 将二级页面放到主界面后面
         viewController.view.layer?.zPosition = -1
         
-        // 简单的显示动画
-        viewController.view.animator().alphaValue = 1.0
+        // 只有非 SimpleAnimatedView 的视图控制器才执行 alpha 动画
+        if !isSimpleAnimatedView {
+            // 简单的显示动画
+            viewController.view.animator().alphaValue = 1.0
+        }
         
         currentViewController = viewController
         
@@ -249,11 +259,25 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleContactUsClicked() {
-        if currentViewController is ContactUsViewController {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+        // 显示 App Store 评价弹窗
+        showAppStoreReview()
+    }
+    
+    private func showAppStoreReview() {
+        // 检查是否支持显示评价弹窗
+        if #available(macOS 10.14, *) {
+            // 使用系统原生的评价弹窗
+            SKStoreReviewController.requestReview()
         } else {
-            let viewController = ContactUsViewController()
-            showViewController(viewController, width: 558)
+            // 对于不支持的系统版本，直接打开 App Store 页面
+            openAppStorePage()
+        }
+    }
+    
+    private func openAppStorePage() {
+        // 打开 App Store 页面，让用户手动评价
+        if let url = URL(string: "https://apps.apple.com/app/id6743070094") {
+            NSWorkspace.shared.open(url)
         }
     }
     

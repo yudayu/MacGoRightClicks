@@ -8,13 +8,356 @@
 import SwiftUI
 
 struct SUIScreenRecordScreenshotModalView: View {
+    @State private var isEnabled = true
+    @State private var showIcons = true
+    @State private var screenCaptureItems: [ScreenCaptureItem] = []
+    @State private var selectedRowIndex: Int? = nil
+    
     var body: some View {
-        SUISecondaryPageContainer(title: "录屏/截屏") {
-            Text("这里将显示录屏/截屏的具体内容")
-                .font(.system(size: 13))
+        let threeStateToggleState = calculateThreeStateToggleState()
+        let onThreeStateToggle: (Bool) -> Void = { newState in
+            toggleAllItems(enabled: newState)
+        }
+        
+        let contentView = VStack(spacing: 0) {
+            // 表头
+            ScreenCaptureTableHeader()
+                .padding(.top, 16)
+            
+            // 菜单项列表（放在圆角矩形框中，带滚动）
+            ZStack {
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(.regularMaterial)
+                
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(Array(screenCaptureItems.enumerated()), id: \.offset) { index, item in
+                            ScreenCaptureItemRow(
+                                item: $screenCaptureItems[index],
+                                isSelected: selectedRowIndex == index,
+                                onToggle: { enabled in
+                                    screenCaptureItems[index].isEnabled = enabled
+                                },
+                                onSelect: {
+                                    selectedRowIndex = index
+                                }
+                            )
+                            
+                            if index < screenCaptureItems.count - 1 {
+                                Rectangle()
+                                    .fill(Color(hex: "D9D9D914"))
+                                    .frame(height: 1)
+                                    .padding(.horizontal, 12)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 8)
+                }
+                .padding(.horizontal, 0)
+                .padding(.vertical, 8)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+               
+            // 底部控制区域
+            ScreenCaptureBottomControlArea(
+                showIcons: $showIcons,
+                onAddLocation: addScreenshotLocation,
+                onReset: resetToDefaults,
+                onDelete: deleteSelectedItem
+            )
+            .background(Color.clear)
+        }
+        
+        return SUISecondaryPageContainer(
+            title: "录屏/截屏",
+            description: "提供便捷截图录屏，支持自定义区域和设置，快速捕捉屏幕内容",
+            icon: Image("ScreenShotImg"),
+            threeStateToggleState: threeStateToggleState,
+            onThreeStateToggle: onThreeStateToggle
+        ) {
+            contentView
+        }
+        .onAppear {
+            loadScreenCaptureItems()
+            loadSettings()
+        }
+        .onChange(of: isEnabled) { newValue in
+            toggleAllItems(enabled: newValue)
+        }
+        .onChange(of: showIcons) { newValue in
+            saveIconSettings(enabled: newValue)
+        }
+        .onChange(of: screenCaptureItems) { _ in
+            // 当项目列表发生变化时，自动保存数据
+            saveScreenCaptureItems()
+        }
+    }
+    
+    // MARK: - 数据加载和保存
+    private func loadScreenCaptureItems() {
+        screenCaptureItems = ContexMenuItems.loadScreenCaptureItems()
+    }
+    
+    private func saveScreenCaptureItems() {
+        ContexMenuItems.saveScreenCaptureItems(screenCaptureItems)
+    }
+    
+    private func getDefaultScreenCaptureItems() -> [ScreenCaptureItem] {
+        return ContexMenuItems.defaultScreenCaptureItems()
+    }
+    
+    private func loadSettings() {
+        // 加载图标显示设置
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.screenCaptureIconEnable)
+        }
+        
+        // 设置主开关状态
+        isEnabled = screenCaptureItems.allSatisfy { $0.isEnabled }
+    }
+    
+    private func toggleAllItems(enabled: Bool) {
+        screenCaptureItems = screenCaptureItems.map { item in
+            var newItem = item
+            newItem.isEnabled = enabled
+            return newItem
+        }
+        saveScreenCaptureItems()
+    }
+    
+    private func saveIconSettings(enabled: Bool) {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(enabled, forKey: UserDefaultsKeys.screenCaptureIconEnable)
+        }
+    }
+    
+    private func addScreenshotLocation() {
+        // TODO: 实现添加截图保存位置功能
+        print("添加截图保存位置")
+    }
+    
+    private func resetToDefaults() {
+        screenCaptureItems = getDefaultScreenCaptureItems()
+        loadSettings()
+    }
+    
+    private func deleteSelectedItem() {
+        // TODO: 实现删除选中项目功能
+        print("删除选中项目")
+    }
+    
+    private func calculateThreeStateToggleState() -> ThreeStateToggleState {
+        if screenCaptureItems.isEmpty {
+            return .off
+        }
+        let allEnabled = screenCaptureItems.allSatisfy { $0.isEnabled }
+        let allDisabled = screenCaptureItems.allSatisfy { !$0.isEnabled }
+        
+        if allEnabled {
+            return .on
+        } else if allDisabled {
+            return .off
+        } else {
+            return .mixed
+        }
+    }
+}
+
+// MARK: - 表头
+struct ScreenCaptureTableHeader: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            // 启用列 - 文字左对齐
+            HStack(spacing: 0) {
+                Text("启用")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                
+                Spacer(minLength: 0)
+            }
+            .frame(width: 60, alignment: .leading)
+            
+            // 图标列 - 文字左对齐
+            Text("图标")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 60, alignment: .leading)
+            
+            // 名称列 - 文字左对齐
+            Text("名称")
+                .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            
+            // 存储位置列 - 文字左对齐
+            Text("存储位置")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 140, alignment: .leading)
         }
+        .padding(.horizontal, 32)
+        .padding(.vertical, 0)
+    }
+}
+
+// MARK: - 菜单项行
+struct ScreenCaptureItemRow: View {
+    @Binding var item: ScreenCaptureItem
+    let isSelected: Bool
+    let onToggle: (Bool) -> Void
+    let onSelect: () -> Void
+    
+    var body: some View {
+        HStack(spacing: 0) {
+            // 启用列
+            Toggle("", isOn: Binding(
+                get: { item.isEnabled },
+                set: { newValue in
+                    item.isEnabled = newValue
+                    onToggle(newValue)
+                }
+            ))
+            .toggleStyle(.checkbox)
+            .labelsHidden()
+            .frame(width: 60, alignment: .leading)
+            
+            // 图标列
+            ScreenCaptureItemIcon(actionType: item.actionType)
+                .frame(width: 60, alignment: .leading)
+            
+            // 名称列
+            Text(item.title)
+                .font(.system(size: 12))
+                .foregroundColor(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            
+            // 存储位置列
+            Text(getStoragePath())
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .frame(width: 140, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+        )
+        .onTapGesture {
+            onSelect()
+        }
+    }
+    
+    private func getStoragePath() -> String {
+        switch item.actionType {
+        case .screenRecording:
+            return "" // 录屏无存储路径
+        case .screenshot:
+            if item.storagePath.isEmpty {
+                return "剪贴板" // 默认到剪贴板
+            }
+            return item.storagePath
+        }
+    }
+}
+
+// MARK: - 菜单项图标
+struct ScreenCaptureItemIcon: View {
+    let actionType: ScreenCaptureActionType
+    
+    var body: some View {
+        Group {
+            switch actionType {
+            case .screenRecording:
+                // 录屏图标
+                Image(systemName: "video")
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                    .foregroundColor(.green)
+            case .screenshot:
+                // 截图图标
+                Image(systemName: "camera")
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                    .foregroundColor(.blue)
+            }
+        }
+    }
+}
+
+// MARK: - 底部控制区域
+struct ScreenCaptureBottomControlArea: View {
+    @Binding var showIcons: Bool
+    let onAddLocation: () -> Void
+    let onReset: () -> Void
+    let onDelete: () -> Void
+    
+    var body: some View {
+        HStack {
+            // 左侧：添加截图保存位置按钮 + 显示图标checkbox
+            HStack(spacing: 16) {
+                // 添加截图保存位置按钮
+                Button(action: onAddLocation) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 10))
+                        Text("截图保存位置")
+                            .font(.system(size: 12))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color.accentColor)
+                    )
+                }
+                .buttonStyle(PlainButtonStyle())
+                
+                // 显示图标checkbox
+                Toggle("显示图标", isOn: $showIcons)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 12))
+            }
+            
+            Spacer()
+            
+            // 右侧：重置和删除按钮
+            HStack(spacing: 8) {
+                Button("重置") {
+                    onReset()
+                }
+                .buttonStyle(ScreenCaptureButtonStyle())
+                
+                Button("删除") {
+                    onDelete()
+                }
+                .buttonStyle(ScreenCaptureButtonStyle())
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 16)
+    }
+}
+
+// MARK: - 按钮样式
+struct ScreenCaptureButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+                .font(.system(size: 12))
+                .foregroundColor(.white)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color.gray.opacity(0.3))
+        )
+        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
     }
 }
 

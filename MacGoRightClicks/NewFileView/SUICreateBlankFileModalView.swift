@@ -77,7 +77,7 @@ struct SUICreateBlankFileModalView: View {
         return SUISecondaryPageContainer(
             title: "新建空白文件",
             description: "支持在任意位置新建多种文件，自由添加文件类型",
-            icon: Image("newFile"),
+            icon: Image("newFileImg"),
             threeStateToggleState: threeStateToggleState,
             onThreeStateToggle: onThreeStateToggle
         ) {

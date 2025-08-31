@@ -9,6 +9,46 @@ import Foundation
 import Cocoa
 import OSLog
 
+// MARK: - 录屏/截屏操作类型
+enum ScreenCaptureActionType: String, Codable, CaseIterable {
+    case screenRecording = "screenRecording"
+    case screenshot = "screenshot"
+    
+    var displayName: String {
+        switch self {
+        case .screenRecording:
+            return "录屏"
+        case .screenshot:
+            return "截图"
+        }
+    }
+    
+    var iconName: String {
+        switch self {
+        case .screenRecording:
+            return "video"
+        case .screenshot:
+            return "camera"
+        }
+    }
+}
+
+// MARK: - 录屏/截屏菜单项
+struct ScreenCaptureItem: Codable, Equatable, Identifiable {
+    let id = UUID()
+    var isEnabled: Bool
+    var title: String
+    var actionType: ScreenCaptureActionType
+    var storagePath: String
+    
+    init(isEnabled: Bool = true, title: String, actionType: ScreenCaptureActionType, storagePath: String = "") {
+        self.isEnabled = isEnabled
+        self.title = title
+        self.actionType = actionType
+        self.storagePath = storagePath
+    }
+}
+
 class ContexMenuItems {
     
     // MARK: NewFile
@@ -938,6 +978,70 @@ class ContexMenuItems {
         }
     }
     
+    // MARK: ScreenCaptureItems
+    public static func defaultScreenCaptureItems() -> [ScreenCaptureItem] {
+        return [
+            ScreenCaptureItem(
+                title: "屏幕录制",
+                actionType: .screenRecording,
+                storagePath: ""
+            ),
+            ScreenCaptureItem(
+                title: "截图并复制到剪贴版",
+                actionType: .screenshot,
+                storagePath: ""
+            ),
+            ScreenCaptureItem(
+                title: "截图并保存到桌面",
+                actionType: .screenshot,
+                storagePath: "~/Desktop"
+            )
+        ]
+    }
+    
+    public static func loadScreenCaptureItems() -> [ScreenCaptureItem] {
+        // 使用 App Group 的 UserDefaults
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.screenCaptureItems) else {
+            return defaultScreenCaptureItems()  // 返回默认菜单项
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([ScreenCaptureItem].self, from: data)
+        } catch {
+            print(NSLocalizedString("加载录屏/截屏菜单项失败: %@", comment: "Load screen capture menu items failed"), error)
+            return defaultScreenCaptureItems()
+        }
+    }
+    
+    public static func saveScreenCaptureItems(_ menuItems: [ScreenCaptureItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(menuItems)
+            // 使用 App Group 的 UserDefaults
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.screenCaptureItems)
+                sharedDefaults.synchronize() // 确保立即写入
+                
+                DistributedNotificationCenter.default().postNotificationName(
+                    .screenCaptureItemsUpdated,
+                    object: nil
+                )
+            }
+        } catch {
+            print(NSLocalizedString("保存录屏/截屏菜单项失败: %@", comment: "Save screen capture menu items failed"), error)
+        }
+    }
+    
+    public static func checkSharedScreenCaptureAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.screenCaptureItems) else {
+            return false
+        }
+        return true
+    }
+    
     // MARK: QuickLaunch
     public static var QuickLaunchItems: [QuickLaunchItem] = []
     
@@ -1052,6 +1156,10 @@ class ContexMenuItems {
             sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
             sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
             
+            // 录屏/截屏相关设置
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
+            
         }
             
         saveMenuItems(defaultMenuItems())
@@ -1059,6 +1167,7 @@ class ContexMenuItems {
         saveQuickAccessItems(defaultQuickAccessItems())
         saveCopyAndMoveItems(defaultCopyAndMoveItems())
         saveNewFileItems(defaultNewFileItems())
+        saveScreenCaptureItems(defaultScreenCaptureItems())
         
     }
     

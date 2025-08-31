@@ -2993,6 +2993,9 @@
         }
       }
     },
+    "主菜单显示" : {
+
+    },
     "了解更多" : {
       "comment" : "Learn more button title",
       "localizations" : {
@@ -3527,6 +3530,9 @@
           }
         }
       }
+    },
+    "保存录屏/截屏菜单项失败: %@" : {
+      "comment" : "Save screen capture menu items failed"
     },
     "保存菜单项失败: %@" : {
       "comment" : "Save menu items failed",
@@ -5569,6 +5575,9 @@
         }
       }
     },
+    "加载录屏/截屏菜单项失败: %@" : {
+      "comment" : "Load screen capture menu items failed"
+    },
     "加载菜单项失败: %@" : {
       "comment" : "Load menu items failed",
       "localizations" : {
@@ -6967,6 +6976,9 @@
         }
       }
     },
+    "后缀" : {
+
+    },
     "否" : {
       "comment" : "No",
       "localizations" : {
@@ -7151,6 +7163,9 @@
           }
         }
       }
+    },
+    "启用" : {
+
     },
     "启用右键菜单" : {
       "comment" : "Enable right-click menu",
@@ -8237,6 +8252,9 @@
           }
         }
       }
+    },
+    "存储位置" : {
+
     },
     "安装" : {
       "comment" : "Install button",
@@ -9956,6 +9974,9 @@
           }
         }
       }
+    },
+    "开启" : {
+
     },
     "开启/关闭" : {
       "comment" : "Toggle switch label",
@@ -13338,6 +13359,9 @@
         }
       }
     },
+    "截图保存位置" : {
+
+    },
     "截图保存到剪贴板" : {
       "comment" : "Screenshot to clipboard menu item",
       "localizations" : {
@@ -14625,6 +14649,9 @@
           }
         }
       }
+    },
+    "按住修饰键" : {
+
     },
     "授予选择的文件写入权限" : {
       "comment" : "GGrant write access",
@@ -16129,6 +16156,9 @@
         }
       }
     },
+    "新建后自动打开文件" : {
+
+    },
     "新建文件" : {
       "comment" : "Create new file",
       "extractionState" : "stale",
@@ -17568,6 +17598,18 @@
         }
       }
     },
+    "暂无应用" : {
+
+    },
+    "暂无应用推荐" : {
+
+    },
+    "暂无文件夹" : {
+
+    },
+    "暂无网页" : {
+
+    },
     "更多Apps" : {
 
     },
@@ -17678,6 +17720,9 @@
           }
         }
       }
+    },
+    "更多推荐Apps" : {
+
     },
     "更新:" : {
 
@@ -19504,6 +19549,9 @@
         }
       }
     },
+    "添加常用应用" : {
+
+    },
     "添加应用程序" : {
       "comment" : "Add application button title",
       "localizations" : {
@@ -19610,6 +19658,9 @@
           }
         }
       }
+    },
+    "添加文件夹" : {
+
     },
     "添加文件模版" : {
       "comment" : "Add file template button title",
@@ -19931,6 +19982,9 @@
           }
         }
       }
+    },
+    "添加网页" : {
+
     },
     "激活右键菜单插件" : {
       "comment" : "Activate extension title",
@@ -20471,6 +20525,9 @@
           }
         }
       }
+    },
+    "点击此处查看如何使用" : {
+
     },
     "点击设置录屏与截屏存储路径" : {
       "comment" : "Click to set screen recording and screenshot storage path button title",
@@ -24469,6 +24526,9 @@
         }
       }
     },
+    "触摸板上三指轻拍" : {
+
+    },
     "订购" : {
       "comment" : "Purchase title",
       "localizations" : {
@@ -27223,6 +27283,9 @@
         }
       }
     },
+    "路径" : {
+
+    },
     "转为heic格式图片" : {
       "comment" : "Convert to heic",
       "extractionState" : "stale",
@@ -28297,25 +28360,10 @@
         }
       }
     },
-    "这里将显示启动/切换应用的具体内容" : {
-
-    },
-    "这里将显示录屏/截屏的具体内容" : {
-
-    },
-    "这里将显示快速移动/复制的具体内容" : {
-
-    },
     "这里将显示执行脚本的具体内容" : {
 
     },
-    "这里将显示新建空白文件的具体内容" : {
-
-    },
     "这里将显示自定义图标的具体内容" : {
-
-    },
-    "这里将显示访问文件夹/网页的具体内容" : {
 
     },
     "这里将显示重复文件清理的具体内容" : {
@@ -31233,6 +31281,12 @@
           }
         }
       }
+    },
+    "鼠标中键点击" : {
+
+    },
+    "鼠标右键点击" : {
+
     }
   },
   "version" : "1.0"

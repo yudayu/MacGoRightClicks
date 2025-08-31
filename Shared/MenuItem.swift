@@ -15,6 +15,7 @@ extension Notification.Name {
     static let quickAccessItemsUpdated = Notification.Name("quickAccessItemsUpdated")
     static let copyAndMoveItemsUpdated = Notification.Name("copyAndMoveItemsUpdated")
     static let newFileItemsUpdated = Notification.Name("newFileItemsUpdated")
+    static let screenCaptureItemsUpdated = Notification.Name("screenCaptureItemsUpdated")
     
     //语言切换事件
     static let languageChanged = Notification.Name("languageChanged")
@@ -55,6 +56,11 @@ struct UserDefaultsKeys {
     static let newFileEnable = "com.macgo.rightclicks.newFileEnable"
     static let newFileIconEnable = "com.macgo.rightclicks.newFileIconEnable"
     static let newFileAutoOpenEnable = "com.macgo.rightclicks.newFileAutoOpenEnable"
+    
+    // 录屏/截屏相关
+    static let screenCaptureItems = "com.macgo.rightclicks.screenCaptureItems"
+    static let screenCaptureEnable = "com.macgo.rightclicks.screenCaptureEnable"
+    static let screenCaptureIconEnable = "com.macgo.rightclicks.screenCaptureIconEnable"
     
     static let screencapturePath = "com.macgo.rightclicks.screencapturePath"
     static let screenRecordingPath = "com.macgo.rightclicks.screenRecordingPath"

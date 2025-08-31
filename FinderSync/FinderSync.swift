@@ -14,12 +14,14 @@ class FinderSync: FIFinderSync {
 
     var myFolderURL  = FileManager.default.homeDirectoryForCurrentUser
     
+    // MARK: - 私有属性
     private var menuItems: [MenuItem] = []
     private var quickAccessItems: [QuickAccessItem] = []
     private var quickLaunchItems: [QuickLaunchItem] = []
     private var copyAndMoveItems: [CopyAndMoveItem] = []
     private var newFileItems: [NewFileItem] = []
-
+    private var screenCaptureItems: [ScreenCaptureItem] = []
+    
     //["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
     private var pathLocalizations: [String: String] = [:]
     
@@ -165,11 +167,7 @@ class FinderSync: FIFinderSync {
         initializePathLocalizations()
         
         // 初始加载菜单项
-        loadMenuItems()
-        loadQuickAccessItems()
-        loadQuickLaunchItems()
-        loadCopyAndMoveItems()
-        loadNewFileItems()
+        loadAllData()
         
         // 注册观察者以监听菜单项更新
         DistributedNotificationCenter.default().addObserver(
@@ -204,6 +202,13 @@ class FinderSync: FIFinderSync {
             self,
             selector: #selector(handlenewFileItemsUpdated),
             name: .newFileItemsUpdated,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleScreenCaptureItemsUpdate),
+            name: .screenCaptureItemsUpdated,
             object: nil
         )
         
@@ -301,7 +306,16 @@ class FinderSync: FIFinderSync {
         )
     }
     
-    // 将菜单项加载逻辑抽取为单独的方法
+    // MARK: - 数据加载和保存
+    private func loadAllData() {
+        loadMenuItems()
+        loadQuickAccessItems()
+        loadQuickLaunchItems()
+        loadCopyAndMoveItems()
+        loadNewFileItems()
+        loadScreenCaptureItems()
+    }
+    
     private func loadMenuItems() {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
            let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) {
@@ -369,6 +383,20 @@ class FinderSync: FIFinderSync {
             }
         } else {
             NSLog("未找到保存的菜单项数据")
+        }
+    }
+    
+    private func loadScreenCaptureItems() {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let data = sharedDefaults.data(forKey: UserDefaultsKeys.screenCaptureItems) {
+            do {
+                screenCaptureItems = try JSONDecoder().decode([ScreenCaptureItem].self, from: data)
+                NSLog("成功加载录屏/截屏菜单项：\(screenCaptureItems.count) 个")
+            } catch {
+                NSLog("Failed to load screen capture items: \(error)")
+            }
+        } else {
+            NSLog("未找到保存的录屏/截屏数据")
         }
     }
     
@@ -464,6 +492,12 @@ class FinderSync: FIFinderSync {
     @objc private func handlenewFileItemsUpdated(_ notification: Notification) {
         NSLog("收到新文件更新通知")
         loadNewFileItems()
+    }
+
+    @objc private func handleScreenCaptureItemsUpdate(_ notification: Notification) {
+        NSLog("收到录屏/截屏更新通知")
+        // 重新加载录屏/截屏菜单项
+        loadScreenCaptureItems()
     }
 
     @objc private func handleObserveVolumePath(_ notification: Notification) {
@@ -1139,6 +1173,89 @@ class FinderSync: FIFinderSync {
         }
     }
     
+    @IBAction func screenCapture(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let target = FIFinderSyncController.default().targetedURL() else {
+            return
+        }
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: [])
+            return
+        }
+        
+        // 获取选中的录屏/截屏菜单项
+        let index = menuItem.tag
+        guard index >= 0 && index < screenCaptureItems.count else { return }
+        
+        let item = screenCaptureItems[index]
+        
+        // 根据操作类型执行相应的功能
+        switch item.actionType {
+        case .screenRecording:
+            // 录屏功能：打开系统录屏应用
+            let screenshotAppURL = URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app")
+            if FileManager.default.fileExists(atPath: screenshotAppURL.path) {
+                NSWorkspace.shared.open(screenshotAppURL)
+            }
+            
+        case .screenshot:
+            // 截图功能：根据存储路径执行截图
+            if item.storagePath.isEmpty {
+                // 保存到剪贴板
+                let task = Process()
+                task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                task.arguments = ["-c", "-i"]  // -c: 剪贴板, -i: 交互式
+                do {
+                    try task.run()
+                } catch {
+                    NSLog("执行截图命令失败: \(error)")
+                }
+            } else {
+                // 保存到指定路径
+                let task = Process()
+                task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                
+                // 处理路径（支持 ~ 展开）
+                var savePath = item.storagePath
+                if savePath.hasPrefix("~/") {
+                    if let pw = getpwuid(getuid()) {
+                        let homeDir = String(cString: pw.pointee.pw_dir)
+                        let relativePath = String(savePath.dropFirst(2))
+                        savePath = (homeDir as NSString).appendingPathComponent(relativePath)
+                    }
+                }
+                
+                // 确保目标目录存在
+                let fileManager = FileManager.default
+                let saveDirectory = (savePath as NSString).deletingLastPathComponent
+                if !fileManager.fileExists(atPath: saveDirectory) {
+                    do {
+                        try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
+                    } catch {
+                        NSLog("无法创建目标目录: \(error)")
+                        return
+                    }
+                }
+                
+                // 生成文件名
+                let dateFormatter = DateFormatter()
+                dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+                let dateString = dateFormatter.string(from: Date())
+                let fileName = "Screenshot \(dateString).png"
+                let fullPath = (savePath as NSString).appendingPathComponent(fileName)
+                
+                task.arguments = ["-i", "-t", "png", fullPath]
+                do {
+                    try task.run()
+                } catch {
+                    NSLog("执行截图命令失败: \(error)")
+                }
+            }
+        }
+    }
+    
     
     @IBAction func moveTo(_ sender: AnyObject?) {
         guard let menuItem = sender as? NSMenuItem,
@@ -1477,6 +1594,41 @@ class FinderSync: FIFinderSync {
         if submenu.items.count > 0 {
             newFileMenu.submenu = submenu
             menu.addItem(newFileMenu)
+        }
+    }
+
+    private func buildScreenCaptureMenuIfNeeded(_ menu: NSMenu) {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              sharedDefaults.bool(forKey: UserDefaultsKeys.screenCaptureEnable) else {
+            return
+        }
+
+        let isIconEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.screenCaptureIconEnable)
+        let localizedTitle = LocalizationManager.shared.localizedString("录屏/截屏", comment: "")
+        let screenCaptureMenu = NSMenuItem(title: localizedTitle, action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+
+        for (index, item) in screenCaptureItems.enumerated() where item.isEnabled {
+            let localizedTitle = LocalizationManager.shared.localizedString(item.title, comment: "")
+            let menuItem = NSMenuItem(title: localizedTitle, 
+                                   action: #selector(screenCapture(_:)), 
+                                   keyEquivalent: "")
+
+            menuItem.tag = index
+
+            if isIconEnable {
+                // 根据操作类型选择图标
+                let iconName = item.actionType == .screenRecording ? "icon_screenrecording" : "icon_screenshot"
+                if let image = NSImage(named: iconName) {
+                    menuItem.image = image
+                }
+            }
+            submenu.addItem(menuItem)
+        }
+
+        if submenu.items.count > 0 {
+            screenCaptureMenu.submenu = submenu
+            menu.addItem(screenCaptureMenu)
         }
     }
 
