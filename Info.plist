@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleGetInfoString</key>
+	<string>NSAccessibilityUsageDescription</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
@@ -19,6 +21,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSAccessibilityUsageDescription</key>
+	<string>这个应用需要使用辅助功能来实现无障碍操作</string>
 	<key>NSNetworkUsageDescription</key>
 	<string>${PRODUCT_NAME} ${MARKETING_VERSION}</string>
 	<key>NSScreenCaptureUsageDescription</key>

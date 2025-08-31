@@ -58,14 +58,14 @@ struct GeneralSettingsView: View {
                     // 第一行：开机自动启动 + 显示菜单栏图标
                     HStack(spacing: 20) {
                         Toggle("开机自动启动", isOn: $launchAtStartup)
-                            .toggleStyle(CheckboxToggleStyle())
+                            .toggleStyle(.checkbox)
                             .onChange(of: launchAtStartup) { newValue in
                                 LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: newValue)
                             }
                         Spacer()
                         
                         Toggle("显示菜单栏图标", isOn: $showMenuBarIcon)
-                            .toggleStyle(CheckboxToggleStyle())
+                            .toggleStyle(.checkbox)
                             .onChange(of: showMenuBarIcon) { newValue in
                                 StatusBarManager.shared.isEnabled = newValue
                             }
@@ -76,7 +76,7 @@ struct GeneralSettingsView: View {
                     // 第二行：启用右键菜单
                     HStack {
                         Toggle("启用右键菜单", isOn: $enableRightClickMenu)
-                            .toggleStyle(CheckboxToggleStyle())
+                            .toggleStyle(.checkbox)
                             .onChange(of: enableRightClickMenu) { newValue in
                                 LaunchAtStartupManager.shared.setContexMenuEnable(newValue)
                             }

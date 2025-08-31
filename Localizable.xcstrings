@@ -18369,6 +18369,9 @@
         }
       }
     },
+    "权限已授予" : {
+
+    },
     "根据文件名新建文件夹" : {
       "comment" : "Create folder based on file name",
       "extractionState" : "stale",
@@ -30958,6 +30961,9 @@
       }
     },
     "需要开启的权限:" : {
+
+    },
+    "需要权限" : {
 
     },
     "需要确认" : {

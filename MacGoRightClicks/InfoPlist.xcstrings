@@ -36,6 +36,18 @@
         }
       }
     },
+    "CFBundleGetInfoString" : {
+      "comment" : "Get Info string",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "NSAccessibilityUsageDescription"
+          }
+        }
+      }
+    },
     "CFBundleName" : {
       "extractionState" : "manual",
       "localizations" : {

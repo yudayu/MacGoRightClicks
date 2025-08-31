@@ -16,6 +16,7 @@
 		6950E4602D982DFD00CE8758 /* FinderSyncAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */; };
 		6955EE562D93E149002BE465 /* FinderSyncAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */; };
 		696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
+		697E9DC02E6493DE00E5A876 /* AXSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 697E9DBF2E6493DE00E5A876 /* AXSwift */; };
 		69820E282D7C7131006E9ED9 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
 		69E1F8DB2D9AAF200031D829 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */; };
 		69E1F8DD2D9AB53E0031D829 /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 69E1F8DC2D9AB53E0031D829 /* Info.plist */; };
@@ -142,6 +143,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				697E9DC02E6493DE00E5A876 /* AXSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -234,6 +236,7 @@
 			);
 			name = RightFlow;
 			packageProductDependencies = (
+				697E9DBF2E6493DE00E5A876 /* AXSwift */,
 			);
 			productName = MacGoRightClicks;
 			productReference = 698B778A2D5F24A200298FA7 /* RightFlow.app */;
@@ -272,6 +275,9 @@
 			);
 			mainGroup = 698B77812D5F24A200298FA7;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				697E9DBE2E6493DE00E5A876 /* XCRemoteSwiftPackageReference "AXSwift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 698B778B2D5F24A200298FA7 /* Products */;
 			projectDirPath = "";
@@ -422,7 +428,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -859,7 +865,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -953,7 +959,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -1057,7 +1063,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -1115,6 +1121,25 @@
 			defaultConfigurationName = AppStoreRelease;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		697E9DBE2E6493DE00E5A876 /* XCRemoteSwiftPackageReference "AXSwift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tmandry/AXSwift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.3.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		697E9DBF2E6493DE00E5A876 /* AXSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697E9DBE2E6493DE00E5A876 /* XCRemoteSwiftPackageReference "AXSwift" */;
+			productName = AXSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 698B77822D5F24A200298FA7 /* Project object */;
 }
