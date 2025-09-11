@@ -8,13 +8,382 @@
 import SwiftUI
 
 struct SUICustomIconsModalView: View {
+    @State private var isEnabled = true
+    @State private var customIconItems: [CustomIconItem] = []
+    @State private var selectedItemId: UUID?
+    
     var body: some View {
-        SUISecondaryPageContainer(title: "自定义图标") {
-            Text("这里将显示自定义图标的具体内容")
-                .font(.system(size: 13))
+        let threeStateToggleState = calculateThreeStateToggleState()
+        let onThreeStateToggle: (Bool) -> Void = { newState in
+            toggleAllItems(enabled: newState)
+        }
+        
+        let contentView = VStack(spacing: 0) {
+            // 表头
+            CustomIconsTableHeader()
+                .padding(.top, 16)
+            
+            // 图标列表（放在圆角矩形框中，带滚动）
+            ZStack {
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(.regularMaterial)
+                
+                if customIconItems.isEmpty {
+                    // 空状态显示
+                    VStack(spacing: 12) {
+                        Image(systemName: "photo")
+                            .font(.system(size: 32))
+                            .foregroundColor(.secondary)
+                        Text("暂无自定义图标")
+                            .font(.system(size: 14))
+                            .foregroundColor(.secondary)
+                        Text("点击下方添加图标按钮开始添加")
+                            .font(.system(size: 12))
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            ForEach(Array(customIconItems.enumerated()), id: \.offset) { index, item in
+                                CustomIconsItemRow(
+                                    item: $customIconItems[index],
+                                    isSelected: selectedItemId == item.id,
+                                    onSelect: { selectedItemId = item.id },
+                                    onNameEdit: { newName in
+                                        customIconItems[index].name = newName
+                                        ContexMenuItems.saveCustomIconItems(customIconItems)
+                                    }
+                                )
+                                
+                                if index < customIconItems.count - 1 {
+                                    Rectangle()
+                                        .fill(Color(hex: "D9D9D914"))
+                                        .frame(height: 1)
+                                        .padding(.horizontal, 12)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 8)
+                    }
+                    .padding(.horizontal, 0)
+                    .padding(.vertical, 8)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+               
+            // 底部控制区域
+            CustomIconsBottomControlArea(
+                onAddIcon: addIcon,
+                onReset: resetToDefaults,
+                onDelete: deleteSelectedItem
+            )
+            .background(Color.clear)
+        }
+        
+        return SUISecondaryPageContainer(
+            title: "自定义图标",
+            description: "为文件和文件夹设置自定义图标,提升视觉识别与分类效率,支持图库或自定义图片",
+            icon: Image("customIcon_big"),
+            threeStateToggleState: threeStateToggleState,
+            onThreeStateToggle: onThreeStateToggle
+        ) {
+            contentView
+        }
+        .onAppear {
+            loadCustomIconItems()
+        }
+        .onChange(of: customIconItems) { _ in
+            // 当项目列表发生变化时，自动保存数据
+            ContexMenuItems.saveCustomIconItems(customIconItems)
+        }
+    }
+    
+    // MARK: - 数据加载和保存
+    private func loadCustomIconItems() {
+        customIconItems = ContexMenuItems.loadCustomIconItems()
+    }
+    
+    private func toggleAllItems(enabled: Bool) {
+        customIconItems = customIconItems.map { item in
+            var newItem = item
+            newItem.isEnabled = enabled
+            return newItem
+        }
+        ContexMenuItems.saveCustomIconItems(customIconItems)
+    }
+    
+    private func addIcon() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowedContentTypes = [.image]
+        panel.title = "选择图标文件"
+        panel.message = "请选择一个图片文件作为自定义图标"
+        
+        panel.begin { response in
+            if response == .OK, let url = panel.url {
+                // 获取文件信息
+                let fileName = url.lastPathComponent
+                let fileExtension = url.pathExtension.lowercased()
+                
+                // 确定尺寸（根据文件类型或默认128*128）
+                let size = "128*128" // 默认尺寸
+                
+                // 生成唯一名称
+                let baseName = url.deletingPathExtension().lastPathComponent
+                let newName = generateUniqueName(baseName: baseName)
+                
+                // 创建新的自定义图标项
+                let newItem = CustomIconItem(
+                    icon: fileName, // 这里应该保存到沙盒并返回路径，暂时用文件名
+                    size: size,
+                    name: newName,
+                    isEnabled: true
+                )
+                
+                // 添加到列表
+                customIconItems.append(newItem)
+                selectedItemId = newItem.id
+                
+                // 保存数据
+                ContexMenuItems.saveCustomIconItems(customIconItems)
+            }
+        }
+    }
+    
+    private func generateUniqueName(baseName: String) -> String {
+        var name = baseName
+        var counter = 1
+        
+        while customIconItems.contains(where: { $0.name == name }) {
+            name = "\(baseName) \(counter)"
+            counter += 1
+        }
+        
+        return name
+    }
+    
+    private func resetToDefaults() {
+        customIconItems = ContexMenuItems.defaultCustomIconItems()
+        ContexMenuItems.saveCustomIconItems(customIconItems)
+        selectedItemId = nil
+    }
+    
+    private func deleteSelectedItem() {
+        if let selectedId = selectedItemId {
+            customIconItems.removeAll { $0.id == selectedId }
+            selectedItemId = nil
+            ContexMenuItems.saveCustomIconItems(customIconItems)
+        }
+    }
+    
+    private func calculateThreeStateToggleState() -> ThreeStateToggleState {
+        if customIconItems.isEmpty {
+            return .off
+        }
+        let allEnabled = customIconItems.allSatisfy { $0.isEnabled }
+        let allDisabled = customIconItems.allSatisfy { !$0.isEnabled }
+        
+        if allEnabled {
+            return .on
+        } else if allDisabled {
+            return .off
+        } else {
+            return .mixed
+        }
+    }
+}
+
+// MARK: - 表头
+struct CustomIconsTableHeader: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            // 启用列 - 文字左对齐
+            HStack(spacing: 0) {
+                Text("启用")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                
+                Spacer(minLength: 0)
+            }
+            .frame(width: 60, alignment: .leading)
+            
+            // 图标列 - 文字左对齐
+            Text("图标")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 60, alignment: .leading)
+            
+            // 尺寸列 - 文字左对齐
+            Text("尺寸")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 80, alignment: .leading)
+            
+            // 名称列 - 文字左对齐
+            Text("名称 (双击名称进行编辑)")
+                .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.horizontal, 32)
+        .padding(.vertical, 0)
+    }
+}
+
+// MARK: - 项目行
+struct CustomIconsItemRow: View {
+    @Binding var item: CustomIconItem
+    let isSelected: Bool
+    let onSelect: () -> Void
+    let onNameEdit: (String) -> Void
+    
+    @State private var isEditingName = false
+    @State private var editingName = ""
+    
+    var body: some View {
+        HStack(spacing: 0) {
+            // 启用列
+            Toggle("", isOn: Binding(
+                get: { item.isEnabled },
+                set: { newValue in
+                    item.isEnabled = newValue
+                }
+            ))
+            .toggleStyle(.checkbox)
+            .labelsHidden()
+            .frame(width: 60, alignment: .leading)
+            
+            // 图标列
+            CustomIconsItemIcon(icon: item.icon)
+                .frame(width: 60, alignment: .leading)
+            
+            // 尺寸列
+            Text(item.size)
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .frame(width: 80, alignment: .leading)
+            
+            // 名称列
+            if isEditingName {
+                TextField("", text: $editingName)
+                    .font(.system(size: 12))
+                    .textFieldStyle(PlainTextFieldStyle())
+                    .onSubmit {
+                        onNameEdit(editingName)
+                        isEditingName = false
+                    }
+                    .onExitCommand {
+                        isEditingName = false
+                        editingName = item.name
+                    }
+            } else {
+                Text(item.name)
+                    .font(.system(size: 12))
+                    .foregroundColor(.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onTapGesture(count: 2) {
+                        editingName = item.name
+                        isEditingName = true
+                    }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+        .onTapGesture {
+            onSelect()
+        }
+    }
+}
+
+// MARK: - 项目图标
+struct CustomIconsItemIcon: View {
+    let icon: String
+    
+    var body: some View {
+        Group {
+            if let iconImage = NSImage(named: icon) {
+                Image(nsImage: iconImage)
+                    .resizable()
+                    .frame(width: 24, height: 24)
+                    .foregroundColor(.primary)
+            } else {
+                // 默认图标
+                Image(systemName: "photo")
+                    .font(.system(size: 20))
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+}
+
+// MARK: - 底部控制区域
+struct CustomIconsBottomControlArea: View {
+    let onAddIcon: () -> Void
+    let onReset: () -> Void
+    let onDelete: () -> Void
+    
+    var body: some View {
+        HStack {
+            // 左侧：添加图标按钮
+            Button(action: onAddIcon) {
+                HStack(spacing: 4) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 10))
+                    Text("添加图标")
+                        .font(.system(size: 12))
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color.accentColor)
+                )
+            }
+            .buttonStyle(PlainButtonStyle())
+            
+            Spacer()
+            
+            // 右侧：重置和删除按钮
+            HStack(spacing: 8) {
+                Button("重置") {
+                    onReset()
+                }
+                .buttonStyle(CustomIconsButtonStyle())
+                
+                Button("删除") {
+                    onDelete()
+                }
+                .buttonStyle(CustomIconsButtonStyle())
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 16)
+    }
+}
+
+// MARK: - 按钮样式
+struct CustomIconsButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+                .font(.system(size: 12))
+                .foregroundColor(.white)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color.gray.opacity(0.3))
+        )
+        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
     }
 }
 

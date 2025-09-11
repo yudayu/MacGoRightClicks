@@ -415,7 +415,7 @@ extension ContexMenuSettingsViewController: MenuItemCellDelegate { //MenuItemBut
     func menuItemCell(_ cell: MenuItemCell, didChangeDropdownSelect index: Int) {
         let indexPath = tableView.row(for: cell)
         if indexPath >= 0 {
-            menuItems[indexPath].dropdownSeletedIndex = index
+                            menuItems[indexPath].dropdownSelectedIndex = index
             ContexMenuItems.saveMenuItems(menuItems)
             let menuItem = menuItems[indexPath]
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {

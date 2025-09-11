@@ -129,7 +129,7 @@ class MenuItemRadioButtonsCell: MenuItemCell {
             radioLabel2.stringValue = NSLocalizedString(options[1], comment: "")
             
             // 设置选中状态
-            if let selectedIndex = item.dropdownSeletedIndex {
+            if let selectedIndex = item.dropdownSelectedIndex {
                 radioButton1.state = selectedIndex == 0 ? .on : .off
                 radioButton2.state = selectedIndex == 1 ? .on : .off
             } else {

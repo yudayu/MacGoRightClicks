@@ -82,7 +82,11 @@ struct SwiftUIMainView: View {
 
 struct EnvironmentMenuCardView: View {
     @State private var isHovered = false
+    @State private var animationStarted = false
     let onTap: () -> Void
+    
+    // 动画元素数据
+    @State private var fallingElements: [FallingElement] = []
     
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -100,6 +104,12 @@ struct EnvironmentMenuCardView: View {
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 2)
                 )
+            
+            // 跌落碰撞动画元素
+            ForEach(fallingElements) { element in
+                FallingElementView(element: element)
+            }
+            
             Text("环境操作菜单")
                 .font(
                     Font.system(size: 16)
@@ -110,6 +120,7 @@ struct EnvironmentMenuCardView: View {
                 .padding(.leading, 12)
         }
         .frame(width: 218, height: 200)
+        .clipped() // 限制内容在边界内
         .overlay(alignment: .topTrailing) {
             Image("enter")
                 .resizable()
@@ -121,10 +132,172 @@ struct EnvironmentMenuCardView: View {
         .animation(.easeInOut(duration: 0.2), value: isHovered)
         .onHover { hovering in
             isHovered = hovering
+            if hovering && !animationStarted {
+                startFallingAnimation()
+            }
         }
         .onTapGesture {
             onTap()
         }
+        .onAppear {
+            setupFallingElements()
+        }
+    }
+    
+    private func setupFallingElements() {
+        fallingElements = [
+            FallingElement(
+                id: 1, 
+                x: 30, 
+                delay: 0.0,
+                title: "新建文件",
+                icon: "newFile",
+                selectedIcon: "newFileSelected",
+                selectedBackgroundColor: Color(hex: "E5F7EE")
+            ),
+            FallingElement(
+                id: 2, 
+                x: 140, 
+                delay: 0.2,
+                title: "文件清理",
+                icon: "cleanupNoise",
+                selectedIcon: "cleanupSelected",
+                selectedBackgroundColor: Color(hex: "E6F4FF")
+            ),
+            FallingElement(
+                id: 3, 
+                x: 30, 
+                delay: 0.4,
+                title: "启动应用",
+                icon: "switchApps",
+                selectedIcon: "switchAppsSelected",
+                selectedBackgroundColor: Color(hex: "FFF3F7")
+            ),
+            FallingElement(
+                id: 4, 
+                x: 140, 
+                delay: 0.6,
+                title: "执行脚本",
+                icon: "script",
+                selectedIcon: "scriptSelected",
+                selectedBackgroundColor: Color(hex: "F0FEFE")
+            ),
+            FallingElement(
+                id: 5, 
+                x: 30, 
+                delay: 0.8,
+                title: "快速访问",
+                icon: "quickAccess",
+                selectedIcon: "quickAccessSelected",
+                selectedBackgroundColor: Color(hex: "F3F2EF")
+            ),
+            FallingElement(
+                id: 6, 
+                x: 140, 
+                delay: 1.0,
+                title: "截屏录屏",
+                icon: "screenshot",
+                selectedIcon: "screenshotSelected",
+                selectedBackgroundColor: Color(hex: "E5F7EE")
+            )
+        ]
+    }
+    
+    private func startFallingAnimation() {
+        animationStarted = true
+        
+        // 重置所有元素位置和旋转角度
+        for i in fallingElements.indices {
+            fallingElements[i].currentY = -60 // 从卡片顶部开始，不超出边界
+            fallingElements[i].bounceCount = 0
+            // 为每个元素设置固定的随机旋转角度：-30° 到 30°
+            fallingElements[i].rotation = Double.random(in: -30...30)
+        }
+        
+        // 开始跌落动画 - 真实重力加速度
+        withAnimation(.easeIn(duration: 0.4)) {
+            for i in fallingElements.indices {
+                fallingElements[i].currentY = 80 // 跌落到底部，确保在卡片内
+                // 保持初始旋转角度不变
+            }
+        }
+        
+        // 第一次弹跳 - 快速弹跳
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            withAnimation(.spring(response: 0.15, dampingFraction: 0.5, blendDuration: 0)) {
+                for i in fallingElements.indices {
+                    let bounceHeight = 100 + Double(i % 3) * 6 // 弹跳高度在卡片内
+                    fallingElements[i].currentY = bounceHeight
+                    fallingElements[i].bounceCount += 1
+                    // 保持初始旋转角度不变
+                }
+            }
+        }
+        
+        // 第二次弹跳 - 更快的弹跳
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            withAnimation(.spring(response: 0.1, dampingFraction: 0.6, blendDuration: 0)) {
+                for i in fallingElements.indices {
+                    let bounceHeight = 105 + Double(i % 2) * 4 // 更小的弹跳差异
+                    fallingElements[i].currentY = bounceHeight
+                    fallingElements[i].bounceCount += 1
+                    // 保持初始旋转角度不变
+                }
+            }
+        }
+        
+        // 最终稳定 - 快速归位
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            withAnimation(.easeOut(duration: 0.2)) {
+                for i in fallingElements.indices {
+                    let finalY = 110 + Double(i % 3) * 12 // 最终两列布局，确保在卡片内
+                    fallingElements[i].currentY = finalY
+                    // 保持初始旋转角度不变，不归零
+                }
+            }
+        }
+        
+        // 重置动画状态
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            animationStarted = false
+        }
+    }
+}
+
+// 跌落元素数据模型
+struct FallingElement: Identifiable {
+    let id: Int
+    let x: Double
+    let delay: Double
+    var currentY: Double = -60
+    var bounceCount: Int = 0
+    var rotation: Double = 0
+    
+    // 环境菜单项数据
+    let title: String
+    let icon: String
+    let selectedIcon: String
+    let selectedBackgroundColor: Color
+}
+
+// 跌落元素视图
+struct FallingElementView: View {
+    let element: FallingElement
+    
+    var body: some View {
+        EnvironmentMenuItemView(
+            title: element.title,
+            icon: Image(element.icon),
+            selectedIcon: Image(element.selectedIcon),
+            selectedBackgroundColor: element.selectedBackgroundColor,
+            isSelected: .constant(false)
+        ) {
+            // 空操作，仅用于动画展示
+        }
+        .frame(width: 106, height: 88)
+        .position(x: element.x, y: element.currentY)
+        .rotationEffect(.degrees(element.rotation))
+        .animation(.easeIn(duration: 0.4).delay(element.delay), value: element.currentY)
     }
 }
 

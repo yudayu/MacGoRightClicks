@@ -43,7 +43,7 @@ struct SUIRightClickOperationsModalView: View {
                                         ContexMenuItems.saveMenuItems(menuItems)
                                     },
                                     onDropdownChange: { selectedIndex in
-                                        menuItems[index].dropdownSeletedIndex = selectedIndex
+                                        menuItems[index].dropdownSelectedIndex = selectedIndex
                                         ContexMenuItems.saveMenuItems(menuItems)
                                         saveDropdownSettings(for: item, selectedIndex: selectedIndex)
                                     }
@@ -241,8 +241,8 @@ struct MenuItemIcon: View {
     let icon: String?
     
     var body: some View {
-        if let iconName = icon, let icon = NSImage(named: iconName) {
-            Image(nsImage: icon)
+        if let iconName = icon, let nsImage = NSImage(named: iconName) {
+            Image(nsImage: nsImage)
                 .resizable()
                 .frame(width: 16, height: 16)
                 .foregroundColor(.primary)
@@ -271,7 +271,7 @@ struct MenuItemOptions: View {
                     }
                 } label: {
                     HStack {
-                        let selectedIndex = item.dropdownSeletedIndex ?? 0
+                        let selectedIndex = item.dropdownSelectedIndex ?? 0
                         Text(selectedIndex < options.count ? options[selectedIndex] : "")
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
@@ -285,7 +285,7 @@ struct MenuItemOptions: View {
             if let options = item.dropdownOptions, !options.isEmpty {
                 // 只显示一个checkbox，根据菜单项类型显示不同选项
                 HStack(spacing: 6) {
-                    let selectedIndex = item.dropdownSeletedIndex ?? 0
+                    let selectedIndex = item.dropdownSelectedIndex ?? 0
                     let isChecked = selectedIndex == 1 // 第二个选项（隐藏/需要再次确认）缺省勾选
                     
                     Toggle("", isOn: Binding(

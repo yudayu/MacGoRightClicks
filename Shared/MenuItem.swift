@@ -65,6 +65,17 @@ struct UserDefaultsKeys {
     static let screencapturePath = "com.macgo.rightclicks.screencapturePath"
     static let screenRecordingPath = "com.macgo.rightclicks.screenRecordingPath"
     
+    // 重复文件清理相关
+    static let duplicateFileCleanupItems = "com.macgo.rightclicks.duplicateFileCleanupItems"
+    static let duplicateFileCleanupEnable = "com.macgo.rightclicks.duplicateFileCleanupEnable"
+    static let duplicateFileCleanupMinSize = "com.macgo.rightclicks.duplicateFileCleanupMinSize"
+    static let duplicateFileCleanupRemovalMethod = "com.macgo.rightclicks.duplicateFileCleanupRemovalMethod"
+    static let duplicateFileCleanupTargetFolder = "com.macgo.rightclicks.duplicateFileCleanupTargetFolder"
+    
+    // 自定义图标相关
+    static let customIcons = "com.macgo.rightclicks.customIcons"
+    static let customIconsEnable = "com.macgo.rightclicks.customIconsEnable"
+    
     static let appsLocalizedTitle = "com.macgo.rightclicks.appsLocalizedTitle"
     static let forderLocalizedTitle = "com.macgo.rightclicks.forderLocalizedTitle"
     
@@ -210,20 +221,20 @@ struct MenuItem: Codable {
     var selectedOption: String?
     let type: MenuItemType
     let dropdownOptions: [String]?
-    var dropdownSeletedIndex: Int?
+    var dropdownSelectedIndex: Int?
     let displayConditions: Set<MenuItemDisplayCondition>
     let subMenuItems: [SubMenuItem]?
     let comment: String
     let tag: Int
     
-    init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSeletedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>, subMenuItems: [SubMenuItem]? = nil, comment: String = "") {
+    init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSelectedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>, subMenuItems: [SubMenuItem]? = nil, comment: String = "") {
         self.icon = icon.name() ?? ""
         self.title = title
         self.isEnabled = isEnabled
         self.selectedOption = selectedOption
         self.type = type
         self.dropdownOptions = dropdownOptions
-        self.dropdownSeletedIndex = dropdownSeletedIndex
+        self.dropdownSelectedIndex = dropdownSelectedIndex
         self.actionType = actionType
         self.displayConditions = displayConditions
         self.subMenuItems = subMenuItems
@@ -577,6 +588,138 @@ class AppHelper {
 
 }
 
+// MARK: - 重复文件清理相关数据模型
 
+// 重复文件清理项目
+public struct DuplicateFileCleanupItem: Codable, Equatable {
+    let icon: String
+    let title: String
+    var isEnabled: Bool
+    var showInMainMenu: Bool
+    let actionType: DuplicateFileCleanupActionType
+    let comment: String
+    let tag: Int
+    
+    public init(icon: String, title: String, isEnabled: Bool, showInMainMenu: Bool, actionType: DuplicateFileCleanupActionType, comment: String = "", tag: Int = 0) {
+        self.icon = icon
+        self.title = title
+        self.isEnabled = isEnabled
+        self.showInMainMenu = showInMainMenu
+        self.actionType = actionType
+        self.comment = comment
+        self.tag = tag
+    }
+}
 
+// 重复文件清理操作类型
+public enum DuplicateFileCleanupActionType: Int, CaseIterable, Codable {
+    case allFiles = 0
+    case images = 1
+    case videos = 2
+    case documents = 3
+    case archives = 4
+}
+
+// 移除方式枚举
+public enum DuplicateFileRemovalMethod: Int, CaseIterable, Codable {
+    case moveToTrash = 0
+    case moveToFolder = 1
+    case permanentlyDelete = 2
+    
+    var displayName: String {
+        switch self {
+        case .moveToTrash:
+            return "移到废纸篓"
+        case .moveToFolder:
+            return "移到文件夹"
+        case .permanentlyDelete:
+            return "彻底删除"
+        }
+    }
+}
+
+// 文件大小单位
+public enum FileSizeUnit: Int, CaseIterable, Codable {
+    case bytes = 0
+    case kb = 1
+    case mb = 2
+    case gb = 3
+    
+    var displayName: String {
+        switch self {
+        case .bytes:
+            return "B"
+        case .kb:
+            return "KB"
+        case .mb:
+            return "MB"
+        case .gb:
+            return "GB"
+        }
+    }
+    
+    var multiplier: Int64 {
+        switch self {
+        case .bytes:
+            return 1
+        case .kb:
+            return 1024
+        case .mb:
+            return 1024 * 1024
+        case .gb:
+            return 1024 * 1024 * 1024
+        }
+    }
+}
+
+// 文件大小值
+public struct FileSizeValue: Codable, Equatable {
+    var value: Int64
+    var unit: FileSizeUnit
+    
+    public init(value: Int64, unit: FileSizeUnit) {
+        self.value = value
+        self.unit = unit
+    }
+    
+    var bytes: Int64 {
+        return value * unit.multiplier
+    }
+    
+    var displayString: String {
+        if value == 0 {
+            return "0"
+        }
+        return "\(value)\(unit.displayName)"
+    }
+    
+    static func fromBytes(_ bytes: Int64) -> FileSizeValue {
+        if bytes >= FileSizeUnit.gb.multiplier {
+            return FileSizeValue(value: bytes / FileSizeUnit.gb.multiplier, unit: .gb)
+        } else if bytes >= FileSizeUnit.mb.multiplier {
+            return FileSizeValue(value: bytes / FileSizeUnit.mb.multiplier, unit: .mb)
+        } else if bytes >= FileSizeUnit.kb.multiplier {
+            return FileSizeValue(value: bytes / FileSizeUnit.kb.multiplier, unit: .kb)
+        } else {
+            return FileSizeValue(value: bytes, unit: .bytes)
+        }
+    }
+}
+
+// MARK: - 自定义图标数据模型
+public struct CustomIconItem: Codable, Equatable {
+    let id: UUID
+    var isEnabled: Bool
+    let icon: String  // 图标路径或名称
+    let size: String  // 尺寸，如 "128*128"
+    var name: String  // 名称，可编辑
+    
+    public init(icon: String, size: String, name: String, isEnabled: Bool = true) {
+        self.id = UUID()
+        self.icon = icon
+        self.size = size
+        self.name = name
+        self.isEnabled = isEnabled
+    }
+}
 

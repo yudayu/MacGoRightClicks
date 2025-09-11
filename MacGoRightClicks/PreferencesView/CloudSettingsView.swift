@@ -238,25 +238,6 @@ struct CloudSettingsView: View {
         }
     }
     
-    /// 显示辅助功能权限提示
-    private func showAccessibilityPermissionAlert() {
-        let alert = NSAlert()
-        alert.messageText = "需要辅助功能权限"
-        alert.informativeText = "为了在iCloud、One Drive文件夹中使用右键菜单功能，需要授予辅助功能权限。\n\n📋 操作步骤：\n1. 点击下方'打开系统偏好设置'按钮\n2. 在'隐私与安全性' > '隐私' > '辅助功能'中找到此应用\n3. 勾选应用名称前的复选框\n4. 重启应用\n\n💡 提示：如果应用不在列表中，请先重启应用，然后再次尝试开启此功能。"
-        alert.alertStyle = .warning
-        alert.addButton(withTitle: "打开系统偏好设置")
-        alert.addButton(withTitle: "稍后设置")
-        
-        if let window = NSApplication.shared.windows.first {
-            alert.beginSheetModal(for: window) { response in
-                if response == .alertFirstButtonReturn {
-                    // 打开系统偏好设置的辅助功能页面
-                    self.openAccessibilitySettings()
-                }
-            }
-        }
-    }
-    
     /// 打开系统偏好设置的辅助功能页面
     private func openAccessibilitySettings() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {

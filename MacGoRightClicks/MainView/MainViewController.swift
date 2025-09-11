@@ -117,6 +117,21 @@ class MainViewController: NSViewController {
             os_log(.info, "createNewFileItems")
         }
         
+        if ContexMenuItems.checkSharedDuplicateFileCleanupAvailable() == false {
+            ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
+            ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 578, unit: .kb))
+            ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)
+            ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
+            os_log(.info, "createDefaultDuplicateFileCleanupItems")
+        }
+        
+        if ContexMenuItems.checkCustomIconsAvailable() == false {
+            ContexMenuItems.saveCustomIconItems(ContexMenuItems.defaultCustomIconItems())
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.customIconsEnable)
+            os_log(.info, "createDefaultCustomIconItems")
+        }
+        
         // 版本升级检查
         if compareVersions(savedVersion, currentVersion) == .orderedAscending {
             // 版本升级，强制初始化所有菜单
@@ -139,6 +154,10 @@ class MainViewController: NSViewController {
             ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
             ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
             ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
+            ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
+            ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 578, unit: .kb))
+            ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)
+            ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
             LaunchAtStartupManager.shared.setContexMenuEnable(true)
             
             sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)

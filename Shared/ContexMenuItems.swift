@@ -289,10 +289,11 @@ class ContexMenuItems {
 //        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: NSLocalizedString("截图保存到文件夹", comment: "Screenshot to folder menu item"), actionType: .screenshot2folder, isEnabled: true)
 //        let screenCaptureSubMenuItem4 = SubMenuItem(icon: "icon_screenrecording", title: NSLocalizedString("录屏保存到桌面", comment: "Screen recording to desktop menu item"), actionType: .video2folder, isEnabled: true)
         
-        let screenCaptureSubMenuItem1 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到剪贴板", actionType: .screenshot2clipboard, isEnabled: true)
-        let screenCaptureSubMenuItem2 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到桌面", actionType: .screenshot2desktop, isEnabled: true)
-//        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到文件夹", actionType: .screenshot2folder, isEnabled: true)
-        let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenrecording", title: "录屏保存到桌面", actionType: .video2folder, isEnabled: true)
+        // 录屏/截屏功能已移至独立管理界面，不再在此处定义
+        // let screenCaptureSubMenuItem1 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到剪贴板", actionType: .screenshot2clipboard, isEnabled: true)
+        // let screenCaptureSubMenuItem2 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到桌面", actionType: .screenshot2desktop, isEnabled: true)
+        // let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenshot", title: "截图保存到文件夹", actionType: .screenshot2folder, isEnabled: true)
+        // let screenCaptureSubMenuItem3 = SubMenuItem(icon: "icon_screenrecording", title: "录屏保存到桌面", actionType: .video2folder, isEnabled: true)
 
         
 #if APP_STORE
@@ -333,18 +334,19 @@ class ContexMenuItems {
                 subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4],
                 comment: "File info menu item"
             ),
-            MenuItem(
-                icon: NSImage(named: "screencapture")!,
-                title: "录屏截屏",
-                isEnabled: true,
-                actionType: .screencapture,
-                selectedOption: nil,
-                type: .regular,
-                dropdownOptions: nil,
-                displayConditions: [.emptySpace],
-                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3],
-                comment: "Screen capture menu item"
-            ),
+            // 录屏/截屏功能已移至独立管理界面，不再在此处定义
+            // MenuItem(
+            //     icon: NSImage(named: "screencapture")!,
+            //     title: "录屏截屏",
+            //     isEnabled: true,
+            //     actionType: .screencapture,
+            //     selectedOption: nil,
+            //     type: .regular,
+            //     dropdownOptions: nil,
+            //     displayConditions: [.emptySpace],
+            //     subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3],
+            //     comment: "Screen capture menu item"
+            // ),
             MenuItem(
                 icon: NSImage(named: "rightclicksettings_icon_airdrop")!,
                 title: "隔空投送",
@@ -394,7 +396,7 @@ class ContexMenuItems {
 //                    NSLocalizedString("不隐藏", comment: ""),
 //                    NSLocalizedString("隐藏", comment: ""),
                 ],
-                dropdownSeletedIndex: 1,
+                dropdownSelectedIndex: 1,
                 displayConditions: [.file, .folder],
                 comment: "Cut menu item"
             ),
@@ -448,7 +450,7 @@ class ContexMenuItems {
 //                    NSLocalizedString("需要确认", comment: ""),
 //                    NSLocalizedString("不需要确认", comment: "")
                 ],
-                dropdownSeletedIndex: 0,
+                dropdownSelectedIndex: 0,
                 displayConditions: [.file, .folder, .multiple],
                 comment: "Delete permanently menu item"
             ),
@@ -635,18 +637,19 @@ class ContexMenuItems {
                 subMenuItems: [subMenuItem1, subMenuItem2, subMenuItem3, subMenuItem4],
                 comment: "File info menu item"
             ),
-            MenuItem(
-                icon: NSImage(named: "screencapture")!,
-                title: "录屏截屏",
-                isEnabled: true,
-                actionType: .screencapture,
-                selectedOption: nil,
-                type: .regular,
-                dropdownOptions: nil,
-                displayConditions: [.emptySpace],
-                subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3],
-                comment: "Screen capture menu item"
-            ),
+            // 录屏/截屏功能已移至独立管理界面，不再在此处定义
+            // MenuItem(
+            //     icon: NSImage(named: "screencapture")!,
+            //     title: "录屏截屏",
+            //     isEnabled: true,
+            //     actionType: .screencapture,
+            //     selectedOption: nil,
+            //     type: .regular,
+            //     dropdownOptions: nil,
+            //     displayConditions: [.emptySpace],
+            //     subMenuItems: [screenCaptureSubMenuItem1, screenCaptureSubMenuItem2, screenCaptureSubMenuItem3],
+            //     comment: "Screen capture menu item"
+            // ),
             MenuItem(
                 icon: NSImage(named: "rightclicksettings_icon_airdrop")!,
                 title: "隔空投送",
@@ -696,7 +699,7 @@ class ContexMenuItems {
 //                    NSLocalizedString("不隐藏", comment: ""),
 //                    NSLocalizedString("隐藏", comment: ""),
                 ],
-                dropdownSeletedIndex: 1,
+                dropdownSelectedIndex: 1,
                 displayConditions: [.file, .folder],
                 comment: "Cut menu item"
             ),
@@ -750,7 +753,7 @@ class ContexMenuItems {
 //                    NSLocalizedString("需要确认", comment: ""),
 //                    NSLocalizedString("不需要确认", comment: "")
                 ],
-                dropdownSeletedIndex: 0,
+                dropdownSelectedIndex: 0,
                 displayConditions: [.file, .folder, .multiple],
                 comment: "Delete permanently menu item"
             ),
@@ -938,6 +941,14 @@ class ContexMenuItems {
     public static func checkSharedNewFileAvailable() -> Bool {
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
               let _ = sharedDefaults.data(forKey: UserDefaultsKeys.newFileItems) else {
+            return false
+        }
+        return true
+    }
+    
+    public static func checkSharedDuplicateFileCleanupAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let _ = sharedDefaults.data(forKey: UserDefaultsKeys.duplicateFileCleanupItems) else {
             return false
         }
         return true
@@ -1134,6 +1145,140 @@ class ContexMenuItems {
         }
     }
     
+    // MARK: - 重复文件清理相关方法
+    
+    public static func defaultDuplicateFileCleanupItems() -> [DuplicateFileCleanupItem] {
+        return [
+            DuplicateFileCleanupItem(
+                icon: "folder",
+                title: "查找所有重复文件",
+                isEnabled: true,
+                showInMainMenu: false,
+                actionType: .allFiles,
+                comment: "扫描所有类型的重复文件"
+            ),
+            DuplicateFileCleanupItem(
+                icon: "image",
+                title: "查找重复图片",
+                isEnabled: true,
+                showInMainMenu: false,
+                actionType: .images,
+                comment: "扫描图片格式的重复文件"
+            ),
+            DuplicateFileCleanupItem(
+                icon: "video",
+                title: "查找重复视频",
+                isEnabled: true,
+                showInMainMenu: false,
+                actionType: .videos,
+                comment: "扫描视频格式的重复文件"
+            ),
+            DuplicateFileCleanupItem(
+                icon: "document",
+                title: "查找重复文稿",
+                isEnabled: true,
+                showInMainMenu: false,
+                actionType: .documents,
+                comment: "扫描文档格式的重复文件"
+            ),
+            DuplicateFileCleanupItem(
+                icon: "archive",
+                title: "查找重复存档",
+                isEnabled: true,
+                showInMainMenu: false,
+                actionType: .archives,
+                comment: "扫描压缩包格式的重复文件"
+            )
+        ]
+    }
+    
+    public static func loadDuplicateFileCleanupItems() -> [DuplicateFileCleanupItem] {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.duplicateFileCleanupItems) else {
+            return defaultDuplicateFileCleanupItems()
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode([DuplicateFileCleanupItem].self, from: data)
+        } catch {
+            print("加载重复文件清理项目失败: \(error)")
+            return defaultDuplicateFileCleanupItems()
+        }
+    }
+    
+    public static func saveDuplicateFileCleanupItems(_ items: [DuplicateFileCleanupItem]) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(items)
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.duplicateFileCleanupItems)
+                sharedDefaults.synchronize()
+            }
+        } catch {
+            print("保存重复文件清理项目失败: \(error)")
+        }
+    }
+    
+    public static func loadDuplicateFileCleanupMinSize() -> FileSizeValue {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              let data = sharedDefaults.data(forKey: UserDefaultsKeys.duplicateFileCleanupMinSize) else {
+            return FileSizeValue(value: 578, unit: .kb) // 默认578KB
+        }
+        
+        do {
+            let decoder = JSONDecoder()
+            return try decoder.decode(FileSizeValue.self, from: data)
+        } catch {
+            print("加载最小文件大小设置失败: \(error)")
+            return FileSizeValue(value: 578, unit: .kb)
+        }
+    }
+    
+    public static func saveDuplicateFileCleanupMinSize(_ size: FileSizeValue) {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(size)
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(data, forKey: UserDefaultsKeys.duplicateFileCleanupMinSize)
+                sharedDefaults.synchronize()
+            }
+        } catch {
+            print("保存最小文件大小设置失败: \(error)")
+        }
+    }
+    
+    public static func loadDuplicateFileCleanupRemovalMethod() -> DuplicateFileRemovalMethod {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
+            return .moveToTrash
+        }
+        
+        let rawValue = sharedDefaults.integer(forKey: UserDefaultsKeys.duplicateFileCleanupRemovalMethod)
+        return DuplicateFileRemovalMethod(rawValue: rawValue) ?? .moveToTrash
+    }
+    
+    public static func saveDuplicateFileCleanupRemovalMethod(_ method: DuplicateFileRemovalMethod) {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(method.rawValue, forKey: UserDefaultsKeys.duplicateFileCleanupRemovalMethod)
+            sharedDefaults.synchronize()
+        }
+    }
+    
+    public static func loadDuplicateFileCleanupTargetFolder() -> String {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
+            return "~/Desktop"
+        }
+        
+        return sharedDefaults.string(forKey: UserDefaultsKeys.duplicateFileCleanupTargetFolder) ?? "~/Desktop"
+    }
+    
+    public static func saveDuplicateFileCleanupTargetFolder(_ folder: String) {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(folder, forKey: UserDefaultsKeys.duplicateFileCleanupTargetFolder)
+            sharedDefaults.synchronize()
+        }
+    }
+    
     public static func resetContextMenu(){
         saveMenuItems(defaultMenuItems())
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
@@ -1159,6 +1304,9 @@ class ContexMenuItems {
             // 录屏/截屏相关设置
             sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
             sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
+            
+            // 重复文件清理相关设置
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
             
         }
             
@@ -1285,6 +1433,43 @@ extension String {
             .replacingOccurrences(of: ">", with: "\\>")
             .replacingOccurrences(of: "$", with: "\\$")
             .replacingOccurrences(of: "`", with: "\\`")
+    }
+}
+
+// MARK: - 自定义图标数据管理
+extension ContexMenuItems {
+    // 检查自定义图标功能是否可用
+    public static func checkCustomIconsAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return false }
+        return sharedDefaults.object(forKey: UserDefaultsKeys.customIcons) != nil
+    }
+    
+    // 获取默认自定义图标列表（空列表）
+    public static func defaultCustomIconItems() -> [CustomIconItem] {
+        return []
+    }
+    
+    // 加载自定义图标列表
+    public static func loadCustomIconItems() -> [CustomIconItem] {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
+            return defaultCustomIconItems()
+        }
+        
+        guard let data = sharedDefaults.data(forKey: UserDefaultsKeys.customIcons),
+              let items = try? JSONDecoder().decode([CustomIconItem].self, from: data) else {
+            return defaultCustomIconItems()
+        }
+        
+        return items
+    }
+    
+    // 保存自定义图标列表
+    public static func saveCustomIconItems(_ items: [CustomIconItem]) {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return }
+        
+        if let data = try? JSONEncoder().encode(items) {
+            sharedDefaults.set(data, forKey: UserDefaultsKeys.customIcons)
+        }
     }
 }
 

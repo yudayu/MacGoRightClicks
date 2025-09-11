@@ -102,7 +102,7 @@ class MenuItemDropdownCell: MenuItemCell {
             dropdownSelecter.addItems(withTitles: localizedOptions)
             
             // 设置选中项
-            if let selectedIndex = item.dropdownSeletedIndex {
+            if let selectedIndex = item.dropdownSelectedIndex {
                 dropdownSelecter.selectItem(at: selectedIndex)
             } else {
                 dropdownSelecter.selectItem(at: 0)
