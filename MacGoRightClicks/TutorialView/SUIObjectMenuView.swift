@@ -32,6 +32,7 @@ struct SUIObjectMenuView: View {
     @State private var rightClickOperationsSelected = false
     @State private var quickMoveCopySelected = false
     @State private var customIconsSelected = false
+    @State private var openWithSelected = false
     
     var body: some View {
         SUIMenuContainerView(onBackTap: onBackTap) {
@@ -89,7 +90,15 @@ struct SUIObjectMenuView: View {
                             NotificationCenter.default.post(name: .customIconsClicked, object: nil)
                         }
                         
-                        Spacer()
+                        EnvironmentMenuItemView(
+                            title: "打开方式",
+                            icon: Image("openWith"),
+                            selectedIcon: Image("openWithSelected"),
+                            selectedBackgroundColor: Color(hex: "FFFFFF"),
+                            isSelected: $openWithSelected
+                        ) {
+                            NotificationCenter.default.post(name: .openWithClicked, object: nil)
+                        }
                     }
                 }
                 .padding(.top, 16)
@@ -107,6 +116,7 @@ struct SUIObjectMenuView: View {
                 rightClickOperationsSelected = false
                 quickMoveCopySelected = false
                 customIconsSelected = false
+                openWithSelected = false
                 
                 // 然后设置当前页面对应按钮的选中态
                 switch pageType {
@@ -116,6 +126,8 @@ struct SUIObjectMenuView: View {
                     quickMoveCopySelected = true
                 case "customIcons":
                     customIconsSelected = true
+                case "openWith":
+                    openWithSelected = true
                 default:
                     break
                 }
@@ -131,6 +143,8 @@ struct SUIObjectMenuView: View {
                     quickMoveCopySelected = false
                 case "customIcons":
                     customIconsSelected = false
+                case "openWith":
+                    openWithSelected = false
                 default:
                     break
                 }

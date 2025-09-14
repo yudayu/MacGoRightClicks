@@ -1473,3 +1473,128 @@ extension ContexMenuItems {
     }
 }
 
+// MARK: - 执行脚本数据管理
+extension ContexMenuItems {
+    // 检查执行脚本功能是否可用
+    public static func checkExecuteScriptsAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return false }
+        return sharedDefaults.object(forKey: UserDefaultsKeys.executeScripts) != nil
+    }
+    
+    // 获取默认执行脚本列表（空列表）
+    public static func defaultExecuteScriptItems() -> [ExecuteScriptItem] {
+        return []
+    }
+    
+    // 加载执行脚本列表
+    public static func loadExecuteScriptItems() -> [ExecuteScriptItem] {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
+            return defaultExecuteScriptItems()
+        }
+        
+        guard let data = sharedDefaults.data(forKey: UserDefaultsKeys.executeScripts),
+              let items = try? JSONDecoder().decode([ExecuteScriptItem].self, from: data) else {
+            return defaultExecuteScriptItems()
+        }
+        
+        return items
+    }
+    
+    // 保存执行脚本列表
+    public static func saveExecuteScriptItems(_ items: [ExecuteScriptItem]) {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return }
+        
+        if let data = try? JSONEncoder().encode(items) {
+            sharedDefaults.set(data, forKey: UserDefaultsKeys.executeScripts)
+        }
+    }
+}
+
+// MARK: - 打开方式数据管理
+extension ContexMenuItems {
+    // 检查打开方式功能是否可用
+    public static func checkOpenWithAvailable() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return false }
+        return sharedDefaults.object(forKey: UserDefaultsKeys.openWithItems) != nil
+    }
+    
+    // 获取默认打开方式列表
+    public static func defaultOpenWithItems() -> [OpenWithItem] {
+        // 常用应用程序路径列表
+        let appPaths = [
+            "/Applications/Safari.app",
+            "/Applications/TextEdit.app",
+            "/Applications/Preview.app",
+            "/Applications/QuickTime Player.app",
+            "/System/Applications/Notes.app",
+            "/System/Applications/Mail.app",
+            "/System/Applications/Messages.app",
+            "/System/Applications/FaceTime.app",
+            "/System/Applications/Photos.app",
+            "/System/Applications/Calendar.app",
+            "/System/Applications/Reminders.app"
+        ]
+        
+        var items: [OpenWithItem] = []
+        
+        for path in appPaths {
+            let url = URL(fileURLWithPath: path)
+            
+            // 获取应用程序信息
+            if let bundle = Bundle(url: url) {
+                let appPath = url.path
+                
+                // 获取应用名称
+                let appName = bundle.infoDictionary?["CFBundleDisplayName"] as? String
+                    ?? bundle.infoDictionary?["CFBundleName"] as? String
+                    ?? url.deletingPathExtension().lastPathComponent
+                
+                // 获取Bundle ID
+                let bundleID = bundle.bundleIdentifier ?? ""
+                
+                // 获取应用图标
+                let appIcon = NSWorkspace.shared.icon(forFile: appPath)
+                let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+                let iconPath = saveIconToSandbox(resizedIcon, withName: appName)
+                
+                let item = OpenWithItem(
+                    icon: iconPath,
+                    name: appName,
+                    bundleIdentifier: bundleID,
+                    path: path,
+                    isEnabled: true,
+                    isShowInMainMenu: false
+                )
+                
+                items.append(item)
+            }
+        }
+        
+        return items
+    }
+    
+    // 加载打开方式列表
+    public static func loadOpenWithItems() -> [OpenWithItem] {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
+            return defaultOpenWithItems()
+        }
+        
+        guard let data = sharedDefaults.data(forKey: UserDefaultsKeys.openWithItems),
+              let items = try? JSONDecoder().decode([OpenWithItem].self, from: data) else {
+            return defaultOpenWithItems()
+        }
+        
+        return items
+    }
+    
+    // 保存打开方式列表
+    public static func saveOpenWithItems(_ items: [OpenWithItem]) {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return }
+        
+        if let data = try? JSONEncoder().encode(items) {
+            sharedDefaults.set(data, forKey: UserDefaultsKeys.openWithItems)
+            sharedDefaults.synchronize()
+        }
+    }
+}
+

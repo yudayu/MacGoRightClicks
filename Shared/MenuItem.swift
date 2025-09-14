@@ -76,6 +76,14 @@ struct UserDefaultsKeys {
     static let customIcons = "com.macgo.rightclicks.customIcons"
     static let customIconsEnable = "com.macgo.rightclicks.customIconsEnable"
     
+    // 执行脚本相关
+    static let executeScripts = "com.macgo.rightclicks.executeScripts"
+    static let executeScriptsEnable = "com.macgo.rightclicks.executeScriptsEnable"
+    
+    // 打开方式相关
+    static let openWithItems = "com.macgo.rightclicks.openWithItems"
+    static let openWithEnable = "com.macgo.rightclicks.openWithEnable"
+    
     static let appsLocalizedTitle = "com.macgo.rightclicks.appsLocalizedTitle"
     static let forderLocalizedTitle = "com.macgo.rightclicks.forderLocalizedTitle"
     
@@ -720,6 +728,80 @@ public struct CustomIconItem: Codable, Equatable {
         self.size = size
         self.name = name
         self.isEnabled = isEnabled
+    }
+}
+
+// MARK: - 执行脚本数据模型
+public struct ExecuteScriptItem: Codable, Equatable {
+    let id: UUID
+    var isEnabled: Bool
+    var name: String  // 脚本名称
+    let scriptPath: String  // 脚本文件路径
+    let scriptType: ScriptType  // 脚本类型
+    var isShowInMainMenu: Bool  // 是否在主菜单显示
+    
+    public init(name: String, scriptPath: String, scriptType: ScriptType, isEnabled: Bool = true, isShowInMainMenu: Bool = false) {
+        self.id = UUID()
+        self.name = name
+        self.scriptPath = scriptPath
+        self.scriptType = scriptType
+        self.isEnabled = isEnabled
+        self.isShowInMainMenu = isShowInMainMenu
+    }
+}
+
+// MARK: - 脚本类型枚举
+public enum ScriptType: String, Codable, CaseIterable {
+    case shell = "shell"
+    case python = "python"
+    case appleScript = "applescript"
+    case javascript = "javascript"
+    
+    public var displayName: String {
+        switch self {
+        case .shell:
+            return "Shell"
+        case .python:
+            return "Python"
+        case .appleScript:
+            return "AppleScript"
+        case .javascript:
+            return "JavaScript"
+        }
+    }
+    
+    public var fileExtension: String {
+        switch self {
+        case .shell:
+            return "sh"
+        case .python:
+            return "py"
+        case .appleScript:
+            return "scpt"
+        case .javascript:
+            return "js"
+        }
+    }
+}
+
+// MARK: - 打开方式数据模型
+public struct OpenWithItem: Codable, Equatable {
+    let id: UUID
+    var isEnabled: Bool
+    let icon: String  // 应用图标路径
+    let name: String  // 应用名称
+    let bundleIdentifier: String  // 应用Bundle ID
+    let path: String  // 应用路径
+    var isShowInMainMenu: Bool  // 是否在主菜单显示
+    
+    public init(icon: String, name: String, bundleIdentifier: String, path: String, isEnabled: Bool = true, isShowInMainMenu: Bool = false) {
+        self.id = UUID()
+        self.icon = icon
+        self.name = name
+        self.bundleIdentifier = bundleIdentifier
+        self.path = path
+        self.isEnabled = isEnabled
+        self.isShowInMainMenu = isShowInMainMenu
     }
 }
 

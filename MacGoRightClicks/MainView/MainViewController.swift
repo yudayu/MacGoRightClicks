@@ -132,6 +132,18 @@ class MainViewController: NSViewController {
             os_log(.info, "createDefaultCustomIconItems")
         }
         
+        if ContexMenuItems.checkExecuteScriptsAvailable() == false {
+            ContexMenuItems.saveExecuteScriptItems(ContexMenuItems.defaultExecuteScriptItems())
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.executeScriptsEnable)
+            os_log(.info, "createDefaultExecuteScriptItems")
+        }
+        
+        if ContexMenuItems.checkOpenWithAvailable() == false {
+            ContexMenuItems.saveOpenWithItems(ContexMenuItems.defaultOpenWithItems())
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.openWithEnable)
+            os_log(.info, "createDefaultOpenWithItems")
+        }
+        
         // 版本升级检查
         if compareVersions(savedVersion, currentVersion) == .orderedAscending {
             // 版本升级，强制初始化所有菜单
