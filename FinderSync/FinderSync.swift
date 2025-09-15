@@ -21,6 +21,7 @@ class FinderSync: FIFinderSync {
     private var copyAndMoveItems: [CopyAndMoveItem] = []
     private var newFileItems: [NewFileItem] = []
     private var screenCaptureItems: [ScreenCaptureItem] = []
+    private var duplicateFileCleanupItems: [DuplicateFileCleanupItem] = []
     
     //["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
     private var pathLocalizations: [String: String] = [:]
@@ -212,6 +213,13 @@ class FinderSync: FIFinderSync {
             object: nil
         )
         
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleDuplicateFileCleanupItemsUpdate),
+            name: .duplicateFileCleanupItemsUpdated,
+            object: nil
+        )
+        
         // 监听语言变更通知
         DistributedNotificationCenter.default.addObserver(
             self,
@@ -314,6 +322,7 @@ class FinderSync: FIFinderSync {
         loadCopyAndMoveItems()
         loadNewFileItems()
         loadScreenCaptureItems()
+        loadDuplicateFileCleanupItems()
     }
     
     private func loadMenuItems() {
@@ -397,6 +406,20 @@ class FinderSync: FIFinderSync {
             }
         } else {
             NSLog("未找到保存的录屏/截屏数据")
+        }
+    }
+    
+    private func loadDuplicateFileCleanupItems() {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let data = sharedDefaults.data(forKey: UserDefaultsKeys.duplicateFileCleanupItems) {
+            do {
+                duplicateFileCleanupItems = try JSONDecoder().decode([DuplicateFileCleanupItem].self, from: data)
+                NSLog("成功加载重复文件清理菜单项：\(duplicateFileCleanupItems.count) 个")
+            } catch {
+                NSLog("Failed to load duplicate file cleanup items: \(error)")
+            }
+        } else {
+            NSLog("未找到保存的重复文件清理数据")
         }
     }
     
@@ -498,6 +521,12 @@ class FinderSync: FIFinderSync {
         NSLog("收到录屏/截屏更新通知")
         // 重新加载录屏/截屏菜单项
         loadScreenCaptureItems()
+    }
+    
+    @objc private func handleDuplicateFileCleanupItemsUpdate(_ notification: Notification) {
+        NSLog("收到重复文件清理更新通知")
+        // 重新加载重复文件清理菜单项
+        loadDuplicateFileCleanupItems()
     }
 
     @objc private func handleObserveVolumePath(_ notification: Notification) {
@@ -674,6 +703,8 @@ class FinderSync: FIFinderSync {
             buildQuickLaunchMenuIfNeede(menu)
             //加上 Quick Access Items
             buildQuickAccessIfNeede(menu)
+            //加上重复文件清理菜单
+            buildDuplicateFileCleanupMenuIfNeede(menu)
             
             for item in currentmenuItems where item.isEnabled {
                 
@@ -1256,6 +1287,40 @@ class FinderSync: FIFinderSync {
         }
     }
     
+    @IBAction func duplicateFileCleanup(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let target = FIFinderSyncController.default().targetedURL(),
+              let items = FIFinderSyncController.default().selectedItemURLs() else {
+            return
+        }
+        
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: items)
+            return
+        }
+        
+        // 获取选中的重复文件清理菜单项
+        let index = menuItem.tag
+        guard index >= 0 && index < duplicateFileCleanupItems.count else { return }
+        
+        let item = duplicateFileCleanupItems[index]
+        
+        // 根据操作类型执行相应的功能
+        switch item.actionType {
+        case .allFiles:
+            FinderSync.ensureMainAppRunning(withCommand: .duplicateFileCleanupAll, urls: items)
+        case .images:
+            FinderSync.ensureMainAppRunning(withCommand: .duplicateFileCleanupImages, urls: items)
+        case .videos:
+            FinderSync.ensureMainAppRunning(withCommand: .duplicateFileCleanupVideos, urls: items)
+        case .documents:
+            FinderSync.ensureMainAppRunning(withCommand: .duplicateFileCleanupDocuments, urls: items)
+        case .archives:
+            FinderSync.ensureMainAppRunning(withCommand: .duplicateFileCleanupArchives, urls: items)
+        }
+    }
+    
     
     @IBAction func moveTo(_ sender: AnyObject?) {
         guard let menuItem = sender as? NSMenuItem,
@@ -1629,6 +1694,47 @@ class FinderSync: FIFinderSync {
         if submenu.items.count > 0 {
             screenCaptureMenu.submenu = submenu
             menu.addItem(screenCaptureMenu)
+        }
+    }
+    
+    private func buildDuplicateFileCleanupMenuIfNeede(_ menu: NSMenu) {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              sharedDefaults.bool(forKey: UserDefaultsKeys.duplicateFileCleanupEnable) else {
+            return
+        }
+        
+        // 检查是否有启用的项目
+        let hasEnabledItems = duplicateFileCleanupItems.contains { $0.isEnabled }
+        guard hasEnabledItems else {
+            return
+        }
+        
+        let isIconEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.duplicateFileCleanupIconEnable)
+        let localizedTitle = LocalizationManager.shared.localizedString("重复文件清理", comment: "")
+        let duplicateFileCleanupMenu = NSMenuItem(title: localizedTitle, action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        
+        for (index, item) in duplicateFileCleanupItems.enumerated() where item.isEnabled {
+            let localizedTitle = LocalizationManager.shared.localizedString(item.title, comment: "")
+            let menuItem = NSMenuItem(title: localizedTitle,
+                                   action: #selector(duplicateFileCleanup(_:)),
+                                   keyEquivalent: "")
+            
+            menuItem.tag = index
+            
+            if isIconEnable, let image = NSImage(named: item.icon) {
+                menuItem.image = image
+            }
+            
+            if item.showInMainMenu {
+                menu.addItem(menuItem.copy() as! NSMenuItem)
+            }
+            submenu.addItem(menuItem)
+        }
+        
+        if submenu.items.count > 0 {
+            duplicateFileCleanupMenu.submenu = submenu
+            menu.addItem(duplicateFileCleanupMenu)
         }
     }
 

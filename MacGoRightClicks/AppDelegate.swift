@@ -64,7 +64,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         //处理试用期时间：
         ActivationManager.shared.recordFirstLaunch()
-        
+
         //如果是试用期/订阅过期 直接禁用右键功能
         if PurchaseManager.shared.canUseApp == false {
             //            LaunchAtStartupManager.shared.setAppEnable(false)

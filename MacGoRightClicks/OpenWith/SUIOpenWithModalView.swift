@@ -16,36 +16,25 @@ struct SUIOpenWithModalView: View {
     let onBackTap: () -> Void
     
     var body: some View {
-        let threeStateToggleState = calculateThreeStateToggleState()
-        let onThreeStateToggle: (Bool) -> Void = { newState in
-            toggleAllItems(enabled: newState)
-        }
-        
-        let contentView = VStack(spacing: 0) {
-            // 表头
-            OpenWithTableHeader()
-                .padding(.top, 16)
-            
-            // 应用列表（放在圆角矩形框中，带滚动）
-            ZStack {
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(.regularMaterial)
+        SUISecondaryPageContainer(
+            title: "打开方式",
+            description: "管理右键菜单中的打开方式选项，可以添加、删除和配置应用程序",
+            icon: Image("openWith"),
+            threeStateToggleState: calculateThreeStateToggleState(),
+            onThreeStateToggle: { newState in
+                toggleAllItems(enabled: newState)
+            }
+        ) {
+            VStack(spacing: 0) {
+                // 表头
+                OpenWithTableHeader()
+                    .padding(.top, 16)
                 
-                if openWithItems.isEmpty {
-                    // 空状态显示
-                    VStack(spacing: 12) {
-                        Image(systemName: "app")
-                            .font(.system(size: 32))
-                            .foregroundColor(.secondary)
-                        Text("暂无打开方式应用")
-                            .font(.system(size: 14))
-                            .foregroundColor(.secondary)
-                        Text("点击下方添加应用按钮开始添加")
-                            .font(.system(size: 12))
-                            .foregroundColor(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
+                // 应用列表（放在圆角矩形框中，带滚动）
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(.regularMaterial)
+                    
                     ScrollView {
                         VStack(spacing: 0) {
                             ForEach(Array(openWithItems.enumerated()), id: \.offset) { index, item in
@@ -76,27 +65,17 @@ struct SUIOpenWithModalView: View {
                     .padding(.horizontal, 0)
                     .padding(.vertical, 8)
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                   
+                // 底部控制区域
+                OpenWithBottomControlArea(
+                    onAddApp: addNewApp,
+                    onReset: resetToDefault,
+                    onDelete: deleteSelectedItem
+                )
+                .background(Color.clear)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-               
-            // 底部控制区域
-            OpenWithBottomControlArea(
-                onAddApp: addNewApp,
-                onReset: resetToDefault,
-                onDelete: deleteSelectedItem
-            )
-            .background(Color.clear)
-        }
-        
-        return SUISecondaryPageContainer(
-            title: "打开方式",
-            description: "管理右键菜单中的打开方式选项，可以添加、删除和配置应用程序",
-            icon: Image("openWith"),
-            threeStateToggleState: threeStateToggleState,
-            onThreeStateToggle: onThreeStateToggle
-        ) {
-            contentView
         }
         .onAppear {
             loadOpenWithItems()

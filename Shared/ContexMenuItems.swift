@@ -1307,6 +1307,7 @@ class ContexMenuItems {
             
             // 重复文件清理相关设置
             sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupIconEnable)
             
         }
             

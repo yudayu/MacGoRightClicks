@@ -176,6 +176,11 @@ class CustomContentView: NSView {
                                                name: .customIconsClicked,
                                              object: nil)
         
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleOpenWithClicked),
+                                               name: .openWithClicked,
+                                             object: nil)
+        
         // 环境菜单的六个功能通知
         NotificationCenter.default.addObserver(self,
                                              selector: #selector(handleCreateBlankFileClicked),
@@ -718,6 +723,44 @@ class CustomContentView: NSView {
         
         let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "screenRecordScreenshot") {
             SUIScreenRecordScreenshotModalView()
+        })
+        showViewController(hostingController, width: 542)
+    }
+    
+    @objc private func handleOpenWithClicked() {
+        print("🏃 handleOpenWithClicked")
+        
+        // 检查当前是否显示的是打开方式页面
+        if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
+            if hostingController.rootView.pageType == "openWith" {
+                print("🏃 当前显示的是打开方式页面，准备隐藏")
+                NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                // 发送页面关闭通知
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    NotificationCenter.default.post(name: .pageClosed, object: "openWith")
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if let currentVC = self.currentViewController {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
+                        self.currentViewController = nil
+                    }
+                    if let window = self.window {
+                        window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                    }
+                }
+                return
+            }
+        }
+        
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
+        }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "openWith") {
+            SUIOpenWithModalView(onBackTap: {})
         })
         showViewController(hostingController, width: 542)
     }

@@ -74,24 +74,6 @@ struct SwiftUIMainView: View {
                     removal: .move(edge: .trailing).combined(with: .opacity)
                 ))
             }
-            
-            // 打开方式视图 - 只在 openWith 状态时显示
-            if currentView == .openWith {
-                SUIOpenWithModalView(onBackTap: {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                        currentView = .main
-                    }
-                })
-                .transition(.asymmetric(
-                    insertion: .move(edge: .trailing).combined(with: .opacity),
-                    removal: .move(edge: .trailing).combined(with: .opacity)
-                ))
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .openWithClicked)) { _ in
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                currentView = .openWith
-            }
         }
     }
 }

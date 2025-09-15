@@ -4,6 +4,9 @@
     "" : {
 
     },
+    "%lld 个重复文件" : {
+
+    },
     "©2021-2025 Guangzhou Huamai Digital Technology\nCo., Ltd. All Rights Reserved" : {
       "comment" : "Copyright text",
       "localizations" : {
@@ -5808,6 +5811,16 @@
     "去授权 >" : {
 
     },
+    "发现 %lld 组重复文件，共 %lld 个重复项" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "发现 %1$lld 组重复文件，共 %2$lld 个重复项"
+          }
+        }
+      }
+    },
     "发现新版本: %@" : {
       "comment" : "New version found status",
       "localizations" : {
@@ -5914,6 +5927,9 @@
           }
         }
       }
+    },
+    "发现重复文件" : {
+
     },
     "发送快捷方式到桌面" : {
       "comment" : "Send shortcut to desktop",
@@ -7942,6 +7958,9 @@
           }
         }
       }
+    },
+    "在指定位置未找到重复的文件" : {
+
     },
     "在桌面或文件夹空白处右键，即可唤出环境操作菜单，便捷进行常用管理与功能操作" : {
 
@@ -13380,6 +13399,9 @@
         }
       }
     },
+    "成功清理 %lld 个重复文件" : {
+
+    },
     "截图保存位置" : {
 
     },
@@ -17625,9 +17647,6 @@
     "暂无应用推荐" : {
 
     },
-    "暂无打开方式应用" : {
-
-    },
     "暂无执行脚本" : {
 
     },
@@ -17970,6 +17989,9 @@
           }
         }
       }
+    },
+    "未发现重复文件" : {
+
     },
     "未找到产品信息" : {
       "comment" : "Product information not found",
@@ -20028,6 +20050,12 @@
     "添加脚本" : {
 
     },
+    "清理完成" : {
+
+    },
+    "清理选中文件" : {
+
+    },
     "激活右键菜单插件" : {
       "comment" : "Activate extension title",
       "extractionState" : "stale",
@@ -20462,9 +20490,6 @@
 
     },
     "点击下方添加图标按钮开始添加" : {
-
-    },
-    "点击下方添加应用按钮开始添加" : {
 
     },
     "点击下方添加脚本按钮开始添加" : {
@@ -29291,6 +29316,12 @@
           }
         }
       }
+    },
+    "重复文件扫描中..." : {
+
+    },
+    "重新扫描" : {
+
     },
     "重新检查" : {
       "comment" : "Check again button",

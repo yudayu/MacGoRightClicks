@@ -16,6 +16,7 @@ extension Notification.Name {
     static let copyAndMoveItemsUpdated = Notification.Name("copyAndMoveItemsUpdated")
     static let newFileItemsUpdated = Notification.Name("newFileItemsUpdated")
     static let screenCaptureItemsUpdated = Notification.Name("screenCaptureItemsUpdated")
+    static let duplicateFileCleanupItemsUpdated = Notification.Name("duplicateFileCleanupItemsUpdated")
     
     //语言切换事件
     static let languageChanged = Notification.Name("languageChanged")
@@ -68,6 +69,7 @@ struct UserDefaultsKeys {
     // 重复文件清理相关
     static let duplicateFileCleanupItems = "com.macgo.rightclicks.duplicateFileCleanupItems"
     static let duplicateFileCleanupEnable = "com.macgo.rightclicks.duplicateFileCleanupEnable"
+    static let duplicateFileCleanupIconEnable = "com.macgo.rightclicks.duplicateFileCleanupIconEnable"
     static let duplicateFileCleanupMinSize = "com.macgo.rightclicks.duplicateFileCleanupMinSize"
     static let duplicateFileCleanupRemovalMethod = "com.macgo.rightclicks.duplicateFileCleanupRemovalMethod"
     static let duplicateFileCleanupTargetFolder = "com.macgo.rightclicks.duplicateFileCleanupTargetFolder"
@@ -102,6 +104,14 @@ enum MainAppCommand: String {
     case newFile = "newFile"
     case video2folder = "video2folder"
     case stopScreenRecording = "stopScreenRecording"
+    
+    // 重复文件清理相关命令
+    case duplicateFileCleanup = "duplicateFileCleanup"
+    case duplicateFileCleanupAll = "duplicateFileCleanupAll"
+    case duplicateFileCleanupImages = "duplicateFileCleanupImages"
+    case duplicateFileCleanupVideos = "duplicateFileCleanupVideos"
+    case duplicateFileCleanupDocuments = "duplicateFileCleanupDocuments"
+    case duplicateFileCleanupArchives = "duplicateFileCleanupArchives"
     
     case showTrialExpiredPanel = "showTrialExpiredPanel"
     case requestAuthorization = "requestAuthorization"

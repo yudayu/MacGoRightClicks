@@ -36,6 +36,13 @@ struct SUIDuplicateFileCleanupModalView: View {
                 onItemChange: { index, item in
                     cleanupItems[index] = item
                     ContexMenuItems.saveDuplicateFileCleanupItems(cleanupItems)
+                    // 更新启用状态
+                    updateDuplicateFileCleanupEnableState()
+                    // 发送通知更新 FinderSync 菜单
+                    DistributedNotificationCenter.default().post(
+                        name: .duplicateFileCleanupItemsUpdated,
+                        object: nil
+                    )
                 }
             )
             .padding(.horizontal, 16)
@@ -105,6 +112,8 @@ struct SUIDuplicateFileCleanupModalView: View {
         minFileSize = ContexMenuItems.loadDuplicateFileCleanupMinSize()
         removalMethod = ContexMenuItems.loadDuplicateFileCleanupRemovalMethod()
         targetFolder = ContexMenuItems.loadDuplicateFileCleanupTargetFolder()
+        // 初始化启用状态
+        updateDuplicateFileCleanupEnableState()
     }
     
     private func toggleAllItems(enabled: Bool) {
@@ -114,6 +123,13 @@ struct SUIDuplicateFileCleanupModalView: View {
             return newItem
         }
         ContexMenuItems.saveDuplicateFileCleanupItems(cleanupItems)
+        // 更新启用状态
+        updateDuplicateFileCleanupEnableState()
+        // 发送通知更新 FinderSync 菜单
+        DistributedNotificationCenter.default().post(
+            name: .duplicateFileCleanupItemsUpdated,
+            object: nil
+        )
     }
     
     private func calculateThreeStateToggleState() -> ThreeStateToggleState {
@@ -129,6 +145,17 @@ struct SUIDuplicateFileCleanupModalView: View {
             return .off
         } else {
             return .mixed
+        }
+    }
+    
+    private func updateDuplicateFileCleanupEnableState() {
+        // 检查是否有任何项目被启用
+        let hasEnabledItems = cleanupItems.contains { $0.isEnabled }
+        
+        // 更新 UserDefaults 中的启用状态
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(hasEnabledItems, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
+            sharedDefaults.synchronize()
         }
     }
 }

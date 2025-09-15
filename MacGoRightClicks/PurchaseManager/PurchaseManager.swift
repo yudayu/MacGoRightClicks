@@ -148,6 +148,10 @@ class PurchaseManager {
         }
         #endif
         
+#if DEBUG
+        purchaseStatus = .lifetime
+#endif
+        
         let canUse = purchaseStatus == .lifetime || purchaseStatus == .activeSubscription  || purchaseStatus == .activeOneYear || purchaseStatus == .never
         LaunchAtStartupManager.shared.setAppEnable(canUse)
         

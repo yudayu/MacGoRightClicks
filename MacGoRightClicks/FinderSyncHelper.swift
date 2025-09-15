@@ -50,6 +50,24 @@ class FinderSyncHelper {
         .stopScreenRecording: { _ in
             stopScreenRecording()
         },
+        .duplicateFileCleanup: { urls in
+            duplicateFileCleanup(forURLs: urls)
+        },
+        .duplicateFileCleanupAll: { urls in
+            duplicateFileCleanupAll(forURLs: urls)
+        },
+        .duplicateFileCleanupImages: { urls in
+            duplicateFileCleanupImages(forURLs: urls)
+        },
+        .duplicateFileCleanupVideos: { urls in
+            duplicateFileCleanupVideos(forURLs: urls)
+        },
+        .duplicateFileCleanupDocuments: { urls in
+            duplicateFileCleanupDocuments(forURLs: urls)
+        },
+        .duplicateFileCleanupArchives: { urls in
+            duplicateFileCleanupArchives(forURLs: urls)
+        },
         .showTrialExpiredPanel: {_ in
             showTrialExpiredPanel()
         }
@@ -538,4 +556,68 @@ class FinderSyncHelper {
     static func showTrialExpiredPanel() {
         TrialExpiredPanel.show()
     }
+    
+    // MARK: - 重复文件清理相关方法
+    
+    private static func duplicateFileCleanup(forURLs urls: [URL]) {
+        // 通用重复文件清理入口，显示选择界面
+        DispatchQueue.main.async {
+            let alert = NSAlert()
+            alert.messageText = "重复文件清理"
+            alert.informativeText = "请选择要清理的文件类型"
+            alert.alertStyle = .informational
+            alert.addButton(withTitle: "所有文件")
+            alert.addButton(withTitle: "图片文件")
+            alert.addButton(withTitle: "视频文件")
+            alert.addButton(withTitle: "文档文件")
+            alert.addButton(withTitle: "压缩包文件")
+            alert.addButton(withTitle: "取消")
+            
+            NSApp.activate(ignoringOtherApps: true)
+            let response = alert.runModal()
+            
+            switch response {
+            case .alertFirstButtonReturn:
+                duplicateFileCleanupAll(forURLs: urls)
+            case .alertSecondButtonReturn:
+                duplicateFileCleanupImages(forURLs: urls)
+            case .alertThirdButtonReturn:
+                duplicateFileCleanupVideos(forURLs: urls)
+//            case .alertFourthButtonReturn:
+//                duplicateFileCleanupDocuments(forURLs: urls)
+//            case .alertFifthButtonReturn:
+//                duplicateFileCleanupArchives(forURLs: urls)
+            default:
+                break
+            }
+        }
+    }
+    
+    private static func duplicateFileCleanupAll(forURLs urls: [URL]) {
+        performDuplicateFileCleanup(forURLs: urls, fileType: .allFiles)
+    }
+    
+    private static func duplicateFileCleanupImages(forURLs urls: [URL]) {
+        performDuplicateFileCleanup(forURLs: urls, fileType: .images)
+    }
+    
+    private static func duplicateFileCleanupVideos(forURLs urls: [URL]) {
+        performDuplicateFileCleanup(forURLs: urls, fileType: .videos)
+    }
+    
+    private static func duplicateFileCleanupDocuments(forURLs urls: [URL]) {
+        performDuplicateFileCleanup(forURLs: urls, fileType: .documents)
+    }
+    
+    private static func duplicateFileCleanupArchives(forURLs urls: [URL]) {
+        performDuplicateFileCleanup(forURLs: urls, fileType: .archives)
+    }
+    
+    private static func performDuplicateFileCleanup(forURLs urls: [URL], fileType: DuplicateFileCleanupActionType) {
+        DispatchQueue.main.async {
+            // 显示重复文件清理窗口
+            DuplicateFileCleanupWindow.show(forURLs: urls, fileType: fileType)
+        }
+    }
+    
 }
