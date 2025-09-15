@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import CommonCrypto
 
 // MARK: - Main Content View
 
@@ -92,7 +91,7 @@ struct DuplicateFileCleanupContentView: View {
         scanProgress = 0.0
         
         DispatchQueue.global(qos: .userInitiated).async {
-            let result = scanForDuplicateFiles(in: urls, fileType: fileType)
+            let result = DuplicateFileScanner.scanForDuplicateFiles(in: urls, fileType: fileType)
             
             DispatchQueue.main.async {
                 isScanning = false
@@ -108,105 +107,6 @@ struct DuplicateFileCleanupContentView: View {
         }
     }
     
-    // MARK: - Scanning Methods
-    
-    private func scanForDuplicateFiles(in urls: [URL], fileType: DuplicateFileCleanupActionType) -> [String: [URL]] {
-        var fileHashes: [String: [URL]] = [:]
-        let fileManager = FileManager.default
-        
-        // 获取文件扩展名过滤器
-        let allowedExtensions = getFileExtensions(for: fileType)
-        
-        for url in urls {
-            if url.hasDirectoryPath {
-                // 递归扫描目录
-                scanDirectory(url, fileManager: fileManager, allowedExtensions: allowedExtensions, fileHashes: &fileHashes)
-            } else if isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions) {
-                // 扫描单个文件
-                if let hash = calculateFileHash(url) {
-                    if fileHashes[hash] == nil {
-                        fileHashes[hash] = []
-                    }
-                    fileHashes[hash]?.append(url)
-                }
-            }
-        }
-        
-        // 只返回有重复的文件组
-        return fileHashes.filter { $0.value.count > 1 }
-    }
-    
-    private func scanDirectory(_ directory: URL, fileManager: FileManager, allowedExtensions: Set<String>, fileHashes: inout [String: [URL]]) {
-        do {
-            let contents = try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isDirectoryKey], options: [])
-            
-            for url in contents {
-                var isDirectory: ObjCBool = false
-                if fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) {
-                    if isDirectory.boolValue {
-                        // 递归扫描子目录
-                        scanDirectory(url, fileManager: fileManager, allowedExtensions: allowedExtensions, fileHashes: &fileHashes)
-                    } else if isFileTypeAllowed(url, fileType: .allFiles, allowedExtensions: allowedExtensions) {
-                        // 扫描文件
-                        if let hash = calculateFileHash(url) {
-                            if fileHashes[hash] == nil {
-                                fileHashes[hash] = []
-                            }
-                            fileHashes[hash]?.append(url)
-                        }
-                    }
-                }
-            }
-        } catch {
-            NSLog("扫描目录失败: \(error.localizedDescription)")
-        }
-    }
-    
-    private func isFileTypeAllowed(_ url: URL, fileType: DuplicateFileCleanupActionType, allowedExtensions: Set<String>) -> Bool {
-        if fileType == .allFiles {
-            return true
-        }
-        
-        let fileExtension = url.pathExtension.lowercased()
-        return allowedExtensions.contains(fileExtension)
-    }
-    
-    private func getFileExtensions(for fileType: DuplicateFileCleanupActionType) -> Set<String> {
-        switch fileType {
-        case .allFiles:
-            return Set<String>() // 空集合表示所有文件
-        case .images:
-            return ["jpg", "jpeg", "png", "gif", "bmp", "tiff", "tif", "webp", "svg", "ico", "heic", "heif"]
-        case .videos:
-            return ["mp4", "mov", "avi", "mkv", "wmv", "flv", "webm", "m4v", "3gp", "mpg", "mpeg", "m2v"]
-        case .documents:
-            return ["pdf", "doc", "docx", "txt", "rtf", "pages", "odt", "xls", "xlsx", "ppt", "pptx", "key", "numbers", "ods", "odp"]
-        case .archives:
-            return ["zip", "rar", "7z", "tar", "gz", "bz2", "xz", "dmg", "iso", "pkg", "deb", "rpm"]
-        }
-    }
-    
-    private func calculateFileHash(_ url: URL) -> String? {
-        guard let fileHandle = try? FileHandle(forReadingFrom: url) else {
-            return nil
-        }
-        
-        var context = CC_MD5_CTX()
-        CC_MD5_Init(&context)
-        
-        while let data = try? fileHandle.read(upToCount: 4096), !data.isEmpty {
-            data.withUnsafeBytes {
-                _ = CC_MD5_Update(&context, $0.baseAddress, CC_LONG(data.count))
-            }
-        }
-        
-        var hash = Data(count: Int(CC_MD5_DIGEST_LENGTH))
-        hash.withUnsafeMutableBytes {
-            _ = CC_MD5_Final($0.baseAddress, &context)
-        }
-        
-        return hash.map { String(format: "%02x", $0) }.joined()
-    }
 }
 
 // MARK: - Steps Enum
