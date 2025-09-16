@@ -14,6 +14,10 @@
 		6950E45D2D98180600CE8758 /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		6950E45E2D98181A00CE8758 /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69080BA72D86920800244A6D /* LocalizationManager.swift */; };
 		6950E4602D982DFD00CE8758 /* FinderSyncAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */; };
+		695269862E78FB5F00284C20 /* libswiftQuickLookUI.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 695269852E78FB5F00284C20 /* libswiftQuickLookUI.tbd */; };
+		6952698A2E78FB7600284C20 /* QuickLookThumbnailing.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 695269872E78FB7600284C20 /* QuickLookThumbnailing.framework */; };
+		6952698B2E78FB7600284C20 /* QuickLookUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 695269882E78FB7600284C20 /* QuickLookUI.framework */; };
+		6952698C2E78FB7600284C20 /* QuickLook.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 695269892E78FB7600284C20 /* QuickLook.framework */; };
 		6955EE562D93E149002BE465 /* FinderSyncAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */; };
 		696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		697E9DC02E6493DE00E5A876 /* AXSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 697E9DBF2E6493DE00E5A876 /* AXSwift */; };
@@ -62,6 +66,10 @@
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		69269A2F2D733F5000CC9912 /* TrialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialManager.swift; sourceTree = "<group>"; };
 		6950E43D2D98168700CE8758 /* FinderSyncExt.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinderSyncExt.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		695269852E78FB5F00284C20 /* libswiftQuickLookUI.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libswiftQuickLookUI.tbd; path = usr/lib/swift/libswiftQuickLookUI.tbd; sourceTree = SDKROOT; };
+		695269872E78FB7600284C20 /* QuickLookThumbnailing.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuickLookThumbnailing.framework; path = System/Library/PrivateFrameworks/QuickLookThumbnailing.framework; sourceTree = SDKROOT; };
+		695269882E78FB7600284C20 /* QuickLookUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuickLookUI.framework; path = System/Library/Frameworks/QuickLookUI.framework; sourceTree = SDKROOT; };
+		695269892E78FB7600284C20 /* QuickLook.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuickLook.framework; path = System/Library/Frameworks/QuickLook.framework; sourceTree = SDKROOT; };
 		6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderSyncAuthorization.swift; sourceTree = "<group>"; };
 		696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContexMenuItems.swift; sourceTree = "<group>"; };
 		69820E262D7C7131006E9ED9 /* ActivationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivationManager.swift; sourceTree = "<group>"; };
@@ -143,6 +151,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6952698A2E78FB7600284C20 /* QuickLookThumbnailing.framework in Frameworks */,
+				6952698B2E78FB7600284C20 /* QuickLookUI.framework in Frameworks */,
+				6952698C2E78FB7600284C20 /* QuickLook.framework in Frameworks */,
+				695269862E78FB5F00284C20 /* libswiftQuickLookUI.tbd in Frameworks */,
 				697E9DC02E6493DE00E5A876 /* AXSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -153,6 +165,10 @@
 		6901D1972D7EF4E100FFF392 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				695269892E78FB7600284C20 /* QuickLook.framework */,
+				695269872E78FB7600284C20 /* QuickLookThumbnailing.framework */,
+				695269882E78FB7600284C20 /* QuickLookUI.framework */,
+				695269852E78FB5F00284C20 /* libswiftQuickLookUI.tbd */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -437,6 +453,10 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
 				MARKETING_VERSION = 26.0.0;
 				ONLY_ACTIVE_ARCH = NO;
@@ -445,6 +465,10 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "STANDALONE $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
+				SYSTEM_FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
+				);
 			};
 			name = StandaloneDebug;
 		};
@@ -874,6 +898,10 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
 				MARKETING_VERSION = 26.0.0;
 				ONLY_ACTIVE_ARCH = YES;
@@ -882,6 +910,10 @@
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
+				SYSTEM_FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
+				);
 			};
 			name = StandaloneRelease;
 		};
@@ -968,6 +1000,10 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
 				MARKETING_VERSION = 26.0.0;
 				ONLY_ACTIVE_ARCH = YES;
@@ -976,6 +1012,10 @@
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
+				SYSTEM_FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
+				);
 			};
 			name = AppStoreRelease;
 		};
@@ -1072,6 +1112,10 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
 				MARKETING_VERSION = 26.0.0;
 				ONLY_ACTIVE_ARCH = NO;
@@ -1081,6 +1125,10 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "APP_STORE $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
+				SYSTEM_FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
+				);
 			};
 			name = AppStoreDebug;
 		};

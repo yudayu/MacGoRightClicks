@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+import AppKit
+import QuickLookUI
 
 struct DuplicateFileCleanupResultsView: View {
     let duplicateFiles: [String: [URL]]
@@ -22,6 +24,7 @@ struct DuplicateFileCleanupResultsView: View {
     @State private var checkedURLs: Set<URL> = []
     // 右侧预览（仅支持单选）
     @State private var previewURL: URL? = nil
+    @State private var hasInitializedPreview: Bool = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -92,6 +95,9 @@ struct DuplicateFileCleanupResultsView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .onAppear {
+            initializePreview()
+        }
     }
 
     private var totalDuplicates: Int {
@@ -107,6 +113,17 @@ struct DuplicateFileCleanupResultsView: View {
             }
         }
         onCleanup(cleanedCount)
+    }
+    
+    private func initializePreview() {
+        guard !hasInitializedPreview && !duplicateFiles.isEmpty else { return }
+        
+        // 自动选择第一个文件进行预览
+        if let firstGroup = sortedGroups().first,
+           let firstFile = firstGroup.files.first {
+            previewURL = firstFile
+        }
+        hasInitializedPreview = true
     }
 }
 
@@ -299,22 +316,71 @@ extension DuplicateFileCleanupResultsView {
 
                 // 右：预览
                 VStack(alignment: .leading, spacing: 12) {
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color.primary.opacity(0.06))
-                        .frame(height: 180)
-                        .overlay(Text("预览占位").foregroundColor(.secondary))
+                    if let url = previewURL {
+                        // 预览区域
+                        FilePreviewView(url: url)
+                            .padding(12)
+                            .frame(height: 294)
 
-                    Group {
-                        Text("大小: \(previewSizeString())")
-                        Text("路径:")
-                        Text(previewURL?.path ?? "未选择")
-                            .font(.system(size: 12))
-                            .foregroundColor(.secondary)
-                            .textSelection(.enabled)
-                            .lineLimit(2)
+                        // 文件信息
+                        VStack(alignment: .leading, spacing: 8) {
+                            // 大小
+                            HStack(alignment: .top) {
+                                Text("大小:")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(.secondary)
+                                    .frame(width: 80, alignment: .trailing)
+                                Text(previewSizeString())
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.primary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            
+                            // 最后修改时间
+                            HStack(alignment: .top) {
+                                Text("最后修改时间:")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(.secondary)
+                                    .frame(width: 80, alignment: .trailing)
+                                Text(previewModificationDateString())
+                                    .font(.system(size: 11))
+                                    .foregroundColor(.primary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            
+                            // 路径
+                            HStack(alignment: .top) {
+                                Text("路径:")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(.secondary)
+                                    .frame(width: 80, alignment: .trailing)
+                                Text(url.path)
+                                    .font(.system(size: 11))
+                                    .foregroundColor(.primary)
+                                    .textSelection(.enabled)
+                                    .lineLimit(3)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            
+                            // 在访达中查看
+                            HStack(alignment: .top) {
+                                Text("在访达中查看:")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(.secondary)
+                                    .frame(width: 80, alignment: .trailing)
+                                Button("点击查看") {
+                                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                                }
+                                .buttonStyle(.borderless)
+                                .font(.system(size: 11))
+                                .foregroundColor(Color("AccentColor"))
+                                //.underline()
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+
+                        Spacer()
                     }
-
-                    Spacer()
                 }
                 .frame(width: 290)
 //                .padding(.horizontal, 12)
@@ -411,6 +477,17 @@ extension DuplicateFileCleanupResultsView {
         let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
         return formatBytes(size)
     }
+    
+    private func previewModificationDateString() -> String {
+        guard let url = previewURL else { return "-" }
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let modificationDate = attributes[.modificationDate] as? Date else { return "-" }
+        
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        return formatter.string(from: modificationDate)
+    }
 
     private func formatBytes(_ bytes: Int64) -> String {
         let kb = Double(bytes) / 1000.0
@@ -421,5 +498,310 @@ extension DuplicateFileCleanupResultsView {
         return String(format: "%.1fGB", gb)
     }
 }
+
+// MARK: - File Preview View
+struct FilePreviewView: View {
+    let url: URL?
+    
+    var body: some View {
+        Group {
+            if let url = url {
+                switch getFileType(url) {
+                case .image:
+                    ImagePreviewView(url: url)
+                case .pdf:
+                    PDFPreviewView(url: url)
+                case .text:
+                    TextPreviewView(url: url)
+                case .office:
+                    OfficePreviewView(url: url)
+                case .iWorks:
+                    IWorksPreviewView(url: url)
+                case .unsupported:
+                    UnsupportedPreviewView(url: url)
+                }
+            } else {
+                Text("未选择文件")
+                    .font(.system(size: 14))
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+    
+    private enum FileType {
+        case image, pdf, text, office, iWorks, unsupported
+    }
+    
+    private func getFileType(_ url: URL) -> FileType {
+        let pathExtension = url.pathExtension.lowercased()
+        
+        // 图片格式
+        if ["jpg", "jpeg", "png", "gif", "bmp", "tiff", "tif", "webp", "heic", "heif"].contains(pathExtension) {
+            return .image
+        }
+        
+        // PDF
+        if pathExtension == "pdf" {
+            return .pdf
+        }
+        
+        // 文本格式
+        if ["txt", "md", "rtf", "html", "htm", "css", "js", "json", "xml", "yaml", "yml", "csv", "log", "swift", "py", "java", "cpp", "c", "h", "m", "mm", "plist", "strings"].contains(pathExtension) {
+            return .text
+        }
+        
+        // Microsoft Office
+        if ["doc", "docx", "xls", "xlsx", "ppt", "pptx"].contains(pathExtension) {
+            return .office
+        }
+        
+        // iWorks
+        if ["pages", "numbers", "key"].contains(pathExtension) {
+            return .iWorks
+        }
+        
+        return .unsupported
+    }
+}
+
+// MARK: - Preview Components
+struct ImagePreviewView: View {
+    let url: URL
+    
+    var body: some View {
+        AsyncImage(url: url) { image in
+            image
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+        } placeholder: {
+            VStack {
+                Image(systemName: "photo")
+                    .font(.system(size: 40))
+                    .foregroundColor(.secondary)
+                Text("加载中...")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+            }
+        }
+        .clipped()
+    }
+}
+
+struct PDFPreviewView: View {
+    let url: URL
+    
+    var body: some View {
+        QuickLookPreview(url: url)
+            .overlay(
+                VStack {
+                    Spacer()
+                    HStack {
+                        Image(systemName: "doc.text.fill")
+                            .font(.system(size: 16))
+                            .foregroundColor(.red)
+                        Text("PDF 文档")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.primary)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.black.opacity(0.6))
+                    .cornerRadius(4)
+                }
+                .padding(8)
+            )
+    }
+}
+
+struct TextPreviewView: View {
+    let url: URL
+    @State private var content: String = ""
+    @State private var isLoading: Bool = true
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: "doc.text")
+                    .font(.system(size: 16))
+                    .foregroundColor(.blue)
+                Text("文本文件")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(.primary)
+                Spacer()
+            }
+            
+            if isLoading {
+                ProgressView()
+                    .scaleEffect(0.8)
+            } else {
+                ScrollView {
+                    Text(content)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(.primary)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .onAppear {
+            loadTextContent()
+        }
+    }
+    
+    private func loadTextContent() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let text = try String(contentsOf: url, encoding: .utf8)
+                DispatchQueue.main.async {
+                    self.content = String(text.prefix(2000)) // 限制预览长度
+                    self.isLoading = false
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.content = "无法读取文件内容"
+                    self.isLoading = false
+                }
+            }
+        }
+    }
+}
+
+struct OfficePreviewView: View {
+    let url: URL
+    
+    var body: some View {
+        QuickLookPreview(url: url)
+            .overlay(
+                VStack {
+                    Spacer()
+                    HStack {
+                        Image(systemName: getOfficeIcon())
+                            .font(.system(size: 16))
+                            .foregroundColor(getOfficeColor())
+                        Text(getOfficeType())
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.primary)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.black.opacity(0.6))
+                    .cornerRadius(4)
+                }
+                .padding(8)
+            )
+    }
+    
+    private func getOfficeIcon() -> String {
+        switch url.pathExtension.lowercased() {
+        case "doc", "docx": return "doc.text.fill"
+        case "xls", "xlsx": return "tablecells.fill"
+        case "ppt", "pptx": return "rectangle.stack.fill"
+        default: return "doc.fill"
+        }
+    }
+    
+    private func getOfficeColor() -> Color {
+        switch url.pathExtension.lowercased() {
+        case "doc", "docx": return .blue
+        case "xls", "xlsx": return .green
+        case "ppt", "pptx": return .orange
+        default: return .gray
+        }
+    }
+    
+    private func getOfficeType() -> String {
+        switch url.pathExtension.lowercased() {
+        case "doc", "docx": return "Word 文档"
+        case "xls", "xlsx": return "Excel 表格"
+        case "ppt", "pptx": return "PowerPoint 演示"
+        default: return "Office 文档"
+        }
+    }
+}
+
+struct IWorksPreviewView: View {
+    let url: URL
+    
+    var body: some View {
+        QuickLookPreview(url: url)
+            .overlay(
+                VStack {
+                    Spacer()
+                    HStack {
+                        Image(systemName: getIWorksIcon())
+                            .font(.system(size: 16))
+                            .foregroundColor(.orange)
+                        Text(getIWorksType())
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.primary)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.black.opacity(0.6))
+                    .cornerRadius(4)
+                }
+                .padding(8)
+            )
+    }
+    
+    private func getIWorksIcon() -> String {
+        switch url.pathExtension.lowercased() {
+        case "pages": return "doc.text.fill"
+        case "numbers": return "tablecells.fill"
+        case "key": return "rectangle.stack.fill"
+        default: return "doc.fill"
+        }
+    }
+    
+    private func getIWorksType() -> String {
+        switch url.pathExtension.lowercased() {
+        case "pages": return "Pages 文档"
+        case "numbers": return "Numbers 表格"
+        case "key": return "Keynote 演示"
+        default: return "iWorks 文档"
+        }
+    }
+}
+
+struct UnsupportedPreviewView: View {
+    let url: URL
+    
+    var body: some View {
+        VStack {
+            Image(systemName: "doc")
+                .font(.system(size: 50))
+                .foregroundColor(.gray)
+            Text("不支持预览")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(.primary)
+            Text(url.lastPathComponent)
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+        }
+    }
+}
+
+// MARK: - QuickLook Preview
+struct QuickLookPreview: NSViewRepresentable {
+    let url: URL
+    
+    func makeNSView(context: Context) -> QLPreviewView {
+        let previewView = QLPreviewView()
+        previewView.autostarts = true
+        previewView.previewItem = url as QLPreviewItem
+        return previewView
+    }
+    
+    func updateNSView(_ nsView: QLPreviewView, context: Context) {
+        nsView.previewItem = url as QLPreviewItem
+    }
+}
+
+
 
 
