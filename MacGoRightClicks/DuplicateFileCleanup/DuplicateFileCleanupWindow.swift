@@ -27,6 +27,9 @@ class DuplicateFileCleanupWindow: NSPanel {
         self.hasShadow = true
         self.level = .floating
         
+        // 防止窗口在应用失去焦点时隐藏
+        self.hidesOnDeactivate = false
+        
         // 窗口不需要设置圆角，由 SwiftUI 处理
         setupSwiftUIContent()
     }

@@ -20,6 +20,8 @@ struct DuplicateFileCleanupResultsView: View {
     // 排序
     @State private var sortKey: SortKey = .size
     @State private var sortAscending: Bool = false // 默认按大小降序
+    // 选择模式
+    @State private var selectionMode: SelectionMode = .auto
     // 勾选（要删除）的文件 URL 集合
     @State private var checkedURLs: Set<URL> = []
     // 右侧预览（仅支持单选）
@@ -39,7 +41,7 @@ struct DuplicateFileCleanupResultsView: View {
                 .padding(.vertical, 16)
             
             // 右侧内容
-            VStack(spacing: 20) {
+            VStack(spacing: 0) {
                 if duplicateFiles.isEmpty {
                     VStack(spacing: 30) {
                         Image(systemName: "checkmark.circle.fill")
@@ -67,36 +69,30 @@ struct DuplicateFileCleanupResultsView: View {
                     // 顶部统计标题
                     headerTitle
                         .padding(.top, 24)
-                        .padding(.leading, 16)
-
+                        .padding(.horizontal, 16)
+                    
                     // 工具条：排序 + 字段标题
                     toolbar
                         .padding(.horizontal, 16)
-
+                        .padding(.top, 24)
+                    
                     // 文件列表
                     listWithPreview
                         .padding(.horizontal, 16)
+                        .padding(.top, 8)
 
-                    // 操作按钮
-                    HStack(spacing: 16) {
-                        Button("重新扫描") {
-                            onRescan()
-                        }
-                        .buttonStyle(SecondaryButtonStyle())
-
-                        Button("清理选中文件") {
-                            performCleanup()
-                        }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(selectedFiles.isEmpty)
-                    }
-                    .padding(.bottom, 40)
+                    // 底部操作栏
+                    bottomActionBar
+                        // .padding(.bottom, 17)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onAppear {
             initializePreview()
+        }
+        .onChange(of: selectionMode) { newMode in
+            applySelectionMode(newMode)
         }
     }
 
@@ -125,6 +121,53 @@ struct DuplicateFileCleanupResultsView: View {
         }
         hasInitializedPreview = true
     }
+    
+    private func applySelectionMode(_ mode: SelectionMode) {
+        checkedURLs.removeAll()
+        
+        switch mode {
+        case .auto:
+            // 自动选择：保留每组中的第一个文件，其余标记为删除
+            for files in duplicateFiles.values {
+                if files.count > 1 {
+                    for url in files.dropFirst() {
+                        checkedURLs.insert(url)
+                    }
+                }
+            }
+        case .keepLatest:
+            // 保留最新：保留每组中创建时间最新的文件
+            for files in duplicateFiles.values {
+                if files.count > 1 {
+                    let sortedFiles = files.sorted { url1, url2 in
+                        let date1 = (try? FileManager.default.attributesOfItem(atPath: url1.path)[.creationDate] as? Date) ?? .distantPast
+                        let date2 = (try? FileManager.default.attributesOfItem(atPath: url2.path)[.creationDate] as? Date) ?? .distantPast
+                        return date1 > date2
+                    }
+                    for url in sortedFiles.dropFirst() {
+                        checkedURLs.insert(url)
+                    }
+                }
+            }
+        case .keepOldest:
+            // 保留最旧：保留每组中创建时间最旧的文件
+            for files in duplicateFiles.values {
+                if files.count > 1 {
+                    let sortedFiles = files.sorted { url1, url2 in
+                        let date1 = (try? FileManager.default.attributesOfItem(atPath: url1.path)[.creationDate] as? Date) ?? .distantPast
+                        let date2 = (try? FileManager.default.attributesOfItem(atPath: url2.path)[.creationDate] as? Date) ?? .distantPast
+                        return date1 < date2
+                    }
+                    for url in sortedFiles.dropFirst() {
+                        checkedURLs.insert(url)
+                    }
+                }
+            }
+        case .none:
+            // 取消选择：清空所有选择
+            checkedURLs.removeAll()
+        }
+    }
 }
 
 // MARK: - Sidebar
@@ -132,17 +175,17 @@ struct DuplicateFileCleanupResultsView: View {
 extension DuplicateFileCleanupResultsView {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sidebarItem(category: .all, icon: "folder", title: "所有文件", value: formatBytes(stats.allFilesBytes))
+            sidebarItem(category: .all, icon: "duplicateAllFiles", title: "所有文件", value: formatBytes(stats.allFilesBytes))
             // 分割线
             Rectangle()
                 .fill(Color.primary.opacity(0.1))
                 .frame(width: 148, height: 1)
                 .padding(.vertical, 2)
-            sidebarItem(category: .documents, icon: "doc.text", title: "文稿", value: formatBytes(stats.documentsBytes))
-            sidebarItem(category: .photos, icon: "photo", title: "照片", value: formatBytes(stats.photosBytes))
-            sidebarItem(category: .media, icon: "film", title: "媒体", value: formatBytes(stats.mediaBytes))
-            sidebarItem(category: .archives, icon: "archivebox", title: "存档", value: formatBytes(stats.archivesBytes))
-            sidebarItem(category: .others, icon: "ellipsis", title: "其他", value: formatBytes(stats.othersBytes))
+            sidebarItem(category: .documents, icon: "duplicateDocuments", title: "文稿", value: formatBytes(stats.documentsBytes))
+            sidebarItem(category: .photos, icon: "duplicatePhotos", title: "照片", value: formatBytes(stats.photosBytes))
+            sidebarItem(category: .media, icon: "duplicateMedias", title: "媒体", value: formatBytes(stats.mediaBytes))
+            sidebarItem(category: .archives, icon: "duplicateArchives", title: "存档", value: formatBytes(stats.archivesBytes))
+            sidebarItem(category: .others, icon: "duplicateOthers", title: "其他", value: formatBytes(stats.othersBytes))
             Spacer()
         }
         .padding(.vertical, 24)
@@ -153,8 +196,7 @@ extension DuplicateFileCleanupResultsView {
         let isSelected = selectedCategory == category
         return Button(action: { selectedCategory = category }) {
             HStack(spacing: 0) {
-                Image(systemName: icon)
-                    .foregroundColor(.primary)
+                Image(icon)
                     .frame(width: 20, height: 20)
                 Spacer().frame(width: 4)
                 Text(title)
@@ -206,6 +248,7 @@ extension DuplicateFileCleanupResultsView {
         return Text(attr)
             .font(.system(size: 24, weight: .semibold))
             .foregroundColor(.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func duplicatesRemovableCount() -> Int {
@@ -224,47 +267,84 @@ extension DuplicateFileCleanupResultsView {
         }
         return total
     }
+    
+    private func selectedFilesSize() -> Int64 {
+        var total: Int64 = 0
+        for url in checkedURLs {
+            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
+            total += size
+        }
+        return total
+    }
 
     // MARK: - Sorting & Toolbar
     private enum SortKey { case size, name, created }
 
     private var toolbar: some View {
         HStack {
-            Menu {
-                Picker("", selection: $sortKey) {
-                    Text("按 大小 排序").tag(SortKey.size)
-                    Text("按 文件名 排序").tag(SortKey.name)
-                    Text("按 创建时间 排序").tag(SortKey.created)
-                }
-            } label: {
-                HStack(spacing: 4) {
-                    Text(sortKeyTitle())
-                        .font(.system(size: 12))
-                    Image(systemName: sortAscending ? "arrow.up" : "arrow.down")
-                        .font(.system(size: 10))
-                        .foregroundColor(.secondary)
-                }
+            Picker("排序方式", selection: $sortKey) {
+                Text("大小").tag(SortKey.size)
+                Text("文件名").tag(SortKey.name)
+                Text("创建时间").tag(SortKey.created)
             }
-            .menuStyle(.borderlessButton)
-            .onTapGesture { sortAscending.toggle() }
-
+            .frame(width: 200)
+            .pickerStyle(.menu)
+            
+            Button(action: { sortAscending.toggle() }) {
+                Image(systemName: sortAscending ? "arrow.up" : "arrow.down")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+            }
+            .buttonStyle(.borderless)
+            
             Spacer()
-            Text("大小")
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-            Spacer().frame(width: 24)
-            Text("视图")
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
         }
     }
 
     private func sortKeyTitle() -> String {
         switch sortKey {
-        case .size: return "按 大小 排序"
-        case .name: return "按 文件名 排序"
-        case .created: return "按 创建时间 排序"
+        case .size: return "大小"
+        case .name: return "文件名"
+        case .created: return "创建时间"
         }
+    }
+
+    // MARK: - Bottom Action Bar
+    private var bottomActionBar: some View {
+        HStack {
+            // 左侧：选择辅助 picker
+            Picker("", selection: $selectionMode) {
+                Text("自动选择").tag(SelectionMode.auto)
+                Text("保留最新").tag(SelectionMode.keepLatest)
+                Text("保留最旧").tag(SelectionMode.keepOldest)
+                Text("取消选择").tag(SelectionMode.none)
+            }
+            .pickerStyle(.menu)
+            .frame(width: 200)
+
+            Spacer()
+            
+            // 中间：说明文字
+            HStack {
+                Spacer()
+                Text("已选择\(checkedURLs.count)项，可释放\(formatBytes(selectedFilesSize()))")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(.primary)
+            }
+            .frame(maxWidth: .infinity)
+
+            Spacer().frame(width: 24)
+            
+            // 右侧：删除按钮
+            Button("一键清理") {
+                performCleanup()
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .frame(height: 30)
+            .disabled(checkedURLs.isEmpty)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 16)
     }
 
     // MARK: - List + Preview layout
@@ -387,6 +467,7 @@ extension DuplicateFileCleanupResultsView {
             }
 //            .padding(12)
         }
+        .frame(height: 436)
     }
 
     private struct FileGroup { let title: String; let files: [URL] }
@@ -592,25 +673,6 @@ struct PDFPreviewView: View {
     
     var body: some View {
         QuickLookPreview(url: url)
-            .overlay(
-                VStack {
-                    Spacer()
-                    HStack {
-                        Image(systemName: "doc.text.fill")
-                            .font(.system(size: 16))
-                            .foregroundColor(.red)
-                        Text("PDF 文档")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.primary)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.black.opacity(0.6))
-                    .cornerRadius(4)
-                }
-                .padding(8)
-            )
     }
 }
 
@@ -621,16 +683,6 @@ struct TextPreviewView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: "doc.text")
-                    .font(.system(size: 16))
-                    .foregroundColor(.blue)
-                Text("文本文件")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(.primary)
-                Spacer()
-            }
-            
             if isLoading {
                 ProgressView()
                     .scaleEffect(0.8)
@@ -672,25 +724,6 @@ struct OfficePreviewView: View {
     
     var body: some View {
         QuickLookPreview(url: url)
-            .overlay(
-                VStack {
-                    Spacer()
-                    HStack {
-                        Image(systemName: getOfficeIcon())
-                            .font(.system(size: 16))
-                            .foregroundColor(getOfficeColor())
-                        Text(getOfficeType())
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.primary)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.black.opacity(0.6))
-                    .cornerRadius(4)
-                }
-                .padding(8)
-            )
     }
     
     private func getOfficeIcon() -> String {
@@ -726,25 +759,6 @@ struct IWorksPreviewView: View {
     
     var body: some View {
         QuickLookPreview(url: url)
-            .overlay(
-                VStack {
-                    Spacer()
-                    HStack {
-                        Image(systemName: getIWorksIcon())
-                            .font(.system(size: 16))
-                            .foregroundColor(.orange)
-                        Text(getIWorksType())
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.primary)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.black.opacity(0.6))
-                    .cornerRadius(4)
-                }
-                .padding(8)
-            )
     }
     
     private func getIWorksIcon() -> String {
@@ -802,6 +816,10 @@ struct QuickLookPreview: NSViewRepresentable {
     }
 }
 
-
-
-
+// MARK: - Selection Mode
+private enum SelectionMode: CaseIterable {
+    case auto
+    case keepLatest
+    case keepOldest
+    case none
+}

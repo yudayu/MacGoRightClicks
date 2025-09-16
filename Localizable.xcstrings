@@ -1826,9 +1826,6 @@
         }
       }
     },
-    "PDF 文档" : {
-
-    },
     "results.header" : {
       "comment" : "Duplicate results header with placeholders",
       "extractionState" : "extracted_with_value",
@@ -2270,6 +2267,9 @@
           }
         }
       }
+    },
+    "一键清理" : {
+
     },
     "下载更新" : {
       "comment" : "Download update button",
@@ -3677,6 +3677,12 @@
         }
       }
     },
+    "保留最新" : {
+
+    },
+    "保留最旧" : {
+
+    },
     "偏好设置" : {
       "comment" : "Preferences menu item",
       "localizations" : {
@@ -4535,6 +4541,9 @@
           }
         }
       }
+    },
+    "创建时间" : {
+
     },
     "删除" : {
       "comment" : "Delete button\nDelete button title",
@@ -6373,6 +6382,9 @@
           }
         }
       }
+    },
+    "取消选择" : {
+
     },
     "取消隐藏所有文件" : {
       "comment" : "Unhide all files",
@@ -9710,6 +9722,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已過期"
+          }
+        }
+      }
+    },
+    "已选择%lld项，可释放%@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "已选择%1$lld项，可释放%2$@"
           }
         }
       }
@@ -14716,15 +14738,6 @@
         }
       }
     },
-    "按 创建时间 排序" : {
-
-    },
-    "按 大小 排序" : {
-
-    },
-    "按 文件名 排序" : {
-
-    },
     "按住修饰键" : {
 
     },
@@ -15692,6 +15705,9 @@
         }
       }
     },
+    "排序方式" : {
+
+    },
     "提示" : {
       "comment" : "Notice",
       "localizations" : {
@@ -16124,6 +16140,9 @@
         }
       }
     },
+    "文件名" : {
+
+    },
     "文件模版" : {
       "comment" : "Template file label",
       "localizations" : {
@@ -16230,9 +16249,6 @@
           }
         }
       }
-    },
-    "文本文件" : {
-
     },
     "新建后自动打开文件" : {
 
@@ -20091,9 +20107,6 @@
     "清理完成" : {
 
     },
-    "清理选中文件" : {
-
-    },
     "激活右键菜单插件" : {
       "comment" : "Activate extension title",
       "extractionState" : "stale",
@@ -22579,9 +22592,6 @@
         }
       }
     },
-    "视图" : {
-
-    },
     "禁用右键菜单" : {
       "comment" : "Disable right-click menu",
       "localizations" : {
@@ -24469,6 +24479,9 @@
           }
         }
       }
+    },
+    "自动选择" : {
+
     },
     "要启用完整功能，请在系统设置中启用 Finder 扩展" : {
       "comment" : "Instruction for enabling Finder extension in system settings",
