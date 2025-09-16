@@ -15,6 +15,7 @@ struct DuplicateFileCleanupContentView: View {
     
     @State private var currentStep: DuplicateFileCleanupStep = .scanning
     @State private var duplicateFiles: [String: [URL]] = [:]
+    @State private var scanStats: DuplicateFileScanner.DuplicateScanStats = .init()
     @State private var isScanning = false
     @State private var scanProgress: Double = 0.0
     
@@ -39,8 +40,9 @@ struct DuplicateFileCleanupContentView: View {
                         }
                     )
                 case .results:
-                    ResultsView(
+                    DuplicateFileCleanupResultsView(
                         duplicateFiles: duplicateFiles,
+                        stats: scanStats,
                         onRescan: {
                             withAnimation(.easeInOut(duration: 0.5)) {
                                 currentStep = .scanning
@@ -91,7 +93,7 @@ struct DuplicateFileCleanupContentView: View {
         scanProgress = 0.0
         
         DispatchQueue.global(qos: .userInitiated).async {
-            let result = DuplicateFileScanner.scanForDuplicateFiles(in: urls, fileType: fileType)
+            let resultWithStats = DuplicateFileScanner.scanWithStats(in: urls, fileType: fileType)
             
             DispatchQueue.main.async {
                 isScanning = false
@@ -100,7 +102,10 @@ struct DuplicateFileCleanupContentView: View {
                 // 延迟一点时间让进度条完成
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                     withAnimation(.easeInOut(duration: 0.5)) {
-                        currentStep = result.isEmpty ? .noDuplicates : .results
+                        duplicateFiles = resultWithStats.duplicates
+                        scanStats = resultWithStats.stats
+                        // 即使没有重复文件，也进入结果页，在右侧显示空态
+                        currentStep = .results
                     }
                 }
             }
@@ -152,82 +157,7 @@ struct ScanningView: View {
     }
 }
 
-// MARK: - Results View
-
-struct ResultsView: View {
-    let duplicateFiles: [String: [URL]]
-    let onRescan: () -> Void
-    let onCleanup: (Int) -> Void
-    
-    @State private var selectedFiles: Set<String> = []
-    
-    var body: some View {
-        VStack(spacing: 20) {
-            // 标题
-            Text("发现重复文件")
-                .font(.system(size: 24, weight: .semibold))
-                .foregroundColor(.primary)
-                .padding(.top, 48)
-            
-            // 统计信息
-            Text("发现 \(duplicateFiles.count) 组重复文件，共 \(totalDuplicates) 个重复项")
-                .font(.system(size: 14))
-                .foregroundColor(.secondary)
-            
-            // 文件列表
-            ScrollView {
-                LazyVStack(spacing: 8) {
-                    ForEach(Array(duplicateFiles.keys), id: \.self) { hash in
-                        DuplicateFileRow(
-                            files: duplicateFiles[hash] ?? [],
-                            isSelected: selectedFiles.contains(hash),
-                            onToggle: {
-                                if selectedFiles.contains(hash) {
-                                    selectedFiles.remove(hash)
-                                } else {
-                                    selectedFiles.insert(hash)
-                                }
-                            }
-                        )
-                    }
-                }
-                .padding(.horizontal, 40)
-            }
-            
-            // 操作按钮
-            HStack(spacing: 16) {
-                Button("重新扫描") {
-                    onRescan()
-                }
-                .buttonStyle(SecondaryButtonStyle())
-                
-                Button("清理选中文件") {
-                    performCleanup()
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(selectedFiles.isEmpty)
-            }
-            .padding(.bottom, 40)
-        }
-    }
-    
-    private var totalDuplicates: Int {
-        duplicateFiles.values.reduce(0) { $0 + $1.count - 1 }
-    }
-    
-    private func performCleanup() {
-        // 实现清理逻辑
-        var cleanedCount = 0
-        for hash in selectedFiles {
-            if let files = duplicateFiles[hash] {
-                // 保留第一个文件，删除其余
-                let filesToRemove = Array(files.dropFirst())
-                cleanedCount += filesToRemove.count
-            }
-        }
-        onCleanup(cleanedCount)
-    }
-}
+// MARK: - Results View moved to DuplicateFileCleanupResultsView.swift
 
 // MARK: - No Duplicates View
 

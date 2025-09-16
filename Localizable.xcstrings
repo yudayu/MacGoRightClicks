@@ -4,6 +4,9 @@
     "" : {
 
     },
+    "%lld" : {
+
+    },
     "%lld 个重复文件" : {
 
     },
@@ -1819,6 +1822,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "results.header" : {
+      "comment" : "Duplicate results header with placeholders",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "找到 {count} 个重复文件，占用 {size}"
           }
         }
       }
@@ -5811,16 +5826,6 @@
     "去授权 >" : {
 
     },
-    "发现 %lld 组重复文件，共 %lld 个重复项" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "发现 %1$lld 组重复文件，共 %2$lld 个重复项"
-          }
-        }
-      }
-    },
     "发现新版本: %@" : {
       "comment" : "New version found status",
       "localizations" : {
@@ -5927,9 +5932,6 @@
           }
         }
       }
-    },
-    "发现重复文件" : {
-
     },
     "发送快捷方式到桌面" : {
       "comment" : "Send shortcut to desktop",
@@ -8179,6 +8181,12 @@
           }
         }
       }
+    },
+    "大小" : {
+
+    },
+    "大小: %@" : {
+
     },
     "好评支持" : {
 
@@ -14692,6 +14700,15 @@
           }
         }
       }
+    },
+    "按 创建时间 排序" : {
+
+    },
+    "按 大小 排序" : {
+
+    },
+    "按 文件名 排序" : {
+
     },
     "按住修饰键" : {
 
@@ -22538,6 +22555,9 @@
         }
       }
     },
+    "视图" : {
+
+    },
     "禁用右键菜单" : {
       "comment" : "Disable right-click menu",
       "localizations" : {
@@ -27377,6 +27397,9 @@
     "路径" : {
 
     },
+    "路径:" : {
+
+    },
     "转为heic格式图片" : {
       "comment" : "Convert to heic",
       "extractionState" : "stale",
@@ -31375,6 +31398,9 @@
           }
         }
       }
+    },
+    "预览占位" : {
+
     },
     "鼠标中键点击" : {
 

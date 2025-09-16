@@ -14,6 +14,22 @@ class DuplicateFileScanner {
     
     // MARK: - Public Methods
     
+    // MARK: - Data Models
+
+    /// 本次扫描统计（按类别字节数，仅统计扫描范围内的文件）
+    struct DuplicateScanStats {
+        var allFilesBytes: Int64 = 0
+        var documentsBytes: Int64 = 0
+        var photosBytes: Int64 = 0
+        var mediaBytes: Int64 = 0
+        var archivesBytes: Int64 = 0
+        var othersBytes: Int64 = 0
+    }
+
+    private enum FileCategory {
+        case documents, photos, media, archives, others
+    }
+
     /// 扫描重复文件
     /// - Parameters:
     ///   - urls: 要扫描的URL数组
@@ -59,6 +75,84 @@ class DuplicateFileScanner {
         
         return duplicateFiles
     }
+
+    /// 扫描并返回重复结果与全量统计
+    static func scanWithStats(in urls: [URL], fileType: DuplicateFileCleanupActionType) -> (duplicates: [String: [URL]], stats: DuplicateScanStats) {
+        var stats = DuplicateScanStats()
+
+        NSLog("👀 开始统计本次扫描范围内的文件体积（包含非重复文件）")
+
+        var fileHashes: [String: [URL]] = [:]
+        let fileManager = FileManager.default
+        let allowedExtensions = getFileExtensions(for: fileType)
+
+        func handleFileForStats(_ url: URL) {
+            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
+            stats.allFilesBytes += size
+
+            let ext = url.pathExtension.lowercased()
+            if getFileExtensions(for: .documents).contains(ext) {
+                stats.documentsBytes += size
+            } else if getFileExtensions(for: .images).contains(ext) {
+                stats.photosBytes += size
+            } else if getFileExtensions(for: .videos).contains(ext) {
+                stats.mediaBytes += size
+            } else if getFileExtensions(for: .archives).contains(ext) {
+                stats.archivesBytes += size
+            } else {
+                stats.othersBytes += size
+            }
+        }
+
+        func walk(_ dir: URL) {
+            do {
+                let contents = try fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey, .isHiddenKey], options: [.skipsHiddenFiles])
+                for url in contents {
+                    if isHidden(url) { continue }
+                    var isDirectory: ObjCBool = false
+                    if fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) {
+                        if isDirectory.boolValue {
+                            walk(url)
+                        } else {
+                            // 统计所有文件
+                            handleFileForStats(url)
+                            // 重复检测：遵循筛选类型
+                            if fileType == .allFiles || isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions) {
+                                if let hash = calculateFileHash(url) {
+                                    if fileHashes[hash] == nil { fileHashes[hash] = [] }
+                                    fileHashes[hash]?.append(url)
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch {
+                NSLog("👀 遍历失败: \(error.localizedDescription) - \(dir.path)")
+            }
+        }
+
+        for url in urls {
+            if isHidden(url) { continue }
+            var isDirectory: ObjCBool = false
+            if fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) {
+                if isDirectory.boolValue {
+                    walk(url)
+                } else {
+                    handleFileForStats(url)
+                    if fileType == .allFiles || isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions) {
+                        if let hash = calculateFileHash(url) {
+                            if fileHashes[hash] == nil { fileHashes[hash] = [] }
+                            fileHashes[hash]?.append(url)
+                        }
+                    }
+                }
+            }
+        }
+
+        let duplicates = fileHashes.filter { $0.value.count > 1 }
+        NSLog("👀 统计完成：扫描范围内文件共 \(stats.allFilesBytes) 字节")
+        return (duplicates, stats)
+    }
     
     // MARK: - Private Methods
     
@@ -81,10 +175,11 @@ class DuplicateFileScanner {
     /// 递归扫描目录
     private static func scanDirectory(_ directory: URL, fileManager: FileManager, allowedExtensions: Set<String>, fileHashes: inout [String: [URL]]) {
         do {
-            let contents = try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isDirectoryKey], options: [])
+            let contents = try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isDirectoryKey, .isHiddenKey], options: [.skipsHiddenFiles])
             NSLog("👀 目录内容数量: \(contents.count) - \(directory.lastPathComponent)")
             
             for url in contents {
+                if isHidden(url) { continue }
                 var isDirectory: ObjCBool = false
                 if fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) {
                     if isDirectory.boolValue {
@@ -111,6 +206,15 @@ class DuplicateFileScanner {
         } catch {
             NSLog("👀 扫描目录失败: \(error.localizedDescription) - \(directory.path)")
         }
+    }
+
+    /// 判断隐藏文件/文件夹
+    private static func isHidden(_ url: URL) -> Bool {
+        if url.lastPathComponent.hasPrefix(".") { return true }
+        if let values = try? url.resourceValues(forKeys: [.isHiddenKey]), let hidden = values.isHidden {
+            return hidden
+        }
+        return false
     }
     
     /// 检查文件类型是否允许
