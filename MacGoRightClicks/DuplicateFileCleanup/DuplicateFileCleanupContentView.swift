@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppKit
 
 // MARK: - Main Content View
 
@@ -51,8 +52,14 @@ struct DuplicateFileCleanupContentView: View {
                         },
                         onCleanup: { cleanedCount in
                             withAnimation(.easeInOut(duration: 0.5)) {
-                                currentStep = .cleanupComplete(cleanedCount)
+                                currentStep = .cleanupComplete(cleanedCount, 0)
                             }
+                        },
+                        onStartCleanup: { urls in
+                            withAnimation(.easeInOut(duration: 0.5)) {
+                                currentStep = .cleaning
+                            }
+                            startCleaning(urls: urls)
                         }
                     )
                 case .noDuplicates:
@@ -64,16 +71,20 @@ struct DuplicateFileCleanupContentView: View {
                             startScanning()
                         }
                     )
-                case .cleanupComplete(let count):
+                case .cleanupComplete(let count, let freedBytes):
                     CleanupCompleteView(
                         cleanedCount: count,
-                        onRescan: {
-                            withAnimation(.easeInOut(duration: 0.5)) {
-                                currentStep = .scanning
-                            }
-                            startScanning()
+                        freedBytes: freedBytes,
+                        onClose: {
+                            closeWindow()
                         }
                     )
+                case .cleaning:
+                    CleaningInProgressView(onCancel: {
+                        withAnimation(.easeInOut(duration: 0.5)) {
+                            currentStep = .results
+                        }
+                    })
                 }
             }
             .transition(.asymmetric(
@@ -112,6 +123,133 @@ struct DuplicateFileCleanupContentView: View {
         }
     }
     
+    private func startCleaning(urls: [URL]) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let method = ContexMenuItems.loadDuplicateFileCleanupRemovalMethod()
+            let targetFolder = ContexMenuItems.loadDuplicateFileCleanupTargetFolder()
+            let result = performRemoval(urls: urls, method: method, targetFolder: targetFolder)
+            DispatchQueue.main.async {
+                withAnimation(.easeInOut(duration: 0.5)) {
+                    currentStep = .cleanupComplete(result.cleanedCount, result.freedBytes)
+                }
+            }
+        }
+    }
+
+    private func closeWindow() {
+        // 关闭当前 keyWindow（本清理面板为独立窗口/面板）
+        NSApp.keyWindow?.close()
+    }
+
+    // MARK: - Removal Backend
+    private struct RemovalResult {
+        let cleanedCount: Int
+        let freedBytes: Int64
+    }
+
+    private func performRemoval(urls: [URL], method: DuplicateFileRemovalMethod, targetFolder: String) -> RemovalResult {
+        var cleanedCount = 0
+        var freedBytes: Int64 = 0
+        let fm = FileManager.default
+
+        // 预解析目标文件夹
+        let resolvedFolder: URL? = {
+            guard method == .moveToFolder else { return nil }
+            let path = expandTilde(in: targetFolder)
+            let url = URL(fileURLWithPath: path)
+            // 确保文件夹存在
+            if !fm.fileExists(atPath: url.path) {
+                try? fm.createDirectory(at: url, withIntermediateDirectories: true)
+            }
+            return url
+        }()
+
+        for url in urls {
+            // 获取大小（失败时按0，不计入体积）
+            let size = (try? fm.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
+
+            var success = false
+            switch method {
+            case .moveToTrash:
+                success = moveToTrash(url)
+            case .moveToFolder:
+                if let folder = resolvedFolder {
+                    success = move(url: url, toFolder: folder)
+                } else {
+                    success = false
+                }
+            case .permanentlyDelete:
+                success = removePermanently(url)
+            }
+
+            if success {
+                cleanedCount += 1
+                freedBytes += size
+            }
+        }
+
+        return RemovalResult(cleanedCount: cleanedCount, freedBytes: freedBytes)
+    }
+
+    private func moveToTrash(_ url: URL) -> Bool {
+        var resultingURL: NSURL? = nil
+        do {
+            try FileManager.default.trashItem(at: url, resultingItemURL: &resultingURL)
+            return true
+        } catch {
+            NSLog("❌ 移至废纸篓失败: \(error.localizedDescription) - \(url.path)")
+            return false
+        }
+    }
+
+    private func move(url: URL, toFolder folder: URL) -> Bool {
+        let fm = FileManager.default
+        // 目标文件名冲突处理：追加数字后缀
+        let targetURL = uniqueDestination(for: url, in: folder)
+        do {
+            try fm.moveItem(at: url, to: targetURL)
+            return true
+        } catch {
+            NSLog("❌ 移动到文件夹失败: \(error.localizedDescription) - \(url.path) -> \(targetURL.path)")
+            return false
+        }
+    }
+
+    private func removePermanently(_ url: URL) -> Bool {
+        do {
+            try FileManager.default.removeItem(at: url)
+            return true
+        } catch {
+            NSLog("❌ 彻底删除失败: \(error.localizedDescription) - \(url.path)")
+            return false
+        }
+    }
+
+    private func uniqueDestination(for sourceURL: URL, in folder: URL) -> URL {
+        let fm = FileManager.default
+        let baseName = sourceURL.deletingPathExtension().lastPathComponent
+        let ext = sourceURL.pathExtension
+        var candidate = folder.appendingPathComponent(sourceURL.lastPathComponent)
+        var index = 1
+        while fm.fileExists(atPath: candidate.path) {
+            let newName = ext.isEmpty ? "\(baseName) \(index)" : "\(baseName) \(index).\(ext)"
+            candidate = folder.appendingPathComponent(newName)
+            index += 1
+        }
+        return candidate
+    }
+
+    private func expandTilde(in path: String) -> String {
+        if path.hasPrefix("~/") {
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                let rel = String(path.dropFirst(2))
+                return (homeDir as NSString).appendingPathComponent(rel)
+            }
+        }
+        return path
+    }
+
 }
 
 // MARK: - Steps Enum
@@ -120,7 +258,8 @@ enum DuplicateFileCleanupStep {
     case scanning
     case results
     case noDuplicates
-    case cleanupComplete(Int)
+    case cleanupComplete(Int, Int64)
+    case cleaning
 }
 
 // MARK: - Scanning View
@@ -135,7 +274,7 @@ struct ScanningView: View {
     var body: some View {
         VStack {
             // 标题
-            Text("重复文件扫描中...")
+            Text("正在扫描重复文件…")
                 .font(.system(size: 24, weight: .semibold))
                 .foregroundColor(.primary)
                 .padding(.top, 48)
@@ -150,7 +289,7 @@ struct ScanningView: View {
                 .onAppear {
                     rotationAngle = 360
                 }
-                .padding(.top, 144)
+                .padding(.top, 78)
             
             Spacer()
         }
@@ -193,38 +332,69 @@ struct NoDuplicatesView: View {
     }
 }
 
-// MARK: - Cleanup Complete View
+// MARK: - Cleanup Complete View (new design)
 
 struct CleanupCompleteView: View {
     let cleanedCount: Int
-    let onRescan: () -> Void
+    let freedBytes: Int64
+    let onClose: () -> Void
     
     var body: some View {
-        VStack(spacing: 30) {
-            // 图标
-            Image(systemName: "trash.circle.fill")
-                .font(.system(size: 60))
-                .foregroundColor(.blue)
-                .padding(.top, 100)
-            
+        VStack(spacing: 0) {
             // 标题
-            Text("清理完成")
+            Text("重复文件清理完成！")
                 .font(.system(size: 24, weight: .semibold))
                 .foregroundColor(.primary)
+                .padding(.top, 48)
             
-            Text("成功清理 \(cleanedCount) 个重复文件")
-                .font(.system(size: 14))
-                .foregroundColor(.secondary)
+            // 中间静态图片（不旋转）
+            Image("duplicateDone")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 318, height: 242)
+                .padding(.top, 38)
+            
+            // 描述文字
+            Text(summaryAttributedString())
+                .font(.system(size: 16, weight: .semibold))
+                .padding(.top, 24)
             
             Spacer()
             
-            // 重新扫描按钮
-            Button("重新扫描") {
-                onRescan()
+            // 关闭按钮
+            Button("关闭页面") {
+                onClose()
             }
             .buttonStyle(PrimaryButtonStyle())
             .padding(.bottom, 40)
         }
+    }
+    
+    private func formatBytes(_ bytes: Int64) -> String {
+        let kb = Double(bytes) / 1000.0
+        if kb < 1000 { return String(format: "%.0fKB", kb) }
+        let mb = kb / 1000.0
+        if mb < 1000 { return String(format: "%.0fMB", mb) }
+        let gb = mb / 1000.0
+        return String(format: "%.0fGB", gb)
+    }
+
+    private func summaryAttributedString() -> AttributedString {
+        let template = NSLocalizedString(
+            "cleanup.complete.summary",
+            tableName: "Localizable",
+            bundle: .main,
+            value: "本次一共清理 {count} 个文件，共释放 {size}",
+            comment: "Cleanup summary with placeholders"
+        )
+        var attr = AttributedString(template)
+        var countAttr = AttributedString("\(cleanedCount)")
+        countAttr.foregroundColor = Color("AccentColor")
+        var sizeAttr = AttributedString(formatBytes(freedBytes))
+        sizeAttr.foregroundColor = Color("AccentColor")
+        if let r = attr.range(of: "{count}") { attr.replaceSubrange(r, with: countAttr) }
+        if let r = attr.range(of: "{size}") { attr.replaceSubrange(r, with: sizeAttr) }
+        return attr
     }
 }
 
@@ -315,5 +485,40 @@ struct VisualEffectView: NSViewRepresentable {
     func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
         nsView.material = material
         nsView.blendingMode = blendingMode
+    }
+}
+
+// MARK: - Cleanup In Progress View
+struct CleaningInProgressView: View {
+    let onCancel: () -> Void
+    @State private var rotationAngle: Double = 0
+    
+    var body: some View {
+        VStack {
+            // 标题
+            Text("正在清理重复文件…")
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundColor(.primary)
+                .padding(.top, 48)
+            
+            // 与 ScanningView 相同的圆球动画
+            Image("dark")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 234, height: 234)
+                .rotationEffect(.degrees(rotationAngle))
+                .animation(.linear(duration: 2.0).repeatForever(autoreverses: false), value: rotationAngle)
+                .onAppear { rotationAngle = 360 }
+                .padding(.top, 78)
+            
+            Spacer()
+            
+            // 取消按钮
+            Button("取消") {
+                onCancel()
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .padding(.bottom, 40)
+        }
     }
 }

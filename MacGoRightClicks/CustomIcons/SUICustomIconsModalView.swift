@@ -16,6 +16,11 @@ struct SUICustomIconsModalView: View {
         let threeStateToggleState = calculateThreeStateToggleState()
         let onThreeStateToggle: (Bool) -> Void = { newState in
             toggleAllItems(enabled: newState)
+            // 同步全局启用状态，供 FinderSync 读取
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                sharedDefaults.set(newState, forKey: UserDefaultsKeys.customIconsEnable)
+                sharedDefaults.synchronize()
+            }
         }
         
         let contentView = VStack(spacing: 0) {
@@ -58,7 +63,7 @@ struct SUICustomIconsModalView: View {
                                 
                                 if index < customIconItems.count - 1 {
                                     Rectangle()
-                                        .fill(Color(hex: "D9D9D914"))
+                                        .fill(Color.primary.opacity(0.1))
                                         .frame(height: 1)
                                         .padding(.horizontal, 12)
                                 }
@@ -170,6 +175,11 @@ struct SUICustomIconsModalView: View {
         customIconItems = ContexMenuItems.defaultCustomIconItems()
         ContexMenuItems.saveCustomIconItems(customIconItems)
         selectedItemId = nil
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            let enabled = customIconItems.contains { $0.isEnabled }
+            sharedDefaults.set(enabled, forKey: UserDefaultsKeys.customIconsEnable)
+            sharedDefaults.synchronize()
+        }
     }
     
     private func deleteSelectedItem() {
@@ -177,6 +187,11 @@ struct SUICustomIconsModalView: View {
             customIconItems.removeAll { $0.id == selectedId }
             selectedItemId = nil
             ContexMenuItems.saveCustomIconItems(customIconItems)
+            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                let enabled = customIconItems.contains { $0.isEnabled }
+                sharedDefaults.set(enabled, forKey: UserDefaultsKeys.customIconsEnable)
+                sharedDefaults.synchronize()
+            }
         }
     }
     

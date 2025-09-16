@@ -62,7 +62,7 @@ struct SUILaunchSwitchAppModalView: View {
                                     // 分割线
                                     if index < quickLaunchItems.count - 1 {
                                         Rectangle()
-                                            .fill(Color(hex: "D9D9D914"))
+                                            .fill(Color.primary.opacity(0.1))
                                             .frame(height: 1)
                                             .padding(.horizontal, 12)
                                     }

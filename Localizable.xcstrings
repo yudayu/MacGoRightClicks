@@ -298,9 +298,6 @@
         }
       }
     },
-    "1GB" : {
-
-    },
     "1年会员" : {
       "comment" : "IAP product name\nOne year",
       "localizations" : {
@@ -408,10 +405,13 @@
         }
       }
     },
-    "500KB" : {
+    "10MB" : {
 
     },
-    "500MB" : {
+    "50MB" : {
+
+    },
+    "100MB" : {
 
     },
     "bilibili官方号" : {
@@ -737,6 +737,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MacGO右鍵"
+          }
+        }
+      }
+    },
+    "cleanup.complete.summary" : {
+      "comment" : "Cleanup summary with placeholders",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "本次一共清理 {count} 个文件，共释放 {size}"
           }
         }
       }
@@ -2377,9 +2389,6 @@
           }
         }
       }
-    },
-    "不支持预览" : {
-
     },
     "不隐藏" : {
       "comment" : "File Display Type",
@@ -4431,6 +4440,9 @@
           }
         }
       }
+    },
+    "关闭页面" : {
+
     },
     "最后修改时间:" : {
 
@@ -13444,9 +13456,6 @@
         }
       }
     },
-    "成功清理 %lld 个重复文件" : {
-
-    },
     "截图保存位置" : {
 
     },
@@ -19229,6 +19238,9 @@
         }
       }
     },
+    "正在扫描重复文件…" : {
+
+    },
     "正在检查更新..." : {
       "comment" : "Checking for updates status",
       "localizations" : {
@@ -19335,6 +19347,9 @@
           }
         }
       }
+    },
+    "正在清理重复文件…" : {
+
     },
     "正在计算试用时间..." : {
       "comment" : "Calculating trial time menu item",
@@ -20102,9 +20117,6 @@
 
     },
     "添加脚本" : {
-
-    },
-    "清理完成" : {
 
     },
     "激活右键菜单插件" : {
@@ -29377,7 +29389,7 @@
         }
       }
     },
-    "重复文件扫描中..." : {
+    "重复文件清理完成！" : {
 
     },
     "重新扫描" : {

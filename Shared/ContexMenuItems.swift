@@ -1308,6 +1308,9 @@ class ContexMenuItems {
             // 重复文件清理相关设置
             sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
             sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupIconEnable)
+
+            // 自定义图标相关设置
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.customIconsEnable)
             
         }
             
@@ -1317,6 +1320,7 @@ class ContexMenuItems {
         saveCopyAndMoveItems(defaultCopyAndMoveItems())
         saveNewFileItems(defaultNewFileItems())
         saveScreenCaptureItems(defaultScreenCaptureItems())
+        createDefaultCustomIconItems()
         
     }
     
@@ -1447,7 +1451,20 @@ extension ContexMenuItems {
     
     // 获取默认自定义图标列表（空列表）
     public static func defaultCustomIconItems() -> [CustomIconItem] {
-        return []
+        return [
+            CustomIconItem(
+                icon: "FolderIcon1",
+                size: "128*128",
+                name: "傻瓜",
+                isEnabled: true
+            ),
+            CustomIconItem(
+                icon: "FolderIcon2",
+                size: "128*128",
+                name: "外星人",
+                isEnabled: true
+            )
+        ]
     }
     
     // 加载自定义图标列表
@@ -1471,6 +1488,12 @@ extension ContexMenuItems {
         if let data = try? JSONEncoder().encode(items) {
             sharedDefaults.set(data, forKey: UserDefaultsKeys.customIcons)
         }
+    }
+
+    // 创建并写入缺省的自定义图标列表
+    public static func createDefaultCustomIconItems() {
+        let defaults = defaultCustomIconItems()
+        saveCustomIconItems(defaults)
     }
 }
 

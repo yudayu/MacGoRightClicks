@@ -14,9 +14,11 @@ struct DuplicateFileCleanupResultsView: View {
     let stats: DuplicateFileScanner.DuplicateScanStats
     let onRescan: () -> Void
     let onCleanup: (Int) -> Void
+    let onStartCleanup: ([URL]) -> Void
 
     @State private var selectedFiles: Set<String> = []
     @State private var selectedCategory: SidebarCategory = .all
+    @State private var previousCategory: SidebarCategory = .all
     // 排序
     @State private var sortKey: SortKey = .size
     @State private var sortAscending: Bool = false // 默认按大小降序
@@ -93,6 +95,13 @@ struct DuplicateFileCleanupResultsView: View {
         }
         .onChange(of: selectionMode) { newMode in
             applySelectionMode(newMode)
+        }
+        .onChange(of: selectedCategory) { _ in
+            // 当分类改变时，更新预览为第一个文件
+            if let firstGroup = sortedGroups().first,
+               let firstFile = firstGroup.files.first {
+                previewURL = firstFile
+            }
         }
     }
 
@@ -194,7 +203,8 @@ extension DuplicateFileCleanupResultsView {
 
     private func sidebarItem(category: SidebarCategory, icon: String, title: String, value: String) -> some View {
         let isSelected = selectedCategory == category
-        return Button(action: { selectedCategory = category }) {
+        
+        return Button(action: { handleCategorySelection(category) }) {
             HStack(spacing: 0) {
                 Image(icon)
                     .frame(width: 20, height: 20)
@@ -276,6 +286,43 @@ extension DuplicateFileCleanupResultsView {
         }
         return total
     }
+    
+    private func filterFilesByCategory(_ files: [String: [URL]], category: SidebarCategory? = nil) -> [String: [URL]] {
+        let targetCategory = category ?? selectedCategory
+        guard targetCategory != .all else { return files }
+        
+        return files.filter { (hash, fileList) in
+            guard let firstFile = fileList.first else { return false }
+            return getFileCategory(firstFile) == targetCategory
+        }
+    }
+    
+    private func getFileCategory(_ url: URL) -> SidebarCategory {
+        let ext = url.pathExtension.lowercased()
+        if DuplicateFileScanner.getFileExtensions(for: .documents).contains(ext) { return .documents }
+        if DuplicateFileScanner.getFileExtensions(for: .images).contains(ext) { return .photos }
+        if DuplicateFileScanner.getFileExtensions(for: .videos).contains(ext) { return .media }
+        if DuplicateFileScanner.getFileExtensions(for: .archives).contains(ext) { return .archives }
+        return .others
+    }
+    
+    private func hasFilesInCategory(_ category: SidebarCategory) -> Bool {
+        guard category != .all else { return true }
+        
+        let filteredFiles = filterFilesByCategory(duplicateFiles, category: category)
+        return !filteredFiles.isEmpty
+    }
+    
+    private func handleCategorySelection(_ category: SidebarCategory) {
+        if hasFilesInCategory(category) {
+            // 如果该分类有文件，更新选择
+            previousCategory = selectedCategory
+            selectedCategory = category
+        } else {
+            // 如果该分类没有文件，回弹到之前的选择
+            selectedCategory = previousCategory
+        }
+    }
 
     // MARK: - Sorting & Toolbar
     private enum SortKey { case size, name, created }
@@ -337,7 +384,7 @@ extension DuplicateFileCleanupResultsView {
             
             // 右侧：删除按钮
             Button("一键清理") {
-                performCleanup()
+                onStartCleanup(Array(checkedURLs))
             }
             .buttonStyle(PrimaryButtonStyle())
             .frame(height: 30)
@@ -356,7 +403,7 @@ extension DuplicateFileCleanupResultsView {
                 // 左：列表
                 ScrollView {
                     LazyVStack(spacing: 0) {
-                        ForEach(sortedGroups(), id: \.title) { group in
+                        ForEach(sortedGroups(), id: \.id) { group in
                             // 组标题
                             HStack {
                                 Text(group.title)
@@ -375,7 +422,16 @@ extension DuplicateFileCleanupResultsView {
 
                             // 组内文件项
                             ForEach(group.files, id: \.self) { url in
-                                fileRow(url: url)
+                                FileRowView(
+                                    url: url,
+                                    isChecked: Binding(
+                                        get: { checkedURLs.contains(url) },
+                                        set: { isOn in
+                                            if isOn { checkedURLs.insert(url) } else { checkedURLs.remove(url) }
+                                        }
+                                    ),
+                                    onSelectPreview: { previewURL = url }
+                                )
                                 Rectangle()
                                     .fill(Color(hex: "D9D9D914"))
                                     .frame(height: 1)
@@ -470,28 +526,31 @@ extension DuplicateFileCleanupResultsView {
         .frame(height: 436)
     }
 
-    private struct FileGroup { let title: String; let files: [URL] }
+    private struct FileGroup {
+        let id: String
+        let title: String
+        let files: [URL]
+        let firstSize: Int64
+        let firstCreated: Date
+    }
 
     private func sortedGroups() -> [FileGroup] {
-        let groups: [FileGroup] = duplicateFiles.map { (hash, files) in
+        let filteredFiles = filterFilesByCategory(duplicateFiles)
+        let groups: [FileGroup] = filteredFiles.map { (hash, files) in
             let name = files.first?.lastPathComponent ?? "未命名"
-            return FileGroup(title: name, files: sortFiles(files))
+            let first = files.first
+            let attrs = (try? first.flatMap { try FileManager.default.attributesOfItem(atPath: $0.path) }) ?? [:]
+            let size = (attrs[.size] as? NSNumber)?.int64Value ?? 0
+            let created = (attrs[.creationDate] as? Date) ?? .distantPast
+            return FileGroup(id: hash, title: name, files: sortFiles(files), firstSize: size, firstCreated: created)
         }
         switch sortKey {
         case .size:
-            return groups.sorted { lhs, rhs in
-                let l = (try? lhs.files.first.flatMap { try FileManager.default.attributesOfItem(atPath: $0.path)[.size] as? NSNumber }?.int64Value) ?? 0
-                let r = (try? rhs.files.first.flatMap { try FileManager.default.attributesOfItem(atPath: $0.path)[.size] as? NSNumber }?.int64Value) ?? 0
-                return sortAscending ? (l < r) : (l > r)
-            }
+            return groups.sorted { sortAscending ? ($0.firstSize < $1.firstSize) : ($0.firstSize > $1.firstSize) }
         case .name:
             return groups.sorted { sortAscending ? ($0.title.localizedCompare($1.title) == .orderedAscending) : ($0.title.localizedCompare($1.title) == .orderedDescending) }
         case .created:
-            return groups.sorted { lhs, rhs in
-                let l = (try? lhs.files.first.flatMap { try FileManager.default.attributesOfItem(atPath: $0.path)[.creationDate] as? Date }) ?? .distantPast
-                let r = (try? rhs.files.first.flatMap { try FileManager.default.attributesOfItem(atPath: $0.path)[.creationDate] as? Date }) ?? .distantPast
-                return sortAscending ? (l < r) : (l > r)
-            }
+            return groups.sorted { sortAscending ? ($0.firstCreated < $1.firstCreated) : ($0.firstCreated > $1.firstCreated) }
         }
     }
 
@@ -514,43 +573,53 @@ extension DuplicateFileCleanupResultsView {
         }
     }
 
-    @ViewBuilder
-    private func fileRow(url: URL) -> some View {
-        HStack(spacing: 0) {
-            // 复选框：默认不勾选
-            Toggle("", isOn: Binding(
-                get: { checkedURLs.contains(url) },
-                set: { isOn in
-                    if isOn { checkedURLs.insert(url) } else { checkedURLs.remove(url) }
-                }
-            ))
-            .toggleStyle(.checkbox)
-            .labelsHidden()
-            .frame(width: 24, alignment: .leading)
-            
-            // Spacer().frame(width: 1)
-
-            // 路径（中部截断）
-            Text(url.path)
-                .font(.system(size: 12))
-                .foregroundColor(.primary)
-                .truncationMode(.middle)
-                .lineLimit(1)
-                .frame(width: 212, alignment: .leading)
-                .onTapGesture { previewURL = url }
-            
-            Spacer()
-
-            // 大小
-            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
-            Text(formatBytes(size))
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .frame(alignment: .trailing)
-                //.padding(.leading, 8)
+    private struct FileRowView: View {
+        let url: URL
+        @Binding var isChecked: Bool
+        let onSelectPreview: () -> Void
+        @State private var sizeString: String = "-"
+        
+        var body: some View {
+            HStack(spacing: 0) {
+                Toggle("", isOn: $isChecked)
+                    .toggleStyle(.checkbox)
+                    .labelsHidden()
+                    .frame(width: 24, alignment: .leading)
+                
+                Text(url.path)
+                    .font(.system(size: 12))
+                    .foregroundColor(.primary)
+                    .truncationMode(.middle)
+                    .lineLimit(1)
+                    .frame(width: 212, alignment: .leading)
+                    .onTapGesture { onSelectPreview() }
+                
+                Spacer()
+                
+                Text(sizeString)
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                    .frame(alignment: .trailing)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .onAppear(perform: loadSize)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        
+        private func loadSize() {
+            if sizeString != "-" { return }
+            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
+            sizeString = formatBytesLocal(size)
+        }
+        
+        private func formatBytesLocal(_ bytes: Int64) -> String {
+            let kb = Double(bytes) / 1000.0
+            if kb < 1000 { return String(format: "%.1fKB", kb) }
+            let mb = kb / 1000.0
+            if mb < 1000 { return String(format: "%.1fMB", mb) }
+            let gb = mb / 1000.0
+            return String(format: "%.1fGB", gb)
+        }
     }
 
     private func previewSizeString() -> String {
@@ -784,19 +853,12 @@ struct UnsupportedPreviewView: View {
     let url: URL
     
     var body: some View {
-        VStack {
-            Image(systemName: "doc")
-                .font(.system(size: 50))
-                .foregroundColor(.gray)
-            Text("不支持预览")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundColor(.primary)
-            Text(url.lastPathComponent)
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-        }
+        let icon = NSWorkspace.shared.icon(forFile: url.path)
+        Image(nsImage: icon)
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
     }
 }
 

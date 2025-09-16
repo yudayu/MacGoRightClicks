@@ -46,12 +46,22 @@ class DuplicateFileScanner {
         let allowedExtensions = getFileExtensions(for: fileType)
         NSLog("👀 允许的文件扩展名: \(allowedExtensions.isEmpty ? "所有文件" : allowedExtensions.joined(separator: ", "))")
         
+        // 最小扫描文件大小（字节）
+        let minScanBytes = ContexMenuItems.loadDuplicateFileCleanupMinSize().bytes
+        NSLog("👀 最小扫描文件大小(字节): \(minScanBytes)")
+        
         for url in urls {
             if url.hasDirectoryPath {
                 NSLog("👀 扫描目录: \(url.path)")
-                // 递归扫描目录
-                scanDirectory(url, fileManager: fileManager, allowedExtensions: allowedExtensions, fileHashes: &fileHashes)
+                // 递归扫描目录（带最小体积过滤）
+                scanDirectory(url, fileManager: fileManager, allowedExtensions: allowedExtensions, minScanBytes: minScanBytes, fileHashes: &fileHashes)
             } else if isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions) {
+                // 小于阈值则跳过
+                let sz = fileSize(url)
+                if sz < minScanBytes {
+                    NSLog("👀 跳过文件（小于最小扫描值）: \(url.lastPathComponent) - \(sz) B < \(minScanBytes) B")
+                    continue
+                }
                 NSLog("👀 扫描文件: \(url.lastPathComponent)")
                 // 扫描单个文件
                 if let hash = calculateFileHash(url) {
@@ -80,29 +90,12 @@ class DuplicateFileScanner {
     static func scanWithStats(in urls: [URL], fileType: DuplicateFileCleanupActionType) -> (duplicates: [String: [URL]], stats: DuplicateScanStats) {
         var stats = DuplicateScanStats()
 
-        NSLog("👀 开始统计本次扫描范围内的文件体积（包含非重复文件）")
+        NSLog("👀 开始统计本次扫描范围内的文件体积（仅统计满足筛选且为重复的文件）")
 
         var fileHashes: [String: [URL]] = [:]
         let fileManager = FileManager.default
         let allowedExtensions = getFileExtensions(for: fileType)
-
-        func handleFileForStats(_ url: URL) {
-            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
-            stats.allFilesBytes += size
-
-            let ext = url.pathExtension.lowercased()
-            if getFileExtensions(for: .documents).contains(ext) {
-                stats.documentsBytes += size
-            } else if getFileExtensions(for: .images).contains(ext) {
-                stats.photosBytes += size
-            } else if getFileExtensions(for: .videos).contains(ext) {
-                stats.mediaBytes += size
-            } else if getFileExtensions(for: .archives).contains(ext) {
-                stats.archivesBytes += size
-            } else {
-                stats.othersBytes += size
-            }
-        }
+        let minScanBytes = ContexMenuItems.loadDuplicateFileCleanupMinSize().bytes
 
         func walk(_ dir: URL) {
             do {
@@ -114,10 +107,10 @@ class DuplicateFileScanner {
                         if isDirectory.boolValue {
                             walk(url)
                         } else {
-                            // 统计所有文件
-                            handleFileForStats(url)
-                            // 重复检测：遵循筛选类型
+                            // 重复检测：遵循筛选类型 + 最小体积
                             if fileType == .allFiles || isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions) {
+                                let size = fileSize(url)
+                                if size < minScanBytes { continue }
                                 if let hash = calculateFileHash(url) {
                                     if fileHashes[hash] == nil { fileHashes[hash] = [] }
                                     fileHashes[hash]?.append(url)
@@ -138,8 +131,9 @@ class DuplicateFileScanner {
                 if isDirectory.boolValue {
                     walk(url)
                 } else {
-                    handleFileForStats(url)
                     if fileType == .allFiles || isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions) {
+                        let size = fileSize(url)
+                        if size < minScanBytes { continue }
                         if let hash = calculateFileHash(url) {
                             if fileHashes[hash] == nil { fileHashes[hash] = [] }
                             fileHashes[hash]?.append(url)
@@ -149,8 +143,31 @@ class DuplicateFileScanner {
             }
         }
 
+        // 仅取重复文件组
         let duplicates = fileHashes.filter { $0.value.count > 1 }
-        NSLog("👀 统计完成：扫描范围内文件共 \(stats.allFilesBytes) 字节")
+
+        // 基于重复文件组计算分类统计与总计
+        stats = DuplicateScanStats()
+        for files in duplicates.values {
+            for url in files {
+                let size = fileSize(url)
+                stats.allFilesBytes += size
+                let ext = url.pathExtension.lowercased()
+                if getFileExtensions(for: .documents).contains(ext) {
+                    stats.documentsBytes += size
+                } else if getFileExtensions(for: .images).contains(ext) {
+                    stats.photosBytes += size
+                } else if getFileExtensions(for: .videos).contains(ext) {
+                    stats.mediaBytes += size
+                } else if getFileExtensions(for: .archives).contains(ext) {
+                    stats.archivesBytes += size
+                } else {
+                    stats.othersBytes += size
+                }
+            }
+        }
+
+        NSLog("👀 统计完成：重复文件总字节 \(stats.allFilesBytes)")
         return (duplicates, stats)
     }
     
@@ -173,7 +190,7 @@ class DuplicateFileScanner {
     }
     
     /// 递归扫描目录
-    private static func scanDirectory(_ directory: URL, fileManager: FileManager, allowedExtensions: Set<String>, fileHashes: inout [String: [URL]]) {
+    private static func scanDirectory(_ directory: URL, fileManager: FileManager, allowedExtensions: Set<String>, minScanBytes: Int64, fileHashes: inout [String: [URL]]) {
         do {
             let contents = try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isDirectoryKey, .isHiddenKey], options: [.skipsHiddenFiles])
             NSLog("👀 目录内容数量: \(contents.count) - \(directory.lastPathComponent)")
@@ -185,8 +202,14 @@ class DuplicateFileScanner {
                     if isDirectory.boolValue {
                         NSLog("👀 进入子目录: \(url.lastPathComponent)")
                         // 递归扫描子目录
-                        scanDirectory(url, fileManager: fileManager, allowedExtensions: allowedExtensions, fileHashes: &fileHashes)
+                        scanDirectory(url, fileManager: fileManager, allowedExtensions: allowedExtensions, minScanBytes: minScanBytes, fileHashes: &fileHashes)
                     } else if isFileTypeAllowed(url, fileType: .allFiles, allowedExtensions: allowedExtensions) {
+                        // 小于阈值则跳过
+                        let sz = fileSize(url)
+                        if sz < minScanBytes {
+                            NSLog("👀 跳过文件（小于最小扫描值）: \(url.lastPathComponent) - \(sz) B < \(minScanBytes) B")
+                            continue
+                        }
                         NSLog("👀 处理文件: \(url.lastPathComponent)")
                         // 扫描文件
                         if let hash = calculateFileHash(url) {
@@ -227,8 +250,8 @@ class DuplicateFileScanner {
         return allowedExtensions.contains(fileExtension)
     }
     
-    /// 获取文件扩展名集合
-    private static func getFileExtensions(for fileType: DuplicateFileCleanupActionType) -> Set<String> {
+    /// 获取文件扩展名集合（供全局复用）
+    static func getFileExtensions(for fileType: DuplicateFileCleanupActionType) -> Set<String> {
         switch fileType {
         case .allFiles:
             return Set<String>() // 空集合表示所有文件
@@ -241,6 +264,11 @@ class DuplicateFileScanner {
         case .archives:
             return ["zip", "rar", "7z", "tar", "gz", "bz2", "xz", "dmg", "iso", "pkg", "deb", "rpm"]
         }
+    }
+
+    /// 计算文件大小（字节）
+    private static func fileSize(_ url: URL) -> Int64 {
+        return (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
     }
     
     /// 计算文件SHA256哈希值

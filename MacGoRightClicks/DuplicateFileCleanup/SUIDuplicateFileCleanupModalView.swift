@@ -228,7 +228,7 @@ struct FileTypeSelectionList: View {
                         
                         if index < items.count - 1 {
                             Rectangle()
-                                .fill(Color(hex: "D9D9D914"))
+                                .fill(Color.primary.opacity(0.1))
                                 .frame(height: 1)
                                 .padding(.horizontal, 12)
                         }
@@ -372,7 +372,7 @@ struct FileSizeSlider: View {
     let onSizeChange: (FileSizeValue) -> Void
     
     private let minBytes: Int64 = 0
-    private let maxBytes: Int64 = 1024 * 1024 * 1024 // 1GB
+    private let maxBytes: Int64 = 100 * 1024 * 1024 // 100MB
     
     var body: some View {
         VStack(spacing: 4) {
@@ -383,19 +383,19 @@ struct FileSizeSlider: View {
                 
                 Spacer()
                 
-                Text("500KB")
+                Text("10MB")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
                 
                 Spacer()
                 
-                Text("500MB")
+                Text("50MB")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
                 
                 Spacer()
                 
-                Text("1GB")
+                Text("100MB")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
             }
@@ -423,7 +423,7 @@ struct DiscreteMinFileSizeSlider: View {
     let onSizeChange: (FileSizeValue) -> Void
     
     private let minBytes: Int64 = 0
-    private let maxBytes: Int64 = 1024 * 1024 * 1024 // 1GB
+    private let maxBytes: Int64 = 100 * 1024 * 1024 // 100MB
     private let steps: Int = 10
     
     @State private var showPopover: Bool = false
@@ -443,75 +443,97 @@ struct DiscreteMinFileSizeSlider: View {
         let sliderTopY = 12 - sliderHeight / 2
         let bubbleCenterY = sliderTopY - 2 - triangleHeight - bubbleHeight / 2
         
-        return ZStack(alignment: .leading) {
-            // 基线（在容器中垂直居中）
-            Rectangle()
-                .fill(Color.secondary.opacity(0.2))
-                .frame(width: trackWidth, height: 2)
-                .cornerRadius(1)
-                .position(x: trackWidth / 2, y: 12)
-            
-            // 刻度（竖线中心与基线相交）
-            ForEach(0...steps, id: \.self) { idx in
-                let fraction = CGFloat(idx) / CGFloat(steps)
-                let posX = fraction * trackWidth
+        return VStack(spacing: 6) {
+            ZStack(alignment: .leading) {
+                // 基线（在容器中垂直居中）
                 Rectangle()
-                    .fill(Color.secondary.opacity(0.35))
-                    .frame(width: 1, height: idx % 5 == 0 ? 8 : 6)
-                    .position(x: posX, y: 12)
-            }
-            
-            // 滑块（与基线正相交）
-            RoundedRectangle(cornerRadius: 2)
-                .fill(Color("AccentColor"))
-                .frame(width: 4, height: 10)
-                .position(x: x, y: 12)
-            
-            // 跟随滑块移动的数值气泡
-            if showPopover {
-                VStack(spacing: 0) {
-                    // 气泡主体（固定宽度/高度，避免尺寸影响定位）
-                    Text(minFileSize.displayString)
-                        .font(.system(size: 12, weight: .medium))
-                        .frame(width: bubbleWidth, height: bubbleHeight)
-                        .background(
-                            RoundedRectangle(cornerRadius: 6)
-                                .fill(Color(.windowBackgroundColor))
-                                .shadow(radius: 3, y: 1)
-                        )
-                    // 尖角：与主体同色，向上轻微重叠以消除分割线
-                    DownTriangle()
-                        .fill(Color(.windowBackgroundColor))
-                        .frame(width: triangleWidth, height: triangleHeight)
-                        .offset(y: -2)
+                    .fill(Color.secondary.opacity(0.2))
+                    .frame(width: trackWidth, height: 2)
+                    .cornerRadius(1)
+                    .position(x: trackWidth / 2, y: 12)
+                
+                // 刻度（竖线中心与基线相交）
+                ForEach(0...steps, id: \.self) { idx in
+                    let fraction = CGFloat(idx) / CGFloat(steps)
+                    let posX = fraction * trackWidth
+                    Rectangle()
+                        .fill(Color.secondary.opacity(0.35))
+                        .frame(width: 1, height: idx % 5 == 0 ? 8 : 6)
+                        .position(x: posX, y: 12)
                 }
-                .position(x: x, y: bubbleCenterY)
-                .transition(.opacity)
-            }
-            
-            // 捕获拖拽的透明层，覆盖整个轨道区域
-            Color.clear
-                .frame(width: trackWidth, height: 24)
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        showPopover = true
-                        let localX = min(max(0, value.location.x), trackWidth)
-                        let ratio = localX / trackWidth
-                        let newBytes = Int64(ratio * CGFloat(maxBytes))
-                        let newSize = FileSizeValue.fromBytes(newBytes)
-                        minFileSize = newSize
-                        onSizeChange(newSize)
-                    }
-                    .onEnded { _ in
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                            showPopover = false
+                
+                // 滑块（与基线正相交）
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(Color("AccentColor"))
+                    .frame(width: 4, height: 10)
+                    .position(x: x, y: 12)
+                
+                // 捕获拖拽的透明层，覆盖整个轨道区域
+                Color.clear
+                    .frame(width: trackWidth, height: 24)
+                    .contentShape(Rectangle())
+                    .gesture(DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            showPopover = true
+                            let localX = min(max(0, value.location.x), trackWidth)
+                            let ratio = localX / trackWidth
+                            let newBytes = Int64(ratio * CGFloat(maxBytes))
+                            let newSize = FileSizeValue.fromBytes(newBytes)
+                            minFileSize = newSize
+                            onSizeChange(newSize)
                         }
+                        .onEnded { _ in
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                                showPopover = false
+                            }
+                        }
+                    )
+                
+                // 跟随滑块移动的数值气泡
+                if showPopover {
+                    VStack(spacing: 0) {
+                        // 气泡主体
+                        Text(minFileSize.displayString)
+                            .font(.system(size: 12, weight: .medium))
+                            .frame(width: bubbleWidth, height: bubbleHeight)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(Color(.windowBackgroundColor))
+                                    .shadow(radius: 3, y: 1)
+                            )
+                        // 尖角
+                        DownTriangle()
+                            .fill(Color(.windowBackgroundColor))
+                            .frame(width: triangleWidth, height: triangleHeight)
+                            .offset(y: -2)
                     }
-                )
+                    .position(x: x, y: bubbleCenterY)
+                    .transition(.opacity)
+                }
+            }
+            .frame(height: 36)
+            .frame(width: trackWidth)
+            
+            // 刻度值（基线下方）
+            HStack {
+                Text("0")
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary)
+                Spacer()
+                Text("10MB")
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary)
+                Spacer()
+                Text("50MB")
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary)
+                Spacer()
+                Text("100MB")
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary)
+            }
+            .frame(width: trackWidth)
         }
-        .frame(height: 36) // 预留顶部空间显示气泡
-        .frame(width: trackWidth)
         .padding(.top, 16)
     }
 }

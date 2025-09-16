@@ -22,6 +22,7 @@ class FinderSync: FIFinderSync {
     private var newFileItems: [NewFileItem] = []
     private var screenCaptureItems: [ScreenCaptureItem] = []
     private var duplicateFileCleanupItems: [DuplicateFileCleanupItem] = []
+    private var customIconItems: [CustomIconItem] = []
     
     //["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
     private var pathLocalizations: [String: String] = [:]
@@ -323,6 +324,7 @@ class FinderSync: FIFinderSync {
         loadNewFileItems()
         loadScreenCaptureItems()
         loadDuplicateFileCleanupItems()
+        loadCustomIconItems()
     }
     
     private func loadMenuItems() {
@@ -421,6 +423,12 @@ class FinderSync: FIFinderSync {
         } else {
             NSLog("未找到保存的重复文件清理数据")
         }
+    }
+
+    private func loadCustomIconItems() {
+        // 使用 ContexMenuItems 提供的方法加载自定义图标项
+        customIconItems = ContexMenuItems.loadCustomIconItems()
+        NSLog("成功加载自定义图标项：\(customIconItems.count) 个")
     }
     
     @objc private func languageChanged(_ notification: Notification) {
@@ -636,6 +644,8 @@ class FinderSync: FIFinderSync {
                 if let URL = items.first {
                     if !URL.isVolumes {
                         buildCopyAndMoveMenuIfNeede(menu)
+                        // 自定义图标：仅当选中单个文件夹且功能启用时构建子菜单
+                        buildCustomIconsMenuIfNeede(menu)
                     }
                     
                     NSLog("URL.isVolumes, \(URL.isVolumes)")
@@ -924,6 +934,49 @@ class FinderSync: FIFinderSync {
         }
     }
     
+    @IBAction func setFolderIcon(_ sender: AnyObject?) {
+        guard let _ = sender as? NSMenuItem,
+              let urls = FIFinderSyncController.default().selectedItemURLs(),
+              urls.count == 1 else {
+            return
+        }
+        let folderURL = urls[0]
+        guard folderURL.isDirectory else { return }
+
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            FinderSync.ensureMainAppRunning(withCommand:.showTrialExpiredPanel , urls: urls)
+            return
+        }
+
+        guard let image = NSImage(named: "bird") else {
+            NSLog("未找到资源图标：bird")
+            return
+        }
+
+        FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
+            do {
+                try NSWorkspace.shared.setIcon(image, forFile: folderURL.path, options: [])
+                NSLog("FinderSync: 成功为文件夹设置图标：\(folderURL.path)")
+                return true
+            } catch {
+                NSLog("FinderSync: 设置图标失败：\(error.localizedDescription)")
+                throw error
+            }
+        } completion: { result in
+            switch result {
+            case .success:
+                // 请求 Finder 刷新以显示新图标
+                DistributedNotificationCenter.default().post(
+                    name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
+                    object: nil
+                )
+            case .failure(let error):
+                NSLog("FinderSync: 设置文件夹图标操作失败: \(error.localizedDescription)")
+            }
+        }
+    }
+
     @IBAction func copyTo(_ sender: AnyObject?) {
         guard let menuItem = sender as? NSMenuItem,
               let _ = FIFinderSyncController.default().targetedURL(),
@@ -1561,6 +1614,121 @@ class FinderSync: FIFinderSync {
         moveMenu.submenu = moveSubmenu
         menu.addItem(copyMenu)
         menu.addItem(moveMenu)
+    }
+
+    private func buildCustomIconsMenuIfNeede(_ menu: NSMenu) {
+        // 条件：仅当选中的是单个文件夹，且功能启用
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              sharedDefaults.bool(forKey: UserDefaultsKeys.customIconsEnable)
+        else {
+            return
+        }
+
+        guard let items = FIFinderSyncController.default().selectedItemURLs(),
+              items.count == 1,
+              let only = items.first,
+              only.isDirectory,
+              !only.isVolumes else {
+            return
+        }
+
+        // 无可用项目不显示
+        let enabledItems = customIconItems.filter { $0.isEnabled }
+        if enabledItems.isEmpty { return }
+
+        let title = LocalizationManager.shared.localizedString("自定义图标", comment: "")
+        let menuItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+
+        // 动态添加自定义图标项
+        for (index, item) in enabledItems.enumerated() {
+            let itemTitle = item.name
+            let subItem = NSMenuItem(title: itemTitle, action: #selector(applyCustomIcon(_:)), keyEquivalent: "")
+            subItem.tag = index
+            if let image = NSImage(named: item.icon) {
+                subItem.image = image
+            }
+            submenu.addItem(subItem)
+        }
+
+        // 分隔线 + 恢复原图标
+        submenu.addItem(NSMenuItem.separator())
+        let resetTitle = LocalizationManager.shared.localizedString("恢复原图标", comment: "")
+        let resetItem = NSMenuItem(title: resetTitle, action: #selector(resetFolderIcon(_:)), keyEquivalent: "")
+        resetItem.tag = -1
+        submenu.addItem(resetItem)
+
+        menuItem.submenu = submenu
+        menu.addItem(menuItem)
+    }
+
+    @IBAction private func applyCustomIcon(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let urls = FIFinderSyncController.default().selectedItemURLs(),
+              urls.count == 1 else { return }
+
+        let folderURL = urls[0]
+        guard folderURL.isDirectory else { return }
+
+        let enabledItems = customIconItems.filter { $0.isEnabled }
+        let index = menuItem.tag
+        guard index >= 0 && index < enabledItems.count else { return }
+        let item = enabledItems[index]
+
+        // 读取图片：优先按资源名，其次按文件路径
+        let iconImage: NSImage? = NSImage(named: item.icon) ?? NSImage(contentsOfFile: item.icon)
+        guard let image = iconImage else { return }
+
+        FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
+            do {
+                try NSWorkspace.shared.setIcon(image, forFile: folderURL.path, options: [])
+                NSLog("FinderSync: 已设置自定义图标 \(item.name) -> \(folderURL.path)")
+                return true
+            } catch {
+                NSLog("FinderSync: 设置自定义图标失败：\(error.localizedDescription)")
+                throw error
+            }
+        } completion: { result in
+            switch result {
+            case .success:
+                DistributedNotificationCenter.default().post(
+                    name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
+                    object: nil
+                )
+            case .failure(let error):
+                NSLog("FinderSync: 设置图标操作失败: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    @IBAction private func resetFolderIcon(_ sender: AnyObject?) {
+        guard let _ = sender as? NSMenuItem,
+              let urls = FIFinderSyncController.default().selectedItemURLs(),
+              urls.count == 1 else { return }
+
+        let folderURL = urls[0]
+        guard folderURL.isDirectory else { return }
+
+        FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
+            do {
+                try NSWorkspace.shared.setIcon(nil, forFile: folderURL.path, options: [])
+                NSLog("FinderSync: 已恢复原始图标 -> \(folderURL.path)")
+                return true
+            } catch {
+                NSLog("FinderSync: 恢复原图标失败：\(error.localizedDescription)")
+                throw error
+            }
+        } completion: { result in
+            switch result {
+            case .success:
+                DistributedNotificationCenter.default().post(
+                    name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
+                    object: nil
+                )
+            case .failure(let error):
+                NSLog("FinderSync: 恢复原图标操作失败: \(error.localizedDescription)")
+            }
+        }
     }
     
     private func buildQuickLaunchMenuIfNeede(_ menu: NSMenu) {
