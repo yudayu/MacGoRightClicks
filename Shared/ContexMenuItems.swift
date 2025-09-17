@@ -1440,6 +1440,45 @@ extension String {
 
 // MARK: - 自定义图标数据管理
 extension ContexMenuItems {
+    // 统一维护可作为目录编辑器的应用 Bundle ID 列表
+    private static let directoryEditorBundleIDSet: Set<String> = [
+        "com.microsoft.VSCode",
+        "com.apple.dt.Xcode",
+        "com.apple.TextEdit",
+        "com.apple.Preview",
+        "com.todesktop.230313mzl4w4u92", // Cursor
+        "io.dcloud.HBuilderX",
+        "com.trae.app", // Trea
+        "com.github.GitHubClient",
+        "dev.warp.Warp-Stable",
+        "com.google.android.studio",
+        "com.sublimetext.4",
+        "com.jetbrains.WebStorm",
+        "com.jetbrains.IntelliJ-IDEA-Ultimate",
+        "com.jetbrains.IntelliJ-IDEA-Community",
+        "com.jetbrains.PyCharm",
+        "com.jetbrains.PhpStorm",
+        "com.jetbrains.RubyMine",
+        "com.jetbrains.CLion",
+        "com.jetbrains.DataGrip",
+        "com.jetbrains.Goland",
+        "com.jetbrains.Rider",
+        "com.visualstudio.code",
+        "com.github.atom",
+        "com.panic.Nova",
+        "com.barebones.bbedit",
+        "com.macromates.TextMate",
+        "com.vim.VimR",
+        "com.ultimaker.cura",
+        "com.figma.Desktop",
+        "com.sketch.Sketch",
+        "com.adobe.Photoshop",
+        "com.adobe.Illustrator",
+        "com.adobe.InDesign",
+        "com.adobe.AfterEffects",
+        "com.adobe.PremierePro",
+        "com.blackmagicdesign.DaVinciResolve",
+    ]
     // 检查自定义图标功能是否可用
     public static func checkCustomIconsAvailable() -> Bool {
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return false }
@@ -1573,46 +1612,8 @@ extension ContexMenuItems {
     public static func scanInstalledDirectoryEditors() -> [OpenWithItem] {
         var items: [OpenWithItem] = []
         
-        // 预定义的目录编辑器 Bundle ID 列表
-        let directoryEditorBundleIDs = [
-            "com.microsoft.VSCode",
-            "com.apple.dt.Xcode",
-            "com.todesktop.230313mzl4w4u92", // Cursor
-            "com.trea.app", // Trea
-            "com.sublimetext.4",
-            "com.jetbrains.WebStorm",
-            "com.jetbrains.IntelliJ-IDEA-Ultimate",
-            "com.jetbrains.IntelliJ-IDEA-Community",
-            "com.jetbrains.PyCharm",
-            "com.jetbrains.PhpStorm",
-            "com.jetbrains.RubyMine",
-            "com.jetbrains.CLion",
-            "com.jetbrains.DataGrip",
-            "com.jetbrains.Goland",
-            "com.jetbrains.Rider",
-            "com.visualstudio.code",
-            "com.github.atom",
-            "com.panic.Nova",
-            "com.barebones.bbedit",
-            "com.macromates.TextMate",
-            "com.vim.VimR",
-            "com.ultimaker.cura",
-            "com.figma.Desktop",
-            "com.sketch.Sketch",
-            "com.adobe.Photoshop",
-            "com.adobe.Illustrator",
-            "com.adobe.InDesign",
-            "com.adobe.AfterEffects",
-            "com.adobe.PremierePro",
-            "com.blackmagicdesign.DaVinciResolve",
-            "com.spotify.client",
-            "com.discord.Discord",
-            "com.slack.Slack",
-            "com.tinyspeck.slackmacgap",
-            "com.spotify.client",
-            "com.tidal.desktop",
-            "com.spotify.client",
-        ]
+        // 使用统一集合
+        let directoryEditorBundleIDs = directoryEditorBundleIDSet
         
         // 扫描 /Applications 目录
         let applicationsURL = URL(fileURLWithPath: "/Applications")
@@ -1682,7 +1683,6 @@ extension ContexMenuItems {
                 
                 // 系统应用中的目录编辑器
                 let systemDirectoryEditors = [
-                    "com.apple.dt.Xcode",
                     "com.apple.TextEdit",
                     "com.apple.Preview"
                 ]
@@ -1718,44 +1718,8 @@ extension ContexMenuItems {
     
     // 检查应用是否支持打开目录
     public static func canAppOpenDirectory(_ bundleID: String) -> Bool {
-        // 预定义的目录编辑器 Bundle ID
-        let directoryEditorBundleIDs = [
-            "com.microsoft.VSCode",
-            "com.apple.dt.Xcode",
-            "com.todesktop.230313mzl4w4u92", // Cursor
-            "com.trea.app", // Trea
-            "com.sublimetext.4",
-            "com.jetbrains.WebStorm",
-            "com.jetbrains.IntelliJ-IDEA-Ultimate",
-            "com.jetbrains.IntelliJ-IDEA-Community",
-            "com.jetbrains.PyCharm",
-            "com.jetbrains.PhpStorm",
-            "com.jetbrains.RubyMine",
-            "com.jetbrains.CLion",
-            "com.jetbrains.DataGrip",
-            "com.jetbrains.Goland",
-            "com.jetbrains.Rider",
-            "com.visualstudio.code",
-            "com.github.atom",
-            "com.panic.Nova",
-            "com.barebones.bbedit",
-            "com.macromates.TextMate",
-            "com.vim.VimR",
-            "com.ultimaker.cura",
-            "com.figma.Desktop",
-            "com.sketch.Sketch",
-            "com.adobe.Photoshop",
-            "com.adobe.Illustrator",
-            "com.adobe.InDesign",
-            "com.adobe.AfterEffects",
-            "com.adobe.PremierePro",
-            "com.blackmagicdesign.DaVinciResolve",
-            "com.spotify.client",
-            "com.discord.Discord",
-            "com.slack.Slack",
-            "com.tinyspeck.slackmacgap",
-            "com.tidal.desktop"
-        ]
+        // 使用统一集合
+        let directoryEditorBundleIDs = directoryEditorBundleIDSet
         
         return directoryEditorBundleIDs.contains(bundleID)
     }
