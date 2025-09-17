@@ -23,6 +23,8 @@ class FinderSync: FIFinderSync {
     private var screenCaptureItems: [ScreenCaptureItem] = []
     private var duplicateFileCleanupItems: [DuplicateFileCleanupItem] = []
     private var customIconItems: [CustomIconItem] = []
+    private var openWithItems: [OpenWithItem] = []
+    private var currentOpenWithMenuItems: [OpenWithItem] = []
     
     //["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
     private var pathLocalizations: [String: String] = [:]
@@ -325,6 +327,7 @@ class FinderSync: FIFinderSync {
         loadScreenCaptureItems()
         loadDuplicateFileCleanupItems()
         loadCustomIconItems()
+        loadOpenWithItems()
     }
     
     private func loadMenuItems() {
@@ -429,6 +432,11 @@ class FinderSync: FIFinderSync {
         // 使用 ContexMenuItems 提供的方法加载自定义图标项
         customIconItems = ContexMenuItems.loadCustomIconItems()
         NSLog("成功加载自定义图标项：\(customIconItems.count) 个")
+    }
+    
+    private func loadOpenWithItems() {
+        openWithItems = ContexMenuItems.loadOpenWithItems()
+        NSLog("成功加载打开方式项：\(openWithItems.count) 个")
     }
     
     @objc private func languageChanged(_ notification: Notification) {
@@ -646,6 +654,10 @@ class FinderSync: FIFinderSync {
                         buildCopyAndMoveMenuIfNeede(menu)
                         // 自定义图标：仅当选中单个文件夹且功能启用时构建子菜单
                         buildCustomIconsMenuIfNeede(menu)
+                        // 打开方式：仅当选中单个目录时构建子菜单
+                        if URL.isDirectory {
+                            buildOpenWithMenuIfNeeded(menu, selectedFolderURL: URL)
+                        }
                     }
                     
                     NSLog("URL.isVolumes, \(URL.isVolumes)")
@@ -799,6 +811,116 @@ class FinderSync: FIFinderSync {
 //            }
         
             ActionManager.shared.handle(actionType: actionType, target:target, urls: items, menuItem: menuItemData)
+        }
+    }
+
+    @IBAction func openWithApp(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let items = FIFinderSyncController.default().selectedItemURLs(),
+              items.count == 1 else {
+            return
+        }
+        let folderURL = items[0]
+        guard folderURL.isDirectory else { return }
+        let index = menuItem.tag
+        guard index >= 0 && index < currentOpenWithMenuItems.count else { return }
+        let app = currentOpenWithMenuItems[index]
+        let runOpenCommand: () -> Void = { [self] in
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            var args: [String] = []
+            var targetPath = folderURL.path
+            if app.bundleIdentifier == "com.apple.dt.Xcode" {
+                // Xcode 更稳妥的做法：优先打开 .xcworkspace 其后 .xcodeproj
+                if let candidate = self.findXcodeEntry(in: folderURL) {
+                    targetPath = candidate
+                }
+                args = ["-a", "Xcode", targetPath]
+            } else if !app.bundleIdentifier.isEmpty {
+                args = ["-b", app.bundleIdentifier, targetPath]
+            } else if !app.name.isEmpty {
+                args = ["-a", app.name, targetPath]
+            } else {
+                args = [targetPath]
+            }
+            process.arguments = args
+            let stdoutPipe = Pipe()
+            let stderrPipe = Pipe()
+            process.standardOutput = stdoutPipe
+            process.standardError = stderrPipe
+            let cmdLine = "open " + args.map{ "\"\($0)\"" }.joined(separator: " ")
+            NSLog("💃 执行 /usr/bin/open 命令: \(cmdLine)")
+            self.appendDebugLog("EXEC: \(cmdLine)")
+            do {
+                try process.run()
+                process.waitUntilExit()
+                let status = process.terminationStatus
+                let outData = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
+                let errData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
+                let outStr = String(data: outData, encoding: .utf8) ?? ""
+                let errStr = String(data: errData, encoding: .utf8) ?? ""
+                NSLog("💃 open 退出码: \(status)")
+                self.appendDebugLog("EXIT: \(status)")
+                if !outStr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    NSLog("💃 open stdout: \(outStr)")
+                    self.appendDebugLog("STDOUT: \(outStr)")
+                }
+                if !errStr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    NSLog("💃 open stderr: \(errStr)")
+                    self.appendDebugLog("STDERR: \(errStr)")
+                }
+            } catch {
+                NSLog("💃 openWith 执行失败: app=\\(app.name) bundleId=\\(app.bundleIdentifier) path=\\(app.path) error=\\(error.localizedDescription)")
+                self.appendDebugLog("ERROR: \(error.localizedDescription)")
+            }
+        }
+        
+        // 用安全访问包装，以确保对选中文件夹的路径访问在沙盒下可用
+        FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
+            runOpenCommand()
+            return true
+        } completion: { _ in }
+    }
+
+    // 在选中的目录里寻找可供 Xcode 打开的入口（.xcworkspace 优先，其次 .xcodeproj）
+    private func findXcodeEntry(in folderURL: URL) -> String? {
+        let fm = FileManager.default
+        if let contents = try? fm.contentsOfDirectory(atPath: folderURL.path) {
+            if let ws = contents.first(where: { $0.hasSuffix(".xcworkspace") }) {
+                return folderURL.appendingPathComponent(ws).path
+            }
+            if let pj = contents.first(where: { $0.hasSuffix(".xcodeproj") }) {
+                return folderURL.appendingPathComponent(pj).path
+            }
+            if contents.contains("Package.swift") {
+                // 对于 Swift Package，Xcode 支持直接打开目录
+                return folderURL.path
+            }
+        }
+        return nil
+    }
+
+    // 将调试日志写入 App Group 容器（FinderSync 扩展可写），便于在 macOS 26 下查看
+    private func appendDebugLog(_ line: String) {
+        let fm = FileManager.default
+        // 优先使用 App Group 容器，确保扩展与宿主共享并可写
+        let baseURL: URL? = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup)
+            ?? fm.urls(for: .cachesDirectory, in: .userDomainMask).first
+        guard let root = baseURL else { return }
+        let dir = root.appendingPathComponent("Logs", isDirectory: true)
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let fileURL = dir.appendingPathComponent("openwith.log")
+        let text = ("[" + ISO8601DateFormatter().string(from: Date()) + "] " + line + "\n")
+        if let data = text.data(using: .utf8) {
+            if fm.fileExists(atPath: fileURL.path) {
+                if let handle = try? FileHandle(forWritingTo: fileURL) {
+                    defer { try? handle.close() }
+                    try? handle.seekToEnd()
+                    try? handle.write(contentsOf: data)
+                }
+            } else {
+                try? data.write(to: fileURL)
+            }
         }
     }
     
@@ -1660,6 +1782,33 @@ class FinderSync: FIFinderSync {
         resetItem.tag = -1
         submenu.addItem(resetItem)
 
+        menuItem.submenu = submenu
+        menu.addItem(menuItem)
+    }
+
+    private func buildOpenWithMenuIfNeeded(_ menu: NSMenu, selectedFolderURL: URL) {
+        // 仅单个目录时显示
+        guard selectedFolderURL.isDirectory, !selectedFolderURL.isVolumes else { return }
+        // 实时加载，避免无通知时旧数据
+        let all = ContexMenuItems.loadOpenWithItems()
+        let enabledItems = all.filter { $0.isEnabled }
+        guard !enabledItems.isEmpty else { return }
+        currentOpenWithMenuItems = enabledItems
+        
+        let title = LocalizationManager.shared.localizedString("用指定应用打开", comment: "Open with submenu title")
+        let menuItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        
+        for (index, item) in enabledItems.enumerated() {
+            let itemTitle = item.name
+            let subItem = NSMenuItem(title: itemTitle, action: #selector(openWithApp(_:)), keyEquivalent: "")
+            subItem.tag = index
+            if let image = NSImage(contentsOfFile: item.icon) {
+                subItem.image = image
+            }
+            submenu.addItem(subItem)
+        }
+        
         menuItem.submenu = submenu
         menu.addItem(menuItem)
     }

@@ -167,16 +167,12 @@ class MainViewController: NSViewController {
                 
                 sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
                 sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
-                
-                sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
-                sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
             }
             
             ContexMenuItems.createDefaultMenuItems()
             ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
             ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
             ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
-            ContexMenuItems.saveScreenCaptureItems(ContexMenuItems.defaultScreenCaptureItems())
             ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
             ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 578, unit: .kb))
             ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)

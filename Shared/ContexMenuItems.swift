@@ -1301,9 +1301,6 @@ class ContexMenuItems {
             sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
             sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
             
-            // 录屏/截屏相关设置 - 注释掉，由独立的初始化逻辑处理
-            // sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
-            // sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
             
             // 重复文件清理相关设置
             sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
@@ -1542,70 +1539,21 @@ extension ContexMenuItems {
         return sharedDefaults.object(forKey: UserDefaultsKeys.openWithItems) != nil
     }
     
-    // 获取默认打开方式列表
+    // 获取默认打开方式列表（不再提供 QuickLaunch 风格的系统应用，保持为空）
     public static func defaultOpenWithItems() -> [OpenWithItem] {
-        // 常用应用程序路径列表
-        let appPaths = [
-            "/Applications/Safari.app",
-            "/Applications/TextEdit.app",
-            "/Applications/Preview.app",
-            "/Applications/QuickTime Player.app",
-            "/System/Applications/Notes.app",
-            "/System/Applications/Mail.app",
-            "/System/Applications/Messages.app",
-            "/System/Applications/FaceTime.app",
-            "/System/Applications/Photos.app",
-            "/System/Applications/Calendar.app",
-            "/System/Applications/Reminders.app"
-        ]
-        
-        var items: [OpenWithItem] = []
-        
-        for path in appPaths {
-            let url = URL(fileURLWithPath: path)
-            
-            // 获取应用程序信息
-            if let bundle = Bundle(url: url) {
-                let appPath = url.path
-                
-                // 获取应用名称
-                let appName = bundle.infoDictionary?["CFBundleDisplayName"] as? String
-                    ?? bundle.infoDictionary?["CFBundleName"] as? String
-                    ?? url.deletingPathExtension().lastPathComponent
-                
-                // 获取Bundle ID
-                let bundleID = bundle.bundleIdentifier ?? ""
-                
-                // 获取应用图标
-                let appIcon = NSWorkspace.shared.icon(forFile: appPath)
-                let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
-                let iconPath = saveIconToSandbox(resizedIcon, withName: appName)
-                
-                let item = OpenWithItem(
-                    icon: iconPath,
-                    name: appName,
-                    bundleIdentifier: bundleID,
-                    path: path,
-                    isEnabled: true,
-                    isShowInMainMenu: false
-                )
-                
-                items.append(item)
-            }
-        }
-        
-        return items
+        return []
     }
     
     // 加载打开方式列表
     public static func loadOpenWithItems() -> [OpenWithItem] {
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
-            return defaultOpenWithItems()
+            return scanInstalledDirectoryEditors()
         }
         
         guard let data = sharedDefaults.data(forKey: UserDefaultsKeys.openWithItems),
               let items = try? JSONDecoder().decode([OpenWithItem].self, from: data) else {
-            return defaultOpenWithItems()
+            // 如果没有保存的数据，扫描已安装的目录编辑器
+            return scanInstalledDirectoryEditors()
         }
         
         return items
@@ -1619,6 +1567,197 @@ extension ContexMenuItems {
             sharedDefaults.set(data, forKey: UserDefaultsKeys.openWithItems)
             sharedDefaults.synchronize()
         }
+    }
+    
+    // MARK: - 自动扫描已安装的目录编辑器
+    public static func scanInstalledDirectoryEditors() -> [OpenWithItem] {
+        var items: [OpenWithItem] = []
+        
+        // 预定义的目录编辑器 Bundle ID 列表
+        let directoryEditorBundleIDs = [
+            "com.microsoft.VSCode",
+            "com.apple.dt.Xcode",
+            "com.todesktop.230313mzl4w4u92", // Cursor
+            "com.trea.app", // Trea
+            "com.sublimetext.4",
+            "com.jetbrains.WebStorm",
+            "com.jetbrains.IntelliJ-IDEA-Ultimate",
+            "com.jetbrains.IntelliJ-IDEA-Community",
+            "com.jetbrains.PyCharm",
+            "com.jetbrains.PhpStorm",
+            "com.jetbrains.RubyMine",
+            "com.jetbrains.CLion",
+            "com.jetbrains.DataGrip",
+            "com.jetbrains.Goland",
+            "com.jetbrains.Rider",
+            "com.visualstudio.code",
+            "com.github.atom",
+            "com.panic.Nova",
+            "com.barebones.bbedit",
+            "com.macromates.TextMate",
+            "com.vim.VimR",
+            "com.ultimaker.cura",
+            "com.figma.Desktop",
+            "com.sketch.Sketch",
+            "com.adobe.Photoshop",
+            "com.adobe.Illustrator",
+            "com.adobe.InDesign",
+            "com.adobe.AfterEffects",
+            "com.adobe.PremierePro",
+            "com.blackmagicdesign.DaVinciResolve",
+            "com.spotify.client",
+            "com.discord.Discord",
+            "com.slack.Slack",
+            "com.tinyspeck.slackmacgap",
+            "com.spotify.client",
+            "com.tidal.desktop",
+            "com.spotify.client",
+        ]
+        
+        // 扫描 /Applications 目录
+        let applicationsURL = URL(fileURLWithPath: "/Applications")
+        let fileManager = FileManager.default
+        
+        do {
+            let appURLs = try fileManager.contentsOfDirectory(
+                at: applicationsURL,
+                includingPropertiesForKeys: [.isApplicationKey, .localizedNameKey],
+                options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants]
+            )
+            
+            for appURL in appURLs {
+                // 检查是否为应用程序
+                let resourceValues = try appURL.resourceValues(forKeys: [.isApplicationKey])
+                guard resourceValues.isApplication == true else { continue }
+                
+                // 获取 Bundle 信息
+                guard let bundle = Bundle(url: appURL) else { continue }
+                let bundleID = bundle.bundleIdentifier ?? ""
+                
+                // 检查是否在预定义列表中
+                guard directoryEditorBundleIDs.contains(bundleID) else { continue }
+                
+                // 获取应用信息
+                let appPath = appURL.path
+                let appName = bundle.infoDictionary?["CFBundleDisplayName"] as? String
+                    ?? bundle.infoDictionary?["CFBundleName"] as? String
+                    ?? appURL.deletingPathExtension().lastPathComponent
+                
+                // 获取应用图标
+                let appIcon = NSWorkspace.shared.icon(forFile: appPath)
+                let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+                let iconPath = saveIconToSandbox(resizedIcon, withName: appName)
+                
+                let item = OpenWithItem(
+                    icon: iconPath,
+                    name: appName,
+                    bundleIdentifier: bundleID,
+                    path: appPath,
+                    isEnabled: true,
+                    isShowInMainMenu: false
+                )
+                
+                items.append(item)
+            }
+        } catch {
+            print("扫描应用程序失败: \(error)")
+        }
+        
+        // 扫描 /System/Applications 目录（系统应用）
+        let systemApplicationsURL = URL(fileURLWithPath: "/System/Applications")
+        
+        do {
+            let systemAppURLs = try fileManager.contentsOfDirectory(
+                at: systemApplicationsURL,
+                includingPropertiesForKeys: [.isApplicationKey, .localizedNameKey],
+                options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants]
+            )
+            
+            for appURL in systemAppURLs {
+                let resourceValues = try appURL.resourceValues(forKeys: [.isApplicationKey])
+                guard resourceValues.isApplication == true else { continue }
+                
+                guard let bundle = Bundle(url: appURL) else { continue }
+                let bundleID = bundle.bundleIdentifier ?? ""
+                
+                // 系统应用中的目录编辑器
+                let systemDirectoryEditors = [
+                    "com.apple.dt.Xcode",
+                    "com.apple.TextEdit",
+                    "com.apple.Preview"
+                ]
+                
+                guard systemDirectoryEditors.contains(bundleID) else { continue }
+                
+                let appPath = appURL.path
+                let appName = bundle.infoDictionary?["CFBundleDisplayName"] as? String
+                    ?? bundle.infoDictionary?["CFBundleName"] as? String
+                    ?? appURL.deletingPathExtension().lastPathComponent
+                
+                let appIcon = NSWorkspace.shared.icon(forFile: appPath)
+                let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+                let iconPath = saveIconToSandbox(resizedIcon, withName: appName)
+                
+                let item = OpenWithItem(
+                    icon: iconPath,
+                    name: appName,
+                    bundleIdentifier: bundleID,
+                    path: appPath,
+                    isEnabled: true,
+                    isShowInMainMenu: false
+                )
+                
+                items.append(item)
+            }
+        } catch {
+            print("扫描系统应用程序失败: \(error)")
+        }
+        
+        return items
+    }
+    
+    // 检查应用是否支持打开目录
+    public static func canAppOpenDirectory(_ bundleID: String) -> Bool {
+        // 预定义的目录编辑器 Bundle ID
+        let directoryEditorBundleIDs = [
+            "com.microsoft.VSCode",
+            "com.apple.dt.Xcode",
+            "com.todesktop.230313mzl4w4u92", // Cursor
+            "com.trea.app", // Trea
+            "com.sublimetext.4",
+            "com.jetbrains.WebStorm",
+            "com.jetbrains.IntelliJ-IDEA-Ultimate",
+            "com.jetbrains.IntelliJ-IDEA-Community",
+            "com.jetbrains.PyCharm",
+            "com.jetbrains.PhpStorm",
+            "com.jetbrains.RubyMine",
+            "com.jetbrains.CLion",
+            "com.jetbrains.DataGrip",
+            "com.jetbrains.Goland",
+            "com.jetbrains.Rider",
+            "com.visualstudio.code",
+            "com.github.atom",
+            "com.panic.Nova",
+            "com.barebones.bbedit",
+            "com.macromates.TextMate",
+            "com.vim.VimR",
+            "com.ultimaker.cura",
+            "com.figma.Desktop",
+            "com.sketch.Sketch",
+            "com.adobe.Photoshop",
+            "com.adobe.Illustrator",
+            "com.adobe.InDesign",
+            "com.adobe.AfterEffects",
+            "com.adobe.PremierePro",
+            "com.blackmagicdesign.DaVinciResolve",
+            "com.spotify.client",
+            "com.discord.Discord",
+            "com.slack.Slack",
+            "com.tinyspeck.slackmacgap",
+            "com.tidal.desktop"
+        ]
+        
+        return directoryEditorBundleIDs.contains(bundleID)
     }
 }
 

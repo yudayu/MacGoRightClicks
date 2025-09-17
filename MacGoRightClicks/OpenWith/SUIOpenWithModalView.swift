@@ -12,6 +12,8 @@ struct SUIOpenWithModalView: View {
     @State private var isEnabled = true
     @State private var openWithItems: [OpenWithItem] = []
     @State private var selectedItemId: UUID?
+    @State private var isScanning = false
+    @State private var scanProgress: Double = 0.0
     
     let onBackTap: () -> Void
     
@@ -68,17 +70,40 @@ struct SUIOpenWithModalView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                    
+                // 扫描进度指示器
+                if isScanning {
+                    VStack(spacing: 8) {
+                        ProgressView(value: scanProgress, total: 1.0)
+                            .progressViewStyle(LinearProgressViewStyle())
+                            .frame(height: 4)
+                        
+                        Text("正在扫描已安装的应用程序...")
+                            .font(.system(size: 12))
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                }
+                
                 // 底部控制区域
                 OpenWithBottomControlArea(
                     onAddApp: addNewApp,
                     onReset: resetToDefault,
-                    onDelete: deleteSelectedItem
+                    onDelete: deleteSelectedItem,
+                    onScanApps: scanInstalledApps,
+                    isScanning: isScanning
                 )
                 .background(Color.clear)
             }
         }
         .onAppear {
+            // 优先加载已有配置
             loadOpenWithItems()
+            // 首次进入且未配置过则自动扫描，避免显示任何默认/QuickLaunch 风格列表
+            if !ContexMenuItems.checkOpenWithAvailable() {
+                openWithItems = []
+                scanInstalledApps()
+            }
         }
         .onChange(of: openWithItems) { _ in
             // 当项目列表发生变化时，自动保存数据
@@ -141,9 +166,11 @@ struct SUIOpenWithModalView: View {
     }
     
     private func resetToDefault() {
-        openWithItems = ContexMenuItems.defaultOpenWithItems()
-        saveOpenWithItems()
+        // 清空并触发重新扫描
+        openWithItems = []
         selectedItemId = nil
+        saveOpenWithItems()
+        scanInstalledApps()
     }
     
     private func deleteSelectedItem() {
@@ -156,6 +183,47 @@ struct SUIOpenWithModalView: View {
     
     private func saveOpenWithItems() {
         ContexMenuItems.saveOpenWithItems(openWithItems)
+    }
+    
+    // MARK: - 自动扫描功能
+    private func scanInstalledApps() {
+        isScanning = true
+        scanProgress = 0.0
+        
+        DispatchQueue.global(qos: .userInitiated).async {
+            // 模拟扫描进度
+            DispatchQueue.main.async {
+                self.scanProgress = 0.3
+            }
+            
+            // 执行扫描
+            let scannedItems = ContexMenuItems.scanInstalledDirectoryEditors()
+            
+            DispatchQueue.main.async {
+                self.scanProgress = 0.7
+            }
+            
+            // 合并现有项目和扫描到的项目（去重）
+            var existingItems = self.openWithItems
+            let existingBundleIDs = Set(existingItems.map { $0.bundleIdentifier })
+            
+            let newItems = scannedItems.filter { !existingBundleIDs.contains($0.bundleIdentifier) }
+            existingItems.append(contentsOf: newItems)
+            
+            DispatchQueue.main.async {
+                self.scanProgress = 1.0
+                
+                // 更新列表
+                self.openWithItems = existingItems
+                self.saveOpenWithItems()
+                
+                // 延迟隐藏进度条
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    self.isScanning = false
+                    self.scanProgress = 0.0
+                }
+            }
+        }
     }
     
     private func calculateThreeStateToggleState() -> ThreeStateToggleState {
@@ -300,19 +368,39 @@ struct OpenWithBottomControlArea: View {
     let onAddApp: () -> Void
     let onReset: () -> Void
     let onDelete: () -> Void
+    let onScanApps: () -> Void
+    let isScanning: Bool
     
     var body: some View {
         HStack {
-            // 左侧：添加应用按钮
-            Button(action: onAddApp) {
-                HStack(spacing: 4) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 10))
-                    Text("添加应用")
-                        .font(.system(size: 12))
+            // 左侧：添加应用和扫描应用按钮
+            HStack(spacing: 8) {
+                Button(action: onAddApp) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 10))
+                        Text("添加应用")
+                            .font(.system(size: 12))
+                    }
                 }
+                .buttonStyle(PrimaryButtonStyle())
+                
+                Button(action: onScanApps) {
+                    HStack(spacing: 4) {
+                        if isScanning {
+                            ProgressView()
+                                .scaleEffect(0.6)
+                        } else {
+                            Image(systemName: "magnifyingglass")
+                                .font(.system(size: 10))
+                        }
+                        Text(isScanning ? "扫描中..." : "扫描应用")
+                            .font(.system(size: 12))
+                    }
+                }
+                .buttonStyle(OpenWithButtonStyle())
+                .disabled(isScanning)
             }
-            .buttonStyle(PrimaryButtonStyle())
             
             Spacer()
             
