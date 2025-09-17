@@ -340,15 +340,8 @@ struct ExecuteScriptBottomControlArea: View {
                     Text("添加脚本")
                         .font(.system(size: 12))
                 }
-                .foregroundColor(.white)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.accentColor)
-                )
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(PrimaryButtonStyle())
             
             Spacer()
             

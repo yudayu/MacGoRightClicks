@@ -321,15 +321,8 @@ struct LaunchSwitchAppBottomControlArea: View {
                         Text("添加常用应用")
                             .font(.system(size: 12))
                     }
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color.accentColor)
-                    )
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
                 
                 // 显示图标checkbox
                 Toggle("显示图标", isOn: $showIcons)

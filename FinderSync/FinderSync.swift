@@ -713,6 +713,8 @@ class FinderSync: FIFinderSync {
             buildQuickLaunchMenuIfNeede(menu)
             //加上 Quick Access Items
             buildQuickAccessIfNeede(menu)
+            //加上录屏/截屏菜单
+            buildScreenCaptureMenuIfNeeded(menu)
             //加上重复文件清理菜单
             buildDuplicateFileCleanupMenuIfNeede(menu)
             
@@ -1652,7 +1654,7 @@ class FinderSync: FIFinderSync {
         }
 
         // 分隔线 + 恢复原图标
-        submenu.addItem(NSMenuItem.separator())
+        //submenu.addItem(NSMenuItem.separator())
         let resetTitle = LocalizationManager.shared.localizedString("恢复原图标", comment: "")
         let resetItem = NSMenuItem(title: resetTitle, action: #selector(resetFolderIcon(_:)), keyEquivalent: "")
         resetItem.tag = -1

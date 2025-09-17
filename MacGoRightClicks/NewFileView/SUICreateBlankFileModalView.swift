@@ -357,15 +357,8 @@ struct CreateBlankFileBottomControlArea: View {
                         Text("添加文件模版")
                             .font(.system(size: 12))
                     }
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color.accentColor)
-                    )
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
                 
                 // 显示图标checkbox
                 Toggle("显示图标", isOn: $showIcons)

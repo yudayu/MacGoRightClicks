@@ -91,6 +91,7 @@ struct SUIScreenRecordScreenshotModalView: View {
         .onChange(of: screenCaptureItems) { _ in
             // 当项目列表发生变化时，自动保存数据
             saveScreenCaptureItems()
+            updateScreenCaptureEnableState()
         }
     }
     
@@ -113,8 +114,8 @@ struct SUIScreenRecordScreenshotModalView: View {
             showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.screenCaptureIconEnable)
         }
         
-        // 设置主开关状态
-        isEnabled = screenCaptureItems.allSatisfy { $0.isEnabled }
+        // 计算启用状态 - 根据子项目状态动态计算
+        isEnabled = !screenCaptureItems.isEmpty && screenCaptureItems.allSatisfy { $0.isEnabled }
     }
     
     private func toggleAllItems(enabled: Bool) {
@@ -124,11 +125,23 @@ struct SUIScreenRecordScreenshotModalView: View {
             return newItem
         }
         saveScreenCaptureItems()
+        updateScreenCaptureEnableState()
     }
     
     private func saveIconSettings(enabled: Bool) {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             sharedDefaults.set(enabled, forKey: UserDefaultsKeys.screenCaptureIconEnable)
+        }
+    }
+    
+    private func updateScreenCaptureEnableState() {
+        // 检查是否有任何项目被启用
+        let hasEnabledItems = screenCaptureItems.contains { $0.isEnabled }
+        
+        // 更新 UserDefaults 中的启用状态
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(hasEnabledItems, forKey: UserDefaultsKeys.screenCaptureEnable)
+            sharedDefaults.synchronize()
         }
     }
     
@@ -305,15 +318,8 @@ struct ScreenCaptureBottomControlArea: View {
                         Text("截图保存位置")
                             .font(.system(size: 12))
                     }
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color.accentColor)
-                    )
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
                 
                 // 显示图标checkbox
                 Toggle("显示图标", isOn: $showIcons)

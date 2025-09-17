@@ -736,6 +736,36 @@
             endingLineNumber = "128"
             landmarkName = "configure(with:)"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "4141235A-A86C-4893-A890-DEA9CD7949BD - ec16a9c893ecf5f0"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "RightFlow.AppTableCellView.configure(with: RightFlow.LinkAppInfo) -&gt; ()"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/MoreAppsView/AppTableCellView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "128"
+                  endingLineNumber = "128">
+               </Location>
+               <Location
+                  uuid = "4141235A-A86C-4893-A890-DEA9CD7949BD - ec16a9c893ecf5f0"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "RightFlow.AppTableCellView.configure(with: RightFlow.LinkAppInfo) -&gt; ()"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/MoreAppsView/AppTableCellView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "128"
+                  endingLineNumber = "128">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -757,22 +787,6 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "8EBF7AE3-3218-4746-AA19-72FA83EB9655"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "Shared/MenuItem.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "498"
-            endingLineNumber = "498"
-            landmarkName = "init(fileType:title:templatePath:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
             uuid = "14B5142F-6571-4242-9BF5-5DB53A59A2A8"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"
@@ -784,6 +798,36 @@
             endingLineNumber = "127"
             landmarkName = "productActive(_:email:completion:)"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "14B5142F-6571-4242-9BF5-5DB53A59A2A8 - 88a10a2f6397b561"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 (Swift.Result&lt;RightFlow.ApiResponse&lt;RightFlow.ActivationData&gt;, RightFlow.NetworkError&gt;) -&gt; () in RightFlow.NetworkService.productActive(_: Swift.String, email: Swift.String, completion: (Swift.Result&lt;RightFlow.ApiResponse&lt;RightFlow.ActivationData&gt;, RightFlow.NetworkError&gt;) -&gt; ()) -&gt; ()"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/Network/NetworkService.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "128"
+                  endingLineNumber = "128">
+               </Location>
+               <Location
+                  uuid = "14B5142F-6571-4242-9BF5-5DB53A59A2A8 - 88a10a2f6397b561"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 (Swift.Result&lt;RightFlow.ApiResponse&lt;RightFlow.ActivationData&gt;, RightFlow.NetworkError&gt;) -&gt; () in RightFlow.NetworkService.productActive(_: Swift.String, email: Swift.String, completion: (Swift.Result&lt;RightFlow.ApiResponse&lt;RightFlow.ActivationData&gt;, RightFlow.NetworkError&gt;) -&gt; ()) -&gt; ()"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/Network/NetworkService.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "128"
+                  endingLineNumber = "128">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -832,6 +876,36 @@
             endingLineNumber = "85"
             landmarkName = "checkScriptInstallation(script:)"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "E6D1601B-2FAB-451B-BC0E-BFFDAE90F0B6 - 7452a52929623fea"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "static RightFlow.RightClickMenuKit.checkScriptInstallation(script: RightFlow.MacGoScript) -&gt; Swift.Bool"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/RightClickMenuKit.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "85"
+                  endingLineNumber = "85">
+               </Location>
+               <Location
+                  uuid = "E6D1601B-2FAB-451B-BC0E-BFFDAE90F0B6 - 27f3ac88263ef01b"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 ((key: __C.NSFileAttributeKey, value: Any)) -&gt; Swift.Bool in static RightFlow.RightClickMenuKit.checkScriptInstallation(script: RightFlow.MacGoScript) -&gt; Swift.Bool"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/RightClickMenuKit.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "86"
+                  endingLineNumber = "86">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -896,6 +970,36 @@
             endingLineNumber = "670"
             landmarkName = "startTrial(completion:)"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "C4DEB979-69C0-4AF7-AC9D-48FB19270C2F - ac811539390ce056"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "RightFlow.NetworkService.startTrial(completion: (Swift.Bool, Swift.String) -&gt; ()) -&gt; ()"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/Network/NetworkService.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "670"
+                  endingLineNumber = "670">
+               </Location>
+               <Location
+                  uuid = "C4DEB979-69C0-4AF7-AC9D-48FB19270C2F - cc2ef37e4724db93"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 (Swift.Result&lt;RightFlow.ApiResponse&lt;RightFlow.ActivationData&gt;, RightFlow.NetworkError&gt;) -&gt; () in RightFlow.NetworkService.startTrial(completion: (Swift.Bool, Swift.String) -&gt; ()) -&gt; ()"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/Network/NetworkService.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "672"
+                  endingLineNumber = "672">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -928,6 +1032,100 @@
             endingLineNumber = "23"
             landmarkName = "DuplicateScanStats"
             landmarkType = "14">
+            <Locations>
+               <Location
+                  uuid = "B758C905-D2B5-4F2C-8E22-B89A1A5AA1D6 - 8e926812b302574b"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "RightFlow.DuplicateFileScanner.DuplicateScanStats.init() -&gt; RightFlow.DuplicateFileScanner.DuplicateScanStats"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/DuplicateFileCleanup/DuplicateFileScanner.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "23"
+                  endingLineNumber = "23">
+               </Location>
+               <Location
+                  uuid = "B758C905-D2B5-4F2C-8E22-B89A1A5AA1D6 - e0d8074c578f2fba"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "default argument 2 of RightFlow.DuplicateFileScanner.DuplicateScanStats.init(allFilesBytes: Swift.Int64, documentsBytes: Swift.Int64, photosBytes: Swift.Int64, mediaBytes: Swift.Int64, archivesBytes: Swift.Int64, othersBytes: Swift.Int64) -&gt; RightFlow.DuplicateFileScanner.DuplicateScanStats"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/MacGoRightClicks/DuplicateFileCleanup/DuplicateFileScanner.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "0"
+                  endingLineNumber = "0">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "FA294EE2-4C1E-4A4C-8233-227C95848D59"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "Shared/MenuItem.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "622"
+            endingLineNumber = "622"
+            landmarkName = "init(icon:title:isEnabled:showInMainMenu:actionType:comment:tag:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "36568B40-73E9-4FE4-AAAF-69BDC7383E3E"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "MacGoRightClicks/DuplicateFileCleanup/SUIDuplicateFileCleanupModalView.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "335"
+            endingLineNumber = "335"
+            landmarkName = "body"
+            landmarkType = "24">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "85C08200-0E38-45B2-AAB6-88FA6764B7E4"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "Shared/ContexMenuItems.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "1152"
+            endingLineNumber = "1152"
+            landmarkName = "defaultDuplicateFileCleanupItems()"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "84D993B3-0220-4C95-B2C8-C0FF1F0F431F"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "MacGoRightClicks/MainView/MainViewController.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "72"
+            endingLineNumber = "72"
+            landmarkName = "checkAndInitializeMenus()"
+            landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

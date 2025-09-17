@@ -1150,7 +1150,7 @@ class ContexMenuItems {
     public static func defaultDuplicateFileCleanupItems() -> [DuplicateFileCleanupItem] {
         return [
             DuplicateFileCleanupItem(
-                icon: "folder",
+                icon: "menuDuplicateAllfiles",
                 title: "查找所有重复文件",
                 isEnabled: true,
                 showInMainMenu: false,
@@ -1158,7 +1158,7 @@ class ContexMenuItems {
                 comment: "扫描所有类型的重复文件"
             ),
             DuplicateFileCleanupItem(
-                icon: "image",
+                icon: "menuDuplicatePhotos",
                 title: "查找重复图片",
                 isEnabled: true,
                 showInMainMenu: false,
@@ -1166,7 +1166,7 @@ class ContexMenuItems {
                 comment: "扫描图片格式的重复文件"
             ),
             DuplicateFileCleanupItem(
-                icon: "video",
+                icon: "menuDuplicateMedias",
                 title: "查找重复视频",
                 isEnabled: true,
                 showInMainMenu: false,
@@ -1174,7 +1174,7 @@ class ContexMenuItems {
                 comment: "扫描视频格式的重复文件"
             ),
             DuplicateFileCleanupItem(
-                icon: "document",
+                icon: "menuDuplicateDocuments",
                 title: "查找重复文稿",
                 isEnabled: true,
                 showInMainMenu: false,
@@ -1182,7 +1182,7 @@ class ContexMenuItems {
                 comment: "扫描文档格式的重复文件"
             ),
             DuplicateFileCleanupItem(
-                icon: "archive",
+                icon: "menuDuplicateArchives",
                 title: "查找重复存档",
                 isEnabled: true,
                 showInMainMenu: false,
@@ -1301,9 +1301,9 @@ class ContexMenuItems {
             sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
             sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
             
-            // 录屏/截屏相关设置
-            sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
-            sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
+            // 录屏/截屏相关设置 - 注释掉，由独立的初始化逻辑处理
+            // sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
+            // sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
             
             // 重复文件清理相关设置
             sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)

@@ -40,7 +40,7 @@ class MainViewController: NSViewController {
         
         // 检查并初始化菜单（保留核心功能）
         //做界面，暂时屏蔽
-//        checkAndInitializeMenus()
+        checkAndInitializeMenus()
         
         // 延迟执行Finder同步检查 //做界面，暂时屏蔽
 //        DispatchQueue.main.asyncAfter(deadline: .now() + 20.0) {
@@ -117,6 +117,13 @@ class MainViewController: NSViewController {
             os_log(.info, "createNewFileItems")
         }
         
+        if ContexMenuItems.checkSharedScreenCaptureAvailable() == false {
+            ContexMenuItems.saveScreenCaptureItems(ContexMenuItems.defaultScreenCaptureItems())
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
+            sharedDefaults?.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
+            os_log(.info, "createDefaultScreenCaptureItems")
+        }
+        
         if ContexMenuItems.checkSharedDuplicateFileCleanupAvailable() == false {
             ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
             ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 578, unit: .kb))
@@ -160,12 +167,16 @@ class MainViewController: NSViewController {
                 
                 sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
                 sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
+                
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
             }
             
             ContexMenuItems.createDefaultMenuItems()
             ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
             ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
             ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
+            ContexMenuItems.saveScreenCaptureItems(ContexMenuItems.defaultScreenCaptureItems())
             ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
             ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 578, unit: .kb))
             ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)

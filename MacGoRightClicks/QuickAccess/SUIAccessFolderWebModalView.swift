@@ -386,15 +386,8 @@ struct AccessFolderWebBottomControlArea: View {
                         Text("添加网页")
                         .font(.system(size: 12))
                     }
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color.accentColor)
-                    )
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
                 
                 // 添加文件夹按钮
                 Button(action: onAddFolder) {
@@ -404,15 +397,8 @@ struct AccessFolderWebBottomControlArea: View {
                         Text("添加文件夹")
                         .font(.system(size: 12))
                     }
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color.accentColor)
-                    )
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
             }
             
             Spacer()
