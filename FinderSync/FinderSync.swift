@@ -1803,8 +1803,11 @@ class FinderSync: FIFinderSync {
             let itemTitle = item.name
             let subItem = NSMenuItem(title: itemTitle, action: #selector(openWithApp(_:)), keyEquivalent: "")
             subItem.tag = index
+            // Finder 菜单使用沙盒里保存的 PNG，避免运行时取图标带来的性能开销
             if let image = NSImage(contentsOfFile: item.icon) {
                 subItem.image = image
+            } else {
+                appendDebugLog("ICON_MISSING: \(item.name) path=\(item.icon)")
             }
             submenu.addItem(subItem)
         }

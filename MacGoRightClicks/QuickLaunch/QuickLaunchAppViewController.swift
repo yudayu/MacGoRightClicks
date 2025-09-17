@@ -302,7 +302,7 @@ class QuickLaunchAppViewController: NSViewController {
                 let appIcon = NSWorkspace.shared.icon(forFile: appPath)
                 
                 // 1. 缩放图标并保存到沙盒
-                let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+                let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 64, height: 64))
                 let iconPath = AppHelper.saveIconToSandbox(resizedIcon, withName: appName)
                 
                 // 2. 创建新的QuickLaunchItem

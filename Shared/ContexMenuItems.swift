@@ -144,7 +144,7 @@ class ContexMenuItems {
             // 创建项目，使用本地化名称或原始名称
             if let localizedName = localizedName {
                 let folderIcon = NSWorkspace.shared.icon(forFile: absolutePath)
-                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 48, height: 48))
                 let iconPath = saveIconToSandbox(resizedIcon, withName: localizedName)
                 items.append(CopyAndMoveItem(icon: iconPath, title: localizedName, path: path))
             } else {
@@ -227,7 +227,7 @@ class ContexMenuItems {
             // 创建项目，使用本地化名称或原始名称
             if let localizedName = localizedName {
                 let folderIcon = NSWorkspace.shared.icon(forFile: absolutePath)
-                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 48, height: 48))
                 let iconPath = saveIconToSandbox(resizedIcon, withName: localizedName)
                 items.append(QuickAccessItem(icon: iconPath, title: localizedName, path: path, type: .folder))
             } else {
@@ -1092,7 +1092,7 @@ class ContexMenuItems {
             
             // 获取应用图标
             let appIcon = NSWorkspace.shared.icon(forFile: absolutePath)
-            let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+            let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 48, height: 48))
             let iconPath = saveIconToSandbox(resizedIcon, withName: title)
             
             // 创建带有本地化名称的 QuickLaunchItem
@@ -1357,26 +1357,114 @@ class ContexMenuItems {
     // 辅助方法：保存图标到沙盒
     public static func saveIconToSandbox(_ icon: NSImage, withName name: String) -> String {
         let fileManager = FileManager.default
-        guard let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+        // 使用 App Group 容器，供主应用与 Finder 扩展共享
+        guard let containerURL = fileManager.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup) else {
             return ""
         }
-        
-        // 创建应用支持目录
-        let appDirectory = appSupport.appendingPathComponent("MacGoRightClicks/Icons")
+        let appDirectory = containerURL.appendingPathComponent("Icons")
         try? fileManager.createDirectory(at: appDirectory, withIntermediateDirectories: true)
         
-        // 生成唯一的文件名
-        let fileName = "\(name)_\(UUID().uuidString).png"
+        // 固定文件名：仅使用应用名，避免产生大量垃圾文件
+        let sanitizedName = name
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: ":", with: "_")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let fileName = "\(sanitizedName).png"
         let fileURL = appDirectory.appendingPathComponent(fileName)
-        
-        // 将图标保存为PNG
-        if let pngData = icon.tiffRepresentation,
-           let bitmap = NSBitmapImageRep(data: pngData),
-           let pngData = bitmap.representation(using: .png, properties: [:]) {
-            try? pngData.write(to: fileURL)
+
+        // 统一保存为 48x48，高质量重绘后保存为 PNG
+        let targetSize = NSSize(width: 48, height: 48)
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int(targetSize.width),
+            pixelsHigh: Int(targetSize.height),
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        )
+
+        NSGraphicsContext.saveGraphicsState()
+        if let rep = rep, let context = NSGraphicsContext(bitmapImageRep: rep) {
+            NSGraphicsContext.current = context
+            var sourceIcon = icon
+            sourceIcon.size = targetSize
+            sourceIcon.draw(
+                in: NSRect(origin: .zero, size: targetSize),
+                from: .zero,
+                operation: .copy,
+                fraction: 1.0
+            )
+            context.flushGraphics()
+            NSGraphicsContext.current = nil
+        }
+        NSGraphicsContext.restoreGraphicsState()
+
+        if let data = rep?.representation(using: .png, properties: [:]) {
+            try? data.write(to: fileURL)
             return fileURL.path
         }
-        
+
+        return ""
+    }
+
+    // 使用 bundleIdentifier 直接渲染清晰图标并保存到沙盒（调用 saveAppIcon）
+    public static func saveAppIconToSandbox(bundleIdentifier: String, name: String, targetSize: NSSize = NSSize(width: 48, height: 48)) -> String {
+        let fileManager = FileManager.default
+        guard let containerURL = fileManager.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup) else {
+            return ""
+        }
+        let appDirectory = containerURL.appendingPathComponent("Icons")
+        try? fileManager.createDirectory(at: appDirectory, withIntermediateDirectories: true)
+
+        let sanitizedName = name
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: ":", with: "_")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let fileURL = appDirectory.appendingPathComponent("\(sanitizedName).png")
+
+        // 直接按 bundle id 获取应用 URL 与图标并以 targetSize 渲染保存（避免跨 target 依赖）
+        guard let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) else {
+            return ""
+        }
+        let icon = NSWorkspace.shared.icon(forFile: appURL.path)
+        var iconToDraw = icon
+        iconToDraw.size = targetSize
+
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int(targetSize.width),
+            pixelsHigh: Int(targetSize.height),
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        )
+
+        NSGraphicsContext.saveGraphicsState()
+        if let rep = rep, let context = NSGraphicsContext(bitmapImageRep: rep) {
+            NSGraphicsContext.current = context
+            iconToDraw.draw(
+                in: NSRect(origin: .zero, size: targetSize),
+                from: .zero,
+                operation: .copy,
+                fraction: 1.0
+            )
+            context.flushGraphics()
+            NSGraphicsContext.current = nil
+        }
+        NSGraphicsContext.restoreGraphicsState()
+
+        if let data = rep?.representation(using: .png, properties: [:]) {
+            try? data.write(to: fileURL)
+            return fileURL.path
+        }
         return ""
     }
 }
@@ -1470,7 +1558,6 @@ extension ContexMenuItems {
         "com.macromates.TextMate",
         "com.vim.VimR",
         "com.ultimaker.cura",
-        "com.figma.Desktop",
         "com.sketch.Sketch",
         "com.adobe.Photoshop",
         "com.adobe.Illustrator",
@@ -1594,7 +1681,6 @@ extension ContexMenuItems {
             // 如果没有保存的数据，扫描已安装的目录编辑器
             return scanInstalledDirectoryEditors()
         }
-        
         return items
     }
     
@@ -1645,9 +1731,8 @@ extension ContexMenuItems {
                     ?? appURL.deletingPathExtension().lastPathComponent
                 
                 // 获取应用图标
-                let appIcon = NSWorkspace.shared.icon(forFile: appPath)
-                let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
-                let iconPath = saveIconToSandbox(resizedIcon, withName: appName)
+                // 优先用 bundle id 生成清晰图标
+                let iconPath = saveAppIconToSandbox(bundleIdentifier: bundleID, name: appName, targetSize: NSSize(width: 48, height: 48))
                 
                 let item = OpenWithItem(
                     icon: iconPath,
@@ -1694,9 +1779,7 @@ extension ContexMenuItems {
                     ?? bundle.infoDictionary?["CFBundleName"] as? String
                     ?? appURL.deletingPathExtension().lastPathComponent
                 
-                let appIcon = NSWorkspace.shared.icon(forFile: appPath)
-                let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
-                let iconPath = saveIconToSandbox(resizedIcon, withName: appName)
+                let iconPath = saveAppIconToSandbox(bundleIdentifier: bundleID, name: appName, targetSize: NSSize(width: 48, height: 48))
                 
                 let item = OpenWithItem(
                     icon: iconPath,

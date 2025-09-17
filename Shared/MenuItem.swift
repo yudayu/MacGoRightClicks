@@ -332,7 +332,7 @@ struct QuickLaunchItem : Codable, Equatable {
             }
 
             let appIcon = NSWorkspace.shared.icon(forFile: appPath)
-            let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
+            let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 48, height: 48))
             let iconPath = AppHelper.saveIconToSandbox(resizedIcon, withName: appName ?? "UnknownApp")
 
             self.title = appName!
@@ -386,7 +386,7 @@ struct QuickAccessItem : Codable, Equatable {
         
         // 获取文件夹图标
         let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
-        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 48, height: 48))
         let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: title)
         self.icon = iconPath
     }
@@ -427,7 +427,7 @@ struct CopyAndMoveItem : Codable, Equatable {
         
         // 获取文件夹图标
         let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
-        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 20, height: 20))
+        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 48, height: 48))
         let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: title)
         self.icon = iconPath
     }
@@ -581,23 +581,55 @@ class AppHelper {
     // 辅助方法：保存图标到沙盒
     public static func saveIconToSandbox(_ icon: NSImage, withName name: String) -> String {
         let fileManager = FileManager.default
-        guard let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+        // 使用 App Group 容器，供主应用与 Finder 扩展共享
+        guard let containerURL = fileManager.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup) else {
             return ""
         }
-        
-        // 创建应用支持目录
-        let appDirectory = appSupport.appendingPathComponent("MacGoRightClicks/Icons")
+        let appDirectory = containerURL.appendingPathComponent("Icons")
         try? fileManager.createDirectory(at: appDirectory, withIntermediateDirectories: true)
         
-        // 生成唯一的文件名
-        let fileName = "\(name)_\(UUID().uuidString).png"
+        // 固定文件名：仅使用应用名，避免产生大量垃圾文件
+        let sanitizedName = name
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: ":", with: "_")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let fileName = "\(sanitizedName).png"
         let fileURL = appDirectory.appendingPathComponent(fileName)
         
-        // 将图标保存为PNG
-        if let pngData = icon.tiffRepresentation,
-           let bitmap = NSBitmapImageRep(data: pngData),
-           let pngData = bitmap.representation(using: .png, properties: [:]) {
-            try? pngData.write(to: fileURL)
+        // 目标尺寸 48x48，高质量重绘后保存为 PNG
+        let targetSize = NSSize(width: 48, height: 48)
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int(targetSize.width),
+            pixelsHigh: Int(targetSize.height),
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        )
+        
+        NSGraphicsContext.saveGraphicsState()
+        if let rep = rep, let context = NSGraphicsContext(bitmapImageRep: rep) {
+            NSGraphicsContext.current = context
+            // 设置绘制大小
+            var sourceIcon = icon
+            sourceIcon.size = targetSize
+            sourceIcon.draw(
+                in: NSRect(origin: .zero, size: targetSize),
+                from: .zero,
+                operation: .copy,
+                fraction: 1.0
+            )
+            context.flushGraphics()
+            NSGraphicsContext.current = nil
+        }
+        NSGraphicsContext.restoreGraphicsState()
+        
+        if let data = rep?.representation(using: .png, properties: [:]) {
+            try? data.write(to: fileURL)
             return fileURL.path
         }
         
@@ -812,6 +844,37 @@ public struct OpenWithItem: Codable, Equatable {
         self.path = path
         self.isEnabled = isEnabled
         self.isShowInMainMenu = isShowInMainMenu
+    }
+    
+    // 自定义编码：不持久化 id，避免持久化结构含 UUID
+    enum CodingKeys: String, CodingKey {
+        case isEnabled
+        case icon
+        case name
+        case bundleIdentifier
+        case path
+        case isShowInMainMenu
+    }
+    
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(isEnabled, forKey: .isEnabled)
+        try container.encode(icon, forKey: .icon)
+        try container.encode(name, forKey: .name)
+        try container.encode(bundleIdentifier, forKey: .bundleIdentifier)
+        try container.encode(path, forKey: .path)
+        try container.encode(isShowInMainMenu, forKey: .isShowInMainMenu)
+    }
+    
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = UUID()
+        self.isEnabled = try container.decode(Bool.self, forKey: .isEnabled)
+        self.icon = try container.decode(String.self, forKey: .icon)
+        self.name = try container.decode(String.self, forKey: .name)
+        self.bundleIdentifier = try container.decode(String.self, forKey: .bundleIdentifier)
+        self.path = try container.decode(String.self, forKey: .path)
+        self.isShowInMainMenu = try container.decode(Bool.self, forKey: .isShowInMainMenu)
     }
 }
 

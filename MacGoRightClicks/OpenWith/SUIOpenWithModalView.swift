@@ -13,7 +13,7 @@ struct SUIOpenWithModalView: View {
     @State private var openWithItems: [OpenWithItem] = []
     @State private var selectedItemId: UUID?
     @State private var isScanning = false
-    @State private var scanProgress: Double = 0.0
+    @State private var scanStartAt: Date? = nil
     
     let onBackTap: () -> Void
     
@@ -70,28 +70,11 @@ struct SUIOpenWithModalView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                    
-                // 扫描进度指示器
-                if isScanning {
-                    VStack(spacing: 8) {
-                        ProgressView(value: scanProgress, total: 1.0)
-                            .progressViewStyle(LinearProgressViewStyle())
-                            .frame(height: 4)
-                        
-                        Text("正在扫描已安装的应用程序...")
-                            .font(.system(size: 12))
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                }
-                
                 // 底部控制区域
                 OpenWithBottomControlArea(
                     onAddApp: addNewApp,
                     onReset: resetToDefault,
-                    onDelete: deleteSelectedItem,
-                    onScanApps: scanInstalledApps,
-                    isScanning: isScanning
+                    onDelete: deleteSelectedItem
                 )
                 .background(Color.clear)
             }
@@ -99,12 +82,29 @@ struct SUIOpenWithModalView: View {
         .onAppear {
             // 优先加载已有配置
             loadOpenWithItems()
-            // 首次进入且未配置过则自动扫描，避免显示任何默认/QuickLaunch 风格列表
-            if !ContexMenuItems.checkOpenWithAvailable() {
-                openWithItems = []
-                scanInstalledApps()
-            }
         }
+        .overlay(
+            Group {
+                if isScanning {
+                    ZStack {
+                        VStack(spacing: 12) {
+                            ProgressView()
+                                .scaleEffect(1.1)
+                            Text("正在扫描已安装的应用…")
+                                .font(.system(size: 13))
+                                .foregroundColor(.secondary)
+                        }
+                        .padding(.vertical, 24)
+                        .padding(.horizontal, 28)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(.regularMaterial)
+                        )
+                        .shadow(radius: 8)
+                    }
+                }
+            }
+        )
         .onChange(of: openWithItems) { _ in
             // 当项目列表发生变化时，自动保存数据
             saveOpenWithItems()
@@ -126,43 +126,8 @@ struct SUIOpenWithModalView: View {
     }
     
     private func addNewApp() {
-        let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.allowedContentTypes = [UTType.application]
-        panel.title = "选择应用程序"
-        
-        if panel.runModal() == .OK {
-            guard let url = panel.url else { return }
-            
-            let appPath = url.path
-            let bundle = Bundle(url: url)
-            
-            let appName = bundle?.infoDictionary?["CFBundleDisplayName"] as? String
-                ?? bundle?.infoDictionary?["CFBundleName"] as? String
-                ?? url.deletingPathExtension().lastPathComponent
-            
-            let bundleID = bundle?.bundleIdentifier ?? ""
-            
-            // 获取应用图标
-            let appIcon = NSWorkspace.shared.icon(forFile: appPath)
-            let resizedIcon = ContexMenuItems.resizeIcon(appIcon, to: NSSize(width: 20, height: 20))
-            let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: appName)
-            
-            let newItem = OpenWithItem(
-                icon: iconPath,
-                name: appName,
-                bundleIdentifier: bundleID,
-                path: appPath,
-                isEnabled: true,
-                isShowInMainMenu: false
-            )
-            
-            openWithItems.append(newItem)
-            selectedItemId = newItem.id
-            saveOpenWithItems()
-        }
+        // 迁移原“扫描应用”逻辑到此：点击即扫描并合并
+        startScanAndMerge()
     }
     
     private func resetToDefault() {
@@ -170,7 +135,7 @@ struct SUIOpenWithModalView: View {
         openWithItems = []
         selectedItemId = nil
         saveOpenWithItems()
-        scanInstalledApps()
+        scanAndMergeApps()
     }
     
     private func deleteSelectedItem() {
@@ -185,42 +150,35 @@ struct SUIOpenWithModalView: View {
         ContexMenuItems.saveOpenWithItems(openWithItems)
     }
     
-    // MARK: - 自动扫描功能
-    private func scanInstalledApps() {
+    // MARK: - 扫描并合并（供添加应用时触发）
+    private func scanAndMergeApps() {
+        let scannedItems = ContexMenuItems.scanInstalledDirectoryEditors()
+        var existingItems = self.openWithItems
+        let existingBundleIDs = Set(existingItems.map { $0.bundleIdentifier })
+        let newItems = scannedItems.filter { !existingBundleIDs.contains($0.bundleIdentifier) }
+        existingItems.append(contentsOf: newItems)
+        self.openWithItems = existingItems
+        self.saveOpenWithItems()
+    }
+
+    private func startScanAndMerge() {
         isScanning = true
-        scanProgress = 0.0
-        
+        scanStartAt = Date()
         DispatchQueue.global(qos: .userInitiated).async {
-            // 模拟扫描进度
-            DispatchQueue.main.async {
-                self.scanProgress = 0.3
-            }
-            
-            // 执行扫描
             let scannedItems = ContexMenuItems.scanInstalledDirectoryEditors()
-            
             DispatchQueue.main.async {
-                self.scanProgress = 0.7
-            }
-            
-            // 合并现有项目和扫描到的项目（去重）
-            var existingItems = self.openWithItems
-            let existingBundleIDs = Set(existingItems.map { $0.bundleIdentifier })
-            
-            let newItems = scannedItems.filter { !existingBundleIDs.contains($0.bundleIdentifier) }
-            existingItems.append(contentsOf: newItems)
-            
-            DispatchQueue.main.async {
-                self.scanProgress = 1.0
-                
-                // 更新列表
+                var existingItems = self.openWithItems
+                let existingBundleIDs = Set(existingItems.map { $0.bundleIdentifier })
+                let newItems = scannedItems.filter { !existingBundleIDs.contains($0.bundleIdentifier) }
+                existingItems.append(contentsOf: newItems)
                 self.openWithItems = existingItems
                 self.saveOpenWithItems()
-                
-                // 延迟隐藏进度条
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                let elapsed = Date().timeIntervalSince(self.scanStartAt ?? Date())
+                let minDuration: TimeInterval = 3.0
+                let remaining = max(0, minDuration - elapsed)
+                DispatchQueue.main.asyncAfter(deadline: .now() + remaining) {
                     self.isScanning = false
-                    self.scanProgress = 0.0
+                    self.scanStartAt = nil
                 }
             }
         }
@@ -268,12 +226,6 @@ struct OpenWithTableHeader: View {
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            
-            // 选项列 - 文字左对齐
-            Text("选项")
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .frame(width: 120, alignment: .leading)
         }
         .padding(.horizontal, 32)
         .padding(.vertical, 0)
@@ -299,8 +251,8 @@ struct OpenWithItemRow: View {
             .labelsHidden()
             .frame(width: 60, alignment: .leading)
             
-            // 图标列
-            OpenWithItemIcon(icon: item.icon)
+            // 图标列（与 QuickLaunch 保持一致：运行时从应用路径取图标）
+            OpenWithItemIcon(appPath: item.path)
                 .frame(width: 60, alignment: .leading)
             
             // 名称列
@@ -308,17 +260,6 @@ struct OpenWithItemRow: View {
                 .font(.system(size: 12))
                 .foregroundColor(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            
-            // 选项列
-            OpenWithItemOptions(
-                item: item,
-                onShowInMainMenuToggle: { newValue in
-                    var updatedItem = item
-                    updatedItem.isShowInMainMenu = newValue
-                    onToggle(updatedItem.isEnabled) // 触发保存
-                }
-            )
-            .frame(width: 120, alignment: .leading)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -329,51 +270,32 @@ struct OpenWithItemRow: View {
     }
 }
 
-// MARK: - 应用项图标
+// MARK: - 应用项图标（从应用路径实时获取）
 struct OpenWithItemIcon: View {
-    let icon: String
+    let appPath: String
     
     var body: some View {
-        if let image = NSImage(contentsOfFile: icon) {
-            Image(nsImage: image)
-                .resizable()
-                .frame(width: 16, height: 16)
-                .foregroundColor(.primary)
-        } else {
-            RoundedRectangle(cornerRadius: 2)
-                .fill(Color.gray.opacity(0.3))
-                .frame(width: 16, height: 16)
-        }
+        let appIcon = NSWorkspace.shared.icon(forFile: appPath)
+        Image(nsImage: appIcon)
+            .resizable()
+            .interpolation(.high)
+            .antialiased(true)
+            .frame(width: 24, height: 24)
+            .foregroundColor(.primary)
     }
 }
 
-// MARK: - 应用项选项
-struct OpenWithItemOptions: View {
-    let item: OpenWithItem
-    let onShowInMainMenuToggle: (Bool) -> Void
-    
-    var body: some View {
-        Toggle("", isOn: Binding(
-            get: { item.isShowInMainMenu },
-            set: { onShowInMainMenuToggle($0) }
-        ))
-        .toggleStyle(.checkbox)
-        .labelsHidden()
-        .scaleEffect(0.8)
-    }
-}
+// 选项列已移除
 
 // MARK: - 底部控制区域
 struct OpenWithBottomControlArea: View {
     let onAddApp: () -> Void
     let onReset: () -> Void
     let onDelete: () -> Void
-    let onScanApps: () -> Void
-    let isScanning: Bool
     
     var body: some View {
         HStack {
-            // 左侧：添加应用和扫描应用按钮
+            // 左侧：添加应用按钮
             HStack(spacing: 8) {
                 Button(action: onAddApp) {
                     HStack(spacing: 4) {
@@ -384,22 +306,6 @@ struct OpenWithBottomControlArea: View {
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                
-                Button(action: onScanApps) {
-                    HStack(spacing: 4) {
-                        if isScanning {
-                            ProgressView()
-                                .scaleEffect(0.6)
-                        } else {
-                            Image(systemName: "magnifyingglass")
-                                .font(.system(size: 10))
-                        }
-                        Text(isScanning ? "扫描中..." : "扫描应用")
-                            .font(.system(size: 12))
-                    }
-                }
-                .buttonStyle(OpenWithButtonStyle())
-                .disabled(isScanning)
             }
             
             Spacer()
