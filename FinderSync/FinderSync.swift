@@ -658,6 +658,10 @@ class FinderSync: FIFinderSync {
                         if URL.isDirectory {
                             buildOpenWithMenuIfNeeded(menu, selectedFolderURL: URL)
                         }
+                        // 执行脚本：仅当选中单个目录时构建子菜单
+                        if URL.isDirectory {
+                            buildExecuteScriptMenuIfNeeded(menu, selectedFolderURL: URL)
+                        }
                     }
                     
                     NSLog("URL.isVolumes, \(URL.isVolumes)")
@@ -814,6 +818,36 @@ class FinderSync: FIFinderSync {
         }
     }
 
+    @IBAction func executeScript(_ sender: AnyObject?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let targetURL = FIFinderSyncController.default().targetedURL(),
+              let selectedURLs = FIFinderSyncController.default().selectedItemURLs() else {
+            logError("❌ executeScript: 无法获取必要参数")
+            return
+        }
+        
+        logInfo("🔍 executeScript: menuItem.tag = \(menuItem.tag)")
+        logInfo("🔍 executeScript: menuItem.title = \(menuItem.title)")
+        logInfo("🔍 executeScript: menuItem类型 = \(type(of: menuItem))")
+        logInfo("🔍 executeScript: menuItem.action = \(String(describing: menuItem.action))")
+        
+        // 创建临时的SubMenuItem对象用于传递脚本ID
+        let tempMenuItem = SubMenuItem(
+            icon: nil,
+            title: "",
+            actionType: .executeScript,
+            isEnabled: true,
+            comment: "",
+            tag: menuItem.tag
+        )
+        
+        logInfo("🔍 executeScript: tempMenuItem.tag = \(tempMenuItem.tag)")
+        logInfo("🔍 executeScript: tempMenuItem.actionType = \(tempMenuItem.actionType)")
+        
+        // 使用ActionManager执行脚本
+        ActionManager.shared.handle(actionType: .executeScript, target: targetURL, urls: selectedURLs, menuItem: tempMenuItem as MenuItemProtocol)
+    }
+    
     @IBAction func openWithApp(_ sender: AnyObject?) {
         guard let menuItem = sender as? NSMenuItem,
               let items = FIFinderSyncController.default().selectedItemURLs(),
@@ -1814,6 +1848,62 @@ class FinderSync: FIFinderSync {
         
         menuItem.submenu = submenu
         menu.addItem(menuItem)
+    }
+    
+    private func buildExecuteScriptMenuIfNeeded(_ menu: NSMenu, selectedFolderURL: URL) {
+        // 仅单个目录时显示
+        guard selectedFolderURL.isDirectory, !selectedFolderURL.isVolumes else { return }
+        
+        // 检查执行脚本功能是否启用
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              sharedDefaults.bool(forKey: UserDefaultsKeys.executeScriptsEnable) else {
+            logInfo("⚠️ 执行脚本功能未启用")
+            return
+        }
+        
+        // 实时加载脚本列表
+        let allScripts = ContexMenuItems.loadExecuteScriptItems()
+        let enabledScripts = allScripts.filter { $0.isEnabled }
+        logInfo("📋 加载到 \(allScripts.count) 个脚本，其中 \(enabledScripts.count) 个已启用")
+        guard !enabledScripts.isEmpty else { 
+            logInfo("⚠️ 没有启用的脚本")
+            return 
+        }
+        
+        let title = LocalizationManager.shared.localizedString("执行脚本", comment: "Execute script submenu title")
+        let menuItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        
+        for (index, script) in enabledScripts.enumerated() {
+            let itemTitle = script.name
+            let subItem = NSMenuItem(title: itemTitle, action: #selector(executeScript(_:)), keyEquivalent: "")
+            subItem.tag = index
+            
+            // 根据脚本类型设置图标
+            let iconName = getScriptIconName(for: script.scriptType)
+            if let image = NSImage(named: iconName) {
+                subItem.image = image
+            }
+            
+            submenu.addItem(subItem)
+        }
+        
+        menuItem.submenu = submenu
+        menu.addItem(menuItem)
+    }
+    
+    /// 根据脚本类型获取图标名称
+    private func getScriptIconName(for scriptType: ScriptType) -> String {
+        switch scriptType {
+        case .shell:
+            return "icon_shell"
+        case .python:
+            return "icon_python"
+        case .appleScript:
+            return "icon_applescript"
+        case .javascript:
+            return "icon_javascript"
+        }
     }
 
     @IBAction private func applyCustomIcon(_ sender: AnyObject?) {

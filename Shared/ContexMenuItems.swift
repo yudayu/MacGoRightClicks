@@ -1558,7 +1558,6 @@ extension ContexMenuItems {
         "com.macromates.TextMate",
         "com.vim.VimR",
         "com.ultimaker.cura",
-        "com.figma.Desktop",
         "com.sketch.Sketch",
         "com.adobe.Photoshop",
         "com.adobe.Illustrator",

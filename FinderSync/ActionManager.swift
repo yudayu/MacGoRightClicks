@@ -11,7 +11,7 @@ class ActionManager {
         return !cutFiles.isEmpty
     }
     
-    private var actionHandlers: [MenuItemActionType: (URL, [URL], MenuItem?) -> Void] = [:]
+    private var actionHandlers: [MenuItemActionType: (URL, [URL], MenuItemProtocol?) -> Void] = [:]
     
     private init() {
         setupActionHandlers()
@@ -1215,57 +1215,142 @@ class ActionManager {
         actionHandlers[.video2folder] = { target, urls, _ in
             FinderSync.ensureMainAppRunning(withCommand: .video2folder, urls: [target])
             return
-            
-            let task = Process()
-            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-            
-            // 获取桌面路径
-            var saveDirectory = "/Desktop/"
-            if let pw = getpwuid(getuid()) {
-                let homeDir = String(cString: pw.pointee.pw_dir)
-                saveDirectory = homeDir + saveDirectory
-            } else {
-                NSLog("无法获取用户主目录")
-                return
-            }
-            
-            // 确保目标文件夹存在
-            let fileManager = FileManager.default
-            if !fileManager.fileExists(atPath: saveDirectory) {
-                do {
-                    try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
-                } catch {
-                    NSLog("无法创建目标目录: %@", error.localizedDescription)
-                    return
-                }
-            }
-            
-            // 生成当前时间字符串
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-            let dateString = dateFormatter.string(from: Date())
-            
-            // 构造完整的文件路径（.mov 格式）
-            let fileName = "ScreenRecording \(dateString).mov"
-            let savePath = (saveDirectory as NSString).appendingPathComponent(fileName)
-            
-            // 设置录屏参数
-            // -v: 录制视频
-            task.arguments = ["-v", savePath]
-            
-            do {
-                try task.run()
-                NSLog("屏幕录制已启动，请手动停止")
-            } catch let error as NSError {
-                NSLog("执行屏幕录制命令失败: %@", error.description as NSString)
-            }
+        }
+        
+        // 执行脚本
+        actionHandlers[.executeScript] = { [weak self] target, urls, menuItem in
+            self?.executeScript(target: target, selectedURLs: urls, menuItem: menuItem)
         }
         
     }
     
-    func handle(actionType: MenuItemActionType, target:URL, urls: [URL], menuItem: MenuItem?) {
+    func handle(actionType: MenuItemActionType, target:URL, urls: [URL], menuItem: MenuItemProtocol?) {
         if let handler = actionHandlers[actionType] {
+            // 直接传递 MenuItemProtocol，不要强制转换为 MenuItem
             handler(target, urls, menuItem)
+        }
+    }
+    
+    // MARK: - 脚本执行
+    
+    /// 执行脚本
+    private func executeScript(target: URL, selectedURLs: [URL], menuItem: MenuItemProtocol?) {
+        logInfo("🚀 开始执行脚本")
+        logInfo("📁 目标路径: \(target.path)")
+        logInfo("📄 选中文件数量: \(selectedURLs.count)")
+        
+        // 获取脚本ID（从menuItem的tag中获取）
+        guard let scriptId = menuItem?.tag,
+              scriptId >= 0 else {
+            logError("❌❌😂 无效的脚本ID - menuItem?.tag = \(menuItem?.tag ?? -1)")
+            return
+        }
+        
+        logInfo("🆔 脚本ID: \(scriptId)")
+        
+        // 加载脚本列表
+        let scriptItems = ContexMenuItems.loadExecuteScriptItems()
+        logInfo("📋 加载到的脚本数量: \(scriptItems.count)")
+        
+        // 详细调试脚本列表
+        for (index, item) in scriptItems.enumerated() {
+            logInfo("📄 脚本[\(index)]: \(item.name) - 启用: \(item.isEnabled) - ID: \(item.id)")
+            logInfo("📁 脚本路径: \(item.scriptPath)")
+            logInfo("📦 沙盒路径: \(item.sandboxScriptPath)")
+            
+            // 检查脚本文件是否存在
+            let fileManager = FileManager.default
+            let scriptPath = item.sandboxScriptPath
+            let scriptURL = URL(fileURLWithPath: scriptPath)
+            
+            if fileManager.fileExists(atPath: scriptPath) {
+                logInfo("✅ 脚本文件存在: \(scriptPath)")
+                
+                // 获取文件大小
+                do {
+                    let attributes = try fileManager.attributesOfItem(atPath: scriptPath)
+                    let fileSize = attributes[.size] as? Int64 ?? 0
+                    logInfo("📊 文件大小: \(fileSize) 字节")
+                } catch {
+                    logError("❌ 获取文件大小失败: \(error.localizedDescription)")
+                }
+                
+                // 检查文件是否可执行
+                let isExecutable = fileManager.isExecutableFile(atPath: scriptPath)
+                logInfo("🔧 文件可执行: \(isExecutable)")
+                
+                // 尝试读取文件内容（前100个字符）
+                do {
+                    let content = try String(contentsOf: scriptURL, encoding: .utf8)
+                    let preview = String(content.prefix(100))
+                    logInfo("📝 文件内容预览: \(preview)")
+                } catch {
+                    logError("❌ 读取文件内容失败: \(error.localizedDescription)")
+                }
+                
+                // 检查App Group目录权限
+                if let appGroupURL = fileManager.containerURL(forSecurityApplicationGroupIdentifier: "group.32PM2B225A.MacGo.RightMenu") {
+                    logInfo("📁 App Group目录: \(appGroupURL.path)")
+                    let scriptsDir = appGroupURL.appendingPathComponent("Scripts")
+                    logInfo("📁 Scripts目录: \(scriptsDir.path)")
+                    logInfo("📁 Scripts目录存在: \(fileManager.fileExists(atPath: scriptsDir.path))")
+                    logInfo("📁 Scripts目录可读: \(fileManager.isReadableFile(atPath: scriptsDir.path))")
+                    logInfo("📁 Scripts目录可写: \(fileManager.isWritableFile(atPath: scriptsDir.path))")
+                } else {
+                    logError("❌ 无法获取App Group目录")
+                }
+                
+            } else {
+                logError("❌ 脚本文件不存在: \(scriptPath)")
+                
+                // 检查父目录是否存在
+                let parentDir = scriptURL.deletingLastPathComponent()
+                logInfo("📁 父目录: \(parentDir.path)")
+                logInfo("📁 父目录存在: \(fileManager.fileExists(atPath: parentDir.path))")
+            }
+        }
+        
+        guard scriptId < scriptItems.count else {
+            logError("❌ 脚本ID超出范围: \(scriptId), 总脚本数: \(scriptItems.count)")
+            return
+        }
+        
+        let scriptItem = scriptItems[scriptId]
+        logInfo("📋 脚本名称: \(scriptItem.name)")
+        logInfo("🔧 脚本类型: \(scriptItem.scriptType.displayName)")
+        logInfo("📄 脚本路径: \(scriptItem.sandboxScriptPath)")
+        
+        // 检查脚本是否启用
+        guard scriptItem.isEnabled else {
+            logWarning("⚠️ 脚本已禁用: \(scriptItem.name)")
+            return
+        }
+        
+        logInfo("🔐 开始获取安全访问权限")
+        
+        // 使用安全访问执行脚本
+        FinderSyncAuthorization.shared.withSecureAccess(for: target) {
+            logInfo("✅ 已获取安全访问权限，开始执行脚本")
+            do {
+                try ScriptManager.shared.executeScript(scriptItem, targetURL: target, selectedURLs: selectedURLs) { stdout, stderr in
+                    // 显示脚本输出
+                    ScriptOutputManager.shared.showScriptOutput(scriptName: scriptItem.name, stdout: stdout, stderr: stderr)
+                }
+                logInfo("✅ 脚本执行成功: \(scriptItem.name)")
+            } catch {
+                logError("❌ 脚本执行失败: \(scriptItem.name) - \(error.localizedDescription)")
+                // 显示错误信息
+                ScriptOutputManager.shared.showScriptError(scriptName: scriptItem.name, error: error)
+            }
+            return true
+        } completion: { result in
+            switch result {
+            case .success:
+                logInfo("✅ 脚本执行完成: \(scriptItem.name)")
+            case .failure(let error):
+                logError("❌ 脚本执行失败: \(scriptItem.name) - \(error.localizedDescription)")
+                ScriptOutputManager.shared.showScriptError(scriptName: scriptItem.name, error: error)
+            }
         }
     }
     

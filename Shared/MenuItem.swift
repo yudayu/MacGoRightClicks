@@ -165,6 +165,7 @@ enum MenuItemActionType: Int, Codable {
     case screenshot2desktop
     case screenshot2folder
     case video2folder
+    case executeScript
 }
 
 enum ImageFormat {
@@ -230,8 +231,13 @@ indirect enum MenuItemDisplayCondition: Codable, Hashable {
 }
 
 
+// 定义菜单项协议，用于统一处理不同类型的菜单项
+protocol MenuItemProtocol {
+    var tag: Int { get }
+}
+
 // 修改 MenuItem 结构体，添加 Codable 支持
-struct MenuItem: Codable {
+struct MenuItem: Codable, MenuItemProtocol {
     let icon: String
     let title: String
     var isEnabled: Bool
@@ -262,7 +268,7 @@ struct MenuItem: Codable {
 }
 
 // 新增子菜单项结构体
-struct SubMenuItem: Codable {
+struct SubMenuItem: Codable, MenuItemProtocol {
     let icon: String?
     let title: String
     let actionType: MenuItemActionType
@@ -276,7 +282,7 @@ struct SubMenuItem: Codable {
         self.actionType = actionType
         self.isEnabled = isEnabled
         self.comment = comment
-        self.tag = actionType.rawValue
+        self.tag = tag
     }
     
 }
@@ -332,7 +338,7 @@ struct QuickLaunchItem : Codable, Equatable {
             }
 
             let appIcon = NSWorkspace.shared.icon(forFile: appPath)
-            let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 48, height: 48))
+            let resizedIcon = AppHelper.resizeIcon(appIcon, to: NSSize(width: 64, height: 64))
             let iconPath = AppHelper.saveIconToSandbox(resizedIcon, withName: appName ?? "UnknownApp")
 
             self.title = appName!
@@ -386,7 +392,7 @@ struct QuickAccessItem : Codable, Equatable {
         
         // 获取文件夹图标
         let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
-        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 48, height: 48))
+        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 64, height: 64))
         let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: title)
         self.icon = iconPath
     }
@@ -427,7 +433,7 @@ struct CopyAndMoveItem : Codable, Equatable {
         
         // 获取文件夹图标
         let folderIcon = NSWorkspace.shared.icon(forFile: folderPath)
-        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 48, height: 48))
+        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 64, height: 64))
         let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: title)
         self.icon = iconPath
     }
@@ -596,8 +602,8 @@ class AppHelper {
         let fileName = "\(sanitizedName).png"
         let fileURL = appDirectory.appendingPathComponent(fileName)
         
-        // 目标尺寸 48x48，高质量重绘后保存为 PNG
-        let targetSize = NSSize(width: 48, height: 48)
+        // 目标尺寸 64x64，高质量重绘后保存为 PNG
+        let targetSize = NSSize(width: 64, height: 64)
         let rep = NSBitmapImageRep(
             bitmapDataPlanes: nil,
             pixelsWide: Int(targetSize.width),
@@ -789,6 +795,20 @@ public struct ExecuteScriptItem: Codable, Equatable {
         self.scriptType = scriptType
         self.isEnabled = isEnabled
         self.isShowInMainMenu = isShowInMainMenu
+    }
+    
+    // 获取脚本在沙盒中的存储路径
+    public var sandboxScriptPath: String {
+        let scriptsDir = ScriptManager.shared.scriptsDirectory
+        return scriptsDir.appendingPathComponent("\(id.uuidString).\(scriptType.fileExtension)").path
+    }
+    
+    // 获取脚本在应用包中的路径
+    public var bundledScriptPath: String? {
+        guard let bundlePath = Bundle.main.path(forResource: "example_script", ofType: "sh") else {
+            return nil
+        }
+        return bundlePath
     }
 }
 

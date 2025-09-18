@@ -164,6 +164,14 @@ struct SUIExecuteScriptModalView: View {
                 executeScriptItems.append(newItem)
                 selectedItemId = newItem.id
                 
+                // 安装脚本到沙盒
+                do {
+                    try ScriptManager.shared.installScript(newItem)
+                } catch {
+                    NSLog("❌ 脚本安装失败: \(error.localizedDescription)")
+                    // 这里可以添加用户通知
+                }
+                
                 // 保存数据
                 ContexMenuItems.saveExecuteScriptItems(executeScriptItems)
             }
@@ -189,7 +197,12 @@ struct SUIExecuteScriptModalView: View {
     }
     
     private func deleteSelectedItem() {
-        if let selectedId = selectedItemId {
+        if let selectedId = selectedItemId,
+           let itemToDelete = executeScriptItems.first(where: { $0.id == selectedId }) {
+            // 从沙盒中删除脚本文件
+            ScriptManager.shared.uninstallScript(itemToDelete)
+            
+            // 从列表中删除
             executeScriptItems.removeAll { $0.id == selectedId }
             selectedItemId = nil
             ContexMenuItems.saveExecuteScriptItems(executeScriptItems)

@@ -74,10 +74,66 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         setupMainWindow()
         setupMainMenu()
         
+        // 初始化执行脚本功能
+        initializeExecuteScripts()
+        
 #if STANDALONE
         // STANDALONE版本直接检查激活状态
         ActivationManager.shared.checkActivation()
 #endif
+    }
+    
+    // 初始化执行脚本功能
+    private func initializeExecuteScripts() {
+        logInfo("🚀 开始初始化执行脚本功能")
+        
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
+            logError("❌ 无法访问共享UserDefaults")
+            return
+        }
+        
+        // 检查是否已经初始化过
+        let isInitialized = sharedDefaults.bool(forKey: "com.macgo.rightclicks.executeScriptsInitialized")
+        if isInitialized {
+            logInfo("✅ 执行脚本功能已初始化")
+            return
+        }
+        
+        logInfo("📝 首次初始化执行脚本功能")
+        
+        // 启用执行脚本功能
+        sharedDefaults.set(true, forKey: "com.macgo.rightclicks.executeScriptsEnable")
+        logInfo("✅ 已启用执行脚本功能开关")
+        
+        // 创建默认的测试脚本
+        let testScript = ExecuteScriptItem(
+            name: "文件信息统计",
+            scriptPath: "", // 空路径，将使用bundledScriptPath
+            scriptType: .shell,
+            isEnabled: true,
+            isShowInMainMenu: false
+        )
+        
+        logInfo("📦 创建测试脚本: \(testScript.name)")
+        
+        let scripts = [testScript]
+        if let data = try? JSONEncoder().encode(scripts) {
+            sharedDefaults.set(data, forKey: "com.macgo.rightclicks.executeScripts")
+            sharedDefaults.set(true, forKey: "com.macgo.rightclicks.executeScriptsInitialized")
+            logInfo("✅ 脚本配置已保存到UserDefaults")
+            
+            // 安装脚本到App Group目录
+            do {
+                try ScriptManager.shared.installScript(testScript)
+                logInfo("✅ 测试脚本安装成功")
+            } catch {
+                logError("❌ 测试脚本安装失败: \(error.localizedDescription)")
+            }
+        } else {
+            logError("❌ 执行脚本功能初始化失败 - 无法编码脚本数据")
+        }
+        
+        logInfo("🎉 执行脚本功能初始化完成")
     }
     
     // 判断是否应该在启动时显示主窗口

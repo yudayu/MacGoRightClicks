@@ -1,0 +1,206 @@
+//
+//  ScriptManager.swift
+//  MacGoRightClicks
+//
+//  Created by Yu Dayu on 2025/1/27.
+//
+
+import Foundation
+
+/// 脚本管理器 - 负责脚本的存储、权限管理和执行
+public class ScriptManager {
+    public static let shared = ScriptManager()
+    
+    private init() {}
+    
+    // MARK: - 脚本存储目录
+    
+    /// 脚本存储目录（在App Group共享目录中）
+    public var scriptsDirectory: URL {
+        guard let appGroupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.32PM2B225A.MacGo.RightMenu") else {
+            fatalError("无法获取App Group目录")
+        }
+        let scriptsDir = appGroupURL.appendingPathComponent("Scripts")
+        
+        // 确保目录存在
+        if !FileManager.default.fileExists(atPath: scriptsDir.path) {
+            try? FileManager.default.createDirectory(at: scriptsDir, withIntermediateDirectories: true, attributes: nil)
+        }
+        
+        return scriptsDir
+    }
+    
+    // MARK: - 脚本文件管理
+    
+    /// 将脚本文件复制到沙盒目录并设置执行权限
+    public func installScript(_ item: ExecuteScriptItem) throws {
+        let destinationURL = URL(fileURLWithPath: item.sandboxScriptPath)
+        
+        // 确保目标目录存在
+        let destinationDir = destinationURL.deletingLastPathComponent()
+        if !FileManager.default.fileExists(atPath: destinationDir.path) {
+            try FileManager.default.createDirectory(at: destinationDir, withIntermediateDirectories: true, attributes: nil)
+        }
+        
+        // 优先使用应用包内的脚本，如果没有则使用用户指定的路径
+        let sourceURL: URL
+        if let bundledPath = item.bundledScriptPath {
+            sourceURL = URL(fileURLWithPath: bundledPath)
+            logInfo("📦 使用应用包内脚本: \(bundledPath)")
+        } else {
+            sourceURL = URL(fileURLWithPath: item.scriptPath)
+            logInfo("📁 使用用户指定脚本: \(item.scriptPath)")
+        }
+        
+        // 检查源文件是否存在
+        guard FileManager.default.fileExists(atPath: sourceURL.path) else {
+            throw ScriptError.scriptNotFound(sourceURL.path)
+        }
+        
+        // 复制文件
+        if FileManager.default.fileExists(atPath: destinationURL.path) {
+            try FileManager.default.removeItem(at: destinationURL)
+        }
+        try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+        
+        // 设置执行权限
+        try FileManager.default.setAttributes([
+            .posixPermissions: 0o755
+        ], ofItemAtPath: destinationURL.path)
+        
+        logInfo("✅ 脚本安装成功: \(item.name) -> \(destinationURL.path)")
+    }
+    
+    /// 删除脚本文件
+    public func uninstallScript(_ item: ExecuteScriptItem) {
+        let scriptURL = URL(fileURLWithPath: item.sandboxScriptPath)
+        try? FileManager.default.removeItem(at: scriptURL)
+        logInfo("🗑️ 脚本删除成功: \(item.name)")
+    }
+    
+    /// 更新脚本文件
+    public func updateScript(_ item: ExecuteScriptItem) throws {
+        try installScript(item)
+    }
+    
+    // MARK: - 脚本执行
+    
+    /// 执行脚本
+    public func executeScript(_ item: ExecuteScriptItem, targetURL: URL, selectedURLs: [URL]) throws {
+        try executeScript(item, targetURL: targetURL, selectedURLs: selectedURLs, outputHandler: nil)
+    }
+    
+    /// 执行脚本（带输出处理）
+    public func executeScript(_ item: ExecuteScriptItem, targetURL: URL, selectedURLs: [URL], outputHandler: ((String, String) -> Void)?) throws {
+        let scriptPath = item.sandboxScriptPath
+        
+        // 检查脚本文件是否存在
+        guard FileManager.default.fileExists(atPath: scriptPath) else {
+            throw ScriptError.scriptNotFound(scriptPath)
+        }
+        
+        // 检查脚本是否可执行
+        guard FileManager.default.isExecutableFile(atPath: scriptPath) else {
+            throw ScriptError.scriptNotExecutable(scriptPath)
+        }
+        
+        // 构建执行命令
+        let process = Process()
+        let (executable, arguments) = buildCommand(for: item, scriptPath: scriptPath, targetURL: targetURL, selectedURLs: selectedURLs)
+        
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = arguments
+        
+        // 设置工作目录为目标目录
+        process.currentDirectoryURL = targetURL
+        
+        // 设置环境变量
+        var environment = ProcessInfo.processInfo.environment
+        environment["TARGET_PATH"] = targetURL.path
+        environment["SELECTED_COUNT"] = "\(selectedURLs.count)"
+        environment["SELECTED_PATHS"] = selectedURLs.map { $0.path }.joined(separator: "\n")
+        process.environment = environment
+        
+        // 设置输出管道
+        let stdoutPipe = Pipe()
+        let stderrPipe = Pipe()
+        process.standardOutput = stdoutPipe
+        process.standardError = stderrPipe
+        
+        logInfo("🚀 执行脚本: \(item.name)")
+        logInfo("📁 工作目录: \(targetURL.path)")
+        logInfo("📄 脚本路径: \(scriptPath)")
+        logInfo("🔧 命令: \(executable) \(arguments.joined(separator: " "))")
+        
+        do {
+            try process.run()
+            process.waitUntilExit()
+            
+            let status = process.terminationStatus
+            let stdoutData = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
+            let stderrData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
+            
+            let stdout = String(data: stdoutData, encoding: .utf8) ?? ""
+            let stderr = String(data: stderrData, encoding: .utf8) ?? ""
+            
+            logInfo("📊 脚本执行完成: \(item.name)")
+            logInfo("📈 退出状态: \(status)")
+            
+            if !stdout.isEmpty {
+                logInfo("📤 标准输出: \(stdout)")
+                outputHandler?(stdout, "")
+            }
+            
+            if !stderr.isEmpty {
+                logInfo("📥 错误输出: \(stderr)")
+                outputHandler?("", stderr)
+            }
+            
+            if status != 0 {
+                throw ScriptError.executionFailed(status, stderr)
+            }
+            
+        } catch {
+            logError("❌ 脚本执行失败: \(item.name) - \(error.localizedDescription)")
+            throw ScriptError.executionError(error)
+        }
+    }
+    
+    // MARK: - 私有方法
+    
+    /// 构建执行命令
+    private func buildCommand(for item: ExecuteScriptItem, scriptPath: String, targetURL: URL, selectedURLs: [URL]) -> (String, [String]) {
+        switch item.scriptType {
+        case .shell:
+            return ("/bin/bash", [scriptPath])
+        case .python:
+            return ("/usr/bin/python3", [scriptPath])
+        case .appleScript:
+            return ("/usr/bin/osascript", [scriptPath])
+        case .javascript:
+            return ("/usr/bin/node", [scriptPath])
+        }
+    }
+}
+
+// MARK: - 脚本错误定义
+
+public enum ScriptError: LocalizedError {
+    case scriptNotFound(String)
+    case scriptNotExecutable(String)
+    case executionFailed(Int32, String)
+    case executionError(Error)
+    
+    public var errorDescription: String? {
+        switch self {
+        case .scriptNotFound(let path):
+            return "脚本文件不存在: \(path)"
+        case .scriptNotExecutable(let path):
+            return "脚本文件不可执行: \(path)"
+        case .executionFailed(let status, let error):
+            return "脚本执行失败 (退出码: \(status)): \(error)"
+        case .executionError(let error):
+            return "脚本执行错误: \(error.localizedDescription)"
+        }
+    }
+}
