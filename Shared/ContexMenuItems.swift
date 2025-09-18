@@ -144,7 +144,7 @@ class ContexMenuItems {
             // 创建项目，使用本地化名称或原始名称
             if let localizedName = localizedName {
                 let folderIcon = NSWorkspace.shared.icon(forFile: absolutePath)
-                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 48, height: 48))
+                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 64, height: 64))
                 let iconPath = saveIconToSandbox(resizedIcon, withName: localizedName)
                 items.append(CopyAndMoveItem(icon: iconPath, title: localizedName, path: path))
             } else {
@@ -227,7 +227,7 @@ class ContexMenuItems {
             // 创建项目，使用本地化名称或原始名称
             if let localizedName = localizedName {
                 let folderIcon = NSWorkspace.shared.icon(forFile: absolutePath)
-                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 48, height: 48))
+                let resizedIcon = resizeIcon(folderIcon, to: NSSize(width: 64, height: 64))
                 let iconPath = saveIconToSandbox(resizedIcon, withName: localizedName)
                 items.append(QuickAccessItem(icon: iconPath, title: localizedName, path: path, type: .folder))
             } else {
@@ -1092,7 +1092,7 @@ class ContexMenuItems {
             
             // 获取应用图标
             let appIcon = NSWorkspace.shared.icon(forFile: absolutePath)
-            let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 48, height: 48))
+            let resizedIcon = resizeIcon(appIcon, to: NSSize(width: 64, height: 64))
             let iconPath = saveIconToSandbox(resizedIcon, withName: title)
             
             // 创建带有本地化名称的 QuickLaunchItem
@@ -1372,8 +1372,8 @@ class ContexMenuItems {
         let fileName = "\(sanitizedName).png"
         let fileURL = appDirectory.appendingPathComponent(fileName)
 
-        // 统一保存为 48x48，高质量重绘后保存为 PNG
-        let targetSize = NSSize(width: 48, height: 48)
+        // 统一保存为 64x64，高质量重绘后保存为 PNG
+        let targetSize = NSSize(width: 64, height: 64)
         let rep = NSBitmapImageRep(
             bitmapDataPlanes: nil,
             pixelsWide: Int(targetSize.width),
@@ -1412,7 +1412,7 @@ class ContexMenuItems {
     }
 
     // 使用 bundleIdentifier 直接渲染清晰图标并保存到沙盒（调用 saveAppIcon）
-    public static func saveAppIconToSandbox(bundleIdentifier: String, name: String, targetSize: NSSize = NSSize(width: 48, height: 48)) -> String {
+    public static func saveAppIconToSandbox(bundleIdentifier: String, name: String, targetSize: NSSize = NSSize(width: 64, height: 64)) -> String {
         let fileManager = FileManager.default
         guard let containerURL = fileManager.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup) else {
             return ""
@@ -1558,6 +1558,7 @@ extension ContexMenuItems {
         "com.macromates.TextMate",
         "com.vim.VimR",
         "com.ultimaker.cura",
+        "com.figma.Desktop",
         "com.sketch.Sketch",
         "com.adobe.Photoshop",
         "com.adobe.Illustrator",
@@ -1732,7 +1733,7 @@ extension ContexMenuItems {
                 
                 // 获取应用图标
                 // 优先用 bundle id 生成清晰图标
-                let iconPath = saveAppIconToSandbox(bundleIdentifier: bundleID, name: appName, targetSize: NSSize(width: 48, height: 48))
+                let iconPath = saveAppIconToSandbox(bundleIdentifier: bundleID, name: appName, targetSize: NSSize(width: 64, height: 64))
                 
                 let item = OpenWithItem(
                     icon: iconPath,
