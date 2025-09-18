@@ -355,7 +355,7 @@ private struct FolderIconFormView: View {
     let onPickFile: () -> Void
     @Binding var themeColor: Color
     @State private var initialThemeColor: Color = Color(hex: "56C1FF")
-    @State private var iconSize: Double = 100
+    @State private var iconSize: Double = 25
     @State private var isEmojiExpanded: Bool = false
     @State private var allEmojis: [String] = []
     @State private var selectedEmoji: String? = nil
@@ -385,7 +385,7 @@ private struct FolderIconFormView: View {
                     } else if let sf = selectedSFSymbol {
                         Image(systemName: sf)
                             .font(.system(size: iconSize, weight: .regular))
-                            .foregroundColor(.primary)
+                            .foregroundColor(Color.black.opacity(0.3))
                             .offset(y: 8)
                     }
                 }
