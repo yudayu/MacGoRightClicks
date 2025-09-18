@@ -358,6 +358,13 @@ private struct FolderIconFormView: View {
     @State private var iconSize: Double = 100
     @State private var isEmojiExpanded: Bool = false
     @State private var allEmojis: [String] = []
+    @State private var selectedEmoji: String? = nil
+    @State private var emojiCategories: [(title: String, emojis: [String])] = []
+    @State private var selectedCategoryIndex: Int = 0
+    @State private var isSFSymbolsExpanded: Bool = false
+    @State private var sfSymbolCategories: [(title: String, symbols: [String])] = []
+    @State private var selectedSFSymbolCategoryIndex: Int = 0
+    @State private var selectedSFSymbol: String? = nil
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -370,10 +377,21 @@ private struct FolderIconFormView: View {
                         .renderingMode(.original)
                         .colorMultiply(themeColor)
                         .frame(width: 100, height: 100)
+                    if let emoji = selectedEmoji {
+                        Text(emoji)
+                            .font(.system(size: iconSize))
+                            .shadow(color: Color.black.opacity(0.15), radius: 1, x: 0, y: 0)
+                            .offset(y: 8)
+                    } else if let sf = selectedSFSymbol {
+                        Image(systemName: sf)
+                            .font(.system(size: iconSize, weight: .regular))
+                            .foregroundColor(.primary)
+                            .offset(y: 8)
+                    }
                 }
                 .frame(width: 116, height: 116)
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("主题颜色")
                         .font(.system(size: 13))
                         .foregroundColor(.primary)
@@ -390,17 +408,17 @@ private struct FolderIconFormView: View {
                     }
 
                     // 图标大小
-                    VStack(spacing: 8) {
+                    VStack(spacing: 4) {
                         Text("图标大小")
                             .font(.system(size: 13))
                             .foregroundColor(.primary)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Slider(value: $iconSize, in: 60...116)
+                        Slider(value: $iconSize, in: 10...40)
                             .tint(Color("AccentColor"))
                             .controlSize(.small)
 //                            .padding(.trailing, 16)
                     }
-                    .padding(.top, 12)
+                    .padding(.top, 10)
                     
                     // emoji 列表（可展开/收起）
                     HStack {
@@ -408,20 +426,41 @@ private struct FolderIconFormView: View {
                             .font(.system(size: 13))
                             .foregroundColor(.primary)
                         Spacer()
-                        Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isEmojiExpanded.toggle() } }) {
-                            Image(systemName: isEmojiExpanded ? "chevron.down" : "chevron.right")
+                        Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isEmojiExpanded.toggle(); if isEmojiExpanded { isSFSymbolsExpanded = false } } }) {
+                            Image(systemName: isEmojiExpanded ? "chevron.down" : "chevron.up")
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundColor(.primary)
                         }
                         .buttonStyle(.plain)
                     }
-                    .padding(.top, 8)
-
+                    
                     if isEmojiExpanded {
+                        // 分类选择条
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 4) {
+                                ForEach(Array(emojiCategories.enumerated()), id: \.offset) { idx, cat in
+                                    Button(action: { selectedCategoryIndex = idx }) {
+                                        Text(cat.title)
+                                            .font(.system(size: 12))
+                                            .foregroundColor(idx == selectedCategoryIndex ? Color("AccentColor") : .secondary)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 4)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: 6)
+                                                    .fill(Color.white.opacity(idx == selectedCategoryIndex ? 0.14 : 0.08))
+                                            )
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 2)
+
                         let columns = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
                         ScrollView {
                             LazyVGrid(columns: columns, spacing: 4) {
-                                ForEach(allEmojis, id: \.self) { emoji in
+                                let source = emojiCategories.indices.contains(selectedCategoryIndex) ? emojiCategories[selectedCategoryIndex].emojis : allEmojis
+                                ForEach(source, id: \.self) { emoji in
                                     ZStack {
                                         RoundedRectangle(cornerRadius: 6)
                                             .fill(Color.white.opacity(0.10))
@@ -429,12 +468,84 @@ private struct FolderIconFormView: View {
                                             .font(.system(size: 20))
                                     }
                                     .frame(height: 40)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .stroke(selectedEmoji == emoji ? Color("AccentColor") : Color.clear, lineWidth: 2)
+                                    )
+                                    .onTapGesture {
+                                        selectedEmoji = emoji
+                                        selectedSFSymbol = nil
+                                    }
                                 }
                             }
                             .padding(.vertical, 4)
                         }
                         // 仅网格区域可滚动，高度最多显示5行
-                        .frame(height: 4 * 40 + 3 * 4 + 8)
+                        .frame(height: 4 * 40 + 3 * 4 + 0)
+                    }
+
+                    // SF 符号（可展开/收起，和 emoji 互斥）
+                    HStack {
+                        Text("SF 符号")
+                            .font(.system(size: 13))
+                            .foregroundColor(.primary)
+                        Spacer()
+                        Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isSFSymbolsExpanded.toggle(); if isSFSymbolsExpanded { isEmojiExpanded = false } } }) {
+                            Image(systemName: isSFSymbolsExpanded ? "chevron.down" : "chevron.up")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(.primary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.top, 8)
+
+                    if isSFSymbolsExpanded {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 4) {
+                                ForEach(Array(sfSymbolCategories.enumerated()), id: \.offset) { idx, cat in
+                                    Button(action: { selectedSFSymbolCategoryIndex = idx }) {
+                                        Text(cat.title)
+                                            .font(.system(size: 12))
+                                            .foregroundColor(idx == selectedSFSymbolCategoryIndex ? Color("AccentColor") : .secondary)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 4)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: 6)
+                                                    .fill(Color.white.opacity(idx == selectedSFSymbolCategoryIndex ? 0.14 : 0.08))
+                                            )
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 2)
+
+                        let columns2 = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
+                        ScrollView {
+                            LazyVGrid(columns: columns2, spacing: 4) {
+                                let source = sfSymbolCategories.indices.contains(selectedSFSymbolCategoryIndex) ? sfSymbolCategories[selectedSFSymbolCategoryIndex].symbols : []
+                                ForEach(source, id: \.self) { name in
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .fill(Color.white.opacity(0.10))
+                                        Image(systemName: name)
+                                            .font(.system(size: 18, weight: .regular))
+                                            .foregroundColor(.primary)
+                                    }
+                                    .frame(height: 40)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .stroke(selectedSFSymbol == name ? Color("AccentColor") : Color.clear, lineWidth: 2)
+                                    )
+                                    .onTapGesture {
+                                        selectedSFSymbol = name
+                                        selectedEmoji = nil
+                                    }
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        .frame(height: 4 * 40 + 3 * 4 + 0)
                     }
                 }
             }
@@ -444,6 +555,8 @@ private struct FolderIconFormView: View {
             initialThemeColor = themeColor
             if allEmojis.isEmpty {
                 allEmojis = generateSystemEmojiList()
+                emojiCategories = generateEmojiCategories()
+                sfSymbolCategories = generateSFSymbolCategories()
             }
         }
     }
@@ -482,6 +595,59 @@ private func generateSystemEmojiList() -> [String] {
     // 粗略升序排序，保证稳定展示
     let sorted = set.sorted { $0 < $1 }
     return sorted
+}
+
+// 分类生成（人物、动物与自然、食品与饮料、旅行与地点、活动、物品、符号、旗帜）
+private func generateEmojiCategories() -> [(title: String, emojis: [String])] {
+    struct Cat { let title: String; let ranges: [ClosedRange<Int>] }
+    let cats: [Cat] = [
+        Cat(title: "人物", ranges: [0x1F466...0x1F469, 0x1F9D0...0x1F9FF, 0x1F574...0x1F575, 0x1F476...0x1F478]),
+        Cat(title: "动物与自然", ranges: [0x1F400...0x1F43E, 0x1F981...0x1F984, 0x1F98A...0x1F9A5, 0x1F331...0x1F33F, 0x1F340...0x1F34A, 0x1F30D...0x1F32D]),
+        Cat(title: "食品与饮料", ranges: [0x1F34E...0x1F37F, 0x1F950...0x1F96F, 0x1F9C0...0x1F9CB]),
+        Cat(title: "旅行与地点", ranges: [0x1F680...0x1F6FF, 0x1F3D4...0x1F3FF, 0x1F5FA...0x1F5FF]),
+        Cat(title: "活动", ranges: [0x1F3A0...0x1F3FA, 0x26BD...0x26BE, 0x1F6F7...0x1F6FC]),
+        Cat(title: "物品", ranges: [0x1F4A0...0x1F4FF, 0x1F9F0...0x1F9FF, 0x1F6E0...0x1F6E5, 0x231A...0x231B]),
+        Cat(title: "符号", ranges: [0x2600...0x26FF, 0x2700...0x27BF, 0x2190...0x21FF, 0x25A0...0x25FF]),
+        Cat(title: "旗帜", ranges: [0x1F1E6...0x1F1FF])
+    ]
+
+    func emojis(in ranges: [ClosedRange<Int>]) -> [String] {
+        var list: [String] = []
+        for r in ranges {
+            for code in r {
+                if let scalar = UnicodeScalar(code), scalar.properties.isEmoji {
+                    let s = String(scalar)
+                    if !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        list.append(s)
+                    }
+                }
+            }
+        }
+        return Array(Set(list)).sorted()
+    }
+
+    return cats.map { (title: $0.title, emojis: emojis(in: $0.ranges)) }
+}
+
+// 生成 SF Symbols 简单分类（示例：几类常用符号）。可根据需要扩展或从外部配置。
+private func generateSFSymbolCategories() -> [(title: String, symbols: [String])] {
+    return [
+        (title: "常用", symbols: [
+            "sun.max", "cloud", "umbrella", "snowflake", "flame",
+            "phone", "checkmark.square", "paperplane", "magnifyingglass", "camera",
+            "trash", "folder", "doc", "bookmark", "paperclip",
+            "bolt", "bell", "star", "heart", "flag"
+        ]),
+        (title: "界面", symbols: [
+            "house", "gear", "person", "lock", "globe",
+            "chart.bar", "chart.pie", "square.and.arrow.up", "square.and.arrow.down", "slider.horizontal.3",
+            "wifi", "antenna.radiowaves.left.and.right", "bolt.horizontal", "battery.100", "creditcard"
+        ]),
+        (title: "自然", symbols: [
+            "leaf", "flame", "drop", "tornado", "moon",
+            "cloud.rain", "cloud.snow", "wind", "aqi.medium", "water.waves"
+        ])
+    ]
 }
 
 // MARK: - 表头

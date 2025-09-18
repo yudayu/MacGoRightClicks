@@ -1862,6 +1862,9 @@
         }
       }
     },
+    "SF 符号" : {
+
+    },
     "WPS 文字" : {
       "comment" : "WPS Word",
       "localizations" : {
