@@ -356,6 +356,8 @@ private struct FolderIconFormView: View {
     @Binding var themeColor: Color
     @State private var initialThemeColor: Color = Color(hex: "56C1FF")
     @State private var iconSize: Double = 100
+    @State private var isEmojiExpanded: Bool = false
+    @State private var allEmojis: [String] = []
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -399,14 +401,87 @@ private struct FolderIconFormView: View {
 //                            .padding(.trailing, 16)
                     }
                     .padding(.top, 12)
+                    
+                    // emoji 列表（可展开/收起）
+                    HStack {
+                        Text("emoji列表")
+                            .font(.system(size: 13))
+                            .foregroundColor(.primary)
+                        Spacer()
+                        Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isEmojiExpanded.toggle() } }) {
+                            Image(systemName: isEmojiExpanded ? "chevron.down" : "chevron.right")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(.primary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.top, 8)
+
+                    if isEmojiExpanded {
+                        let columns = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
+                        ScrollView {
+                            LazyVGrid(columns: columns, spacing: 4) {
+                                ForEach(allEmojis, id: \.self) { emoji in
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .fill(Color.white.opacity(0.10))
+                                        Text(emoji)
+                                            .font(.system(size: 20))
+                                    }
+                                    .frame(height: 40)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        // 仅网格区域可滚动，高度最多显示5行
+                        .frame(height: 4 * 40 + 3 * 4 + 8)
+                    }
                 }
             }
             Spacer()
         }
         .onAppear {
             initialThemeColor = themeColor
+            if allEmojis.isEmpty {
+                allEmojis = generateSystemEmojiList()
+            }
         }
     }
+}
+
+// 生成系统可渲染的 Emoji 列表（基于常见 Unicode 区段并用 isEmoji 过滤）
+private func generateSystemEmojiList() -> [String] {
+    // 常见 Emoji 所在的 Unicode 区段集合（并非完整，但覆盖 macOS 常用范围）
+    let ranges: [ClosedRange<Int>] = [
+        0x2600...0x26FF,   // Misc symbols
+        0x2700...0x27BF,   // Dingbats
+        0x1F300...0x1F5FF, // Misc Symbols and Pictographs
+        0x1F600...0x1F64F, // Emoticons
+        0x1F680...0x1F6FF, // Transport and Map
+        0x1F700...0x1F77F, // Alchemical Symbols
+        0x1F780...0x1F7FF, // Geometric Shapes Extended
+        0x1F800...0x1F8FF, // Supplemental Arrows-C
+        0x1F900...0x1F9FF, // Supplemental Symbols and Pictographs
+        0x1FA00...0x1FAFF  // Symbols and Pictographs Extended-A
+    ]
+
+    var set = Set<String>()
+    for range in ranges {
+        for code in range {
+            if let scalar = UnicodeScalar(code) {
+                if scalar.properties.isEmoji { // 仅取具有 emoji 属性的字符
+                    let s = String(scalar)
+                    // 过滤不可见控制字符
+                    if !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        set.insert(s)
+                    }
+                }
+            }
+        }
+    }
+    // 粗略升序排序，保证稳定展示
+    let sorted = set.sorted { $0 < $1 }
+    return sorted
 }
 
 // MARK: - 表头
