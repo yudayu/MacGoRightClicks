@@ -11,6 +11,7 @@ struct SUIExecuteScriptModalView: View {
     @State private var isEnabled = true
     @State private var executeScriptItems: [ExecuteScriptItem] = []
     @State private var selectedItemId: UUID?
+    @State private var showAddScriptSheet = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -79,7 +80,7 @@ struct SUIExecuteScriptModalView: View {
                
             // 底部控制区域
             ExecuteScriptBottomControlArea(
-                onAddScript: addScript,
+                onAddScript: { showAddScriptSheet = true },
                 onReset: resetToDefaults,
                 onDelete: deleteSelectedItem
             )
@@ -101,6 +102,50 @@ struct SUIExecuteScriptModalView: View {
         .onChange(of: executeScriptItems) { _ in
             // 当项目列表发生变化时，自动保存数据
             ContexMenuItems.saveExecuteScriptItems(executeScriptItems)
+        }
+        .overlay(alignment: .center) {
+            if showAddScriptSheet {
+                AddScriptSheetView(
+                    onCancel: { showAddScriptSheet = false },
+                    onConfirm: { name, fileURL in
+                        let fileExtension = fileURL.pathExtension.lowercased()
+                        let scriptType: ScriptType
+                        switch fileExtension {
+                        case "sh":
+                            scriptType = .shell
+                        case "py":
+                            scriptType = .python
+                        case "scpt":
+                            scriptType = .appleScript
+                        case "js":
+                            scriptType = .javascript
+                        default:
+                            scriptType = .shell
+                        }
+                        let newItem = ExecuteScriptItem(
+                            name: name,
+                            scriptPath: fileURL.path,
+                            scriptType: scriptType,
+                            isEnabled: true,
+                            isShowInMainMenu: false
+                        )
+                        executeScriptItems.append(newItem)
+                        selectedItemId = newItem.id
+                        do {
+                            try ScriptManager.shared.installScript(newItem)
+                        } catch {
+                            NSLog("❌ 脚本安装失败: \(error.localizedDescription)")
+                        }
+                        ContexMenuItems.saveExecuteScriptItems(executeScriptItems)
+                        showAddScriptSheet = false
+                    }
+                )
+                .frame(width: 350, height: 446)
+                .background(Color(nsColor: .windowBackgroundColor))
+                .cornerRadius(16)
+                .shadow(color: Color.black.opacity(0.2), radius: 20, x: 0, y: 8)
+                .zIndex(1)
+            }
         }
     }
     
@@ -363,12 +408,12 @@ struct ExecuteScriptBottomControlArea: View {
                 Button("重置") {
                     onReset()
                 }
-                .buttonStyle(ExecuteScriptButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
                 
                 Button("删除") {
                     onDelete()
                 }
-                .buttonStyle(ExecuteScriptButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
             }
         }
         .padding(.horizontal, 16)
@@ -377,22 +422,114 @@ struct ExecuteScriptBottomControlArea: View {
     }
 }
 
-// MARK: - 按钮样式
-struct ExecuteScriptButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack {
-            configuration.label
-                .font(.system(size: 12))
-                .foregroundColor(.white)
+// MARK: - 新增：添加脚本弹窗
+struct AddScriptSheetView: View {
+    let onCancel: () -> Void
+    let onConfirm: (String, URL) -> Void
+    
+    @State private var scriptName: String = ""
+    @State private var selectedFileURL: URL?
+    @State private var fileDisplayName: String = "请选择脚本文件"
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // 标题（居中，15号，semibold，上边距16）
+            HStack { Spacer() }
+                .frame(height: 0)
+                .padding(.top, 16)
+            Text("添加脚本")
+                .font(.system(size: 15, weight: .semibold))
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.bottom, 12)
+            // 分割线：标题下方12px，左右与输入框一致（16）
+            Rectangle()
+                .fill(Color.primary.opacity(0.1))
+                .frame(height: 1)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24) // 12(分割线下间距) + 24 = 与标题到第一行总间距36
+            
+            // 表单
+            VStack(alignment: .leading, spacing: 16) {
+                // 名称输入（无副标题，使用占位提示）
+                TextField("请输入脚本名称", text: $scriptName)
+                    .font(.system(size: 13))
+                    .textFieldStyle(PlainTextFieldStyle())
+                    .padding(.horizontal, 10)
+                    .frame(height: 42)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.08)))
+                
+                // 脚本文件选择（按钮在框内靠右）
+                ZStack {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.primary.opacity(0.08))
+                    HStack(spacing: 8) {
+                        Text(selectedFileURL == nil ? "请选择脚本文件" : fileDisplayName)
+                            .font(.system(size: 13))
+                            .foregroundColor(selectedFileURL == nil ? Color(nsColor: .placeholderTextColor) : Color.primary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Button("选择") { pickFile() }
+                            .buttonStyle(SecondaryButtonStyle())
+                    }
+                    .padding(.horizontal, 10)
+                }
+                .frame(height: 42)
+                
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("设置执行参数（可在执行时设置）")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.primary.opacity(0.08))
+                        .frame(height: 160)
+                        .overlay(
+                            Text("输入执行参数")
+                                .font(.system(size: 12))
+                                .foregroundColor(.secondary)
+                                .padding(.leading, 8), alignment: .topLeading
+                        )
+                }
+            }
+            .padding(.horizontal, 16)
+//            .padding(.top, 12)
+            
+            Spacer()
+            
+            // 底部按钮
+            HStack {
+                Spacer()
+                Button("取消") { onCancel() }
+                    .buttonStyle(SecondaryButtonStyle())
+                Button("确定") {
+                    if let url = selectedFileURL {
+                        onConfirm(scriptName.isEmpty ? (url.deletingPathExtension().lastPathComponent) : scriptName, url)
+                    }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(selectedFileURL == nil)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 4)
-                .fill(Color.gray.opacity(0.3))
-        )
-        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
+        .frame(width: 350, height: 446)
+    }
+    
+    private func pickFile() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowedContentTypes = [.data]
+        panel.title = "选择脚本文件"
+        panel.message = "请选择一个脚本文件（支持 .sh, .py, .scpt, .js 等）"
+        if panel.runModal() == .OK, let url = panel.url {
+            selectedFileURL = url
+            fileDisplayName = url.lastPathComponent
+            if scriptName.isEmpty {
+                scriptName = url.deletingPathExtension().lastPathComponent
+            }
+        }
     }
 }
 
