@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppKit
 
 struct SUICustomIconsModalView: View {
     @State private var isEnabled = true
@@ -372,9 +373,7 @@ private struct FolderIconFormView: View {
                     Text("主题颜色")
                         .font(.system(size: 13))
                         .foregroundColor(.primary)
-                    ColorPicker("", selection: $themeColor, supportsOpacity: false)
-                        .labelsHidden()
-                        .frame(width: 200)
+                    FolderThemeColorSelector(themeColor: $themeColor)
                 }
             }
             Spacer()
