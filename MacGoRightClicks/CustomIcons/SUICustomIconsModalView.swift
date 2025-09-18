@@ -213,7 +213,11 @@ struct AddIconSheetView: View {
     @State private var fileDisplayName: String = "请选择图标文件"
     @State private var targetType: IconTargetType = .file
     @State private var themeColor: Color = Color(hex: "56C1FF")
-    
+    // Hoisted states for folder editor
+    @State private var folderIconSize: Double = 25
+    @State private var folderSelectedEmoji: String? = nil
+    @State private var folderSelectedSFSymbol: String? = nil
+ 
     var body: some View {
         VStack(spacing: 0) {
             HStack { Spacer() }
@@ -285,7 +289,10 @@ struct AddIconSheetView: View {
                         selectedFileURL: $selectedFileURL,
                         fileDisplayName: $fileDisplayName,
                         onPickFile: { pickFile() },
-                        themeColor: $themeColor
+                        themeColor: $themeColor,
+                        iconSize: $folderIconSize,
+                        selectedEmoji: $folderSelectedEmoji,
+                        selectedSFSymbol: $folderSelectedSFSymbol
                     )
                 }
             }
@@ -297,14 +304,26 @@ struct AddIconSheetView: View {
                 Spacer()
                 Button("取消") { onCancel() }
                     .buttonStyle(SecondaryButtonStyle())
-                Button("确定") {
-                    if let url = selectedFileURL {
-                        let fallbackName = url.deletingPathExtension().lastPathComponent
-                        onConfirm(iconName.isEmpty ? fallbackName : iconName, url)
+                Button(action: {
+                    if targetType == .file {
+                        if let url = selectedFileURL {
+                            let fallbackName = url.deletingPathExtension().lastPathComponent
+                            onConfirm(iconName.isEmpty ? fallbackName : iconName, url)
+                        }
+                    } else {
+                        // 渲染并保存到 App Group
+                        if let image = renderFolderPreviewImage(themeColor: themeColor, emoji: folderSelectedEmoji, sfSymbol: folderSelectedSFSymbol, pointSize: folderIconSize, offsetY: 8) {
+                            do {
+                                let savedURL = try savePNGToAppGroup(image: image, fileName: iconName.isEmpty ? nil : iconName)
+                                onConfirm(iconName.isEmpty ? savedURL.deletingPathExtension().lastPathComponent : iconName, savedURL)
+                            } catch {
+                                NSLog("❌ 图标保存失败: \(error.localizedDescription)")
+                            }
+                        }
                     }
-                }
+                }) { Text("保存") }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(selectedFileURL == nil)
+                .disabled(targetType == .file && selectedFileURL == nil)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 16)
@@ -327,6 +346,90 @@ struct AddIconSheetView: View {
                 iconName = url.deletingPathExtension().lastPathComponent
             }
         }
+    }
+    
+    // MARK: - 渲染与保存（局部实现，避免外部依赖）
+    private func renderFolderPreviewImage(themeColor: Color, emoji: String?, sfSymbol: String?, pointSize: Double, offsetY: CGFloat) -> NSImage? {
+        let canvas = NSSize(width: 256, height: 256)
+        guard let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int(canvas.width),
+            pixelsHigh: Int(canvas.height),
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) else { return nil }
+        let img = NSImage(size: canvas)
+        img.addRepresentation(rep)
+        NSGraphicsContext.saveGraphicsState()
+        guard let ctx = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
+        NSGraphicsContext.current = ctx
+        ctx.cgContext.clear(NSRect(origin: .zero, size: canvas))
+        // 绘制基础文件夹
+        if let base = NSImage(named: "folderIcon")?.copy() as? NSImage {
+            let rect = fitRect(aspect: base.size, into: NSRect(origin: .zero, size: canvas), inset: 32)
+            base.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+            // 主题色覆盖（使用 CGBlendMode.sourceAtop 实现着色）
+            ctx.cgContext.saveGState()
+            ctx.cgContext.setBlendMode(.sourceAtop)
+            ctx.cgContext.setFillColor(NSColor(themeColor).cgColor)
+            ctx.cgContext.fill(rect)
+            ctx.cgContext.restoreGState()
+        }
+        // 叠加
+        if let e = emoji {
+            let font = NSFont.systemFont(ofSize: CGFloat(pointSize) * (canvas.width / 100.0))
+            let asr = NSAttributedString(string: e, attributes: [.font: font])
+            let sz = asr.size()
+            let x = (canvas.width - sz.width)/2
+            let y = (canvas.height - sz.height)/2 - offsetY
+            asr.draw(in: NSRect(x: x, y: y, width: sz.width, height: sz.height))
+        } else if let sf = sfSymbol {
+            let config = NSImage.SymbolConfiguration(pointSize: CGFloat(pointSize) * (canvas.width / 100.0), weight: .regular)
+            if var symbol = NSImage(systemSymbolName: sf, accessibilityDescription: nil)?.withSymbolConfiguration(config) {
+                symbol.isTemplate = true
+                let sz = symbol.size
+                let x = (canvas.width - sz.width)/2
+                let y = (canvas.height - sz.height)/2 - offsetY
+                NSColor.black.set()
+                symbol.draw(in: NSRect(x: x, y: y, width: sz.width, height: sz.height), from: .zero, operation: .sourceAtop, fraction: 0.3)
+            }
+        }
+        ctx.flushGraphics()
+        NSGraphicsContext.current = nil
+        NSGraphicsContext.restoreGraphicsState()
+        return img
+    }
+    
+    private func fitRect(aspect: NSSize, into bounds: NSRect, inset: CGFloat) -> NSRect {
+        let target = bounds.insetBy(dx: inset, dy: inset)
+        let rw = target.width / max(aspect.width, 1)
+        let rh = target.height / max(aspect.height, 1)
+        let scale = min(rw, rh)
+        let w = aspect.width * scale
+        let h = aspect.height * scale
+        let x = target.midX - w/2
+        let y = target.midY - h/2
+        return NSRect(x: x, y: y, width: w, height: h)
+    }
+    
+    private func savePNGToAppGroup(image: NSImage, fileName: String?) throws -> URL {
+        guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.32PM2B225A.MacGo.RightMenu") else {
+            throw NSError(domain: "Save", code: -1, userInfo: [NSLocalizedDescriptionKey: "无法获取App Group目录"]) }
+        let dir = container.appendingPathComponent("CustomIcons", isDirectory: true)
+        if !FileManager.default.fileExists(atPath: dir.path) {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: nil)
+        }
+        let name = (fileName ?? UUID().uuidString) + ".png"
+        let url = dir.appendingPathComponent(name)
+        guard let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let data = rep.representation(using: .png, properties: [:]) else {
+            throw NSError(domain: "Save", code: -2, userInfo: [NSLocalizedDescriptionKey: "PNG 编码失败"]) }
+        try data.write(to: url)
+        return url
     }
 }
 
@@ -354,18 +457,18 @@ private struct FolderIconFormView: View {
     @Binding var fileDisplayName: String
     let onPickFile: () -> Void
     @Binding var themeColor: Color
+    @Binding var iconSize: Double
+    @Binding var selectedEmoji: String?
+    @Binding var selectedSFSymbol: String?
     @State private var initialThemeColor: Color = Color(hex: "56C1FF")
-    @State private var iconSize: Double = 25
     @State private var isEmojiExpanded: Bool = false
     @State private var allEmojis: [String] = []
-    @State private var selectedEmoji: String? = nil
     @State private var emojiCategories: [(title: String, emojis: [String])] = []
     @State private var selectedCategoryIndex: Int = 0
     @State private var isSFSymbolsExpanded: Bool = false
     @State private var sfSymbolCategories: [(title: String, symbols: [String])] = []
     @State private var selectedSFSymbolCategoryIndex: Int = 0
-    @State private var selectedSFSymbol: String? = nil
-    
+ 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 32) {
@@ -390,7 +493,7 @@ private struct FolderIconFormView: View {
                     }
                 }
                 .frame(width: 116, height: 116)
-
+ 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("主题颜色")
                         .font(.system(size: 13))
@@ -403,10 +506,10 @@ private struct FolderIconFormView: View {
                         .buttonStyle(PlainButtonStyle())
                         .font(.system(size: 12))
                         .foregroundColor(.secondary)
-                        
-                        Spacer()
+                         
+                         Spacer()
                     }
-
+ 
                     // 图标大小
                     VStack(spacing: 4) {
                         Text("图标大小")
@@ -416,151 +519,151 @@ private struct FolderIconFormView: View {
                         Slider(value: $iconSize, in: 10...40)
                             .tint(Color("AccentColor"))
                             .controlSize(.small)
-//                            .padding(.trailing, 16)
+ //                            .padding(.trailing, 16)
                     }
                     .padding(.top, 10)
-                    
-                    // emoji 列表（可展开/收起）
-                    HStack {
-                        Text("emoji列表")
-                            .font(.system(size: 13))
-                            .foregroundColor(.primary)
-                        Spacer()
-                        Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isEmojiExpanded.toggle(); if isEmojiExpanded { isSFSymbolsExpanded = false } } }) {
-                            Image(systemName: isEmojiExpanded ? "chevron.down" : "chevron.up")
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundColor(.primary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    
-                    if isEmojiExpanded {
-                        // 分类选择条
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 4) {
-                                ForEach(Array(emojiCategories.enumerated()), id: \.offset) { idx, cat in
-                                    Button(action: { selectedCategoryIndex = idx }) {
-                                        Text(cat.title)
-                                            .font(.system(size: 12))
-                                            .foregroundColor(idx == selectedCategoryIndex ? Color("AccentColor") : .secondary)
-                                            .padding(.horizontal, 4)
-                                            .padding(.vertical, 4)
-                                            .background(
-                                                RoundedRectangle(cornerRadius: 6)
-                                                    .fill(Color.white.opacity(idx == selectedCategoryIndex ? 0.14 : 0.08))
-                                            )
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                        .padding(.vertical, 2)
-
-                        let columns = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
-                        ScrollView {
-                            LazyVGrid(columns: columns, spacing: 4) {
-                                let source = emojiCategories.indices.contains(selectedCategoryIndex) ? emojiCategories[selectedCategoryIndex].emojis : allEmojis
-                                ForEach(source, id: \.self) { emoji in
-                                    ZStack {
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .fill(Color.white.opacity(0.10))
-                                        Text(emoji)
-                                            .font(.system(size: 20))
-                                    }
-                                    .frame(height: 40)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .stroke(selectedEmoji == emoji ? Color("AccentColor") : Color.clear, lineWidth: 2)
-                                    )
-                                    .onTapGesture {
-                                        selectedEmoji = emoji
-                                        selectedSFSymbol = nil
-                                    }
-                                }
-                            }
-                            .padding(.vertical, 4)
-                        }
-                        // 仅网格区域可滚动，高度最多显示5行
-                        .frame(height: 4 * 40 + 3 * 4 + 0)
-                    }
-
-                    // SF 符号（可展开/收起，和 emoji 互斥）
-                    HStack {
-                        Text("SF 符号")
-                            .font(.system(size: 13))
-                            .foregroundColor(.primary)
-                        Spacer()
-                        Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isSFSymbolsExpanded.toggle(); if isSFSymbolsExpanded { isEmojiExpanded = false } } }) {
-                            Image(systemName: isSFSymbolsExpanded ? "chevron.down" : "chevron.up")
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundColor(.primary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.top, 8)
-
-                    if isSFSymbolsExpanded {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 4) {
-                                ForEach(Array(sfSymbolCategories.enumerated()), id: \.offset) { idx, cat in
-                                    Button(action: { selectedSFSymbolCategoryIndex = idx }) {
-                                        Text(cat.title)
-                                            .font(.system(size: 12))
-                                            .foregroundColor(idx == selectedSFSymbolCategoryIndex ? Color("AccentColor") : .secondary)
-                                            .padding(.horizontal, 4)
-                                            .padding(.vertical, 4)
-                                            .background(
-                                                RoundedRectangle(cornerRadius: 6)
-                                                    .fill(Color.white.opacity(idx == selectedSFSymbolCategoryIndex ? 0.14 : 0.08))
-                                            )
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                        .padding(.vertical, 2)
-
-                        let columns2 = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
-                        ScrollView {
-                            LazyVGrid(columns: columns2, spacing: 4) {
-                                let source = sfSymbolCategories.indices.contains(selectedSFSymbolCategoryIndex) ? sfSymbolCategories[selectedSFSymbolCategoryIndex].symbols : []
-                                ForEach(source, id: \.self) { name in
-                                    ZStack {
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .fill(Color.white.opacity(0.10))
-                                        Image(systemName: name)
-                                            .font(.system(size: 18, weight: .regular))
-                                            .foregroundColor(.primary)
-                                    }
-                                    .frame(height: 40)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .stroke(selectedSFSymbol == name ? Color("AccentColor") : Color.clear, lineWidth: 2)
-                                    )
-                                    .onTapGesture {
-                                        selectedSFSymbol = name
-                                        selectedEmoji = nil
-                                    }
-                                }
-                            }
-                            .padding(.vertical, 4)
-                        }
-                        .frame(height: 4 * 40 + 3 * 4 + 0)
-                    }
-                }
-            }
-            Spacer()
-        }
-        .onAppear {
-            initialThemeColor = themeColor
-            if allEmojis.isEmpty {
-                allEmojis = generateSystemEmojiList()
-                emojiCategories = generateEmojiCategories()
-                sfSymbolCategories = generateSFSymbolCategories()
-            }
-        }
-    }
-}
+                     
+                     // emoji 列表（可展开/收起）
+                     HStack {
+                         Text("emoji列表")
+                             .font(.system(size: 13))
+                             .foregroundColor(.primary)
+                         Spacer()
+                         Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isEmojiExpanded.toggle(); if isEmojiExpanded { isSFSymbolsExpanded = false } } }) {
+                             Image(systemName: isEmojiExpanded ? "chevron.down" : "chevron.up")
+                                 .font(.system(size: 14, weight: .medium))
+                                 .foregroundColor(.primary)
+                         }
+                         .buttonStyle(.plain)
+                     }
+                     
+                     if isEmojiExpanded {
+                         // 分类选择条
+                         ScrollView(.horizontal, showsIndicators: false) {
+                             HStack(spacing: 4) {
+                                 ForEach(Array(emojiCategories.enumerated()), id: \.offset) { idx, cat in
+                                     Button(action: { selectedCategoryIndex = idx }) {
+                                         Text(cat.title)
+                                             .font(.system(size: 12))
+                                             .foregroundColor(idx == selectedCategoryIndex ? Color("AccentColor") : .secondary)
+                                             .padding(.horizontal, 4)
+                                             .padding(.vertical, 4)
+                                             .background(
+                                                 RoundedRectangle(cornerRadius: 6)
+                                                     .fill(Color.white.opacity(idx == selectedCategoryIndex ? 0.14 : 0.08))
+                                             )
+                                     }
+                                     .buttonStyle(.plain)
+                                 }
+                             }
+                         }
+                         .padding(.vertical, 2)
+ 
+                         let columns = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
+                         ScrollView {
+                             LazyVGrid(columns: columns, spacing: 4) {
+                                 let source = emojiCategories.indices.contains(selectedCategoryIndex) ? emojiCategories[selectedCategoryIndex].emojis : allEmojis
+                                 ForEach(source, id: \.self) { emoji in
+                                     ZStack {
+                                         RoundedRectangle(cornerRadius: 6)
+                                             .fill(Color.white.opacity(0.10))
+                                         Text(emoji)
+                                             .font(.system(size: 20))
+                                     }
+                                     .frame(height: 40)
+                                     .overlay(
+                                         RoundedRectangle(cornerRadius: 6)
+                                             .stroke(selectedEmoji == emoji ? Color("AccentColor") : Color.clear, lineWidth: 2)
+                                     )
+                                     .onTapGesture {
+                                         selectedEmoji = emoji
+                                         selectedSFSymbol = nil
+                                     }
+                                 }
+                             }
+                             .padding(.vertical, 4)
+                         }
+                         // 仅网格区域可滚动，高度最多显示5行
+                         .frame(height: 4 * 40 + 3 * 4 + 0)
+                     }
+ 
+                     // SF 符号（可展开/收起，和 emoji 互斥）
+                     HStack {
+                         Text("SF 符号")
+                             .font(.system(size: 13))
+                             .foregroundColor(.primary)
+                         Spacer()
+                         Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isSFSymbolsExpanded.toggle(); if isSFSymbolsExpanded { isEmojiExpanded = false } } }) {
+                             Image(systemName: isSFSymbolsExpanded ? "chevron.down" : "chevron.up")
+                                 .font(.system(size: 14, weight: .medium))
+                                 .foregroundColor(.primary)
+                         }
+                         .buttonStyle(.plain)
+                     }
+                     .padding(.top, 8)
+ 
+                     if isSFSymbolsExpanded {
+                         ScrollView(.horizontal, showsIndicators: false) {
+                             HStack(spacing: 4) {
+                                 ForEach(Array(sfSymbolCategories.enumerated()), id: \.offset) { idx, cat in
+                                     Button(action: { selectedSFSymbolCategoryIndex = idx }) {
+                                         Text(cat.title)
+                                             .font(.system(size: 12))
+                                             .foregroundColor(idx == selectedSFSymbolCategoryIndex ? Color("AccentColor") : .secondary)
+                                             .padding(.horizontal, 4)
+                                             .padding(.vertical, 4)
+                                             .background(
+                                                 RoundedRectangle(cornerRadius: 6)
+                                                     .fill(Color.white.opacity(idx == selectedSFSymbolCategoryIndex ? 0.14 : 0.08))
+                                             )
+                                     }
+                                     .buttonStyle(.plain)
+                                 }
+                             }
+                         }
+                         .padding(.vertical, 2)
+ 
+                         let columns2 = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
+                         ScrollView {
+                             LazyVGrid(columns: columns2, spacing: 4) {
+                                 let source = sfSymbolCategories.indices.contains(selectedSFSymbolCategoryIndex) ? sfSymbolCategories[selectedSFSymbolCategoryIndex].symbols : []
+                                 ForEach(source, id: \.self) { name in
+                                     ZStack {
+                                         RoundedRectangle(cornerRadius: 6)
+                                             .fill(Color.white.opacity(0.10))
+                                         Image(systemName: name)
+                                             .font(.system(size: 18, weight: .regular))
+                                             .foregroundColor(.primary)
+                                     }
+                                     .frame(height: 40)
+                                     .overlay(
+                                         RoundedRectangle(cornerRadius: 6)
+                                             .stroke(selectedSFSymbol == name ? Color("AccentColor") : Color.clear, lineWidth: 2)
+                                     )
+                                     .onTapGesture {
+                                         selectedSFSymbol = name
+                                         selectedEmoji = nil
+                                     }
+                                 }
+                             }
+                             .padding(.vertical, 4)
+                         }
+                         .frame(height: 4 * 40 + 3 * 4 + 0)
+                     }
+                 }
+             }
+             Spacer()
+         }
+         .onAppear {
+             initialThemeColor = themeColor
+             if allEmojis.isEmpty {
+                 allEmojis = generateSystemEmojiList()
+                 emojiCategories = generateEmojiCategories()
+                 sfSymbolCategories = generateSFSymbolCategories()
+             }
+         }
+     }
+ }
 
 // 生成系统可渲染的 Emoji 列表（基于常见 Unicode 区段并用 isEmoji 过滤）
 private func generateSystemEmojiList() -> [String] {

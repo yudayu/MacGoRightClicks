@@ -3594,6 +3594,9 @@
         }
       }
     },
+    "保存" : {
+
+    },
     "保存录屏/截屏菜单项失败: %@" : {
       "comment" : "Save screen capture menu items failed"
     },
