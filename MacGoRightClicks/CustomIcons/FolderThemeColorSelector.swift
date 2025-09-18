@@ -8,6 +8,58 @@
 import SwiftUI
 import AppKit
 
+// MARK: - Generic Themed Slider (matches screenshot style)
+struct ThemedSlider: View {
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+    var accentColor: Color = .accentColor
+
+    private let trackHeight: CGFloat = 4
+    private let knobDiameter: CGFloat = 18
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = max(geo.size.width, knobDiameter)
+            let progress = CGFloat((value - range.lowerBound) / (range.upperBound - range.lowerBound))
+            let knobX = max(knobDiameter/2, min(width - knobDiameter/2, progress * (width - knobDiameter)))
+
+            ZStack(alignment: .leading) {
+                // Full track
+                RoundedRectangle(cornerRadius: trackHeight/2)
+                    .fill(Color.gray.opacity(0.4))
+                    .frame(height: trackHeight)
+                // Filled track
+                RoundedRectangle(cornerRadius: trackHeight/2)
+                    .fill(accentColor)
+                    .frame(width: knobX, height: trackHeight)
+                // Knob
+                Circle()
+                    .fill(Color.white)
+                    .shadow(color: Color.black.opacity(0.25), radius: 1, x: 0, y: 0)
+                    .frame(width: knobDiameter, height: knobDiameter)
+                    .position(x: knobX, y: trackHeight/2)
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        let x = max(0, min(value.location.x - knobDiameter/2, width - knobDiameter))
+                        let ratio = Double(x / (width - knobDiameter))
+                        let raw = range.lowerBound + ratio * (range.upperBound - range.lowerBound)
+                        if step > 0 {
+                            let steps = round((raw - range.lowerBound) / step)
+                            self.value = min(range.upperBound, max(range.lowerBound, range.lowerBound + steps * step))
+                        } else {
+                            self.value = min(range.upperBound, max(range.lowerBound, raw))
+                        }
+                    }
+            )
+        }
+        .frame(minWidth: 120, maxWidth: .infinity, minHeight: 18, maxHeight: 18)
+    }
+}
+
 struct FolderThemeColorSelector: View {
     @Binding var themeColor: Color
     @State private var showingColorPicker = false
@@ -15,6 +67,7 @@ struct FolderThemeColorSelector: View {
     @State private var isHovered = false
     @State private var colorOpacity: Double = 1.0
     @State private var selectedColor: Color = .blue
+    @State private var initialThemeColor: Color?
 
     private let presetColors: [Color] = [
         Color(hex:"56C1FF"), Color(hex:"72FDEA"), Color(hex:"88FA4F"), Color(hex:"FFF056"), Color(hex:"FF968D"), Color(hex:"FF95CA"),
@@ -89,6 +142,11 @@ struct FolderThemeColorSelector: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 6))
+        .onAppear {
+            if initialThemeColor == nil {
+                initialThemeColor = themeColor
+            }
+        }
     }
 }
 

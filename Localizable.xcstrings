@@ -7577,6 +7577,9 @@
     "图标" : {
 
     },
+    "图标大小" : {
+
+    },
     "在iCloud，One Drive文件夹中显示菜单" : {
       "comment" : "Cloud storage menu display settings",
       "extractionState" : "stale",

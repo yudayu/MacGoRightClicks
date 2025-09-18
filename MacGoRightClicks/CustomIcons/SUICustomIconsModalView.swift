@@ -212,7 +212,7 @@ struct AddIconSheetView: View {
     @State private var selectedFileURL: URL?
     @State private var fileDisplayName: String = "请选择图标文件"
     @State private var targetType: IconTargetType = .file
-    @State private var themeColor: Color = .blue
+    @State private var themeColor: Color = Color(hex: "56C1FF")
     
     var body: some View {
         VStack(spacing: 0) {
@@ -354,6 +354,8 @@ private struct FolderIconFormView: View {
     @Binding var fileDisplayName: String
     let onPickFile: () -> Void
     @Binding var themeColor: Color
+    @State private var initialThemeColor: Color = Color(hex: "56C1FF")
+    @State private var iconSize: Double = 100
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -373,10 +375,36 @@ private struct FolderIconFormView: View {
                     Text("主题颜色")
                         .font(.system(size: 13))
                         .foregroundColor(.primary)
-                    FolderThemeColorSelector(themeColor: $themeColor)
+                    HStack(spacing: 8) {
+                        FolderThemeColorSelector(themeColor: $themeColor)
+                        Button("重置") {
+                            themeColor = initialThemeColor
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                        
+                        Spacer()
+                    }
+
+                    // 图标大小
+                    VStack(spacing: 8) {
+                        Text("图标大小")
+                            .font(.system(size: 13))
+                            .foregroundColor(.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Slider(value: $iconSize, in: 60...116)
+                            .tint(Color("AccentColor"))
+                            .controlSize(.small)
+//                            .padding(.trailing, 16)
+                    }
+                    .padding(.top, 12)
                 }
             }
             Spacer()
+        }
+        .onAppear {
+            initialThemeColor = themeColor
         }
     }
 }
