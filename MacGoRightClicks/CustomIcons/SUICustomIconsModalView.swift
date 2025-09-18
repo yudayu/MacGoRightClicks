@@ -211,6 +211,7 @@ struct AddIconSheetView: View {
     @State private var selectedFileURL: URL?
     @State private var fileDisplayName: String = "请选择图标文件"
     @State private var targetType: IconTargetType = .file
+    @State private var themeColor: Color = .blue
     
     var body: some View {
         VStack(spacing: 0) {
@@ -232,6 +233,10 @@ struct AddIconSheetView: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 6)
                         .fill(Color.primary.opacity(0.06))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(Color.primary.opacity(0.12), lineWidth: 1)
+                        )
                     HStack(spacing: 0) {
                         Button(action: { targetType = .file }) {
                             Text("文件图标")
@@ -240,8 +245,9 @@ struct AddIconSheetView: View {
                                 .frame(width: 184, height: 28)
                                 .background(
                                     RoundedRectangle(cornerRadius: 6)
-                                        .fill(Color.accentColor.opacity(targetType == .file ? 0.12 : 0.0))
+                                    .fill(Color.white.opacity(targetType == .file ? 0.3 : 0.0))
                                 )
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         Button(action: { targetType = .folder }) {
@@ -251,8 +257,9 @@ struct AddIconSheetView: View {
                                 .frame(width: 184, height: 28)
                                 .background(
                                     RoundedRectangle(cornerRadius: 6)
-                                        .fill(Color.accentColor.opacity(targetType == .folder ? 0.12 : 0.0))
+                                        .fill(Color.white.opacity(targetType == .folder ? 0.3 : 0.0))
                                 )
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
@@ -262,6 +269,26 @@ struct AddIconSheetView: View {
                 Spacer()
             }
             .padding(.bottom, 16)
+            
+            Group {
+                if targetType == .file {
+                    FileIconFormView(
+                        iconName: $iconName,
+                        selectedFileURL: $selectedFileURL,
+                        fileDisplayName: $fileDisplayName,
+                        onPickFile: { pickFile() }
+                    )
+                } else {
+                    FolderIconFormView(
+                        iconName: $iconName,
+                        selectedFileURL: $selectedFileURL,
+                        fileDisplayName: $fileDisplayName,
+                        onPickFile: { pickFile() },
+                        themeColor: $themeColor
+                    )
+                }
+            }
+            .padding(.horizontal, 16)
             
             Spacer()
             
@@ -305,6 +332,54 @@ struct AddIconSheetView: View {
 private enum IconTargetType: String {
     case file
     case folder
+}
+
+// MARK: - 文件图标表单
+private struct FileIconFormView: View {
+    @Binding var iconName: String
+    @Binding var selectedFileURL: URL?
+    @Binding var fileDisplayName: String
+    let onPickFile: () -> Void
+    
+    var body: some View {
+        VStack { Spacer(minLength: 0) }
+    }
+}
+
+// MARK: - 文件夹图标表单
+private struct FolderIconFormView: View {
+    @Binding var iconName: String
+    @Binding var selectedFileURL: URL?
+    @Binding var fileDisplayName: String
+    let onPickFile: () -> Void
+    @Binding var themeColor: Color
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 32) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.white.opacity(0.3))
+                    Image("folderIcon")
+                        .resizable()
+                        .renderingMode(.original)
+                        .colorMultiply(themeColor)
+                        .frame(width: 100, height: 100)
+                }
+                .frame(width: 116, height: 116)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("主题颜色")
+                        .font(.system(size: 13))
+                        .foregroundColor(.primary)
+                    ColorPicker("", selection: $themeColor, supportsOpacity: false)
+                        .labelsHidden()
+                        .frame(width: 200)
+                }
+            }
+            Spacer()
+        }
+    }
 }
 
 // MARK: - 表头
