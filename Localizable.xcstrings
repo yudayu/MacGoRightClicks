@@ -16152,6 +16152,12 @@
     "文件名" : {
 
     },
+    "文件图标" : {
+
+    },
+    "文件夹图标" : {
+
+    },
     "文件模版" : {
       "comment" : "Template file label",
       "localizations" : {

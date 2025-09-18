@@ -11,6 +11,7 @@ struct SUICustomIconsModalView: View {
     @State private var isEnabled = true
     @State private var customIconItems: [CustomIconItem] = []
     @State private var selectedItemId: UUID?
+    @State private var showAddIconSheet = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -80,7 +81,7 @@ struct SUICustomIconsModalView: View {
                
             // 底部控制区域
             CustomIconsBottomControlArea(
-                onAddIcon: addIcon,
+                onAddIcon: { showAddIconSheet = true },
                 onReset: resetToDefaults,
                 onDelete: deleteSelectedItem
             )
@@ -103,6 +104,33 @@ struct SUICustomIconsModalView: View {
             // 当项目列表发生变化时，自动保存数据
             ContexMenuItems.saveCustomIconItems(customIconItems)
         }
+        .overlay(alignment: .center) {
+            if showAddIconSheet {
+                AddIconSheetView(
+                    onCancel: { showAddIconSheet = false },
+                    onConfirm: { name, fileURL in
+                        let baseName = fileURL.deletingPathExtension().lastPathComponent
+                        let finalName = name.isEmpty ? baseName : name
+                        let uniqueName = generateUniqueName(baseName: finalName)
+                        let newItem = CustomIconItem(
+                            icon: fileURL.lastPathComponent,
+                            size: "128*128",
+                            name: uniqueName,
+                            isEnabled: true
+                        )
+                        customIconItems.append(newItem)
+                        selectedItemId = newItem.id
+                        ContexMenuItems.saveCustomIconItems(customIconItems)
+                        showAddIconSheet = false
+                    }
+                )
+                .frame(width: 400, height: 530)
+                .background(Color(nsColor: .windowBackgroundColor))
+                .cornerRadius(16)
+                .shadow(color: Color.black.opacity(0.2), radius: 20, x: 0, y: 8)
+                .zIndex(1)
+            }
+        }
     }
     
     // MARK: - 数据加载和保存
@@ -119,45 +147,7 @@ struct SUICustomIconsModalView: View {
         ContexMenuItems.saveCustomIconItems(customIconItems)
     }
     
-    private func addIcon() {
-        let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.allowedContentTypes = [.image]
-        panel.title = "选择图标文件"
-        panel.message = "请选择一个图片文件作为自定义图标"
-        
-        panel.begin { response in
-            if response == .OK, let url = panel.url {
-                // 获取文件信息
-                let fileName = url.lastPathComponent
-                let fileExtension = url.pathExtension.lowercased()
-                
-                // 确定尺寸（根据文件类型或默认128*128）
-                let size = "128*128" // 默认尺寸
-                
-                // 生成唯一名称
-                let baseName = url.deletingPathExtension().lastPathComponent
-                let newName = generateUniqueName(baseName: baseName)
-                
-                // 创建新的自定义图标项
-                let newItem = CustomIconItem(
-                    icon: fileName, // 这里应该保存到沙盒并返回路径，暂时用文件名
-                    size: size,
-                    name: newName,
-                    isEnabled: true
-                )
-                
-                // 添加到列表
-                customIconItems.append(newItem)
-                selectedItemId = newItem.id
-                
-                // 保存数据
-                ContexMenuItems.saveCustomIconItems(customIconItems)
-            }
-        }
-    }
+    private func addIcon() { }
     
     private func generateUniqueName(baseName: String) -> String {
         var name = baseName
@@ -210,6 +200,111 @@ struct SUICustomIconsModalView: View {
             return .mixed
         }
     }
+}
+
+// MARK: - 添加图标弹窗
+struct AddIconSheetView: View {
+    let onCancel: () -> Void
+    let onConfirm: (String, URL) -> Void
+    
+    @State private var iconName: String = ""
+    @State private var selectedFileURL: URL?
+    @State private var fileDisplayName: String = "请选择图标文件"
+    @State private var targetType: IconTargetType = .file
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack { Spacer() }
+                .frame(height: 0)
+                .padding(.top, 16)
+            Text("添加图标")
+                .font(.system(size: 15, weight: .semibold))
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.bottom, 12)
+            Rectangle()
+                .fill(Color.primary.opacity(0.1))
+                .frame(height: 1)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+            
+            HStack {
+                Spacer()
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(Color.primary.opacity(0.06))
+                    HStack(spacing: 0) {
+                        Button(action: { targetType = .file }) {
+                            Text("文件图标")
+                                .font(.system(size: 13))
+                                .foregroundColor(targetType == .file ? Color("AccentColor") : .secondary)
+                                .frame(width: 184, height: 28)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .fill(Color.accentColor.opacity(targetType == .file ? 0.12 : 0.0))
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        Button(action: { targetType = .folder }) {
+                            Text("文件夹图标")
+                                .font(.system(size: 13))
+                                .foregroundColor(targetType == .folder ? Color("AccentColor") : .secondary)
+                                .frame(width: 184, height: 28)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .fill(Color.accentColor.opacity(targetType == .folder ? 0.12 : 0.0))
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .frame(width: 368, height: 28)
+                }
+                .frame(width: 368, height: 28)
+                Spacer()
+            }
+            .padding(.bottom, 16)
+            
+            Spacer()
+            
+            HStack {
+                Spacer()
+                Button("取消") { onCancel() }
+                    .buttonStyle(SecondaryButtonStyle())
+                Button("确定") {
+                    if let url = selectedFileURL {
+                        let fallbackName = url.deletingPathExtension().lastPathComponent
+                        onConfirm(iconName.isEmpty ? fallbackName : iconName, url)
+                    }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(selectedFileURL == nil)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
+        }
+        .frame(width: 400, height: 530)
+    }
+    
+    private func pickFile() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowedContentTypes = [.image]
+        panel.title = "选择图标文件"
+        panel.message = "请选择一个图片文件作为自定义图标"
+        if panel.runModal() == .OK, let url = panel.url {
+            selectedFileURL = url
+            fileDisplayName = url.lastPathComponent
+            if iconName.isEmpty {
+                iconName = url.deletingPathExtension().lastPathComponent
+            }
+        }
+    }
+}
+
+private enum IconTargetType: String {
+    case file
+    case folder
 }
 
 // MARK: - 表头
