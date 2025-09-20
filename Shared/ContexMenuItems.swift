@@ -1610,6 +1610,11 @@ extension ContexMenuItems {
         
         if let data = try? JSONEncoder().encode(items) {
             sharedDefaults.set(data, forKey: UserDefaultsKeys.customIcons)
+            // 通知 FinderSync 刷新自定义图标菜单
+            DistributedNotificationCenter.default().postNotificationName(
+                .customIconsUpdated,
+                object: nil
+            )
         }
     }
 

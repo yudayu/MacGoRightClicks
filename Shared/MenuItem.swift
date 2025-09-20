@@ -17,6 +17,7 @@ extension Notification.Name {
     static let newFileItemsUpdated = Notification.Name("newFileItemsUpdated")
     static let screenCaptureItemsUpdated = Notification.Name("screenCaptureItemsUpdated")
     static let duplicateFileCleanupItemsUpdated = Notification.Name("duplicateFileCleanupItemsUpdated")
+    static let customIconsUpdated = Notification.Name("customIconsUpdated")
     
     //语言切换事件
     static let languageChanged = Notification.Name("languageChanged")

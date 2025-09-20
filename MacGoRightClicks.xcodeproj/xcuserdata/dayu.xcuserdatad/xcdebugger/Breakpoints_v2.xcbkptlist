@@ -1062,6 +1062,36 @@
             endingLineNumber = "622"
             landmarkName = "init(icon:title:isEnabled:showInMainMenu:actionType:comment:tag:)"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "FA294EE2-4C1E-4A4C-8233-227C95848D59 - 320c255c3b0225f4"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "static RightFlow.AppHelper.saveIconToSandbox(_: __C.NSImage, withName: Swift.String) -&gt; Swift.String"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/Shared/MenuItem.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "622"
+                  endingLineNumber = "622">
+               </Location>
+               <Location
+                  uuid = "FA294EE2-4C1E-4A4C-8233-227C95848D59 - 320c255c3b0225f4"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "static RightFlow.AppHelper.saveIconToSandbox(_: __C.NSImage, withName: Swift.String) -&gt; Swift.String"
+                  moduleName = "RightFlow.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dayu/Local%20Documents/Coding/right-menu/Shared/MenuItem.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "622"
+                  endingLineNumber = "622">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy

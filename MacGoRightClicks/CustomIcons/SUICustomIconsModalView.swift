@@ -114,8 +114,8 @@ struct SUICustomIconsModalView: View {
                         let finalName = name.isEmpty ? baseName : name
                         let uniqueName = generateUniqueName(baseName: finalName)
                         let newItem = CustomIconItem(
-                            icon: fileURL.lastPathComponent,
-                            size: "128*128",
+                            icon: fileURL.path,
+                            size: "1024*1024",
                             name: uniqueName,
                             isEnabled: true
                         )
@@ -217,6 +217,9 @@ struct AddIconSheetView: View {
     @State private var folderIconSize: Double = 25
     @State private var folderSelectedEmoji: String? = nil
     @State private var folderSelectedSFSymbol: String? = nil
+    // Hoisted states for file editor
+    @State private var fileSelectedEmoji: String? = nil
+    @State private var fileSelectedSFSymbol: String? = nil
  
     var body: some View {
         VStack(spacing: 0) {
@@ -281,7 +284,9 @@ struct AddIconSheetView: View {
                         iconName: $iconName,
                         selectedFileURL: $selectedFileURL,
                         fileDisplayName: $fileDisplayName,
-                        onPickFile: { pickFile() }
+                        onPickFile: { pickFile() },
+                        selectedEmoji: $fileSelectedEmoji,
+                        selectedSFSymbol: $fileSelectedSFSymbol
                     )
                 } else {
                     FolderIconFormView(
@@ -306,9 +311,14 @@ struct AddIconSheetView: View {
                     .buttonStyle(SecondaryButtonStyle())
                 Button(action: {
                     if targetType == .file {
-                        if let url = selectedFileURL {
-                            let fallbackName = url.deletingPathExtension().lastPathComponent
-                            onConfirm(iconName.isEmpty ? fallbackName : iconName, url)
+                        // 渲染文件图标（透明背景）
+                        if let image = renderFileIconImage(emoji: fileSelectedEmoji, sfSymbol: fileSelectedSFSymbol) {
+                            do {
+                                let savedURL = try savePNGToAppGroup(image: image, fileName: iconName.isEmpty ? nil : iconName)
+                                onConfirm(iconName.isEmpty ? savedURL.deletingPathExtension().lastPathComponent : iconName, savedURL)
+                            } catch {
+                                NSLog("❌ 图标保存失败: \(error.localizedDescription)")
+                            }
                         }
                     } else {
                         // 渲染并保存到 App Group
@@ -323,7 +333,7 @@ struct AddIconSheetView: View {
                     }
                 }) { Text("保存") }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(targetType == .file && selectedFileURL == nil)
+                .disabled(targetType == .file && fileSelectedEmoji == nil && fileSelectedSFSymbol == nil)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 16)
@@ -349,8 +359,8 @@ struct AddIconSheetView: View {
     }
     
     // MARK: - 渲染与保存（局部实现，避免外部依赖）
-    private func renderFolderPreviewImage(themeColor: Color, emoji: String?, sfSymbol: String?, pointSize: Double, offsetY: CGFloat) -> NSImage? {
-        let canvas = NSSize(width: 256, height: 256)
+    private func renderFileIconImage(emoji: String?, sfSymbol: String?) -> NSImage? {
+        let canvas = NSSize(width: 1024, height: 1024)
         guard let rep = NSBitmapImageRep(
             bitmapDataPlanes: nil,
             pixelsWide: Int(canvas.width),
@@ -369,9 +379,54 @@ struct AddIconSheetView: View {
         guard let ctx = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
         NSGraphicsContext.current = ctx
         ctx.cgContext.clear(NSRect(origin: .zero, size: canvas))
-        // 绘制基础文件夹
+        
+        // 渲染 emoji 或 SF 符号到透明背景
+        if let e = emoji {
+            let font = NSFont.systemFont(ofSize: 800) // 大尺寸字体
+            let asr = NSAttributedString(string: e, attributes: [.font: font])
+            let sz = asr.size()
+            let x = (canvas.width - sz.width) / 2
+            let y = (canvas.height - sz.height) / 2
+            asr.draw(in: NSRect(x: x, y: y, width: sz.width, height: sz.height))
+        } else if let sf = sfSymbol {
+            let config = NSImage.SymbolConfiguration(pointSize: 800, weight: .regular)
+            if let symbol = NSImage(systemSymbolName: sf, accessibilityDescription: nil)?.withSymbolConfiguration(config) {
+                let sz = symbol.size
+                let x = (canvas.width - sz.width) / 2
+                let y = (canvas.height - sz.height) / 2
+                symbol.draw(in: NSRect(x: x, y: y, width: sz.width, height: sz.height))
+            }
+        }
+        
+        ctx.flushGraphics()
+        NSGraphicsContext.current = nil
+        NSGraphicsContext.restoreGraphicsState()
+        return img
+    }
+    
+    private func renderFolderPreviewImage(themeColor: Color, emoji: String?, sfSymbol: String?, pointSize: Double, offsetY: CGFloat) -> NSImage? {
+        let canvas = NSSize(width: 1024, height: 1024)
+        guard let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int(canvas.width),
+            pixelsHigh: Int(canvas.height),
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) else { return nil }
+        let img = NSImage(size: canvas)
+        img.addRepresentation(rep)
+        NSGraphicsContext.saveGraphicsState()
+        guard let ctx = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
+        NSGraphicsContext.current = ctx
+        ctx.cgContext.clear(NSRect(origin: .zero, size: canvas))
+        // 绘制基础文件夹，采用 cover 策略并加 overscan 贴边
         if let base = NSImage(named: "folderIcon")?.copy() as? NSImage {
-            let rect = fitRect(aspect: base.size, into: NSRect(origin: .zero, size: canvas), inset: 32)
+            let rect = coverRect(aspect: base.size, into: NSRect(origin: .zero, size: canvas), overscan: 1.06)
             base.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
             // 主题色覆盖（使用 CGBlendMode.sourceAtop 实现着色）
             ctx.cgContext.saveGState()
@@ -382,19 +437,22 @@ struct AddIconSheetView: View {
         }
         // 叠加
         if let e = emoji {
-            let font = NSFont.systemFont(ofSize: CGFloat(pointSize) * (canvas.width / 100.0))
+            // 导出时对 emoji 做 1.2 的视觉增益
+            let scale = (canvas.width / 116.0) * 1.2
+            let font = NSFont.systemFont(ofSize: CGFloat(pointSize) * scale)
             let asr = NSAttributedString(string: e, attributes: [.font: font])
             let sz = asr.size()
             let x = (canvas.width - sz.width)/2
-            let y = (canvas.height - sz.height)/2 - offsetY
+            let y = (canvas.height - sz.height)/2 - (offsetY * scale)
             asr.draw(in: NSRect(x: x, y: y, width: sz.width, height: sz.height))
         } else if let sf = sfSymbol {
-            let config = NSImage.SymbolConfiguration(pointSize: CGFloat(pointSize) * (canvas.width / 100.0), weight: .regular)
+            let scale = canvas.width / 116.0
+            let config = NSImage.SymbolConfiguration(pointSize: CGFloat(pointSize) * scale, weight: .regular)
             if var symbol = NSImage(systemSymbolName: sf, accessibilityDescription: nil)?.withSymbolConfiguration(config) {
                 symbol.isTemplate = true
                 let sz = symbol.size
                 let x = (canvas.width - sz.width)/2
-                let y = (canvas.height - sz.height)/2 - offsetY
+                let y = (canvas.height - sz.height)/2 - (offsetY * scale)
                 NSColor.black.set()
                 symbol.draw(in: NSRect(x: x, y: y, width: sz.width, height: sz.height), from: .zero, operation: .sourceAtop, fraction: 0.3)
             }
@@ -410,6 +468,17 @@ struct AddIconSheetView: View {
         let rw = target.width / max(aspect.width, 1)
         let rh = target.height / max(aspect.height, 1)
         let scale = min(rw, rh)
+        let w = aspect.width * scale
+        let h = aspect.height * scale
+        let x = target.midX - w/2
+        let y = target.midY - h/2
+        return NSRect(x: x, y: y, width: w, height: h)
+    }
+    private func coverRect(aspect: NSSize, into bounds: NSRect, overscan: CGFloat = 1.0) -> NSRect {
+        let target = bounds
+        let rw = target.width / max(aspect.width, 1)
+        let rh = target.height / max(aspect.height, 1)
+        let scale = max(rw, rh) * max(overscan, 0.01)
         let w = aspect.width * scale
         let h = aspect.height * scale
         let x = target.midX - w/2
@@ -444,9 +513,155 @@ private struct FileIconFormView: View {
     @Binding var selectedFileURL: URL?
     @Binding var fileDisplayName: String
     let onPickFile: () -> Void
+    @Binding var selectedEmoji: String?
+    @Binding var selectedSFSymbol: String?
+    @State private var isEmojiExpanded: Bool = false
+    @State private var allEmojis: [String] = []
+    @State private var emojiCategories: [(title: String, emojis: [String])] = []
+    @State private var selectedCategoryIndex: Int = 0
+    @State private var isSFSymbolsExpanded: Bool = false
+    @State private var sfSymbolCategories: [(title: String, symbols: [String])] = []
+    @State private var selectedSFSymbolCategoryIndex: Int = 0
     
     var body: some View {
-        VStack { Spacer(minLength: 0) }
+        VStack(alignment: .leading, spacing: 0) {
+            // emoji 列表（可展开/收起）
+            HStack {
+                Text("emoji列表")
+                    .font(.system(size: 13))
+                    .foregroundColor(.primary)
+                Spacer()
+                Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isEmojiExpanded.toggle(); if isEmojiExpanded { isSFSymbolsExpanded = false } } }) {
+                    Image(systemName: isEmojiExpanded ? "chevron.down" : "chevron.up")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.primary)
+                }
+                .buttonStyle(.plain)
+            }
+            
+            if isEmojiExpanded {
+                // 分类选择条
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 4) {
+                        ForEach(Array(emojiCategories.enumerated()), id: \.offset) { idx, cat in
+                            Button(action: { selectedCategoryIndex = idx }) {
+                                Text(cat.title)
+                                    .font(.system(size: 12))
+                                    .foregroundColor(idx == selectedCategoryIndex ? Color("AccentColor") : .secondary)
+                                    .padding(.horizontal, 4)
+                                    .padding(.vertical, 4)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .fill(Color.white.opacity(idx == selectedCategoryIndex ? 0.14 : 0.08))
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+
+                let columns = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 4) {
+                        let source = emojiCategories.indices.contains(selectedCategoryIndex) ? emojiCategories[selectedCategoryIndex].emojis : allEmojis
+                        ForEach(source, id: \.self) { emoji in
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(Color.white.opacity(0.10))
+                                Text(emoji)
+                                    .font(.system(size: 20))
+                            }
+                            .frame(height: 40)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .stroke(selectedEmoji == emoji ? Color("AccentColor") : Color.clear, lineWidth: 2)
+                            )
+                            .onTapGesture {
+                                selectedEmoji = emoji
+                                selectedSFSymbol = nil
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                // 仅网格区域可滚动，高度最多显示5行
+                .frame(height: 4 * 40 + 3 * 4 + 0)
+            }
+
+            // SF 符号（可展开/收起，和 emoji 互斥）
+            HStack {
+                Text("SF 符号")
+                    .font(.system(size: 13))
+                    .foregroundColor(.primary)
+                Spacer()
+                Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isSFSymbolsExpanded.toggle(); if isSFSymbolsExpanded { isEmojiExpanded = false } } }) {
+                    Image(systemName: isSFSymbolsExpanded ? "chevron.down" : "chevron.up")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.primary)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.top, 8)
+
+            if isSFSymbolsExpanded {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 4) {
+                        ForEach(Array(sfSymbolCategories.enumerated()), id: \.offset) { idx, cat in
+                            Button(action: { selectedSFSymbolCategoryIndex = idx }) {
+                                Text(cat.title)
+                                    .font(.system(size: 12))
+                                    .foregroundColor(idx == selectedSFSymbolCategoryIndex ? Color("AccentColor") : .secondary)
+                                    .padding(.horizontal, 4)
+                                    .padding(.vertical, 4)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .fill(Color.white.opacity(idx == selectedSFSymbolCategoryIndex ? 0.14 : 0.08))
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+
+                let columns2 = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
+                ScrollView {
+                    LazyVGrid(columns: columns2, spacing: 4) {
+                        let source = sfSymbolCategories.indices.contains(selectedSFSymbolCategoryIndex) ? sfSymbolCategories[selectedSFSymbolCategoryIndex].symbols : []
+                        ForEach(source, id: \.self) { name in
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(Color.white.opacity(0.10))
+                                Image(systemName: name)
+                                    .font(.system(size: 18, weight: .regular))
+                                    .foregroundColor(.primary)
+                            }
+                            .frame(height: 40)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .stroke(selectedSFSymbol == name ? Color("AccentColor") : Color.clear, lineWidth: 2)
+                            )
+                            .onTapGesture {
+                                selectedSFSymbol = name
+                                selectedEmoji = nil
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .frame(height: 4 * 40 + 3 * 4 + 0)
+            }
+            
+            Spacer()
+        }
+        .onAppear {
+            if allEmojis.isEmpty {
+                allEmojis = generateSystemEmojiList()
+                emojiCategories = generateEmojiCategories()
+                sfSymbolCategories = generateSFSymbolCategories()
+            }
+        }
     }
 }
 
@@ -475,6 +690,11 @@ private struct FolderIconFormView: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12)
                         .fill(Color.white.opacity(0.3))
+                    Image("white")
+                        .resizable()
+                        .renderingMode(.original)
+                        .frame(width: 100, height: 100)
+                    
                     Image("folderIcon")
                         .resizable()
                         .renderingMode(.original)
@@ -735,21 +955,149 @@ private func generateEmojiCategories() -> [(title: String, emojis: [String])] {
 // 生成 SF Symbols 简单分类（示例：几类常用符号）。可根据需要扩展或从外部配置。
 private func generateSFSymbolCategories() -> [(title: String, symbols: [String])] {
     return [
-        (title: "常用", symbols: [
-            "sun.max", "cloud", "umbrella", "snowflake", "flame",
-            "phone", "checkmark.square", "paperplane", "magnifyingglass", "camera",
-            "trash", "folder", "doc", "bookmark", "paperclip",
-            "bolt", "bell", "star", "heart", "flag"
+        (title: "人物", symbols: [
+            // 人物与群体
+            "person", "person.fill", "person.circle", "person.circle.fill",
+            "person.crop.circle", "person.crop.circle.fill",
+            "person.2", "person.2.fill", "person.3", "person.3.fill",
+            // 姿态/动作
+            "figure.stand", "figure.walk", "figure.wave", "figure.run", "figure.roll",
+            // 面部/五官/器官
+            "face.smiling", "brain", "eye", "eye.fill", "eye.circle", "eye.circle.fill", "eye.slash",
+            "eyes", "nose",
+            // 手势
+            "hand.raised", "hand.raised.fill", "hand.point.up.left",
+            "hand.thumbsup", "hand.thumbsdown",
+            "hand.tap", "hand.draw", "hand.wave",
+            "hand.point.right", "hand.point.left"
         ]),
-        (title: "界面", symbols: [
-            "house", "gear", "person", "lock", "globe",
-            "chart.bar", "chart.pie", "square.and.arrow.up", "square.and.arrow.down", "slider.horizontal.3",
-            "wifi", "antenna.radiowaves.left.and.right", "bolt.horizontal", "battery.100", "creditcard"
+        (title: "动物与自然", symbols: [
+            // 动物
+            "hare", "tortoise", "dog", "cat", "lizard", "bird", "ant", "ladybug", "fish", "pawprint",
+            // 植物/自然元素
+            "leaf", "tree", "tulip", "flame",
+            // 地球
+            "globe", "globe.americas", "globe.europe.africa", "globe.asia.australia",
+            // 太阳/月亮/星辰
+            "sun.max", "sunrise", "sunset", "sun.dust", "moon", "sparkles",
+            // 云与天气
+            "cloud", "cloud.drizzle", "cloud.rain", "cloud.sleet", "cloud.snow", "cloud.hail",
+            "cloud.bolt", "cloud.sun", "cloud.sun.rain",
+            // 气象现象
+            "wind", "snowflake", "tornado", "hurricane", "thermometer",
+            // 其他自然
+            "rainbow", "drop", "water.waves", "mountain.2", "atom"
         ]),
-        (title: "自然", symbols: [
-            "leaf", "flame", "drop", "tornado", "moon",
-            "cloud.rain", "cloud.snow", "wind", "aqi.medium", "water.waves"
-        ])
+        (title: "食品与饮料", symbols: [
+            // 餐具/饮品
+            "fork.knife", "spoon", "cup.and.saucer", "mug", "wineglass",
+            // 包装饮品
+            "takeoutbag.and.cup.and.straw",
+            // 食物
+            "carrot", "popcorn", "frying.pan", "birthday.cake"
+        ]),
+        (title: "活动", symbols: [
+            // 球类与场地
+            "soccerball", "baseball", "basketball", "football", "rugbyball",
+            "hockey.puck", "tennisball", "volleyball", "sportscourt", "stadium",
+            // 装备
+            "skateboard", "surfboard", "gamecontroller", "arcade.stick",
+            // 基础动作
+            "figure.walk", "figure.walk.motion", "figure.wave", "figure.run", "figure.skiing.crosscountry",
+            // 轮椅/无障碍运动
+            "figure.roll", "figure.roll.runningpace",
+            // 对抗类
+            "figure.boxing", "figure.fencing", "figure.kickboxing",
+            // 球类动作
+            "figure.soccer", "figure.basketball", "figure.handball",
+            // 水上与冰雪
+            "figure.swimming", "figure.surfing", "figure.skiing.downhill", "figure.snowboarding", "figure.skating",
+            // 自行车与跑步
+            "bicycle", "figure.outdoor.cycle", "figure.run.circle",
+            // 体操与瑜伽
+            "figure.gymnastics", "figure.yoga",
+            // 其他
+            "figure.archery", "figure.disc.sports", "figure.strengthtraining.traditional"
+        ]),
+        (title: "旅行与地点", symbols: [
+            // 航空/出行
+            "airplane", "airplane.departure", "airplane.arrival", "luggage.cart", "figure.walk",
+            // 车辆与道路
+            "car", "car.2", "car.ferry", "bolt.car", "steeringwheel", "wheel.circle", "road.lanes", "signpost.right",
+            // 油站/充电/公交
+            "fuelpump", "ev.charger", "car.rear.and.collision.and.forward", "bus", "bus.doubledecker", "tram", "ferry",
+            // 船/水上
+            "ferry.fill", "sailboat", "beach.umbrella",
+            // 小交通工具
+            "scooter", "bicycle", "moped", "motorcycle",
+            // 其它出行/地点
+            "airplane.circle", "rocket", "map", "mappin.and.ellipse", "house", "house.fill", "building.columns",
+            // 商店/设施
+            "storefront", "building.2"
+        ]),
+        (title: "物品", symbols: [
+            // 书写与工具
+            "pencil", "pencil.slash", "highlighter", "eraser", "scissors", "ruler",
+            "pencil.and.scribble", "pencil.tip", "paintbrush", "paintpalette", "wand.and.stars",
+            // 文档与附件
+            "paperclip", "link", "trash", "bookmark", "pin",
+            "doc", "doc.text", "doc.richtext", "doc.on.doc", "clipboard",
+            // 安全与钥匙
+            "lock", "key", "key.fill",
+            // 搜索与音频
+            "magnifyingglass", "mic", "speaker.wave.2",
+            // 计算与手机
+            "calculator", "barcode.viewfinder", "qrcode.viewfinder",
+            // 卡片与礼物
+            "creditcard", "giftcard", "gift",
+            // 组装与修理
+            "hammer", "screwdriver", "wrench.adjustable",
+            // 玩具与积木
+            "cube", "die.face.5", "teddybear",
+            // 容器与包
+            "shippingbox", "briefcase", "bag",
+            // 医疗与健康
+            "bandage", "pills", "cross.case",
+            // 灯光与电源
+            "lightbulb", "flashlight.on.fill", "lamp.table", "powerplug",
+            // 家具与家居
+            "sofa", "bed.double", "shower",
+            // 电脑与外设
+            "display", "laptopcomputer", "desktopcomputer", "server.rack", "keyboard",
+            // 音频与穿戴
+            "headphones", "headset", "watchface.applewatch.case",
+            // 摄影
+            "camera", "video",
+            // 服饰与配件
+            "tshirt", "coat", "shoe",
+            // 其它
+            "clock", "timer", "gauge"
+        ]),
+        (title: "符号", symbols: [
+            // 基础形状与标志
+            "heart", "star", "star.fill", "peace", "nosign", "globe", "info.circle",
+            "recycle", "exclamationmark.triangle", "bolt", "sparkles", "plus", "asterisk", "arrowshape.turn.up.left",
+            // 箭头
+            "arrow.right", "arrow.up", "arrow.down", "arrow.left", "arrow.up.right", "arrow.turn.right.down", "arrowshape.bounce.right",
+            // 音符
+            "play.fill", "record.circle", "music.note", "music.note.list", "music.quarternote.3",
+            // 选择/校验
+            "checkmark", "checkmark.seal", "xmark", "xmark.circle", "questionmark.circle", "exclamationmark.bubble",
+            // 提示与聊天
+            "exclamationmark.circle", "bubble.left.and.bubble.right", "quote.bubble",
+            // 网格与布局
+            "square.grid.2x2", "square.grid.3x2", "square.grid.3x3",
+            // 地图与节点
+            "globe.europe.africa", "point.topleft.down.curvedto.point.bottomright.up",
+            // 控件与滑杆
+            "slider.horizontal.3", "dial.max", "gearshape",
+            // 统计与图表
+            "chart.bar", "chart.bar.xaxis", "chart.pie", "chart.line.uptrend.xyaxis",
+            // 数学与符号
+            "function", "x.squareroot", "percent", "plus", "minus", "lessthan", "greaterthan", "number",
+            // 其它
+            "waveform", "wifi"
+        ]),
     ]
 }
 
@@ -862,7 +1210,12 @@ struct CustomIconsItemIcon: View {
     
     var body: some View {
         Group {
-            if let iconImage = NSImage(named: icon) {
+            if FileManager.default.fileExists(atPath: icon), let iconImage = NSImage(contentsOfFile: icon) {
+                Image(nsImage: iconImage)
+                    .resizable()
+                    .frame(width: 24, height: 24)
+                    .foregroundColor(.primary)
+            } else if let iconImage = NSImage(named: icon) {
                 Image(nsImage: iconImage)
                     .resizable()
                     .frame(width: 24, height: 24)

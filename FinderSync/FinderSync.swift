@@ -223,6 +223,14 @@ class FinderSync: FIFinderSync {
             object: nil
         )
         
+        // 自定义图标更新
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleCustomIconItemsUpdate),
+            name: .customIconsUpdated,
+            object: nil
+        )
+        
         // 监听语言变更通知
         DistributedNotificationCenter.default.addObserver(
             self,
@@ -543,6 +551,16 @@ class FinderSync: FIFinderSync {
         NSLog("收到重复文件清理更新通知")
         // 重新加载重复文件清理菜单项
         loadDuplicateFileCleanupItems()
+    }
+
+    @objc private func handleCustomIconItemsUpdate(_ notification: Notification) {
+        NSLog("收到自定义图标更新通知")
+        loadCustomIconItems()
+        // 强制 Finder 重新询问菜单
+        DistributedNotificationCenter.default().post(
+            name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
+            object: nil
+        )
     }
 
     @objc private func handleObserveVolumePath(_ notification: Notification) {
@@ -1776,12 +1794,14 @@ class FinderSync: FIFinderSync {
 
     private func buildCustomIconsMenuIfNeede(_ menu: NSMenu) {
         // 条件：仅当选中的是单个文件夹，且功能启用
-        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-              sharedDefaults.bool(forKey: UserDefaultsKeys.customIconsEnable)
-        else {
-            return
-        }
-
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return }
+        // 实时加载，保证获取到最新保存的数据
+        self.customIconItems = ContexMenuItems.loadCustomIconItems()
+        appendDebugLog("CustomIcons: loaded items = \(customIconItems.count)")
+        let hasFlag = sharedDefaults.object(forKey: UserDefaultsKeys.customIconsEnable) != nil
+        let featureEnabled = hasFlag ? sharedDefaults.bool(forKey: UserDefaultsKeys.customIconsEnable) : !customIconItems.isEmpty
+        guard featureEnabled else { return }
+ 
         guard let items = FIFinderSyncController.default().selectedItemURLs(),
               items.count == 1,
               let only = items.first,
@@ -1789,33 +1809,36 @@ class FinderSync: FIFinderSync {
               !only.isVolumes else {
             return
         }
-
+ 
         // 无可用项目不显示
         let enabledItems = customIconItems.filter { $0.isEnabled }
         if enabledItems.isEmpty { return }
-
+        appendDebugLog("CustomIcons: enabled items = \(enabledItems.count), first=\(enabledItems.first?.icon ?? "-")")
+ 
         let title = LocalizationManager.shared.localizedString("自定义图标", comment: "")
         let menuItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
-
+ 
         // 动态添加自定义图标项
         for (index, item) in enabledItems.enumerated() {
             let itemTitle = item.name
             let subItem = NSMenuItem(title: itemTitle, action: #selector(applyCustomIcon(_:)), keyEquivalent: "")
             subItem.tag = index
-            if let image = NSImage(named: item.icon) {
+            if let image = NSImage(contentsOfFile: item.icon) ?? NSImage(named: item.icon) {
                 subItem.image = image
+            } else {
+                appendDebugLog("CustomIcons: image not found for icon=\(item.icon)")
             }
             submenu.addItem(subItem)
         }
-
+ 
         // 分隔线 + 恢复原图标
         //submenu.addItem(NSMenuItem.separator())
         let resetTitle = LocalizationManager.shared.localizedString("恢复原图标", comment: "")
         let resetItem = NSMenuItem(title: resetTitle, action: #selector(resetFolderIcon(_:)), keyEquivalent: "")
         resetItem.tag = -1
         submenu.addItem(resetItem)
-
+ 
         menuItem.submenu = submenu
         menu.addItem(menuItem)
     }
