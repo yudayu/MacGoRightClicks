@@ -42,14 +42,16 @@ public class ScriptManager {
             try FileManager.default.createDirectory(at: destinationDir, withIntermediateDirectories: true, attributes: nil)
         }
         
-        // 优先使用应用包内的脚本，如果没有则使用用户指定的路径
+        // 优先使用用户自定义脚本；仅当 scriptPath 为空时，回退到应用内置脚本
         let sourceURL: URL
-        if let bundledPath = item.bundledScriptPath {
+        if !item.scriptPath.isEmpty {
+            sourceURL = URL(fileURLWithPath: item.scriptPath)
+            logInfo("📁 使用用户指定脚本: \(item.scriptPath)")
+        } else if let bundledPath = item.bundledScriptPath {
             sourceURL = URL(fileURLWithPath: bundledPath)
             logInfo("📦 使用应用包内脚本: \(bundledPath)")
         } else {
-            sourceURL = URL(fileURLWithPath: item.scriptPath)
-            logInfo("📁 使用用户指定脚本: \(item.scriptPath)")
+            throw ScriptError.scriptNotFound("未提供可用的脚本路径")
         }
         
         // 检查源文件是否存在

@@ -36,6 +36,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
         
+        // 初始化云存储热键检测器
+        CloudHotkeyDetector.shared.startMonitoring()
+        
 //        let defaults = UserDefaults.standard
 //        let appDomain = Bundle.main.bundleIdentifier!
 //        defaults.removePersistentDomain(forName: appDomain)
@@ -325,7 +328,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     func applicationWillTerminate(_ aNotification: Notification) {
-        // Insert code here to tear down your application
+        // 停止云存储热键检测
+        CloudHotkeyDetector.shared.stopMonitoring()
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {

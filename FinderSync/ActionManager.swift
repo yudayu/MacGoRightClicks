@@ -1328,19 +1328,19 @@ class ActionManager {
         
         logInfo("🔐 开始获取安全访问权限")
         
-        // 使用安全访问执行脚本
+        // 使用安全访问执行脚本（最小改动：异步执行，扩展内不弹窗）
         FinderSyncAuthorization.shared.withSecureAccess(for: target) {
-            logInfo("✅ 已获取安全访问权限，开始执行脚本")
-            do {
-                try ScriptManager.shared.executeScript(scriptItem, targetURL: target, selectedURLs: selectedURLs) { stdout, stderr in
-                    // 显示脚本输出
-                    ScriptOutputManager.shared.showScriptOutput(scriptName: scriptItem.name, stdout: stdout, stderr: stderr)
+            logInfo("✅ 已获取安全访问权限，开始执行脚本（后台异步）")
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    try ScriptManager.shared.executeScript(scriptItem, targetURL: target, selectedURLs: selectedURLs) { stdout, stderr in
+                        if !stdout.isEmpty { logInfo("📤 脚本标准输出: \(stdout)") }
+                        if !stderr.isEmpty { logWarning("📥 脚本错误输出: \(stderr)") }
+                    }
+                    logInfo("✅ 脚本执行成功: \(scriptItem.name)")
+                } catch {
+                    logError("❌ 脚本执行失败: \(scriptItem.name) - \(error.localizedDescription)")
                 }
-                logInfo("✅ 脚本执行成功: \(scriptItem.name)")
-            } catch {
-                logError("❌ 脚本执行失败: \(scriptItem.name) - \(error.localizedDescription)")
-                // 显示错误信息
-                ScriptOutputManager.shared.showScriptError(scriptName: scriptItem.name, error: error)
             }
             return true
         } completion: { result in
@@ -1349,7 +1349,6 @@ class ActionManager {
                 logInfo("✅ 脚本执行完成: \(scriptItem.name)")
             case .failure(let error):
                 logError("❌ 脚本执行失败: \(scriptItem.name) - \(error.localizedDescription)")
-                ScriptOutputManager.shared.showScriptError(scriptName: scriptItem.name, error: error)
             }
         }
     }

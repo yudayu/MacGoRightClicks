@@ -526,18 +526,18 @@ private struct FileIconFormView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             // emoji 列表（可展开/收起）
-            HStack {
-                Text("emoji列表")
-                    .font(.system(size: 13))
-                    .foregroundColor(.primary)
-                Spacer()
-                Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isEmojiExpanded.toggle(); if isEmojiExpanded { isSFSymbolsExpanded = false } } }) {
+            Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isEmojiExpanded.toggle(); if isEmojiExpanded { isSFSymbolsExpanded = false } } }) {
+                HStack {
+                    Text("emoji列表")
+                        .font(.system(size: 13))
+                        .foregroundColor(.primary)
+                    Spacer()
                     Image(systemName: isEmojiExpanded ? "chevron.down" : "chevron.up")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundColor(.primary)
                 }
-                .buttonStyle(.plain)
             }
+            .buttonStyle(.plain)
             
             if isEmojiExpanded {
                 // 分类选择条
@@ -590,18 +590,18 @@ private struct FileIconFormView: View {
             }
 
             // SF 符号（可展开/收起，和 emoji 互斥）
-            HStack {
-                Text("SF 符号")
-                    .font(.system(size: 13))
-                    .foregroundColor(.primary)
-                Spacer()
-                Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isSFSymbolsExpanded.toggle(); if isSFSymbolsExpanded { isEmojiExpanded = false } } }) {
+            Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isSFSymbolsExpanded.toggle(); if isSFSymbolsExpanded { isEmojiExpanded = false } } }) {
+                HStack {
+                    Text("SF 符号")
+                        .font(.system(size: 13))
+                        .foregroundColor(.primary)
+                    Spacer()
                     Image(systemName: isSFSymbolsExpanded ? "chevron.down" : "chevron.up")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundColor(.primary)
                 }
-                .buttonStyle(.plain)
             }
+            .buttonStyle(.plain)
             .padding(.top, 8)
 
             if isSFSymbolsExpanded {
@@ -744,18 +744,18 @@ private struct FolderIconFormView: View {
                     .padding(.top, 10)
                      
                      // emoji 列表（可展开/收起）
-                     HStack {
-                         Text("emoji列表")
-                             .font(.system(size: 13))
-                             .foregroundColor(.primary)
-                         Spacer()
-                         Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isEmojiExpanded.toggle(); if isEmojiExpanded { isSFSymbolsExpanded = false } } }) {
+                     Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isEmojiExpanded.toggle(); if isEmojiExpanded { isSFSymbolsExpanded = false } } }) {
+                         HStack {
+                             Text("emoji列表")
+                                 .font(.system(size: 13))
+                                 .foregroundColor(.primary)
+                             Spacer()
                              Image(systemName: isEmojiExpanded ? "chevron.down" : "chevron.up")
                                  .font(.system(size: 14, weight: .medium))
                                  .foregroundColor(.primary)
                          }
-                         .buttonStyle(.plain)
                      }
+                     .buttonStyle(.plain)
                      
                      if isEmojiExpanded {
                          // 分类选择条
@@ -808,18 +808,18 @@ private struct FolderIconFormView: View {
                      }
  
                      // SF 符号（可展开/收起，和 emoji 互斥）
-                     HStack {
-                         Text("SF 符号")
-                             .font(.system(size: 13))
-                             .foregroundColor(.primary)
-                         Spacer()
-                         Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isSFSymbolsExpanded.toggle(); if isSFSymbolsExpanded { isEmojiExpanded = false } } }) {
+                     Button(action: { withAnimation(.easeInOut(duration: 0.2)) { isSFSymbolsExpanded.toggle(); if isSFSymbolsExpanded { isEmojiExpanded = false } } }) {
+                         HStack {
+                             Text("SF 符号")
+                                 .font(.system(size: 13))
+                                 .foregroundColor(.primary)
+                             Spacer()
                              Image(systemName: isSFSymbolsExpanded ? "chevron.down" : "chevron.up")
                                  .font(.system(size: 14, weight: .medium))
                                  .foregroundColor(.primary)
                          }
-                         .buttonStyle(.plain)
                      }
+                     .buttonStyle(.plain)
                      .padding(.top, 8)
  
                      if isSFSymbolsExpanded {
