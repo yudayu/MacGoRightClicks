@@ -8,7 +8,7 @@
 import Cocoa
 import AXSwift
 
-class CloudHotkeyDetector: NSObject {
+class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     static let shared = CloudHotkeyDetector()
     
     private var eventTap: CFMachPort?
@@ -133,9 +133,9 @@ class CloudHotkeyDetector: NSObject {
     private func handleEvent(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         switch type {
         case .rightMouseDown:
-            handleRightMouseDown(event: event)
+            return handleRightMouseDown(event: event)
         case .otherMouseDown:
-            handleOtherMouseDown(event: event)
+            return handleOtherMouseDown(event: event)
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             DispatchQueue.main.async {
                 self.stopMonitoring()
@@ -148,28 +148,112 @@ class CloudHotkeyDetector: NSObject {
         return Unmanaged.passUnretained(event)
     }
     
-    private func handleRightMouseDown(event: CGEvent) {
+    private func handleRightMouseDown(event: CGEvent) -> Unmanaged<CGEvent>? {
         // 检查是否启用修饰键+右键
-        guard useModifierKey else { return }
+        guard useModifierKey else { return Unmanaged.passUnretained(event) }
         
         // 检查修饰键状态
         let flags = event.flags
         let requiredModifier = getRequiredModifier()
         
         if flags.contains(requiredModifier) {
-            checkCloudStorageAndLog(event: event)
+            // 检查是否在云存储 Finder 中
+            let mouseLocation = event.location
+            let isInFinderWindow = cloudStorageDetector.isMouseInFinderWindow(at: mouseLocation)
+            
+            if isInFinderWindow && cloudStorageDetector.isMouseInCloudStorageFinder(at: mouseLocation) {
+                print("🚫 阻止右键事件传递到 Finder，显示自定义菜单")
+                
+                // 显示自定义菜单
+                self.showCustomContextMenu(at: mouseLocation)
+                
+                // 完全阻止事件传递到 Finder
+                return nil
+            }
+        }
+        
+        // 如果不在云存储 Finder 中，正常传递事件
+        checkCloudStorageAndLog(event: event)
+        return Unmanaged.passUnretained(event)
+    }
+    
+    /// 显示自定义上下文菜单
+    private func showCustomContextMenu(at location: CGPoint) {
+        print("🎯 显示自定义上下文菜单")
+        print("   位置: \(location)")
+        
+        // 创建菜单
+        let menu = NSMenu()
+        
+        // 添加测试菜单项
+        let item1 = NSMenuItem(title: "📁 新建文件夹", action: #selector(menuAction1), keyEquivalent: "")
+        let item2 = NSMenuItem(title: "📄 新建文件", action: #selector(menuAction2), keyEquivalent: "")
+        let item3 = NSMenuItem(title: "📋 复制路径", action: #selector(menuAction3), keyEquivalent: "")
+        let item4 = NSMenuItem(title: "🗑️ 删除", action: #selector(menuAction4), keyEquivalent: "")
+        
+        menu.addItem(item1)
+        menu.addItem(item2)
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(item3)
+        menu.addItem(item4)
+        
+        // 设置菜单目标
+        item1.target = self
+        item2.target = self
+        item3.target = self
+        item4.target = self
+        
+        // 显示菜单
+        DispatchQueue.main.async {
+            // 获取主屏幕信息
+            guard let screen = NSScreen.main else { return }
+            let screenHeight = screen.frame.height
+            
+            // 转换坐标系统：CGPoint (左下角原点) -> NSMenu (左上角原点)
+            let menuLocation = CGPoint(x: location.x, y: screenHeight - location.y)
+            
+            print("🎯 显示自定义菜单:")
+            print("   原始位置: \(location)")
+            print("   转换后位置: \(menuLocation)")
+            print("   屏幕高度: \(screenHeight)")
+            
+            // 设置菜单的响应者
+            menu.delegate = self
+            
+            // 显示菜单
+            menu.popUp(positioning: nil, at: menuLocation, in: nil)
         }
     }
     
-    private func handleOtherMouseDown(event: CGEvent) {
+    // MARK: - 菜单动作方法
+    
+    @objc private func menuAction1() {
+        print("📁 新建文件夹 被点击")
+    }
+    
+    @objc private func menuAction2() {
+        print("📄 新建文件 被点击")
+    }
+    
+    @objc private func menuAction3() {
+        print("📋 复制路径 被点击")
+    }
+    
+    @objc private func menuAction4() {
+        print("🗑️ 删除 被点击")
+    }
+    
+    private func handleOtherMouseDown(event: CGEvent) -> Unmanaged<CGEvent>? {
         // 检查是否启用中键点击
-        guard useMiddleClick else { return }
+        guard useMiddleClick else { return Unmanaged.passUnretained(event) }
         
         let buttonNumber = event.getIntegerValueField(.mouseEventButtonNumber)
         
         if buttonNumber == 2 { // 中键
             checkCloudStorageAndLog(event: event)
         }
+        
+        return Unmanaged.passUnretained(event)
     }
     
     private func getRequiredModifier() -> CGEventFlags {
@@ -1312,6 +1396,7 @@ class CloudStorageDetector {
             break
         }
     }
+    
 }
 
 // MARK: - 点击区域类型枚举
