@@ -64,7 +64,6 @@ public class AutomationPermissionManager {
             }
             
             if result.stringValue == "test" {
-                logger.info("✅ 对 \(application) 的自动化权限已授予")
                 return true
             }
         }
