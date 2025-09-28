@@ -420,7 +420,7 @@ class CloudStorageDetector {
             if isCloudStoragePath(windowPath) {
                 print("✅ Finder 窗口路径是云存储: \(windowPath)")
                 return true
-            } else {
+        } else {
                 print("📂 Finder 窗口路径不是云存储: \(windowPath)")
                 return false
             }
@@ -541,8 +541,8 @@ class CloudStorageDetector {
                         
                         if valueResult == .success, let valueString = value as? String {
                             print("🔍 元素值: \(valueString)")
-                            
-                            // 检查是否包含路径信息
+                    
+                    // 检查是否包含路径信息
                             if valueString.contains("/") && (valueString.contains("iCloud") || valueString.contains("OneDrive") || valueString.contains("Google Drive") || valueString.contains("Dropbox")) {
                                 print("✅ 找到路径元素: \(valueString)")
                                 return valueString
@@ -652,16 +652,16 @@ class CloudStorageDetector {
         }
         
         // 尝试获取元素的值
-        var value: CFTypeRef?
+                var value: CFTypeRef?
         let valueResult = AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &value)
         
         if valueResult == .success, let valueString = value as? String {
             // 检查是否包含路径信息
             if valueString.contains("/") && (valueString.contains("iCloud") || valueString.contains("OneDrive") || valueString.contains("Google Drive") || valueString.contains("Dropbox")) {
-                return valueString
-            }
-        }
-        
+                        return valueString
+                    }
+                }
+                
         return nil
     }
     
@@ -759,7 +759,7 @@ class CloudStorageDetector {
                     if isFinderWindow(currentElement) {
                         print("✅ 找到 Finder 窗口！")
                         return currentElement
-                    } else {
+        } else {
                         print("❌ 不是 Finder 窗口")
                     }
                 }
@@ -1163,8 +1163,8 @@ class CloudStorageDetector {
             print("❌ 无法获取文件系统属性: \(error)")
         }
         
-        return false
-    }
+            return false
+        }
     
     /// 通过检查父目录检测云存储
     private func isCloudStorageByParentDirectory(_ path: String) -> Bool {
@@ -1512,9 +1512,15 @@ class CloudStorageDetector {
         var selectedItems: [String] = []
         
         // 方法1：通过 AppleScript 获取选中的项目路径
-        if let appleScriptItems = getSelectedItemsByAppleScript() {
+        print("🔍 尝试方法1：AppleScript 获取选中项目...")
+        print("🔍 准备调用 getSelectedItemsByAppleScript() 方法...")
+        let appleScriptResult = getSelectedItemsByAppleScript()
+        print("🔍 getSelectedItemsByAppleScript() 调用完成，结果: \(appleScriptResult?.description ?? "nil")")
+        if let appleScriptItems = appleScriptResult {
             selectedItems.append(contentsOf: appleScriptItems)
             print("✅ 通过 AppleScript 获取到 \(appleScriptItems.count) 个选中项目")
+        } else {
+            print("❌ AppleScript 方法返回 nil")
         }
         
         // 方法2：通过 Accessibility API 获取选中的项目
@@ -1528,6 +1534,14 @@ class CloudStorageDetector {
             if let appleScriptNames = getSelectedItemsNamesByAppleScript() {
                 selectedItems.append(contentsOf: appleScriptNames)
                 print("✅ 通过 AppleScript 获取到 \(appleScriptNames.count) 个选中项目名称")
+            }
+        }
+        
+        // 方法4：如果还是为空，尝试简单的 AppleScript 测试
+        if selectedItems.isEmpty {
+            if let simpleTest = getSelectedItemsSimpleTest() {
+                selectedItems.append(contentsOf: simpleTest)
+                print("✅ 通过简单测试获取到 \(simpleTest.count) 个选中项目")
             }
         }
         
@@ -1550,27 +1564,24 @@ class CloudStorageDetector {
         
         let script = """
         tell application "Finder"
-            try
-                set selectedItems to selection
-                set itemPaths to {}
-                if (count of selectedItems) > 0 then
-                    repeat with currentItem in selectedItems
+            set theSelection to selection
+            set itemPaths to {}
+            if theSelection is not {} then
+                repeat with currentItem in theSelection
+                    try
+                        set itemPath to POSIX path of (currentItem as alias)
+                        set end of itemPaths to itemPath
+                    on error
                         try
-                            set itemPath to POSIX path of currentItem
-                            set end of itemPaths to itemPath
+                            set itemName to name of currentItem
+                            set end of itemPaths to itemName
                         on error
-                            -- 如果无法获取路径，尝试获取名称
-                            try
-                                set itemName to name of currentItem
-                                set end of itemPaths to itemName
-                            end try
+                            set end of itemPaths to "unknown"
                         end try
-                    end repeat
-                end if
-                return itemPaths
-            on error errorMessage
-                return {}
-            end try
+                    end try
+                end repeat
+            end if
+            return itemPaths
         end tell
         """
         
@@ -1583,9 +1594,38 @@ class CloudStorageDetector {
                 return nil
             }
             
-            if let items = result.stringValue, !items.isEmpty {
+            // result 是一个 NSAppleEventDescriptor，需要正确解析
+            print("🔍 AppleScript 返回结果类型: \(type(of: result))")
+            print("🔍 AppleScript 返回结果: \(result)")
+            
+            // 检查结果是否为列表
+            if result.descriptorType == cAEList {
+                print("🔍 结果是一个列表，包含 \(result.numberOfItems) 个项目")
+                
+                if result.numberOfItems == 0 {
+                    print("ℹ️ 没有选中的项目")
+                    return []
+                }
+                
+                var itemPaths: [String] = []
+                for i in 1...result.numberOfItems {
+                    if let item = result.atIndex(i), let itemString = item.stringValue {
+                        print("🔍 项目 \(i): \(itemString)")
+                        itemPaths.append(itemString)
+                    }
+                }
+                
+                if !itemPaths.isEmpty {
+                    print("✅ AppleScript 获取到选中项目路径: \(itemPaths)")
+                    return itemPaths
+                } else {
+                    print("❌ 列表为空或无法解析项目")
+                    return []
+                }
+            } else if let items = result.stringValue, !items.isEmpty {
+                // 备用方法：如果结果是一个字符串
                 let itemPaths = items.components(separatedBy: ", ")
-                print("✅ AppleScript 获取到选中项目路径: \(itemPaths)")
+                print("✅ AppleScript 获取到选中项目路径（字符串方式）: \(itemPaths)")
                 return itemPaths
             }
         }
@@ -1642,6 +1682,69 @@ class CloudStorageDetector {
         return nil
     }
     
+    /// 简单的 AppleScript 测试方法
+    private func getSelectedItemsSimpleTest() -> [String]? {
+        print("🔍 执行简单的 AppleScript 测试...")
+        
+        // 首先检查自动化权限
+        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+            print("❌ 缺少对 Finder 的自动化权限")
+            return nil
+        }
+        
+        let script = """
+        tell application "Finder"
+            try
+                set selectedCount to count of selection
+                return selectedCount
+            on error
+                return 0
+            end try
+        end tell
+        """
+        
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            
+            if let error = error {
+                print("❌ 简单测试 AppleScript 执行失败: \(error)")
+                return nil
+            }
+            
+            if let countString = result.stringValue, let count = Int(countString) {
+                print("🔍 简单测试 - Finder 中选中项目数量: \(count)")
+                if count > 0 {
+                    // 如果有选中项目，尝试获取第一个项目的名称
+                    let nameScript = """
+                    tell application "Finder"
+                        try
+                            set firstItem to item 1 of selection
+                            return name of firstItem
+                        on error
+                            return "unknown"
+                        end try
+                    end tell
+                    """
+                    
+                    if let nameScriptObj = NSAppleScript(source: nameScript) {
+                        var nameError: NSDictionary?
+                        let nameResult = nameScriptObj.executeAndReturnError(&nameError)
+                        
+                        if let nameError = nameError {
+                            print("❌ 获取名称失败: \(nameError)")
+                        } else if let name = nameResult.stringValue {
+                            print("✅ 简单测试 - 第一个选中项目名称: \(name)")
+                            return [name]
+                        }
+                    }
+                }
+            }
+        }
+        
+        return nil
+    }
+    
     /// 通过 Accessibility API 获取选中的项目
     private func getSelectedItemsByAccessibility() -> [String]? {
         print("🔍 通过 Accessibility API 获取选中的项目...")
@@ -1680,54 +1783,183 @@ class CloudStorageDetector {
     private func getSelectedItemsFromWindow(_ window: AXUIElement) -> [String]? {
         print("🔍 从窗口获取选中的项目...")
         
-        // 获取窗口的选中项目
+        // 方法1：尝试使用 kAXSelectedChildrenAttribute
         var selectedItems: CFTypeRef?
         let selectedResult = AXUIElementCopyAttributeValue(window, kAXSelectedChildrenAttribute as CFString, &selectedItems)
         
-        print("🔍 获取选中项目结果: \(selectedResult.rawValue)")
-        
         if selectedResult == .success, let itemsArray = selectedItems as? [AXUIElement] {
-            print("🔍 找到 \(itemsArray.count) 个选中项目")
-            var itemPaths: [String] = []
+            print("✅ 方法1 - 找到 \(itemsArray.count) 个选中项目")
+            return processSelectedItems(itemsArray, window: window)
+        }
+        
+        // 方法2：尝试使用 kAXSelectedTextAttribute
+        var selectedText: CFTypeRef?
+        let textResult = AXUIElementCopyAttributeValue(window, kAXSelectedTextAttribute as CFString, &selectedText)
+        
+        if textResult == .success, let textString = selectedText as? String, !textString.isEmpty {
+            print("✅ 方法2 - 找到选中文本: \(textString)")
+            return [textString]
+        }
+        
+        // 方法3：尝试查找窗口中的列表元素
+        if let listItems = getSelectedItemsFromList(window) {
+            return listItems
+        }
+        
+        // 方法4：尝试使用其他可能的属性
+        let alternativeAttributes = [
+            "AXSelectedRows",
+            "AXSelectedCells", 
+            "AXSelectedItems",
+            "AXFocusedChildren"
+        ]
+        
+        for attribute in alternativeAttributes {
+            var value: CFTypeRef?
+            let result = AXUIElementCopyAttributeValue(window, attribute as CFString, &value)
             
-            for (index, item) in itemsArray.enumerated() {
-                print("🔍 处理选中项目 \(index + 1)...")
+            if result == .success, let itemsArray = value as? [AXUIElement] {
+                print("✅ 方法4 - 属性 \(attribute) 找到 \(itemsArray.count) 个项目")
+                if let processedItems = processSelectedItems(itemsArray, window: window) {
+                    return processedItems
+                }
+            }
+        }
+        
+        print("❌ 所有方法都无法获取选中项目")
+        return nil
+    }
+    
+    /// 处理选中项目数组
+    private func processSelectedItems(_ itemsArray: [AXUIElement], window: AXUIElement) -> [String]? {
+        var itemPaths: [String] = []
+        
+        for item in itemsArray {
+            // 首先尝试获取完整路径
+            var path: CFTypeRef?
+            let pathResult = AXUIElementCopyAttributeValue(item, kAXFilenameAttribute as CFString, &path)
+            
+            if pathResult == .success, let pathString = path as? String {
+                // 如果获取到的是相对路径，尝试构建完整路径
+                let fullPath = buildFullPath(for: pathString, in: window)
+                itemPaths.append(fullPath)
+            } else {
+                // 如果无法获取路径，尝试获取文件名
+                var filename: CFTypeRef?
+                let filenameResult = AXUIElementCopyAttributeValue(item, kAXFilenameAttribute as CFString, &filename)
                 
-                // 首先尝试获取完整路径
-                var path: CFTypeRef?
-                let pathResult = AXUIElementCopyAttributeValue(item, kAXFilenameAttribute as CFString, &path)
+                if filenameResult == .success, let filenameString = filename as? String {
+                    itemPaths.append(filenameString)
+                }
+            }
+        }
+        
+        if !itemPaths.isEmpty {
+            print("✅ 处理完成，获取到选中项目路径: \(itemPaths)")
+            return itemPaths
+        } else {
+            print("❌ 没有有效的选中项目路径")
+            return nil
+        }
+    }
+    
+    /// 从列表元素中获取选中的项目
+    private func getSelectedItemsFromList(_ window: AXUIElement) -> [String]? {
+        print("🔍 尝试从列表元素中获取选中的项目...")
+        
+        // 递归查找 AXOutline 或 AXTable 结构
+        return findSelectedItemsInElement(window, depth: 0, maxDepth: 5)
+    }
+    
+    /// 递归查找选中项目
+    private func findSelectedItemsInElement(_ element: AXUIElement, depth: Int, maxDepth: Int) -> [String]? {
+        if depth > maxDepth {
+            return nil
+        }
+        
+        // 获取元素角色
+        var role: CFTypeRef?
+        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
+        
+        if roleResult == .success, let roleString = role as? String {
+            // 检查是否为 Finder 的文件列表结构
+            if roleString == "AXOutline" || roleString == "AXTable" || roleString == "AXScrollArea" {
+                print("🔍 找到 Finder 文件列表结构: \(roleString)")
                 
-                if pathResult == .success, let pathString = path as? String {
-                    print("🔍 项目 \(index + 1) 路径: \(pathString)")
-                    // 如果获取到的是相对路径，尝试构建完整路径
-                    let fullPath = buildFullPath(for: pathString, in: window)
-                    itemPaths.append(fullPath)
-                } else {
-                    print("🔍 项目 \(index + 1) 无法获取路径，结果: \(pathResult.rawValue)")
-                    // 如果无法获取路径，尝试获取文件名
-                    var filename: CFTypeRef?
-                    let filenameResult = AXUIElementCopyAttributeValue(item, kAXFilenameAttribute as CFString, &filename)
-                    
-                    if filenameResult == .success, let filenameString = filename as? String {
-                        print("🔍 项目 \(index + 1) 文件名: \(filenameString)")
-                        itemPaths.append(filenameString)
-                    } else {
-                        print("🔍 项目 \(index + 1) 无法获取文件名，结果: \(filenameResult.rawValue)")
-                    }
+                // 尝试获取选中行
+                var selectedRows: CFTypeRef?
+                let selectedRowsResult = AXUIElementCopyAttributeValue(element, kAXSelectedRowsAttribute as CFString, &selectedRows)
+                
+                if selectedRowsResult == .success, let rowsArray = selectedRows as? [AXUIElement] {
+                    print("✅ 找到 \(rowsArray.count) 个选中行")
+                    return processSelectedRows(rowsArray, depth: depth + 1)
+                }
+                
+                // 如果直接获取选中行失败，尝试获取选中子元素
+                var selectedChildren: CFTypeRef?
+                let selectedChildrenResult = AXUIElementCopyAttributeValue(element, kAXSelectedChildrenAttribute as CFString, &selectedChildren)
+                
+                if selectedChildrenResult == .success, let childrenArray = selectedChildren as? [AXUIElement] {
+                    print("✅ 找到 \(childrenArray.count) 个选中子元素")
+                    return processSelectedRows(childrenArray, depth: depth + 1)
                 }
             }
             
-            if !itemPaths.isEmpty {
-                print("✅ 从窗口获取到选中项目路径: \(itemPaths)")
-                return itemPaths
-            } else {
-                print("❌ 没有有效的选中项目路径")
+            // 如果不是目标结构，继续递归查找子元素
+        var children: CFArray?
+            let childrenResult = AXUIElementCopyAttributeValues(element, kAXChildrenAttribute as CFString, 0, 20, &children)
+        
+        if childrenResult == .success, let childrenArray = children as? [AXUIElement] {
+            for child in childrenArray {
+                    if let result = findSelectedItemsInElement(child, depth: depth + 1, maxDepth: maxDepth) {
+                        return result
+                    }
+                }
             }
-        } else {
-            print("❌ 无法获取选中项目，结果: \(selectedResult.rawValue)")
         }
         
         return nil
+    }
+    
+    /// 处理选中的行
+    private func processSelectedRows(_ rowsArray: [AXUIElement], depth: Int) -> [String]? {
+        var itemNames: [String] = []
+        
+        for row in rowsArray {
+            // 尝试获取行的标题（文件名）
+                var title: CFTypeRef?
+            let titleResult = AXUIElementCopyAttributeValue(row, kAXTitleAttribute as CFString, &title)
+            
+                if titleResult == .success, let titleString = title as? String {
+                print("✅ 获取到文件名: \(titleString)")
+                itemNames.append(titleString)
+            } else {
+                // 如果无法获取标题，尝试查找行中的单元格
+                var cells: CFArray?
+                let cellsResult = AXUIElementCopyAttributeValues(row, kAXChildrenAttribute as CFString, 0, 10, &cells)
+                
+                if cellsResult == .success, let cellsArray = cells as? [AXUIElement] {
+                    for cell in cellsArray {
+                        var cellTitle: CFTypeRef?
+                        let cellTitleResult = AXUIElementCopyAttributeValue(cell, kAXTitleAttribute as CFString, &cellTitle)
+                        
+                        if cellTitleResult == .success, let cellTitleString = cellTitle as? String {
+                            print("✅ 从单元格获取到文件名: \(cellTitleString)")
+                            itemNames.append(cellTitleString)
+                            break // 找到第一个有效的标题就停止
+                        }
+                    }
+                }
+            }
+        }
+        
+        if !itemNames.isEmpty {
+            print("✅ 处理完成，获取到选中项目: \(itemNames)")
+            return itemNames
+        } else {
+            print("❌ 没有获取到有效的选中项目")
+            return nil
+        }
     }
     
     /// 构建完整路径
