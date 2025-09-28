@@ -27,5 +27,7 @@
 	<string>${PRODUCT_NAME} ${MARKETING_VERSION}</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>${PRODUCT_NAME} ${MARKETING_VERSION}</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>This app needs permission to control other apps to provide enhanced automation features.</string>
 </dict>
 </plist>

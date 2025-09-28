@@ -5880,6 +5880,9 @@
     "去授权 >" : {
 
     },
+    "去设置" : {
+
+    },
     "发现新版本: %@" : {
       "comment" : "New version found status",
       "localizations" : {
@@ -19491,6 +19494,9 @@
         }
       }
     },
+    "此功能需要自动化权限才能执行 AppleScript。请在系统偏好设置中允许此应用控制其他应用。" : {
+
+    },
     "没有激活码？请点击下方链接前往购买" : {
       "comment" : "No activation code hint",
       "localizations" : {
@@ -24309,6 +24315,9 @@
           }
         }
       }
+    },
+    "自动化已授权" : {
+
     },
     "自动检查更新" : {
       "comment" : "自动更新设置",
@@ -31274,6 +31283,9 @@
           }
         }
       }
+    },
+    "需要自动化权限" : {
+
     },
     "需要获取网络信息用于软件激活" : {
       "comment" : "Requires network information for software activation",

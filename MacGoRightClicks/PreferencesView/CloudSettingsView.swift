@@ -17,6 +17,8 @@ struct CloudSettingsView: View {
     @State private var useThreeFingerTap = false
     @State private var selectedModifierKey = 0
     @State private var showUsageGuide = false
+    @State private var hasAutomationPermission = false
+    @State private var showAutomationPermissionAlert = false
     
     // 修饰键映射
     private let modifierKeyMapping: [(code: String, name: String)] = [
@@ -108,6 +110,27 @@ struct CloudSettingsView: View {
                     // 点击状态指示器可以刷新权限状态
                     refreshPermissionStatus()
                 }
+                
+                // 自动化权限状态指示器
+                HStack(spacing: 4) {
+                    Image(systemName: hasAutomationPermission ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .foregroundColor(hasAutomationPermission ? .green : .orange)
+                        .font(.system(size: 12))
+                    
+                    Text(hasAutomationPermission ? "自动化已授权" : "需要自动化权限")
+                        .font(.system(size: 11))
+                        .foregroundColor(hasAutomationPermission ? .green : .orange)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(hasAutomationPermission ? Color.green.opacity(0.1) : Color.orange.opacity(0.1))
+                )
+                .onTapGesture {
+                    // 点击自动化权限指示器可以请求权限
+                    requestAutomationPermission()
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
@@ -168,10 +191,46 @@ struct CloudSettingsView: View {
         )
         .onAppear {
             loadCurrentSettings()
+            checkAutomationPermission()
+        }
+        .alert("需要自动化权限", isPresented: $showAutomationPermissionAlert) {
+            Button("去设置") {
+                openAutomationSettings()
+            }
+            Button("取消", role: .cancel) { }
+        } message: {
+            Text("此功能需要自动化权限才能执行 AppleScript。请在系统偏好设置中允许此应用控制其他应用。")
         }
     }
     
     // MARK: - 私有方法
+    
+    /// 检查自动化权限
+    private func checkAutomationPermission() {
+        hasAutomationPermission = AutomationPermissionManager.shared.hasFinderAutomationPermission()
+        print("🔍 自动化权限状态: \(hasAutomationPermission)")
+    }
+    
+    /// 请求自动化权限
+    private func requestAutomationPermission() {
+        print("🚀 开始请求自动化权限...")
+        
+        // 使用 AutomationPermissionManager 请求权限
+        AutomationPermissionManager.shared.forceTriggerPermissionDialog()
+        
+        // 延迟检查权限状态
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+            self.checkAutomationPermission()
+            if !self.hasAutomationPermission {
+                self.showAutomationPermissionAlert = true
+            }
+        }
+    }
+    
+    /// 打开自动化设置
+    private func openAutomationSettings() {
+        AutomationPermissionManager.shared.openAutomationSettings()
+    }
     
     /// 检查辅助功能权限
     private func checkAccessibilityPermission(completion: @escaping (Bool) -> Void) {
@@ -258,6 +317,9 @@ struct CloudSettingsView: View {
             }
         }
         
+        // 检查自动化权限状态
+        checkAutomationPermission()
+        
         // 强制刷新UI
         DispatchQueue.main.async {
             // 这里可以添加UI刷新逻辑
@@ -297,6 +359,9 @@ struct CloudSettingsView: View {
                 // 停止轮询
                 self.stopPermissionPolling()
             }
+            
+            // 同时检查自动化权限状态
+            self.checkAutomationPermission()
         }
     }
     

@@ -237,15 +237,29 @@ class CloudHotkeyDetector: NSObject {
         // 获取鼠标位置
         let mouseLocation = event.location
         print("🖱️ 检测到热键，鼠标位置: \(mouseLocation)")
-        print("🔍 开始检查是否在云存储 Finder 中...")
+        print("🔍 开始检查鼠标位置是否在 Finder 窗口中...")
         
-        // 检查是否在云存储 Finder 中
-        if cloudStorageDetector.isMouseInCloudStorageFinder(at: mouseLocation) {
-            print("☁️ 用户按下热键，且鼠标在云存储 Finder 中！")
+        // 首先检查是否在 Finder 窗口中
+        let isInFinderWindow = cloudStorageDetector.isMouseInFinderWindow(at: mouseLocation)
+        
+        if isInFinderWindow {
+            print("✅ 鼠标位置在 Finder 窗口中")
+            
+            // 进一步检查是否为云存储 Finder
+            if cloudStorageDetector.isMouseInCloudStorageFinder(at: mouseLocation) {
+                print("☁️ 用户按下热键，且鼠标在云存储 Finder 中！")
+                print("   位置: \(mouseLocation)")
+                print("   时间: \(Date())")
+                
+                // 检测鼠标点击的区域和选中的项目
+                cloudStorageDetector.analyzeClickAreaAndSelection(at: mouseLocation)
+            } else {
+                print("📁 用户按下热键，鼠标在 Finder 窗口中，但不是云存储")
+            }
+        } else {
+            print("❌ 用户按下热键，但鼠标不在 Finder 窗口中")
             print("   位置: \(mouseLocation)")
             print("   时间: \(Date())")
-        } else {
-            print("📁 用户按下热键，但鼠标不在云存储 Finder 中")
         }
     }
 }
@@ -253,6 +267,33 @@ class CloudHotkeyDetector: NSObject {
 // MARK: - 云存储检测器
 
 class CloudStorageDetector {
+    
+    /// 检查鼠标是否在 Finder 窗口中（不区分是否为云存储）
+    func isMouseInFinderWindow(at location: CGPoint) -> Bool {
+        print("🔍 开始检查鼠标位置是否在 Finder 窗口中: \(location)")
+        
+        // 1. 检查是否在 Finder 窗口中
+        print("🔍 步骤1: 检查是否在 Finder 窗口中...")
+        guard let finderWindow = getFinderWindowAt(location: location) else {
+            print("❌ 鼠标位置不在 Finder 窗口中")
+            return false
+        }
+        print("✅ 找到 Finder 窗口")
+        
+        // 获取窗口信息用于日志
+        if let windowTitle = getWindowTitle(finderWindow) {
+            print("🔍 Finder 窗口标题: \(windowTitle)")
+        }
+        
+        // 尝试获取窗口路径（通过 AppleScript）
+        if let windowPath = getFinderWindowPathByAppleScript() {
+            print("🔍 Finder 窗口路径: \(windowPath)")
+        } else {
+            print("ℹ️ 无法获取 Finder 窗口路径（可能需要自动化权限）")
+        }
+        
+        return true
+    }
     
     /// 检查鼠标是否在云存储 Finder 中
     func isMouseInCloudStorageFinder(at location: CGPoint) -> Bool {
@@ -373,7 +414,19 @@ class CloudStorageDetector {
     private func isCloudStorageWindow(_ window: AXUIElement) -> Bool {
         print("🔍 检查窗口是否为云存储窗口...")
         
-        // 方法1：通过 AXDocument 属性获取窗口 URL（最可靠的方法）
+        // 方法1：通过 AppleScript 获取 Finder 窗口路径（最可靠的方法）
+        if let windowPath = getFinderWindowPathByAppleScript() {
+            print("🔍 通过 AppleScript 获取的 Finder 窗口路径: \(windowPath)")
+            if isCloudStoragePath(windowPath) {
+                print("✅ Finder 窗口路径是云存储: \(windowPath)")
+                return true
+            } else {
+                print("📂 Finder 窗口路径不是云存储: \(windowPath)")
+                return false
+            }
+        }
+        
+        // 方法2：通过 AXDocument 属性获取窗口 URL（备用方法）
         if let documentURL = getFinderWindowDocumentURL(window) {
             print("🔍 Finder 窗口文档 URL: \(documentURL)")
             if isCloudStoragePath(documentURL) {
@@ -382,7 +435,7 @@ class CloudStorageDetector {
             }
         }
         
-        // 方法2：通过窗口标题检测
+        // 方法3：通过窗口标题检测
         var title: CFTypeRef?
         let titleResult = AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &title)
         
@@ -405,12 +458,6 @@ class CloudStorageDetector {
             }
         } else {
             print("❌ 无法获取窗口标题，结果: \(titleResult.rawValue)")
-        }
-        
-        // 方法3：通过检查当前活跃应用和桌面路径（备用方案）
-        if isCloudStorageByActiveApp() {
-            print("✅ 通过活跃应用检测到云存储")
-            return true
         }
         
         print("❌ 窗口不是云存储")
@@ -1158,4 +1205,596 @@ class CloudStorageDetector {
         
         return false
     }
+    
+    /// 获取窗口标题
+    private func getWindowTitle(_ window: AXUIElement) -> String? {
+        var title: CFTypeRef?
+        let result = AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &title)
+        
+        if result == .success, let titleString = title as? String {
+            return titleString
+        }
+        
+        return nil
+    }
+    
+    /// 通过 AppleScript 获取 Finder 窗口路径
+    private func getFinderWindowPathByAppleScript() -> String? {
+        // 首先检查自动化权限
+        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+            print("    ❌ 缺少对 Finder 的自动化权限")
+            return nil
+        }
+        
+        let script = """
+        tell application "Finder"
+            if (count of windows) is not 0 then
+                set theTarget to (target of front window as alias)
+                POSIX path of theTarget
+            else
+                ""
+            end if
+        end tell
+        """
+        
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            
+            if let error = error {
+                print("    ❌ AppleScript 执行失败: \(error)")
+                return nil
+            }
+            
+            if let path = result.stringValue, !path.isEmpty {
+                print("    ✅ 成功获取 Finder 窗口路径: \(path)")
+                return path
+            } else {
+                print("    ℹ️ Finder 窗口路径为空")
+                return nil
+            }
+        }
+        
+        return nil
+    }
+    
+    /// 分析鼠标点击的区域和选中的项目
+    func analyzeClickAreaAndSelection(at location: CGPoint) {
+        print("🔍 开始分析鼠标点击区域和选中项目...")
+        print("   鼠标位置: \(location)")
+        
+        // 1. 获取鼠标位置下的元素
+        guard let targetElement = getElementAtPosition(location) else {
+            print("❌ 无法获取鼠标位置下的元素")
+            return
+        }
+        
+        // 2. 判断点击的是空白区域还是文件/文件夹
+        let clickArea = determineClickArea(targetElement)
+        print("🎯 点击区域类型: \(clickArea)")
+        
+        // 3. 获取被点击的 item 信息
+        if let clickedItemInfo = getClickedItemInfo(targetElement) {
+            print("🎯 被点击的 item 信息:")
+            print("   名称: \(clickedItemInfo.name ?? "无")")
+            print("   路径: \(clickedItemInfo.path ?? "无")")
+            print("   是文件: \(clickedItemInfo.isFile)")
+        } else {
+            print("🎯 无法获取被点击的 item 信息")
+        }
+        
+        // 4. 获取所有选中的项目
+        let selectedItems = getSelectedItems()
+        print("📋 选中的项目数量: \(selectedItems.count)")
+        
+        if !selectedItems.isEmpty {
+            print("📋 选中的项目列表:")
+            for (index, item) in selectedItems.enumerated() {
+                print("   \(index + 1). \(item)")
+            }
+            print("📋 选中项目的完整路径:")
+            for (index, item) in selectedItems.enumerated() {
+                print("   \(index + 1). \(item)")
+            }
+        } else {
+            print("📋 没有选中的项目")
+        }
+        
+        // 5. 根据点击区域和选中项目进行相应处理
+        let clickedItemInfo = getClickedItemInfo(targetElement)
+        handleClickAreaAndSelection(clickArea: clickArea, selectedItems: selectedItems, clickedItem: clickedItemInfo, location: location)
+    }
+    
+    /// 获取鼠标位置下的元素
+    private func getElementAtPosition(_ location: CGPoint) -> AXUIElement? {
+        print("🔍 获取鼠标位置下的元素: \(location)")
+        
+        let systemWide = AXUIElementCreateSystemWide()
+        var element: AXUIElement?
+        let result = AXUIElementCopyElementAtPosition(systemWide, Float(location.x), Float(location.y), &element)
+        
+        if result == .success, let targetElement = element {
+            print("✅ 成功获取鼠标位置下的元素")
+            return targetElement
+        } else {
+            print("❌ 无法获取鼠标位置下的元素，结果: \(result.rawValue)")
+            return nil
+        }
+    }
+    
+    /// 判断点击区域类型
+    private func determineClickArea(_ element: AXUIElement) -> ClickAreaType {
+        print("🔍 判断点击区域类型...")
+        
+        // 获取元素角色
+        var role: CFTypeRef?
+        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
+        
+        if roleResult == .success, let roleString = role as? String {
+            print("🔍 元素角色: \(roleString)")
+            
+            // 检查是否为文件或文件夹
+            if isFileOrFolderElement(element) {
+                print("📁 点击的是文件或文件夹")
+                return .fileOrFolder
+            }
+            
+            // 检查是否为列表项
+            if roleString == kAXRowRole || roleString == kAXCellRole {
+                print("📄 点击的是列表项")
+                return .fileOrFolder
+            }
+            
+            // 检查是否为空白区域
+            if isBlankAreaElement(element) {
+                print("⬜ 点击的是空白区域")
+                return .blankArea
+            }
+        }
+        
+        // 向上查找，看是否在文件列表中
+        if isInFileList(element) {
+            print("📁 点击在文件列表中")
+            return .fileOrFolder
+        }
+        
+        print("❓ 未知的点击区域类型")
+        return .unknown
+    }
+    
+    /// 检查元素是否为文件或文件夹
+    private func isFileOrFolderElement(_ element: AXUIElement) -> Bool {
+        // 检查元素是否有文件名属性
+        var filename: CFTypeRef?
+        let filenameResult = AXUIElementCopyAttributeValue(element, kAXFilenameAttribute as CFString, &filename)
+        
+        if filenameResult == .success, let filenameString = filename as? String {
+            print("🔍 找到文件名: \(filenameString)")
+            return true
+        }
+        
+        // 检查元素是否有描述属性（可能包含文件信息）
+        var description: CFTypeRef?
+        let descriptionResult = AXUIElementCopyAttributeValue(element, kAXDescriptionAttribute as CFString, &description)
+        
+        if descriptionResult == .success, let descriptionString = description as? String {
+            print("🔍 元素描述: \(descriptionString)")
+            // 如果描述包含文件扩展名，可能是文件
+            if descriptionString.contains(".") && !descriptionString.contains(" ") {
+                return true
+            }
+        }
+        
+        return false
+    }
+    
+    /// 获取被点击的 item 信息
+    private func getClickedItemInfo(_ element: AXUIElement) -> (name: String?, path: String?, isFile: Bool)? {
+        print("🔍 获取被点击的 item 信息...")
+        
+        var itemName: String?
+        var itemPath: String?
+        var isFile = false
+        
+        // 1. 获取文件名
+        var filename: CFTypeRef?
+        let filenameResult = AXUIElementCopyAttributeValue(element, kAXFilenameAttribute as CFString, &filename)
+        
+        if filenameResult == .success, let filenameString = filename as? String {
+            itemName = filenameString
+            print("🔍 点击的 item 名称: \(filenameString)")
+        }
+        
+        // 2. 获取文件路径（如果可能）
+        var path: CFTypeRef?
+        let pathResult = AXUIElementCopyAttributeValue(element, kAXFilenameAttribute as CFString, &path)
+        
+        if pathResult == .success, let pathString = path as? String {
+            // 检查是否是完整路径
+            if pathString.hasPrefix("/") {
+                itemPath = pathString
+                print("🔍 点击的 item 完整路径: \(pathString)")
+            } else if let itemName = itemName {
+                // 如果是相对路径，尝试构建完整路径
+                if let windowPath = getFinderWindowPathByAppleScript() {
+                    itemPath = windowPath.hasSuffix("/") ? windowPath + itemName : windowPath + "/" + itemName
+                    print("🔍 构建的完整路径: \(itemPath!)")
+                }
+            }
+        }
+        
+        // 3. 检查是否为文件
+        var role: CFTypeRef?
+        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
+        
+        if roleResult == .success, let roleString = role as? String {
+            print("🔍 点击的 item 角色: \(roleString)")
+            // 检查是否为文件相关的角色
+            let fileRoles = [kAXRowRole, kAXCellRole, "AXList"]
+            isFile = fileRoles.contains(roleString)
+        }
+        
+        // 4. 通过描述属性进一步判断
+        var description: CFTypeRef?
+        let descriptionResult = AXUIElementCopyAttributeValue(element, kAXDescriptionAttribute as CFString, &description)
+        
+        if descriptionResult == .success, let descriptionString = description as? String {
+            print("🔍 点击的 item 描述: \(descriptionString)")
+            // 如果描述包含文件扩展名，可能是文件
+            if descriptionString.contains(".") && !descriptionString.contains(" ") {
+                isFile = true
+            }
+        }
+        
+        if itemName != nil || itemPath != nil {
+            print("✅ 成功获取点击的 item 信息 - 名称: \(itemName ?? "无"), 路径: \(itemPath ?? "无"), 是文件: \(isFile)")
+            return (name: itemName, path: itemPath, isFile: isFile)
+        }
+        
+        print("❌ 无法获取点击的 item 信息")
+        return nil
+    }
+    
+    /// 检查元素是否为空白区域
+    private func isBlankAreaElement(_ element: AXUIElement) -> Bool {
+        var role: CFTypeRef?
+        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
+        
+        if roleResult == .success, let roleString = role as? String {
+            // 空白区域通常是这些角色
+            let blankAreaRoles = [
+                kAXGroupRole,
+                kAXScrollAreaRole,
+                kAXSplitGroupRole,
+                "AXList" // Finder 的文件列表
+            ]
+            
+            return blankAreaRoles.contains(roleString)
+        }
+        
+        return false
+    }
+    
+    /// 检查是否在文件列表中
+    private func isInFileList(_ element: AXUIElement) -> Bool {
+        var currentElement = element
+        
+        // 向上查找最多 5 层
+        for _ in 0..<5 {
+            var role: CFTypeRef?
+            let roleResult = AXUIElementCopyAttributeValue(currentElement, kAXRoleAttribute as CFString, &role)
+            
+            if roleResult == .success, let roleString = role as? String {
+                if roleString == "AXList" {
+                    print("🔍 在文件列表中")
+                    return true
+                }
+            }
+            
+            // 获取父元素
+            var parent: CFTypeRef?
+            let parentResult = AXUIElementCopyAttributeValue(currentElement, kAXParentAttribute as CFString, &parent)
+            
+            if parentResult == .success, let parentElement = parent {
+                currentElement = parentElement as! AXUIElement
+            } else {
+                break
+            }
+        }
+        
+        return false
+    }
+    
+    /// 获取所有选中的项目
+    private func getSelectedItems() -> [String] {
+        print("🔍 获取所有选中的项目...")
+        
+        var selectedItems: [String] = []
+        
+        // 方法1：通过 AppleScript 获取选中的项目路径
+        if let appleScriptItems = getSelectedItemsByAppleScript() {
+            selectedItems.append(contentsOf: appleScriptItems)
+            print("✅ 通过 AppleScript 获取到 \(appleScriptItems.count) 个选中项目")
+        }
+        
+        // 方法2：通过 Accessibility API 获取选中的项目
+        if let accessibilityItems = getSelectedItemsByAccessibility() {
+            selectedItems.append(contentsOf: accessibilityItems)
+            print("✅ 通过 Accessibility API 获取到 \(accessibilityItems.count) 个选中项目")
+        }
+        
+        // 方法3：如果前面都失败了，尝试通过 AppleScript 获取选中项目名称
+        if selectedItems.isEmpty {
+            if let appleScriptNames = getSelectedItemsNamesByAppleScript() {
+                selectedItems.append(contentsOf: appleScriptNames)
+                print("✅ 通过 AppleScript 获取到 \(appleScriptNames.count) 个选中项目名称")
+            }
+        }
+        
+        // 去重
+        let uniqueItems = Array(Set(selectedItems))
+        print("🔍 去重后的选中项目数量: \(uniqueItems.count)")
+        
+        return uniqueItems
+    }
+    
+    /// 通过 AppleScript 获取选中的项目
+    private func getSelectedItemsByAppleScript() -> [String]? {
+        print("🔍 通过 AppleScript 获取选中的项目...")
+        
+        // 首先检查自动化权限
+        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+            print("❌ 缺少对 Finder 的自动化权限")
+            return nil
+        }
+        
+        let script = """
+        tell application "Finder"
+            try
+                set selectedItems to selection
+                set itemPaths to {}
+                if (count of selectedItems) > 0 then
+                    repeat with currentItem in selectedItems
+                        try
+                            set itemPath to POSIX path of currentItem
+                            set end of itemPaths to itemPath
+                        on error
+                            -- 如果无法获取路径，尝试获取名称
+                            try
+                                set itemName to name of currentItem
+                                set end of itemPaths to itemName
+                            end try
+                        end try
+                    end repeat
+                end if
+                return itemPaths
+            on error errorMessage
+                return {}
+            end try
+        end tell
+        """
+        
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            
+            if let error = error {
+                print("❌ AppleScript 执行失败: \(error)")
+                return nil
+            }
+            
+            if let items = result.stringValue, !items.isEmpty {
+                let itemPaths = items.components(separatedBy: ", ")
+                print("✅ AppleScript 获取到选中项目路径: \(itemPaths)")
+                return itemPaths
+            }
+        }
+        
+        return nil
+    }
+    
+    /// 通过 AppleScript 获取选中项目的名称（备用方法）
+    private func getSelectedItemsNamesByAppleScript() -> [String]? {
+        print("🔍 通过 AppleScript 获取选中项目名称（备用方法）...")
+        
+        // 首先检查自动化权限
+        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+            print("❌ 缺少对 Finder 的自动化权限")
+            return nil
+        }
+        
+        let script = """
+        tell application "Finder"
+            try
+                set selectedItems to selection
+                set itemNames to {}
+                if (count of selectedItems) > 0 then
+                    repeat with currentItem in selectedItems
+                        try
+                            set itemName to name of currentItem
+                            set end of itemNames to itemName
+                        end try
+                    end repeat
+                end if
+                return itemNames
+            on error errorMessage
+                return {}
+            end try
+        end tell
+        """
+        
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            
+            if let error = error {
+                print("❌ AppleScript 执行失败: \(error)")
+                return nil
+            }
+            
+            if let items = result.stringValue, !items.isEmpty {
+                let itemNames = items.components(separatedBy: ", ")
+                print("✅ AppleScript 获取到选中项目名称: \(itemNames)")
+                return itemNames
+            }
+        }
+        
+        return nil
+    }
+    
+    /// 通过 Accessibility API 获取选中的项目
+    private func getSelectedItemsByAccessibility() -> [String]? {
+        print("🔍 通过 Accessibility API 获取选中的项目...")
+        
+        // 获取 Finder 应用
+        guard let finderApp = getFinderApplication() else {
+            print("❌ 无法获取 Finder 应用")
+            return nil
+        }
+        
+        // 获取所有窗口
+        var windows: CFArray?
+        let windowsResult = AXUIElementCopyAttributeValues(finderApp, kAXWindowsAttribute as CFString, 0, 100, &windows)
+        
+        print("🔍 获取 Finder 窗口结果: \(windowsResult.rawValue)")
+        
+        if windowsResult == .success, let windowArray = windows as? [AXUIElement] {
+            print("🔍 找到 \(windowArray.count) 个 Finder 窗口")
+            
+            for (index, window) in windowArray.enumerated() {
+                print("🔍 检查窗口 \(index + 1)...")
+                // 获取窗口中的选中项目
+                if let selectedItems = getSelectedItemsFromWindow(window) {
+                    print("✅ 从窗口 \(index + 1) 获取到选中项目")
+                    return selectedItems
+                }
+            }
+        } else {
+            print("❌ 无法获取 Finder 窗口，结果: \(windowsResult.rawValue)")
+        }
+        
+        return nil
+    }
+    
+    /// 从窗口获取选中的项目
+    private func getSelectedItemsFromWindow(_ window: AXUIElement) -> [String]? {
+        print("🔍 从窗口获取选中的项目...")
+        
+        // 获取窗口的选中项目
+        var selectedItems: CFTypeRef?
+        let selectedResult = AXUIElementCopyAttributeValue(window, kAXSelectedChildrenAttribute as CFString, &selectedItems)
+        
+        print("🔍 获取选中项目结果: \(selectedResult.rawValue)")
+        
+        if selectedResult == .success, let itemsArray = selectedItems as? [AXUIElement] {
+            print("🔍 找到 \(itemsArray.count) 个选中项目")
+            var itemPaths: [String] = []
+            
+            for (index, item) in itemsArray.enumerated() {
+                print("🔍 处理选中项目 \(index + 1)...")
+                
+                // 首先尝试获取完整路径
+                var path: CFTypeRef?
+                let pathResult = AXUIElementCopyAttributeValue(item, kAXFilenameAttribute as CFString, &path)
+                
+                if pathResult == .success, let pathString = path as? String {
+                    print("🔍 项目 \(index + 1) 路径: \(pathString)")
+                    // 如果获取到的是相对路径，尝试构建完整路径
+                    let fullPath = buildFullPath(for: pathString, in: window)
+                    itemPaths.append(fullPath)
+                } else {
+                    print("🔍 项目 \(index + 1) 无法获取路径，结果: \(pathResult.rawValue)")
+                    // 如果无法获取路径，尝试获取文件名
+                    var filename: CFTypeRef?
+                    let filenameResult = AXUIElementCopyAttributeValue(item, kAXFilenameAttribute as CFString, &filename)
+                    
+                    if filenameResult == .success, let filenameString = filename as? String {
+                        print("🔍 项目 \(index + 1) 文件名: \(filenameString)")
+                        itemPaths.append(filenameString)
+                    } else {
+                        print("🔍 项目 \(index + 1) 无法获取文件名，结果: \(filenameResult.rawValue)")
+                    }
+                }
+            }
+            
+            if !itemPaths.isEmpty {
+                print("✅ 从窗口获取到选中项目路径: \(itemPaths)")
+                return itemPaths
+            } else {
+                print("❌ 没有有效的选中项目路径")
+            }
+        } else {
+            print("❌ 无法获取选中项目，结果: \(selectedResult.rawValue)")
+        }
+        
+        return nil
+    }
+    
+    /// 构建完整路径
+    private func buildFullPath(for itemName: String, in window: AXUIElement) -> String {
+        // 获取当前窗口的路径
+        if let windowPath = getFinderWindowPathByAppleScript() {
+            let fullPath = windowPath.hasSuffix("/") ? windowPath + itemName : windowPath + "/" + itemName
+            print("🔍 构建完整路径: \(fullPath)")
+            return fullPath
+        }
+        
+        // 如果无法获取窗口路径，返回文件名
+        return itemName
+    }
+    
+    /// 获取 Finder 应用
+    private func getFinderApplication() -> AXUIElement? {
+        let runningApps = NSWorkspace.shared.runningApplications
+        for app in runningApps {
+            if app.bundleIdentifier == "com.apple.finder" {
+                return AXUIElementCreateApplication(app.processIdentifier)
+            }
+        }
+        return nil
+    }
+    
+    /// 处理点击区域和选中项目
+    private func handleClickAreaAndSelection(clickArea: ClickAreaType, selectedItems: [String], clickedItem: (name: String?, path: String?, isFile: Bool)?, location: CGPoint) {
+        print("🎯 处理点击区域和选中项目...")
+        print("   点击区域: \(clickArea)")
+        print("   选中项目数量: \(selectedItems.count)")
+        print("   鼠标位置: \(location)")
+        
+        if let clickedItem = clickedItem {
+            print("   被点击的 item:")
+            print("     名称: \(clickedItem.name ?? "无")")
+            print("     路径: \(clickedItem.path ?? "无")")
+            print("     是文件: \(clickedItem.isFile)")
+        }
+        
+        switch clickArea {
+        case .blankArea:
+            print("⬜ 在空白区域点击，准备显示右键菜单")
+            // 这里可以添加显示右键菜单的逻辑
+            
+        case .fileOrFolder:
+            print("📁 在文件/文件夹上点击，准备显示右键菜单")
+            if let clickedItem = clickedItem {
+                if clickedItem.isFile {
+                    print("📄 点击的是文件: \(clickedItem.name ?? "未知")")
+                } else {
+                    print("📁 点击的是文件夹: \(clickedItem.name ?? "未知")")
+                }
+            }
+            // 这里可以添加显示右键菜单的逻辑
+            
+        case .unknown:
+            print("❓ 未知点击区域，准备显示右键菜单")
+            // 这里可以添加显示右键菜单的逻辑
+        }
+    }
+}
+
+// MARK: - 点击区域类型枚举
+
+enum ClickAreaType: String {
+    case blankArea = "空白区域"
+    case fileOrFolder = "文件或文件夹"
+    case unknown = "未知"
 }
