@@ -90,46 +90,66 @@ struct CloudSettingsView: View {
                     }
                 }
                 
-                // 权限状态指示器
-                HStack(spacing: 4) {
-                    Image(systemName: AXSwift.checkIsProcessTrusted() ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .foregroundColor(AXSwift.checkIsProcessTrusted() ? .green : .orange)
-                        .font(.system(size: 12))
-                    
-                    Text(AXSwift.checkIsProcessTrusted() ? "权限已授予" : "需要权限")
-                        .font(.system(size: 11))
-                        .foregroundColor(AXSwift.checkIsProcessTrusted() ? .green : .orange)
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(AXSwift.checkIsProcessTrusted() ? Color.green.opacity(0.1) : Color.orange.opacity(0.1))
-                )
-                .onTapGesture {
-                    // 点击状态指示器可以刷新权限状态
-                    refreshPermissionStatus()
+                // 权限状态指示器 / 授权按钮
+                if AXSwift.checkIsProcessTrusted() {
+                    HStack(spacing: 4) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.green)
+                            .font(.system(size: 12))
+                        Text("辅助功能已授权")
+                            .font(.system(size: 11))
+                            .foregroundColor(.green)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.green.opacity(0.1))
+                    )
+                    .onTapGesture { refreshPermissionStatus() }
+                } else {
+                    Button {
+                        triggerSystemPermissionRequest()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            openAccessibilitySettings()
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "lock.open")
+                            Text("授权辅助功能")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
                 }
                 
-                // 自动化权限状态指示器
-                HStack(spacing: 4) {
-                    Image(systemName: hasAutomationPermission ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .foregroundColor(hasAutomationPermission ? .green : .orange)
-                        .font(.system(size: 12))
-                    
-                    Text(hasAutomationPermission ? "自动化已授权" : "需要自动化权限")
-                        .font(.system(size: 11))
-                        .foregroundColor(hasAutomationPermission ? .green : .orange)
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(hasAutomationPermission ? Color.green.opacity(0.1) : Color.orange.opacity(0.1))
-                )
-                .onTapGesture {
-                    // 点击自动化权限指示器可以请求权限
-                    requestAutomationPermission()
+                // 自动化权限状态指示器 / 授权按钮
+                if hasAutomationPermission {
+                    HStack(spacing: 4) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.green)
+                            .font(.system(size: 12))
+                        Text("自动化已授权")
+                            .font(.system(size: 11))
+                            .foregroundColor(.green)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.green.opacity(0.1))
+                    )
+                } else {
+                    Button {
+                        requestAutomationPermission()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "lock.open")
+                            Text("授权自动化")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
                 }
             }
             .padding(.horizontal, 16)
@@ -208,7 +228,7 @@ struct CloudSettingsView: View {
     /// 检查自动化权限
     private func checkAutomationPermission() {
         hasAutomationPermission = AutomationPermissionManager.shared.hasFinderAutomationPermission()
-        print("🔍 自动化权限状态: \(hasAutomationPermission)")
+//        print("🔍 自动化权限状态: \(hasAutomationPermission)")
     }
     
     /// 请求自动化权限

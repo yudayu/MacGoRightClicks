@@ -15313,6 +15313,9 @@
         }
       }
     },
+    "授权自动化" : {
+
+    },
     "授权自动化权限" : {
       "comment" : "Grant automation permissions",
       "localizations" : {
@@ -15526,6 +15529,9 @@
           }
         }
       }
+    },
+    "授权辅助功能" : {
+
     },
     "授权邮箱:" : {
       "comment" : "License email label",
@@ -18516,9 +18522,6 @@
           }
         }
       }
-    },
-    "权限已授予" : {
-
     },
     "根据文件名新建文件夹" : {
       "comment" : "Create folder based on file name",
@@ -28359,6 +28362,9 @@
         }
       }
     },
+    "辅助功能已授权" : {
+
+    },
     "辅助应用可智能检测匹配设置好的应用自动切换输入法，提高打字效率，优化用户体验，适合多语言用户使用，操作简便。" : {
       "comment" : "The assistant app can intelligently detect and match the set applications to automatically switch input methods, improve typing efficiency, optimize user experience, suitable for multilingual users, and is easy to operate.",
       "extractionState" : "stale",
@@ -31172,9 +31178,6 @@
       }
     },
     "需要开启的权限:" : {
-
-    },
-    "需要权限" : {
 
     },
     "需要确认" : {
