@@ -103,6 +103,8 @@ public class SharedMenuBuilder {
         }
         
         let menu = NSMenu(title: "")
+        // 禁用自动禁用，确保未实现 validate 时不被系统置灰
+        menu.autoenablesItems = false
         let items = context.selectedURLs
         
         var showIcon = true
@@ -341,6 +343,7 @@ public class SharedMenuBuilder {
                 let menuItem = NSMenuItem(title: localizedTitle,
                                           action: #selector(handleSubMenuAction(_:)),
                                           keyEquivalent: "")
+                menuItem.target = self
                 menuItem.tag = subMenuItem.actionType.rawValue
                 subMenu.addItem(menuItem)
             }
@@ -350,6 +353,7 @@ public class SharedMenuBuilder {
             menuItem = NSMenuItem(title: localizedTitle,
                                   action: #selector(handleMainMenuAction(_:)),
                                   keyEquivalent: "")
+            menuItem.target = self
             menuItem.tag = item.actionType.rawValue
         }
         
@@ -378,12 +382,14 @@ public class SharedMenuBuilder {
         
         for (index, item) in copyAndMoveItems.enumerated() {
             let localizedTitle = getFolderLocalizedName(item.path)
-            let copyMenuItem = NSMenuItem(title: localizedTitle,
-                                          action: #selector(handleCopyToAction(_:)),
-                                          keyEquivalent: "")
-            let moveMenuItem = NSMenuItem(title: localizedTitle,
-                                          action: #selector(handleMoveToAction(_:)),
-                                          keyEquivalent: "")
+        let copyMenuItem = NSMenuItem(title: localizedTitle,
+                                      action: #selector(handleCopyToAction(_:)),
+                                      keyEquivalent: "")
+        copyMenuItem.target = self
+        let moveMenuItem = NSMenuItem(title: localizedTitle,
+                                      action: #selector(handleMoveToAction(_:)),
+                                      keyEquivalent: "")
+        moveMenuItem.target = self
             copyMenuItem.tag = index
             moveMenuItem.tag = index
             
@@ -425,6 +431,7 @@ public class SharedMenuBuilder {
         for (index, item) in enabledItems.enumerated() {
             let itemTitle = item.name
             let subItem = NSMenuItem(title: itemTitle, action: #selector(handleCustomIconAction(_:)), keyEquivalent: "")
+            subItem.target = self
             subItem.tag = index
             if let image = NSImage(contentsOfFile: item.icon) ?? NSImage(named: item.icon) {
                 subItem.image = image
@@ -435,6 +442,7 @@ public class SharedMenuBuilder {
         // 分隔线 + 恢复原图标
         let resetTitle = LocalizationManager.shared.localizedString("恢复原图标", comment: "")
         let resetItem = NSMenuItem(title: resetTitle, action: #selector(handleResetIconAction(_:)), keyEquivalent: "")
+        resetItem.target = self
         resetItem.tag = -1
         submenu.addItem(resetItem)
         
@@ -457,6 +465,7 @@ public class SharedMenuBuilder {
         for (index, item) in enabledItems.enumerated() {
             let itemTitle = item.name
             let subItem = NSMenuItem(title: itemTitle, action: #selector(handleOpenWithAction(_:)), keyEquivalent: "")
+            subItem.target = self
             subItem.tag = index
             if let image = NSImage(contentsOfFile: item.icon) {
                 subItem.image = image
@@ -489,6 +498,7 @@ public class SharedMenuBuilder {
         for (index, script) in enabledScripts.enumerated() {
             let itemTitle = script.name
             let subItem = NSMenuItem(title: itemTitle, action: #selector(handleExecuteScriptAction(_:)), keyEquivalent: "")
+            subItem.target = self
             subItem.tag = index
             
             // 根据脚本类型设置图标
@@ -520,6 +530,7 @@ public class SharedMenuBuilder {
             let menuItem = NSMenuItem(title: title,
                                       action: #selector(handleNewFileAction(_:)),
                                       keyEquivalent: "")
+            menuItem.target = self
             menuItem.tag = item.fileType.rawValue
             
             if isIconEnable, let image = NSImage(named: item.icon) {
@@ -549,6 +560,7 @@ public class SharedMenuBuilder {
             let menuItem = NSMenuItem(title: localizedTitle,
                                       action: #selector(handleQuickLaunchAction(_:)),
                                       keyEquivalent: "")
+            menuItem.target = self
             
             menuItem.tag = index
             
@@ -587,6 +599,7 @@ public class SharedMenuBuilder {
             let menuItem = NSMenuItem(title: title,
                                       action: #selector(handleQuickAccessAction(_:)),
                                       keyEquivalent: "")
+            menuItem.target = self
             
             menuItem.tag = index
             
@@ -618,6 +631,7 @@ public class SharedMenuBuilder {
             let menuItem = NSMenuItem(title: localizedTitle,
                                       action: #selector(handleScreenCaptureAction(_:)),
                                       keyEquivalent: "")
+            menuItem.target = self
             
             menuItem.tag = index
             
@@ -655,6 +669,7 @@ public class SharedMenuBuilder {
             let menuItem = NSMenuItem(title: localizedTitle,
                                       action: #selector(handleDuplicateFileCleanupAction(_:)),
                                       keyEquivalent: "")
+            menuItem.target = self
             
             menuItem.tag = index
             

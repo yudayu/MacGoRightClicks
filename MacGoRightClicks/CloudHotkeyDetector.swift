@@ -7,6 +7,7 @@
 
 import Cocoa
 import AXSwift
+import FinderSync
 
 class CloudHotkeyDetector: NSObject, NSMenuDelegate, MenuActionHandler {
     static let shared = CloudHotkeyDetector()
@@ -188,8 +189,28 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate, MenuActionHandler {
         print("🎯 显示自定义上下文菜单")
         print("   位置: \(location)")
         
-        // 获取当前上下文信息
-        let context = MenuContext(location: location)
+        // 获取当前上下文信息（包含点击目标与选中项）
+        let gathered = cloudStorageDetector.gatherContext(at: location)
+        
+        // 在构造菜单前输出关键信息
+        let selectedCount = gathered.selectedURLs.count
+        print("🧩 菜单上下文：")
+        print("   targetURL: \(gathered.targetURL?.path ?? "nil")")
+        print("   selectedURLs.count: \(selectedCount)")
+        if selectedCount > 0 {
+            for (idx, url) in gathered.selectedURLs.enumerated() {
+                print("     [\(idx+1)] \(url.path)")
+            }
+        }
+        print("   menuKind: \(gathered.menuKind)")
+        print("   location: \(location)")
+        
+        let context = MenuContext(
+            targetURL: gathered.targetURL,
+            selectedURLs: gathered.selectedURLs,
+            menuKind: gathered.menuKind,
+            location: location
+        )
         
         // 使用菜单构建器创建菜单
         let menu = menuBuilder.buildMenu(for: context)
@@ -747,75 +768,42 @@ class CloudStorageDetector {
         return isCloudStorageWindow(finderWindow)
     }
     
-    /// 检测云存储环境
-    private func detectCloudStorageEnvironment() -> Bool {
-        // 方法1：检查当前活跃的 Finder 窗口
-        if let activeFinderWindow = getActiveFinderWindow() {
-            if isCloudStorageWindow(activeFinderWindow) {
-                return true
-            }
-        }
+    /// 收集给菜单使用的上下文（点击的目标、选中的项目、菜单类型）
+    func gatherContext(at location: CGPoint) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
+        var targetURL: URL? = nil
+        var selectedURLs: [URL] = []
+        var menuKind: FIMenuKind = .contextualMenuForItems
         
-        // 方法2：检查所有 Finder 窗口
-        if let allFinderWindows = getAllFinderWindows() {
-            for window in allFinderWindows {
-                if isCloudStorageWindow(window) {
-                    return true
+        // 选中项（AppleScript）
+        let selectedPaths = getSelectedItems()
+        selectedURLs = selectedPaths.compactMap { URL(fileURLWithPath: $0) }
+        
+        // 点击项信息
+        if let element = getElementAtPosition(location),
+           let clicked = getClickedItemInfo(element) {
+            if let path = clicked.path {
+                let clickedURL = URL(fileURLWithPath: path)
+                if clicked.isFile {
+                    targetURL = clickedURL.deletingLastPathComponent()
+                } else {
+                    targetURL = clickedURL
                 }
             }
         }
         
-        // 方法3：检查当前工作目录
-        let currentPath = FileManager.default.currentDirectoryPath
-        if isCloudStoragePath(currentPath) {
-            return true
+        // 若没有点击项路径，则使用 Finder 前窗路径作为容器路径
+        if targetURL == nil, let windowPath = getFinderWindowPathByAppleScript() {
+            targetURL = URL(fileURLWithPath: windowPath)
         }
         
-        // 方法4：检查桌面路径
-        let desktopPath = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first?.path ?? ""
-        if isCloudStoragePath(desktopPath) {
-            return true
+        // 判定菜单类型：无选中项视为空白区域；否则为文件/文件夹菜单
+        if selectedURLs.isEmpty {
+            menuKind = .contextualMenuForContainer
+        } else {
+            menuKind = .contextualMenuForItems
         }
         
-        return false
-    }
-    
-    /// 获取当前活跃的 Finder 窗口
-    private func getActiveFinderWindow() -> AXUIElement? {
-        
-        // 获取当前活跃应用
-        guard let frontmostApp = NSWorkspace.shared.frontmostApplication,
-              frontmostApp.bundleIdentifier == "com.apple.finder" else {
-            return nil
-        }
-        
-        
-        // 获取 Finder 的窗口
-        let finderApp = AXUIElementCreateApplication(frontmostApp.processIdentifier)
-        var windows: CFTypeRef?
-        let windowsResult = AXUIElementCopyAttributeValue(finderApp, kAXWindowsAttribute as CFString, &windows)
-        
-        if windowsResult == .success, let windowsArray = windows as? [AXUIElement], !windowsArray.isEmpty {
-            return windowsArray.first
-        }
-        
-        return nil
-    }
-    
-    /// 获取所有 Finder 窗口
-    private func getAllFinderWindows() -> [AXUIElement]? {
-        
-        // 获取 Finder 应用
-        let finderApp = AXUIElementCreateApplication(NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first?.processIdentifier ?? 0)
-        
-        var windows: CFTypeRef?
-        let windowsResult = AXUIElementCopyAttributeValue(finderApp, kAXWindowsAttribute as CFString, &windows)
-        
-        if windowsResult == .success, let windowsArray = windows as? [AXUIElement] {
-            return windowsArray
-        }
-        
-        return nil
+        return (targetURL, selectedURLs, menuKind)
     }
     
     /// 检查窗口是否为云存储窗口
@@ -825,7 +813,7 @@ class CloudStorageDetector {
         if let windowPath = getFinderWindowPathByAppleScript() {
             if isCloudStoragePath(windowPath) {
                 return true
-        } else {
+            } else {
                 return false
             }
         }
@@ -880,197 +868,6 @@ class CloudStorageDetector {
         }
         
         return nil
-    }
-    
-    /// 获取 Finder 窗口的当前路径
-    private func getFinderWindowCurrentPath(_ window: AXUIElement) -> String? {
-        
-        // 方法1：通过 Finder 窗口的路径属性
-        var path: CFTypeRef?
-        let pathResult = AXUIElementCopyAttributeValue(window, "AXPath" as CFString, &path)
-        
-        if pathResult == .success, let pathString = path as? String {
-            return pathString
-        }
-        
-        // 方法2：通过查找 Finder 窗口中的路径显示元素
-        if let pathFromElement = getPathFromFinderWindowElement(window) {
-            return pathFromElement
-        }
-        
-        return nil
-    }
-    
-    /// 通过 Finder 窗口元素获取路径
-    private func getPathFromFinderWindowElement(_ window: AXUIElement) -> String? {
-        
-        // 查找窗口中的路径显示元素
-        var children: CFTypeRef?
-        let childrenResult = AXUIElementCopyAttributeValue(window, kAXChildrenAttribute as CFString, &children)
-        
-        if childrenResult == .success, let childrenArray = children as? [AXUIElement] {
-            
-            for (index, child) in childrenArray.enumerated() {
-                
-                // 获取子元素的角色
-                var role: CFTypeRef?
-                let roleResult = AXUIElementCopyAttributeValue(child, kAXRoleAttribute as CFString, &role)
-                
-                if roleResult == .success, let roleString = role as? String {
-                    
-                    // 查找路径相关的元素
-                    if roleString == "AXStaticText" || roleString == "AXTextField" {
-                        // 获取元素的值
-                        var value: CFTypeRef?
-                        let valueResult = AXUIElementCopyAttributeValue(child, kAXValueAttribute as CFString, &value)
-                        
-                        if valueResult == .success, let valueString = value as? String {
-                    
-                    // 检查是否包含路径信息
-                            if valueString.contains("/") && (valueString.contains("iCloud") || valueString.contains("OneDrive") || valueString.contains("Google Drive") || valueString.contains("Dropbox")) {
-                                return valueString
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        
-        return nil
-    }
-    
-    /// 通过检查 Finder 窗口中的文件列表检测云存储
-    private func isCloudStorageByFileList(_ window: AXUIElement) -> Bool {
-        
-        // 查找窗口中的文件列表
-        if let fileList = findFileListInWindow(window) {
-            
-            // 检查文件列表中的文件路径
-            for filePath in fileList {
-                if isCloudStoragePath(filePath) {
-                    return true
-                }
-            }
-        }
-        
-        return false
-    }
-    
-    /// 在窗口中查找文件列表
-    private func findFileListInWindow(_ window: AXUIElement) -> [String]? {
-        
-        var filePaths: [String] = []
-        
-        // 递归查找文件列表
-        findFileListRecursively(window, filePaths: &filePaths, depth: 0, maxDepth: 5)
-        
-        if !filePaths.isEmpty {
-            return filePaths
-        }
-        
-        return nil
-    }
-    
-    /// 递归查找文件列表
-    private func findFileListRecursively(_ element: AXUIElement, filePaths: inout [String], depth: Int, maxDepth: Int) {
-        if depth > maxDepth {
-            return
-        }
-        
-        // 获取元素角色
-        var role: CFTypeRef?
-        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
-        
-        if roleResult == .success, let roleString = role as? String {
-            // 如果是列表或表格，检查其中的项目
-            if roleString == "AXList" || roleString == "AXTable" || roleString == "AXOutline" {
-                
-                // 获取子元素
-                var children: CFTypeRef?
-                let childrenResult = AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &children)
-                
-                if childrenResult == .success, let childrenArray = children as? [AXUIElement] {
-                    
-                    for child in childrenArray {
-                        // 检查子元素是否为文件项
-                        if let filePath = getFilePathFromElement(child) {
-                            filePaths.append(filePath)
-                        }
-                        
-                        // 递归检查子元素
-                        findFileListRecursively(child, filePaths: &filePaths, depth: depth + 1, maxDepth: maxDepth)
-                    }
-                }
-            }
-        }
-        
-        // 获取子元素并递归检查
-        var children: CFTypeRef?
-        let childrenResult = AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &children)
-        
-        if childrenResult == .success, let childrenArray = children as? [AXUIElement] {
-            for child in childrenArray {
-                findFileListRecursively(child, filePaths: &filePaths, depth: depth + 1, maxDepth: maxDepth)
-            }
-        }
-    }
-    
-    /// 从元素获取文件路径
-    private func getFilePathFromElement(_ element: AXUIElement) -> String? {
-        // 尝试获取元素的 URL 属性
-        var url: CFTypeRef?
-        let urlResult = AXUIElementCopyAttributeValue(element, "AXURL" as CFString, &url)
-        
-        if urlResult == .success, let urlString = url as? String {
-            return urlString
-        }
-        
-        // 尝试获取元素的值
-                var value: CFTypeRef?
-        let valueResult = AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &value)
-        
-        if valueResult == .success, let valueString = value as? String {
-            // 检查是否包含路径信息
-            if valueString.contains("/") && (valueString.contains("iCloud") || valueString.contains("OneDrive") || valueString.contains("Google Drive") || valueString.contains("Dropbox")) {
-                        return valueString
-                    }
-                }
-                
-        return nil
-    }
-    
-    /// 通过检查当前活跃应用检测云存储
-    private func isCloudStorageByActiveApp() -> Bool {
-        
-        // 检查当前活跃应用是否为 Finder
-        guard let frontmostApp = NSWorkspace.shared.frontmostApplication,
-              frontmostApp.bundleIdentifier == "com.apple.finder" else {
-            return false
-        }
-        
-        
-        // 检查桌面路径是否为云存储
-        let desktopPath = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first?.path ?? ""
-        
-        if isCloudStoragePath(desktopPath) {
-            return true
-        }
-        
-        // 检查文档路径是否为云存储
-        let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.path ?? ""
-        
-        if isCloudStoragePath(documentsPath) {
-            return true
-        }
-        
-        // 检查用户主目录是否为云存储
-        let homePath = FileManager.default.homeDirectoryForCurrentUser.path
-        
-        if isCloudStoragePath(homePath) {
-            return true
-        }
-        
-        return false
     }
     
     /// 获取指定位置的 Finder 窗口
@@ -1155,44 +952,6 @@ class CloudStorageDetector {
         return false
     }
     
-    /// 获取应用程序的 Bundle Identifier
-    private func getApplicationBundleIdentifier(from window: AXUIElement) -> String? {
-        // 方法1：通过窗口的父元素（应用程序）
-        var app: CFTypeRef?
-        let appResult = AXUIElementCopyAttributeValue(window, kAXParentAttribute as CFString, &app)
-        
-        
-        if appResult == .success, let application = app {
-            let axApplication = application as! AXUIElement
-            
-            // 获取 Bundle Identifier
-            var bundleId: CFTypeRef?
-            let bundleIdResult = AXUIElementCopyAttributeValue(axApplication, "AXBundleIdentifier" as CFString, &bundleId)
-            
-            
-            if bundleIdResult == .success, let bundleIdString = bundleId as? String {
-                return bundleIdString
-            }
-        }
-        
-        // 方法2：通过窗口的进程ID获取
-        var pid: CFTypeRef?
-        let pidResult = AXUIElementCopyAttributeValue(window, "AXPid" as CFString, &pid)
-        
-        
-        if pidResult == .success, let pidNumber = pid as? NSNumber {
-            let processId = pidNumber.int32Value
-            
-            // 通过进程ID获取运行中的应用
-            if let runningApp = NSRunningApplication(processIdentifier: processId) {
-                let bundleId = runningApp.bundleIdentifier
-                return bundleId
-            }
-        }
-        
-        return nil
-    }
-    
     /// 获取窗口标题
     private func getWindowTitle(_ window: AXUIElement) -> String? {
         var title: CFTypeRef?
@@ -1200,140 +959,6 @@ class CloudStorageDetector {
         
         if titleResult == .success, let titleString = title as? String {
             return titleString
-        }
-        
-        return nil
-    }
-    
-    /// 获取 Finder 窗口的文件夹路径
-    private func getFinderWindowPath(window: AXUIElement) -> String? {
-        
-        // 获取窗口的标题，通常包含当前路径
-        var title: CFTypeRef?
-        let titleResult = AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &title)
-        
-        
-        if titleResult == .success,
-           let titleString = title as? String {
-            
-            // 尝试从标题中提取路径
-            if let path = extractPathFromTitle(titleString) {
-                return path
-            } else {
-            }
-        } else {
-        }
-        
-        // 如果无法从标题获取，尝试其他方法
-        return getPathFromFinderWindow(window)
-    }
-    
-    /// 从标题中提取路径
-    private func extractPathFromTitle(_ title: String) -> String? {
-        
-        // 检查是否包含云存储标识
-        let cloudIdentifiers = [
-            "iCloud", "iCloud Drive", "iCloud 云盘",
-            "OneDrive", "OneDrive - Personal", 
-            "Google Drive", "Google Drive - My Drive",
-            "Dropbox", "Box"
-        ]
-        
-        for identifier in cloudIdentifiers {
-            if title.contains(identifier) {
-                
-                // 尝试多种可能的路径
-                let homePath = FileManager.default.homeDirectoryForCurrentUser.path
-                let possiblePaths = [
-                    "\(homePath)/\(identifier)",
-                    "\(homePath)/Library/Mobile Documents/com~apple~CloudDocs",
-                    "\(homePath)/iCloud Drive",
-                    "\(homePath)/OneDrive",
-                    "\(homePath)/Google Drive",
-                    "\(homePath)/Dropbox"
-                ]
-                
-                for possiblePath in possiblePaths {
-                    if FileManager.default.fileExists(atPath: possiblePath) {
-                        return possiblePath
-                    }
-                }
-                
-                // 如果找不到确切路径，但标题包含云存储标识，也返回一个标识
-                return "\(homePath)/\(identifier)"
-            }
-        }
-        
-        return nil
-    }
-    
-    /// 从 Finder 窗口获取路径的其他方法
-    private func getPathFromFinderWindow(_ window: AXUIElement) -> String? {
-        
-        // 方法1：通过 Finder 窗口的 URL 属性
-        if let url = getFinderWindowURL(window) {
-            return url
-        }
-        
-        // 方法2：通过检查当前工作目录
-        if let currentPath = getCurrentWorkingDirectory() {
-            return currentPath
-        }
-        
-        // 方法3：通过检查 Finder 的当前选择
-        if let selectedPath = getFinderSelectedPath(window) {
-            return selectedPath
-        }
-        
-        return nil
-    }
-    
-    /// 获取 Finder 窗口的 URL 属性
-    private func getFinderWindowURL(_ window: AXUIElement) -> String? {
-        
-        var url: CFTypeRef?
-        let urlResult = AXUIElementCopyAttributeValue(window, "AXURL" as CFString, &url)
-        
-        
-        if urlResult == .success, let urlString = url as? String {
-            return urlString
-        }
-        
-        return nil
-    }
-    
-    /// 获取当前工作目录
-    private func getCurrentWorkingDirectory() -> String? {
-        
-        let fileManager = FileManager.default
-        let currentPath = fileManager.currentDirectoryPath
-        
-        return currentPath
-    }
-    
-    /// 获取 Finder 当前选中的路径
-    private func getFinderSelectedPath(_ window: AXUIElement) -> String? {
-        
-        // 获取选中的项目
-        var selectedItems: CFTypeRef?
-        let selectedResult = AXUIElementCopyAttributeValue(window, kAXSelectedChildrenAttribute as CFString, &selectedItems)
-        
-        if selectedResult == .success, let items = selectedItems as? [AXUIElement] {
-            
-            for (index, item) in items.enumerated() {
-                
-                // 获取项目的 URL
-                var itemURL: CFTypeRef?
-                let urlResult = AXUIElementCopyAttributeValue(item, "AXURL" as CFString, &itemURL)
-                
-                if urlResult == .success, let urlString = itemURL as? String {
-                    
-                    // 获取父目录
-                    let parentURL = URL(fileURLWithPath: urlString).deletingLastPathComponent()
-                    return parentURL.path
-                }
-            }
-        } else {
         }
         
         return nil
