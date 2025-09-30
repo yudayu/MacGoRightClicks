@@ -130,7 +130,7 @@ enum MenuItemType: String, Codable {
 // 定义动作处理器类型
 typealias ActionHandler = (URL, [URL], MenuItem?) -> Void
 
-enum MenuItemActionType: Int, Codable {
+public enum MenuItemActionType: Int, Codable {
     case none
     case sendToDesktop
     case airdrop
@@ -233,12 +233,12 @@ indirect enum MenuItemDisplayCondition: Codable, Hashable {
 
 
 // 定义菜单项协议，用于统一处理不同类型的菜单项
-protocol MenuItemProtocol {
+public protocol MenuItemProtocol {
     var tag: Int { get }
 }
 
 // 修改 MenuItem 结构体，添加 Codable 支持
-struct MenuItem: Codable, MenuItemProtocol {
+public struct MenuItem: Codable, MenuItemProtocol {
     let icon: String
     let title: String
     var isEnabled: Bool
@@ -250,7 +250,7 @@ struct MenuItem: Codable, MenuItemProtocol {
     let displayConditions: Set<MenuItemDisplayCondition>
     let subMenuItems: [SubMenuItem]?
     let comment: String
-    let tag: Int
+    public let tag: Int
     
     init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSelectedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>, subMenuItems: [SubMenuItem]? = nil, comment: String = "") {
         self.icon = icon.name() ?? ""
@@ -269,13 +269,13 @@ struct MenuItem: Codable, MenuItemProtocol {
 }
 
 // 新增子菜单项结构体
-struct SubMenuItem: Codable, MenuItemProtocol {
+public struct SubMenuItem: Codable, MenuItemProtocol {
     let icon: String?
     let title: String
     let actionType: MenuItemActionType
     var isEnabled: Bool
     let comment: String
-    let tag:Int
+    public let tag:Int
     
     init(icon: String?, title: String, actionType: MenuItemActionType, isEnabled: Bool, comment: String = "", tag: Int = 0) {
         self.icon = icon
@@ -288,7 +288,7 @@ struct SubMenuItem: Codable, MenuItemProtocol {
     
 }
 
-struct QuickLaunchItem : Codable, Equatable {
+public struct QuickLaunchItem : Codable, Equatable {
     let icon: String        // 图标路径
     let title: String      // 应用名称
     let path: String       // 应用路径
@@ -350,12 +350,12 @@ struct QuickLaunchItem : Codable, Equatable {
     }
 }
 
-enum QuickAccessType: String, Codable {
+public enum QuickAccessType: String, Codable {
     case folder
     case webLink
 }
 
-struct QuickAccessItem : Codable, Equatable {
+public struct QuickAccessItem : Codable, Equatable {
     let icon: String
     var title: String
     let path: String
@@ -399,7 +399,7 @@ struct QuickAccessItem : Codable, Equatable {
     }
 }
 
-struct CopyAndMoveItem : Codable, Equatable {
+public struct CopyAndMoveItem : Codable, Equatable {
     var isEnabled: Bool
     let icon: String
     let title: String
@@ -440,7 +440,7 @@ struct CopyAndMoveItem : Codable, Equatable {
     }
 }
 
-enum NewFileType: Int, Codable {
+public enum NewFileType: Int, Codable {
     case newFile
     case TXT
     case RTF
@@ -459,7 +459,7 @@ enum NewFileType: Int, Codable {
     case Custom
 }
 
-struct NewFileItem : Codable, Equatable {
+public struct NewFileItem : Codable, Equatable {
     var isEnabled: Bool
     var showInMainMenu: Bool
     let icon: String
@@ -622,7 +622,7 @@ class AppHelper {
         if let rep = rep, let context = NSGraphicsContext(bitmapImageRep: rep) {
             NSGraphicsContext.current = context
             // 设置绘制大小
-            var sourceIcon = icon
+            let sourceIcon = icon
             sourceIcon.size = targetSize
             sourceIcon.draw(
                 in: NSRect(origin: .zero, size: targetSize),

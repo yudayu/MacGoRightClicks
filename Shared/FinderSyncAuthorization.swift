@@ -15,9 +15,9 @@ class FinderSyncAuthorization {
     private let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)!
     
     // 使用扩展自己的 UserDefaults 存储安全作用域书签
-    #if FINDER_SYNC
+    //#if FINDER_SYNC
     private let extensionDefaults = UserDefaults.standard
-    #endif
+    //#endif
     
     private let minimalBookmarkKeyPrefix = "MinimalBookmark_"
     private let securityBookmarkKeyPrefix = "SecurityBookmark_"
@@ -175,7 +175,7 @@ class FinderSyncAuthorization {
         return false
     }
     
-    #if FINDER_SYNC
+//    #if FINDER_SYNC
     // 从普通书签创建安全作用域书签
     private func createSecurityBookmarkFromMinimal(for folderURL: URL) -> Bool {
         NSLog("尝试从普通书签创建安全作用域书签: \(folderURL.path)")
@@ -257,7 +257,7 @@ class FinderSyncAuthorization {
             return false
         }
     }
-    #endif
+//    #endif
     
     // 使用重构后的 checkPermission 方法实现 checkAndRestoreAccess
     func checkAndRestoreAccess(for url: URL) -> Bool {
@@ -366,7 +366,7 @@ class FinderSyncAuthorization {
         #endif
     }
     
-#if FINDER_SYNC
+//#if FINDER_SYNC
     // 安全地执行需要文件访问权限的操作
     func withSecureAccess<T>(for url: URL, operation: @escaping () throws -> T, completion: @escaping (Result<T, Error>) -> Void) {
         
@@ -671,7 +671,8 @@ class FinderSyncAuthorization {
         NSLog("🚀 启动主应用并请求授权")
         NSLog("📝 请求路径: \(url.path)")
         NSLog("🏷 通知名称: \(notificationName)")
-        FinderSync.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [url], notificationName: notificationName)
+        //Fix later
+//        FinderSync.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [url], notificationName: notificationName)
     }
     
     // 改进的 isURL 方法，更可靠地检查路径包含关系
@@ -698,7 +699,7 @@ class FinderSyncAuthorization {
         // 检查子路径是否以父路径开头，或者两个路径完全相同
         return normalizedChildPath.hasPrefix(normalizedParentPath) || normalizedChildPath == parentPath
     }
-#endif
+//#endif
     
     // 添加一个递归检查父目录权限的方法
     private func findAccessibleParentDirectory(for url: URL) -> URL? {
@@ -739,57 +740,4 @@ class FinderSyncAuthorization {
         
         return result
     }
-
-    
-//    private func findAccessibleParentDirectory(for url: URL) -> URL? {
-//        NSLog("主应用: 递归检查父目录权限: \(url.path)")
-//        
-//        // 检查当前目录是否有权限
-//        if checkPermission(for: url) {
-//            NSLog("主应用: 找到有权限的目录: \(url.path)")
-//            return url
-//        }
-//        
-//        // 如果已经到达根目录，则返回 nil
-//        if url.path == "/" || url.pathComponents.count <= 1 {
-//            NSLog("主应用: 已到达根目录，未找到有权限的父目录")
-//            return nil
-//        }
-//        
-//        // 递归检查父目录
-//        let parentURL = url.deletingLastPathComponent()
-//        return findAccessibleParentDirectory(for: parentURL)
-//    }
-    
 }
-
-// 同步版本的安全访问函数（适用于简单操作）
-//func withSecureAccessSync<T>(for url: URL, operation: () throws -> T) throws -> T {
-//    // 创建信号量用于同步
-//    let semaphore = DispatchSemaphore(value: 0)
-//    
-//    // 存储结果
-//    var operationResult: Result<T, Error>?
-//    
-//    // 调用异步版本
-//    withSecureAccess(for: url, operation: operation) { result in
-//        operationResult = result
-//        semaphore.signal()
-//    }
-//    
-//    // 等待操作完成
-//    semaphore.wait()
-//    
-//    // 处理结果
-//    switch operationResult! {
-//    case .success(let value):
-//        return value
-//    case .failure(let error):
-//        throw error
-//    }
-//}
-
-// 在类的末尾添加主程序部分的 findAccessibleParentDirectory 方法
-// 主程序中的 findAccessibleParentDirectory 方法
-
-//}

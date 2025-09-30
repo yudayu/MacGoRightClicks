@@ -353,7 +353,7 @@ class ActionManager {
         actionHandlers[.airdrop] = { _, urls, _ in
             
                         // 通过 URL scheme 将 airdrop 操作传递到主app
-            FinderSync.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
+            //FinderSync.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
         }
         
         //解压文件
@@ -466,7 +466,8 @@ class ActionManager {
             
             if deleteOption == 0 {
                 // 在主App中删除文件
-                FinderSync.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
+                //fix later
+//                FinderSync.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
             } else {
                 // 获取父目录
                 let parentDirectory = firstURL.deletingLastPathComponent()
@@ -1213,7 +1214,8 @@ class ActionManager {
             }
         }
         actionHandlers[.video2folder] = { target, urls, _ in
-            FinderSync.ensureMainAppRunning(withCommand: .video2folder, urls: [target])
+            //fix later
+            //FinderSync.ensureMainAppRunning(withCommand: .video2folder, urls: [target])
             return
         }
         

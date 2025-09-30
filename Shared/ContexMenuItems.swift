@@ -10,7 +10,7 @@ import Cocoa
 import OSLog
 
 // MARK: - 录屏/截屏操作类型
-enum ScreenCaptureActionType: String, Codable, CaseIterable {
+public enum ScreenCaptureActionType: String, Codable, CaseIterable {
     case screenRecording = "screenRecording"
     case screenshot = "screenshot"
     
@@ -34,8 +34,8 @@ enum ScreenCaptureActionType: String, Codable, CaseIterable {
 }
 
 // MARK: - 录屏/截屏菜单项
-struct ScreenCaptureItem: Codable, Equatable, Identifiable {
-    let id = UUID()
+public struct ScreenCaptureItem: Codable, Equatable, Identifiable {
+    public let id = UUID()
     var isEnabled: Bool
     var title: String
     var actionType: ScreenCaptureActionType
@@ -1390,7 +1390,7 @@ class ContexMenuItems {
         NSGraphicsContext.saveGraphicsState()
         if let rep = rep, let context = NSGraphicsContext(bitmapImageRep: rep) {
             NSGraphicsContext.current = context
-            var sourceIcon = icon
+            let sourceIcon = icon
             sourceIcon.size = targetSize
             sourceIcon.draw(
                 in: NSRect(origin: .zero, size: targetSize),
@@ -1431,7 +1431,7 @@ class ContexMenuItems {
             return ""
         }
         let icon = NSWorkspace.shared.icon(forFile: appURL.path)
-        var iconToDraw = icon
+        let iconToDraw = icon
         iconToDraw.size = targetSize
 
         let rep = NSBitmapImageRep(
