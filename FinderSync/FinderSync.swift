@@ -10,7 +10,7 @@ import FinderSync
 import Darwin
 import OSLog
 
-class FinderSync: FIFinderSync, MenuActionHandler {
+class FinderSync: FIFinderSync {
 
     var myFolderURL  = FileManager.default.homeDirectoryForCurrentUser
     
@@ -28,6 +28,9 @@ class FinderSync: FIFinderSync, MenuActionHandler {
     
     // 菜单构建器
     private let menuBuilder = SharedMenuBuilder()
+    
+    // 动作分发器
+    private let actionDispatcher = MenuActionDispatcher.shared
     
     //["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
     private var pathLocalizations: [String: String] = [:]
@@ -154,7 +157,7 @@ class FinderSync: FIFinderSync, MenuActionHandler {
         super.init()
         
         // 设置菜单构建器的动作处理器
-        menuBuilder.actionHandler = self
+        menuBuilder.actionHandler = actionDispatcher
         
         // 初始化时从 App Group 读取用户选择的语言设置
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
@@ -652,7 +655,70 @@ class FinderSync: FIFinderSync, MenuActionHandler {
         )
         
         // 使用共享菜单构建器构建菜单
-        return menuBuilder.buildMenu(for: context)
+        let menu = menuBuilder.buildMenu(for: context)
+        // 将 SharedMenuBuilder 的 action 重定向到 FinderSync 内部的 @IBAction，避免 Finder 发送失败发出提示音
+         retargetMenuActions(menu)
+        return menu
+    }
+
+    /// 将 SharedMenuBuilder 生成的菜单项 action/target 重定向到本扩展（self）
+    private func retargetMenuActions(_ menu: NSMenu?) {
+        guard let menu = menu else { return }
+        for item in menu.items {
+            // 递归处理子菜单
+            if let submenu = item.submenu {
+                retargetMenuActions(submenu)
+            }
+            guard let action = item.action else { continue }
+            // 将 SharedMenuBuilder 的内部选择器映射为本类的 @IBAction
+            let newSelector: Selector? = mapSelectorFromSharedToFinderSync(action)
+            if let sel = newSelector {
+                item.action = sel
+                item.target = self
+                item.isEnabled = true
+                // NSLog("🦜 [Retarget] %@ (tag=%d) -> %@ target=%@", item.title, item.tag, NSStringFromSelector(sel), String(describing: type(of: self)))
+            }
+        }
+    }
+
+    /// 映射 SharedMenuBuilder 的选择器到 FinderSync 内部的等价 @IBAction
+    private func mapSelectorFromSharedToFinderSync(_ selector: Selector) -> Selector? {
+        let name = NSStringFromSelector(selector)
+        switch name {
+        // 主菜单/子菜单动作（依据 tag 为 MenuItemActionType）
+        case "handleMainMenuAction:", "handleSubMenuAction:":
+            return #selector(sampleAction(_:))
+        // 快速启动/快速访问
+        case "handleQuickLaunchAction:":
+            return #selector(quickLauch(_:))
+        case "handleQuickAccessAction:":
+            return #selector(quickAccess(_:))
+        // 复制/移动、新建文件
+        case "handleCopyToAction:":
+            return #selector(copyTo(_:))
+        case "handleMoveToAction:":
+            return #selector(moveTo(_:))
+        case "handleNewFileAction:":
+            return #selector(newFile(_:))
+        // 录屏/截屏
+        case "handleScreenCaptureAction:":
+            return #selector(screenCapture(_:))
+        // 重复文件清理
+        case "handleDuplicateFileCleanupAction:":
+            return #selector(duplicateFileCleanup(_:))
+        // 自定义图标（应用/重置）
+        case "handleCustomIconAction:":
+            return #selector(applyCustomIcon(_:))
+        case "handleResetIconAction:":
+            return #selector(resetFolderIcon(_:))
+        // 打开方式/执行脚本
+        case "handleOpenWithAction:":
+            return #selector(openWithApp(_:))
+        case "handleExecuteScriptAction:":
+            return #selector(executeScript(_:))
+        default:
+            return nil
+        }
     }
     
     @IBAction func sampleAction(_ sender: AnyObject?) {
@@ -669,18 +735,12 @@ class FinderSync: FIFinderSync, MenuActionHandler {
             return
         }
         
-        // 找到对应的 MenuIte
+        // 找到对应的 MenuItem
         if let actionType = MenuItemActionType(rawValue: menuItem.tag),
            let menuItemData = menuItems.first(where: { $0.actionType.rawValue == menuItem.tag }){
             
-//            if FinderSyncAuthorization.shared.checkAndRestoreAccess(for: items[0]) == false {
-//                FinderSyncAuthorization.shared.requestAuthorizationFromMainApp(for: items[0]){
-//                    ActionManager.shared.handle(actionType: actionType, target:target, urls: items, menuItem: menuItemData)
-//                }
-//                return
-//            }
-        
-            ActionManager.shared.handle(actionType: actionType, target:target, urls: items, menuItem: menuItemData)
+            // 使用统一的动作分发器
+            actionDispatcher.handleMenuAction(actionType: actionType, target: target, urls: items, menuItem: menuItemData)
         }
     }
 
@@ -697,21 +757,8 @@ class FinderSync: FIFinderSync, MenuActionHandler {
         logInfo("🔍 executeScript: menuItem类型 = \(type(of: menuItem))")
         logInfo("🔍 executeScript: menuItem.action = \(String(describing: menuItem.action))")
         
-        // 创建临时的SubMenuItem对象用于传递脚本ID
-        let tempMenuItem = SubMenuItem(
-            icon: nil,
-            title: "",
-            actionType: .executeScript,
-            isEnabled: true,
-            comment: "",
-            tag: menuItem.tag
-        )
-        
-        logInfo("🔍 executeScript: tempMenuItem.tag = \(tempMenuItem.tag)")
-        logInfo("🔍 executeScript: tempMenuItem.actionType = \(tempMenuItem.actionType)")
-        
-        // 使用ActionManager执行脚本
-        ActionManager.shared.handle(actionType: .executeScript, target: targetURL, urls: selectedURLs, menuItem: tempMenuItem as MenuItemProtocol)
+        // 使用统一的动作分发器
+        actionDispatcher.handleExecuteScriptAction(scriptIndex: menuItem.tag, targetURL: targetURL, urls: selectedURLs)
     }
     
     @IBAction func openWithApp(_ sender: AnyObject?) {
@@ -725,61 +772,9 @@ class FinderSync: FIFinderSync, MenuActionHandler {
         let index = menuItem.tag
         guard index >= 0 && index < currentOpenWithMenuItems.count else { return }
         let app = currentOpenWithMenuItems[index]
-        let runOpenCommand: () -> Void = { [self] in
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-            var args: [String] = []
-            var targetPath = folderURL.path
-            if app.bundleIdentifier == "com.apple.dt.Xcode" {
-                // Xcode 更稳妥的做法：优先打开 .xcworkspace 其后 .xcodeproj
-                if let candidate = self.findXcodeEntry(in: folderURL) {
-                    targetPath = candidate
-                }
-                args = ["-a", "Xcode", targetPath]
-            } else if !app.bundleIdentifier.isEmpty {
-                args = ["-b", app.bundleIdentifier, targetPath]
-            } else if !app.name.isEmpty {
-                args = ["-a", app.name, targetPath]
-            } else {
-                args = [targetPath]
-            }
-            process.arguments = args
-            let stdoutPipe = Pipe()
-            let stderrPipe = Pipe()
-            process.standardOutput = stdoutPipe
-            process.standardError = stderrPipe
-            let cmdLine = "open " + args.map{ "\"\($0)\"" }.joined(separator: " ")
-            NSLog("💃 执行 /usr/bin/open 命令: \(cmdLine)")
-            self.appendDebugLog("EXEC: \(cmdLine)")
-            do {
-                try process.run()
-                process.waitUntilExit()
-                let status = process.terminationStatus
-                let outData = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
-                let errData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
-                let outStr = String(data: outData, encoding: .utf8) ?? ""
-                let errStr = String(data: errData, encoding: .utf8) ?? ""
-                NSLog("💃 open 退出码: \(status)")
-                self.appendDebugLog("EXIT: \(status)")
-                if !outStr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    NSLog("💃 open stdout: \(outStr)")
-                    self.appendDebugLog("STDOUT: \(outStr)")
-                }
-                if !errStr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    NSLog("💃 open stderr: \(errStr)")
-                    self.appendDebugLog("STDERR: \(errStr)")
-                }
-            } catch {
-                NSLog("💃 openWith 执行失败: app=\\(app.name) bundleId=\\(app.bundleIdentifier) path=\\(app.path) error=\\(error.localizedDescription)")
-                self.appendDebugLog("ERROR: \(error.localizedDescription)")
-            }
-        }
         
-        // 用安全访问包装，以确保对选中文件夹的路径访问在沙盒下可用
-        FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
-            runOpenCommand()
-            return true
-        } completion: { _ in }
+        // 使用统一的动作分发器
+        actionDispatcher.handleOpenWithAction(item: app, folderURL: folderURL)
     }
 
     // 在选中的目录里寻找可供 Xcode 打开的入口（.xcworkspace 优先，其次 .xcodeproj）
@@ -877,21 +872,8 @@ class FinderSync: FIFinderSync, MenuActionHandler {
         
         let menuItemData = quickLaunchItems[menuItem.tag]
         
-        let appPath = menuItemData.path
-        
-        // 确保路径是绝对路径
-        let appURL = URL(fileURLWithPath: appPath)
-        
-        // 打印路径以调试
-        print("App Path: \(appURL.path)")
-        
-        // 使用 NSWorkspace 尝试打开应用
-        let workspace = NSWorkspace.shared
-        do {
-            try workspace.open(appURL)
-        } catch {
-            print("Failed to open app: \(error)")
-        }
+        // 使用统一的动作分发器
+        actionDispatcher.handleQuickLaunchAction(item: menuItemData)
     }
     
     @IBAction func quickAccess(_ sender: AnyObject?) {
@@ -902,60 +884,8 @@ class FinderSync: FIFinderSync, MenuActionHandler {
         
         let item = quickAccessItems[index]
         
-        switch item.type {
-        case .folder:
-            var folderURL: URL
-            let path = item.path
-            
-            // 处理带波浪号的路径
-            if path.hasPrefix("~/") {
-                if let pw = getpwuid(getuid()) {
-                    let homeDir = String(cString: pw.pointee.pw_dir)
-                    let relativePath = String(path.dropFirst(2)) // 移除 "~/"
-                    folderURL = URL(fileURLWithPath: (homeDir as NSString).appendingPathComponent(relativePath))
-                } else {
-                    folderURL = URL(fileURLWithPath: path)
-                    NSLog("无法获取用户主目录")
-                }
-            } else {
-                folderURL = URL(fileURLWithPath: path)
-            }
-            
-            // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
-                // 检查目录是否存在
-                if !FileManager.default.fileExists(atPath: folderURL.path) {
-                    NSLog("FinderSync: 目录不存在: \(folderURL.path)")
-                    throw NSError(domain: "FinderSync", code: 404, userInfo: [NSLocalizedDescriptionKey: "目录不存在"])
-                }
-                
-                // 打开目录
-                NSWorkspace.shared.open(folderURL)
-                NSLog("FinderSync: 成功打开目录: \(folderURL.path)")
-                return folderURL
-            } completion: { result in
-                switch result {
-                case .success:
-                    NSLog("FinderSync: 快速访问目录操作成功完成")
-                case .failure(let error):
-                    NSLog("FinderSync: 快速访问目录操作失败: \(error.localizedDescription)")
-                    // 显示错误提示
-                    // DispatchQueue.main.async {
-                    //     let alert = NSAlert()
-                    //     alert.messageText = "访问目录失败"
-                    //     alert.informativeText = error.localizedDescription
-                    //     alert.alertStyle = .warning
-                    //     alert.addButton(withTitle: "确定")
-                    //     alert.runModal()
-                    // }
-                }
-            }
-            
-        case .webLink:
-            if let url = URL(string: item.path) {
-                NSWorkspace.shared.open(url)
-            }
-        }
+        // 使用统一的动作分发器
+        actionDispatcher.handleQuickAccessAction(item: item)
     }
     
     @IBAction func setFolderIcon(_ sender: AnyObject?) {

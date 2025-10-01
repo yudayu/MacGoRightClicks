@@ -434,7 +434,8 @@ public class SharedMenuBuilder {
             subItem.target = self
             subItem.tag = index
             if let image = NSImage(contentsOfFile: item.icon) ?? NSImage(named: item.icon) {
-                subItem.image = image
+                let resized = ContexMenuItems.resizeIcon(image, to: NSSize(width: 24, height: 24))
+                subItem.image = resized
             }
             submenu.addItem(subItem)
         }
@@ -565,7 +566,8 @@ public class SharedMenuBuilder {
             menuItem.tag = index
             
             if isIconEnable, let image = NSImage(contentsOfFile: item.icon) {
-                menuItem.image = image
+                let resized = ContexMenuItems.resizeIcon(image, to: NSSize(width: 24, height: 24))
+                menuItem.image = resized
             }
             if item.isShowInMainMenu {
                 menu.addItem(menuItem)
@@ -604,7 +606,8 @@ public class SharedMenuBuilder {
             menuItem.tag = index
             
             if isIconEnable, let image = item.type == .folder ? NSImage(contentsOfFile: item.icon) : NSImage(named: "WebLink") {
-                menuItem.image = image
+                let resized = ContexMenuItems.resizeIcon(image, to: NSSize(width: 24, height: 24))
+                menuItem.image = resized
             }
             submenu.addItem(menuItem)
         }
