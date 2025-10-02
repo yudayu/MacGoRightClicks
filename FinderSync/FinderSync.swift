@@ -14,23 +14,13 @@ class FinderSync: FIFinderSync {
 
     var myFolderURL  = FileManager.default.homeDirectoryForCurrentUser
     
-    // MARK: - 私有属性
-    private var menuItems: [MenuItem] = []
-    private var quickAccessItems: [QuickAccessItem] = []
-    private var quickLaunchItems: [QuickLaunchItem] = []
-    private var copyAndMoveItems: [CopyAndMoveItem] = []
-    private var newFileItems: [NewFileItem] = []
-    private var screenCaptureItems: [ScreenCaptureItem] = []
-    private var duplicateFileCleanupItems: [DuplicateFileCleanupItem] = []
-    private var customIconItems: [CustomIconItem] = []
-    private var openWithItems: [OpenWithItem] = []
-    private var currentOpenWithMenuItems: [OpenWithItem] = []
+    // MARK: - 私有属性（数据加载已移至 SharedMenuBuilder）
     
     // 菜单构建器
     private let menuBuilder = SharedMenuBuilder()
     
     // 动作分发器
-    private let actionDispatcher = MenuActionDispatcher.shared
+    // MenuActionDispatcher 已合并到 SharedMenuBuilder 中
     
     //["~/Downloads", "~/Pictures", "~/Music", "~/Movies", "~/Documents", "~/Desktop", "/Applications"]
     private var pathLocalizations: [String: String] = [:]
@@ -157,7 +147,7 @@ class FinderSync: FIFinderSync {
         super.init()
         
         // 设置菜单构建器的动作处理器
-        menuBuilder.actionHandler = actionDispatcher
+        // actionHandler 已合并到 SharedMenuBuilder 中
         
         // 初始化时从 App Group 读取用户选择的语言设置
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
@@ -179,8 +169,7 @@ class FinderSync: FIFinderSync {
         // 初始化 pathLocalizations
         initializePathLocalizations()
         
-        // 初始加载菜单项
-        loadAllData()
+        // 数据加载已移至 SharedMenuBuilder
         
         // 注册观察者以监听菜单项更新
         DistributedNotificationCenter.default().addObserver(
@@ -334,127 +323,7 @@ class FinderSync: FIFinderSync {
         )
     }
     
-    // MARK: - 数据加载和保存
-    private func loadAllData() {
-        loadMenuItems()
-        loadQuickAccessItems()
-        loadQuickLaunchItems()
-        loadCopyAndMoveItems()
-        loadNewFileItems()
-        loadScreenCaptureItems()
-        loadDuplicateFileCleanupItems()
-        loadCustomIconItems()
-        loadOpenWithItems()
-    }
-    
-    private func loadMenuItems() {
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           let data = sharedDefaults.data(forKey: UserDefaultsKeys.menuItems) {
-            do {
-                menuItems = try JSONDecoder().decode([MenuItem].self, from: data)
-                NSLog("成功加载菜单项：\(menuItems.count) 个")
-            } catch {
-                NSLog("Failed to load menu items: \(error)")
-            }
-        } else {
-            NSLog("未找到保存的菜单项数据")
-        }
-    }
-    
-    private func loadQuickLaunchItems() {
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickLauchItems) {
-            do {
-                quickLaunchItems = try JSONDecoder().decode([QuickLaunchItem].self, from: data)
-                NSLog("成功加载菜单项：\(quickLaunchItems.count) 个")
-            } catch {
-                NSLog("Failed to load menu items: \(error)")
-            }
-        } else {
-            NSLog("未找到保存的菜单项数据")
-        }
-    }
-    
-    private func loadQuickAccessItems() {
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           let data = sharedDefaults.data(forKey: UserDefaultsKeys.quickAccessItems) {
-            do {
-                quickAccessItems = try JSONDecoder().decode([QuickAccessItem].self, from: data)
-                NSLog("成功加载菜单项：\(quickAccessItems.count) 个")
-            } catch {
-                NSLog("Failed to load menu items: \(error)")
-            }
-        } else {
-            NSLog("未找到保存的菜单项数据")
-        }
-    }
-    
-    private func loadCopyAndMoveItems() {
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           let data = sharedDefaults.data(forKey: UserDefaultsKeys.copyAndMoveItems) {
-            do {
-                copyAndMoveItems = try JSONDecoder().decode([CopyAndMoveItem].self, from: data)
-                NSLog("成功加载菜单项：\(copyAndMoveItems.count) 个")
-            } catch {
-                NSLog("Failed to load menu items: \(error)")
-            }
-        } else {
-            NSLog("未找到保存的菜单项数据")
-        }
-    }
-    
-    private func loadNewFileItems() {
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           let data = sharedDefaults.data(forKey: UserDefaultsKeys.newFileItems) {
-            do {
-                newFileItems = try JSONDecoder().decode([NewFileItem].self, from: data)
-                NSLog("成功加载菜单项：\(newFileItems.count) 个")
-            } catch {
-                NSLog("Failed to load menu items: \(error)")
-            }
-        } else {
-            NSLog("未找到保存的菜单项数据")
-        }
-    }
-    
-    private func loadScreenCaptureItems() {
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           let data = sharedDefaults.data(forKey: UserDefaultsKeys.screenCaptureItems) {
-            do {
-                screenCaptureItems = try JSONDecoder().decode([ScreenCaptureItem].self, from: data)
-                NSLog("成功加载录屏/截屏菜单项：\(screenCaptureItems.count) 个")
-            } catch {
-                NSLog("Failed to load screen capture items: \(error)")
-            }
-        } else {
-            NSLog("未找到保存的录屏/截屏数据")
-        }
-    }
-    
-    private func loadDuplicateFileCleanupItems() {
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           let data = sharedDefaults.data(forKey: UserDefaultsKeys.duplicateFileCleanupItems) {
-            do {
-                duplicateFileCleanupItems = try JSONDecoder().decode([DuplicateFileCleanupItem].self, from: data)
-                NSLog("成功加载重复文件清理菜单项：\(duplicateFileCleanupItems.count) 个")
-            } catch {
-                NSLog("Failed to load duplicate file cleanup items: \(error)")
-            }
-        } else {
-            NSLog("未找到保存的重复文件清理数据")
-        }
-    }
-
-    private func loadCustomIconItems() {
-        // 使用 ContexMenuItems 提供的方法加载自定义图标项
-        customIconItems = ContexMenuItems.loadCustomIconItems()
-        NSLog("成功加载自定义图标项：\(customIconItems.count) 个")
-    }
-    
-    private func loadOpenWithItems() {
-        openWithItems = ContexMenuItems.loadOpenWithItems()
-        NSLog("成功加载打开方式项：\(openWithItems.count) 个")
-    }
+    // MARK: - 数据加载已移至 SharedMenuBuilder
     
     @objc private func languageChanged(_ notification: Notification) {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
@@ -526,45 +395,43 @@ class FinderSync: FIFinderSync {
     
     @objc private func handleMenuItemsUpdate(_ notification: Notification) {
         NSLog("收到菜单项更新通知")
-        loadMenuItems()
+        menuBuilder.refreshData()
     }
     
     @objc private func handleQuickLaunchItemsUpdate(_ notification: Notification) {
         NSLog("收到快速启动更新通知")
-        loadQuickLaunchItems()
+        menuBuilder.refreshData()
     }
     
     @objc private func handleQuickAccessItemsUpdate(_ notification: Notification) {
-        NSLog("收到快速启动更新通知")
+        NSLog("收到快速访问更新通知")
         appLocalizations = [:]
-        loadQuickAccessItems()
+        menuBuilder.refreshData()
     }
     
     @objc private func handleCopyAndMoveItemsUpdate(_ notification: Notification) {
-        NSLog("收到快速启动更新通知")
-        loadCopyAndMoveItems()
+        NSLog("收到复制移动更新通知")
+        menuBuilder.refreshData()
     }
 
     @objc private func handlenewFileItemsUpdated(_ notification: Notification) {
         NSLog("收到新文件更新通知")
-        loadNewFileItems()
+        menuBuilder.refreshData()
     }
 
     @objc private func handleScreenCaptureItemsUpdate(_ notification: Notification) {
         NSLog("收到录屏/截屏更新通知")
-        // 重新加载录屏/截屏菜单项
-        loadScreenCaptureItems()
+        menuBuilder.refreshData()
     }
     
     @objc private func handleDuplicateFileCleanupItemsUpdate(_ notification: Notification) {
         NSLog("收到重复文件清理更新通知")
-        // 重新加载重复文件清理菜单项
-        loadDuplicateFileCleanupItems()
+        menuBuilder.refreshData()
     }
 
     @objc private func handleCustomIconItemsUpdate(_ notification: Notification) {
         NSLog("收到自定义图标更新通知")
-        loadCustomIconItems()
+        menuBuilder.refreshData()
         // 强制 Finder 重新询问菜单
         DistributedNotificationCenter.default().post(
             name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
@@ -646,6 +513,8 @@ class FinderSync: FIFinderSync {
         let items = FIFinderSyncController.default().selectedItemURLs()
         let targetURL = FIFinderSyncController.default().targetedURL()
         
+        logInfo("🦜 FinderSync.menu 被调用，items: \(items?.count ?? 0), targetURL: \(targetURL?.path ?? "nil")")
+        
         // 创建菜单上下文
         let context = MenuContext(
             targetURL: targetURL,
@@ -654,8 +523,23 @@ class FinderSync: FIFinderSync {
             location: nil
         )
         
-        // 使用共享菜单构建器构建菜单
-        let menu = menuBuilder.buildMenu(for: context)
+        // 使用共享菜单构建器构建菜单，传递 FinderSync 作为目标
+        let menu = menuBuilder.buildMenu(for: context, target: self)
+        
+        // 添加 FinderSync 测试菜单项
+        let finderSyncTestItem = NSMenuItem(title: "🦜 FinderSync测试", action: #selector(testFinderSyncAction(_:)), keyEquivalent: "")
+        finderSyncTestItem.target = self
+        menu.insertItem(finderSyncTestItem, at: 0)
+        
+        // 检查菜单项的目标设置
+        for item in menu.items {
+            if let action = item.action {
+                let targetInfo = item.target != nil ? "已设置(\(item.target!))" : "未设置"
+                logInfo("🦜 菜单项: \(item.title), action: \(action), target: \(targetInfo)")
+                logInfo("🦜 menuBuilder实例: \(menuBuilder)")
+            }
+        }
+        
         return menu
     }
 
@@ -728,77 +612,7 @@ class FinderSync: FIFinderSync {
     
     // MARK: - 已移除：moveTo @IBAction 方法，现在由 MenuActionDispatcher 统一处理
     
-    func filterMenuItems(isFile: Bool,
-                        isFolder: Bool,
-                        isVolumes: Bool,
-                        isImage: Bool,
-                        isArchive: Bool,
-                        isEmptySpace: Bool,
-                        isMultipleSelection: Bool,
-                        selectedURL: URL? = nil) -> [MenuItem] {
-        return menuItems.filter { menuItem in
-            if menuItem.displayConditions.contains(.any) {
-                return true
-            }
-            
-            return menuItem.displayConditions.contains(where: { condition in
-                evaluateCondition(condition,
-                                isFile: isFile,
-                                isFolder: isFolder,
-                                isVolumes: isVolumes,
-                                isImage: isImage,
-                                isArchive: isArchive,
-                                isEmptySpace: isEmptySpace,
-                                isMultipleSelection: isMultipleSelection,
-                                selectedURL: selectedURL)
-            })
-        }
-    }
-    
-    private func evaluateCondition(_ condition: MenuItemDisplayCondition,
-                                 isFile: Bool,
-                                 isFolder: Bool,
-                                 isVolumes: Bool,
-                                 isImage: Bool,
-                                 isArchive: Bool,
-                                 isEmptySpace: Bool,
-                                 isMultipleSelection: Bool,
-                                 selectedURL: URL? = nil) -> Bool {
-        switch condition {
-        case .file:
-            return isFile
-        case .folder:
-            return isFolder
-        case .image:
-            return isImage
-        case .archive:
-            return isArchive
-        case .volumes:
-            return isVolumes
-        case .emptySpace:
-            return isEmptySpace
-        case .multiple:
-            return isMultipleSelection
-        case .single:
-            return !isMultipleSelection
-        case .any:
-            return true
-        case .hasCutFiles:
-            return ActionManager.shared.hasCutFiles
-        case .and(let conditions):
-            return conditions.allSatisfy { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isVolumes: isVolumes, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL) }
-        case .or(let conditions):
-            return conditions.contains { evaluateCondition($0, isFile: isFile, isFolder: isFolder, isVolumes: isVolumes, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL) }
-        case .not(let condition):
-            return !evaluateCondition(condition, isFile: isFile, isFolder: isFolder, isVolumes: isVolumes, isImage: isImage, isArchive: isArchive, isEmptySpace: isEmptySpace, isMultipleSelection: isMultipleSelection, selectedURL: selectedURL)
-        case .imageFormat(let format):
-            guard let url = selectedURL, isImage else {
-                return false
-            }
-            let fileExtension = url.pathExtension.lowercased()
-            return fileExtension == format.lowercased()
-        }
-    }
+    // MARK: - 已移除：filterMenuItems 和 evaluateCondition 方法，现在由 SharedMenuBuilder 统一处理
     
     public static func ensureMainAppRunning(withCommand command: MainAppCommand, urls: [URL], notificationName: String? = nil) {
         // 构建命令 URL
@@ -833,7 +647,7 @@ class FinderSync: FIFinderSync {
 
     //TODO: 迁移到 MenuActionDispatcher
     // MARK: - 已移除：resetFolderIcon @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-    
+
     func checkMountedVolumes() {
         let fileManager = FileManager.default
         let volumesURL = URL(fileURLWithPath: "/Volumes/")
@@ -882,424 +696,80 @@ class FinderSync: FIFinderSync {
         }
     }
     
-    // MARK: - MenuActionHandler 协议实现
+    // MARK: - 测试方法
     
-    func handleMenuAction(actionType: MenuItemActionType, target: URL, urls: [URL], menuItem: MenuItemProtocol?) {
-        // 使用现有的 sampleAction 逻辑
-        if let menuItemData = menuItems.first(where: { $0.actionType.rawValue == actionType.rawValue }) {
-            ActionManager.shared.handle(actionType: actionType, target: target, urls: urls, menuItem: menuItemData)
-        }
+    @objc private func testFinderSyncAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.testFinderSyncAction 被调用！")
     }
     
-    func handleQuickLaunchAction(item: QuickLaunchItem) {
-        // 使用现有的 quickLauch 逻辑
-        let appPath = item.path
-        let appURL = URL(fileURLWithPath: appPath)
-        
-        do {
-            try NSWorkspace.shared.open(appURL)
-        } catch {
-            print("Failed to open app: \(error)")
-        }
+    // MARK: - 菜单项动作处理方法
+    
+    @objc private func handleMainMenuAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleMainMenuAction 被调用，tag: \(sender.tag)")
+        // 调用 SharedMenuBuilder 的方法
+        menuBuilder.handleMainMenuAction(sender)
     }
     
-    func handleQuickAccessAction(item: QuickAccessItem) {
-        // 使用现有的 quickAccess 逻辑
-        switch item.type {
-        case .folder:
-            var folderURL: URL
-            let path = item.path
-            
-            if path.hasPrefix("~/") {
-                if let pw = getpwuid(getuid()) {
-                    let homeDir = String(cString: pw.pointee.pw_dir)
-                    let relativePath = String(path.dropFirst(2))
-                    folderURL = URL(fileURLWithPath: (homeDir as NSString).appendingPathComponent(relativePath))
-                } else {
-                    folderURL = URL(fileURLWithPath: path)
-                }
-            } else {
-                folderURL = URL(fileURLWithPath: path)
-            }
-            
-            NSWorkspace.shared.open(folderURL)
-            
-        case .webLink:
-            if let url = URL(string: item.path) {
-                NSWorkspace.shared.open(url)
-            }
-        }
+    @objc private func handleSubMenuAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleSubMenuAction 被调用，tag: \(sender.tag)")
+        // 调用 SharedMenuBuilder 的方法
+        menuBuilder.handleSubMenuAction(sender)
     }
     
-    func handleCopyToAction(item: CopyAndMoveItem, urls: [URL]) {
-        // 使用现有的 copyTo 逻辑
-        let destPath = item.path
-        
-        // 将相对路径转换为绝对路径
-        let absolutePath: String
-        if destPath.hasPrefix("~/") {
-            if let pw = getpwuid(getuid()) {
-                let homeDir = String(cString: pw.pointee.pw_dir)
-                let relativePath = String(destPath.dropFirst(2))
-                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
-            } else {
-                return
-            }
-        } else {
-            absolutePath = destPath
-        }
-        
-        let destinationURL = URL(fileURLWithPath: absolutePath)
-        
-        // 使用 FinderSyncAuthorization 执行需要权限的操作
-        FinderSyncAuthorization.shared.withSecureAccess(for: destinationURL) {
-            let fileManager = FileManager.default
-            
-            // 确保目标目录存在
-            var isDirectory: ObjCBool = false
-            if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
-                throw NSError(domain: "FinderSync", code: 404, userInfo: [NSLocalizedDescriptionKey: "目标路径不存在或不是目录"])
-            }
-            
-            // 复制所有选中的文件
-            var copiedFiles: [URL] = []
-            var errors: [Error] = []
-            
-            for sourceURL in urls {
-                let fileName = sourceURL.lastPathComponent
-                let destinationFileURL = destinationURL.appendingPathComponent(fileName)
-                
-                do {
-                    try fileManager.copyItem(at: sourceURL, to: destinationFileURL)
-                    copiedFiles.append(destinationFileURL)
-                } catch {
-                    errors.append(error)
-                }
-            }
-            
-            if !errors.isEmpty && copiedFiles.isEmpty {
-                throw errors.first!
-            }
-            
-            return copiedFiles
-        } completion: { result in
-            switch result {
-            case .success:
-                print("文件复制操作成功完成")
-            case .failure(let error):
-                print("文件复制操作失败: \(error.localizedDescription)")
-            }
-        }
+    @objc private func handleQuickLaunchAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleQuickLaunchAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleQuickLaunchAction(sender)
     }
     
-    func handleMoveToAction(item: CopyAndMoveItem, urls: [URL]) {
-        // 使用现有的 moveTo 逻辑
-        let destPath = item.path
-        
-        // 将相对路径转换为绝对路径
-        let absolutePath: String
-        if destPath.hasPrefix("~/") {
-            if let pw = getpwuid(getuid()) {
-                let homeDir = String(cString: pw.pointee.pw_dir)
-                let relativePath = String(destPath.dropFirst(2))
-                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
-            } else {
-                return
-            }
-        } else {
-            absolutePath = destPath
-        }
-        
-        let destinationURL = URL(fileURLWithPath: absolutePath)
-        
-        // 使用 FinderSyncAuthorization 执行需要权限的操作
-        FinderSyncAuthorization.shared.withSecureAccess(for: destinationURL) {
-            let fileManager = FileManager.default
-            
-            // 确保目标目录存在
-            var isDirectory: ObjCBool = false
-            if !fileManager.fileExists(atPath: absolutePath, isDirectory: &isDirectory) || !isDirectory.boolValue {
-                throw NSError(domain: "FinderSync", code: 404, userInfo: [NSLocalizedDescriptionKey: "目标路径不存在或不是目录"])
-            }
-            
-            // 移动所有选中的文件
-            var movedFiles: [URL] = []
-            var errors: [Error] = []
-            
-            for sourceURL in urls {
-                let fileName = sourceURL.lastPathComponent
-                let destinationFileURL = destinationURL.appendingPathComponent(fileName)
-                
-                do {
-                    try fileManager.moveItem(at: sourceURL, to: destinationFileURL)
-                    movedFiles.append(destinationFileURL)
-                } catch {
-                    errors.append(error)
-                }
-            }
-            
-            if !errors.isEmpty && movedFiles.isEmpty {
-                throw errors.first!
-            }
-            
-            return movedFiles
-        } completion: { result in
-            switch result {
-            case .success:
-                print("文件移动操作成功完成")
-            case .failure(let error):
-                print("文件移动操作失败: \(error.localizedDescription)")
-            }
-        }
+    @objc private func handleQuickAccessAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleQuickAccessAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleQuickAccessAction(sender)
     }
     
-    func handleNewFileAction(item: NewFileItem, targetURL: URL) {
-        // 使用现有的 newFile 逻辑
-        var templateFile = "EmptyTemplate"
-        var templateFileExtension = "txt"
-        
-        switch item.fileType {
-        case .TXT:
-            templateFileExtension = "txt"
-        case .RTF:
-            templateFileExtension = "rtf"
-        case .Word:
-            templateFile = "Office"
-            templateFileExtension = "docx"
-        case .Excel:
-            templateFile = "Office"
-            templateFileExtension = "xlsx"
-        case .PPT:
-            templateFile = "Office"
-            templateFileExtension = "pptx"
-        case .WPS_Word:
-            templateFile = "WPS"
-            templateFileExtension = "docx"
-        case .WPS_Excel:
-            templateFile = "WPS"
-            templateFileExtension = "xlsx"
-        case .WPS_PPT:
-            templateFile = "WPS"
-            templateFileExtension = "pptx"
-        case .Pages:
-            templateFileExtension = "pages"
-        case .Numbers:
-            templateFileExtension = "numbers"
-        case .Keynote:
-            templateFileExtension = "key"
-        case .AI:
-            templateFileExtension = "ai"
-        case .PSD:
-            templateFileExtension = "psd"
-        case .XML:
-            templateFileExtension = "xml"
-        case .Custom:
-            templateFileExtension = "txt"
-        default:
-            break
-        }
-        
-        guard let templateURL = Bundle.main.url(forResource: templateFile, withExtension: templateFileExtension) else {
-            print("未找到模板文件")
-            return
-        }
-        
-        // 使用 FinderSyncAuthorization 执行需要权限的操作
-        FinderSyncAuthorization.shared.withSecureAccess(for: targetURL) {
-            let targetFilename = "未命名." + templateFileExtension
-            var targetFileURL = targetURL.appendingPathComponent(targetFilename)
-            
-            let fileManager = FileManager.default
-            if fileManager.fileExists(atPath: targetFileURL.path) {
-                let newFileName = "未命名"
-                let fileExtension = templateFileExtension
-                var counter = 1
-                
-                repeat {
-                    let newFilePath = targetURL.appendingPathComponent("\(newFileName) (\(counter)).\(fileExtension)")
-                    if !fileManager.fileExists(atPath: newFilePath.path) {
-                        targetFileURL = newFilePath
-                        break
-                    }
-                    counter += 1
-                } while true
-            }
-            
-            try fileManager.copyItem(at: templateURL, to: targetFileURL)
-            return targetFileURL
-        } completion: { result in
-            switch result {
-            case .success(let fileURL):
-                print("文件创建操作成功完成: \(fileURL.path)")
-                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-                   sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) == true {
-                    NSWorkspace.shared.open(fileURL)
-                }
-            case .failure(let error):
-                print("文件创建操作失败: \(error.localizedDescription)")
-            }
-        }
+    @objc private func handleCopyToAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleCopyToAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleCopyToAction(sender)
     }
     
-    func handleScreenCaptureAction(item: ScreenCaptureItem, targetURL: URL?) {
-        // 使用现有的 screenCapture 逻辑
-        switch item.actionType {
-        case .screenRecording:
-            let screenshotAppURL = URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app")
-            if FileManager.default.fileExists(atPath: screenshotAppURL.path) {
-                NSWorkspace.shared.open(screenshotAppURL)
-            }
-            
-        case .screenshot:
-            if item.storagePath.isEmpty {
-                let task = Process()
-                task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-                task.arguments = ["-c", "-i"]
-                do {
-                    try task.run()
-                } catch {
-                    print("执行截图命令失败: \(error)")
-                }
-            } else {
-                let task = Process()
-                task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-                
-                var savePath = item.storagePath
-                if savePath.hasPrefix("~/") {
-                    if let pw = getpwuid(getuid()) {
-                        let homeDir = String(cString: pw.pointee.pw_dir)
-                        let relativePath = String(savePath.dropFirst(2))
-                        savePath = (homeDir as NSString).appendingPathComponent(relativePath)
-                    }
-                }
-                
-                let fileManager = FileManager.default
-                let saveDirectory = (savePath as NSString).deletingLastPathComponent
-                if !fileManager.fileExists(atPath: saveDirectory) {
-                    do {
-                        try fileManager.createDirectory(atPath: saveDirectory, withIntermediateDirectories: true, attributes: nil)
-                    } catch {
-                        print("无法创建目标目录: \(error)")
-                        return
-                    }
-                }
-                
-                let dateFormatter = DateFormatter()
-                dateFormatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-                let dateString = dateFormatter.string(from: Date())
-                let fileName = "Screenshot \(dateString).png"
-                let fullPath = (savePath as NSString).appendingPathComponent(fileName)
-                
-                task.arguments = ["-i", "-t", "png", fullPath]
-                do {
-                    try task.run()
-                } catch {
-                    print("执行截图命令失败: \(error)")
-                }
-            }
-        }
+    @objc private func handleMoveToAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleMoveToAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleMoveToAction(sender)
     }
     
-    func handleDuplicateFileCleanupAction(item: DuplicateFileCleanupItem, urls: [URL]) {
-        // 使用现有的 duplicateFileCleanup 逻辑
-        switch item.actionType {
-        case .allFiles:
-            FinderSync.ensureMainAppRunning(withCommand: .duplicateFileCleanupAll, urls: urls)
-        case .images:
-            FinderSync.ensureMainAppRunning(withCommand: .duplicateFileCleanupImages, urls: urls)
-        case .videos:
-            FinderSync.ensureMainAppRunning(withCommand: .duplicateFileCleanupVideos, urls: urls)
-        case .documents:
-            FinderSync.ensureMainAppRunning(withCommand: .duplicateFileCleanupDocuments, urls: urls)
-        case .archives:
-            FinderSync.ensureMainAppRunning(withCommand: .duplicateFileCleanupArchives, urls: urls)
-        }
+    @objc private func handleNewFileAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleNewFileAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleNewFileAction(sender)
     }
     
-    func handleCustomIconAction(item: CustomIconItem, folderURL: URL) {
-        // 使用现有的 applyCustomIcon 逻辑
-        let iconImage: NSImage? = NSImage(named: item.icon) ?? NSImage(contentsOfFile: item.icon)
-        guard let image = iconImage else { return }
-        
-        FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
-            do {
-                try NSWorkspace.shared.setIcon(image, forFile: folderURL.path, options: [])
-                return true
-            } catch {
-                throw error
-            }
-        } completion: { result in
-            switch result {
-            case .success:
-                print("已设置自定义图标 \(item.name) -> \(folderURL.path)")
-                DistributedNotificationCenter.default().post(
-                    name: Notification.Name("com.apple.finder.SyncExtensionsRequestsReload"),
-                    object: nil
-                )
-            case .failure(let error):
-                print("设置自定义图标失败: \(error.localizedDescription)")
-            }
-        }
+    @objc private func handleScreenCaptureAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleScreenCaptureAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleScreenCaptureAction(sender)
     }
     
-    func handleOpenWithAction(item: OpenWithItem, folderURL: URL) {
-        // 使用现有的 openWithApp 逻辑
-        let runOpenCommand: () -> Void = { [self] in
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-            var args: [String] = []
-            var targetPath = folderURL.path
-            
-            if item.bundleIdentifier == "com.apple.dt.Xcode" {
-                if let candidate = self.findXcodeEntry(in: folderURL) {
-                    targetPath = candidate
-                }
-                args = ["-a", "Xcode", targetPath]
-            } else if !item.bundleIdentifier.isEmpty {
-                args = ["-b", item.bundleIdentifier, targetPath]
-            } else if !item.name.isEmpty {
-                args = ["-a", item.name, targetPath]
-            } else {
-                args = [targetPath]
-            }
-            
-            process.arguments = args
-            let cmdLine = "open " + args.map{ "\"\($0)\"" }.joined(separator: " ")
-            print("执行 /usr/bin/open 命令: \(cmdLine)")
-            
-            do {
-                try process.run()
-                process.waitUntilExit()
-                let status = process.terminationStatus
-                print("open 退出码: \(status)")
-            } catch {
-                print("openWith 执行失败: app=\(item.name) bundleId=\(item.bundleIdentifier) path=\(item.path) error=\(error.localizedDescription)")
-            }
-        }
-        
-        FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
-            runOpenCommand()
-            return true
-        } completion: { _ in }
+    @objc private func handleDuplicateFileCleanupAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleDuplicateFileCleanupAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleDuplicateFileCleanupAction(sender)
     }
     
-    func handleExecuteScriptAction(scriptIndex: Int, targetURL: URL, urls: [URL]) {
-        // 使用现有的 executeScript 逻辑
-        let scriptItems = ContexMenuItems.loadExecuteScriptItems()
-        guard scriptIndex >= 0 && scriptIndex < scriptItems.count else {
-            print("无效的脚本索引: \(scriptIndex)")
-            return
-        }
-        
-        let tempMenuItem = SubMenuItem(
-            icon: nil,
-            title: "",
-            actionType: .executeScript,
-            isEnabled: true,
-            comment: "",
-            tag: scriptIndex
-        )
-        
-        ActionManager.shared.handle(actionType: .executeScript, target: targetURL, urls: urls, menuItem: tempMenuItem as MenuItemProtocol)
+    @objc private func handleCustomIconAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleCustomIconAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleCustomIconAction(sender)
     }
+    
+    @objc private func handleResetIconAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleResetIconAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleResetIconAction(sender)
+    }
+    
+    @objc private func handleOpenWithAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleOpenWithAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleOpenWithAction(sender)
+    }
+    
+    @objc private func handleExecuteScriptAction(_ sender: NSMenuItem) {
+        logInfo("🦜 FinderSync.handleExecuteScriptAction 被调用，tag: \(sender.tag)")
+        menuBuilder.handleExecuteScriptAction(sender)
+    }
+    
+    // MARK: - 已移除：MenuActionHandler 协议实现，现在由 SharedMenuBuilder 统一处理
 }

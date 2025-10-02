@@ -23,7 +23,7 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     private let menuBuilder = SharedMenuBuilder()
     
     // 动作分发器
-    private let actionDispatcher = MenuActionDispatcher.shared
+    // MenuActionDispatcher 已合并到 SharedMenuBuilder 中
     
     // 用户设置
     private var isEnabled = false
@@ -45,7 +45,7 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         loadSettings()
         
         // 设置菜单构建器的动作处理器
-        menuBuilder.actionHandler = actionDispatcher
+        // actionHandler 已合并到 SharedMenuBuilder 中
     }
     
     // MARK: - 公共方法
@@ -215,7 +215,7 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
             location: location
         )
         
-        // 使用菜单构建器创建菜单
+        // 使用菜单构建器创建菜单（不传递 target，使用默认的 SharedMenuBuilder 作为目标）
         let menu = menuBuilder.buildMenu(for: context)
         
         // 显示菜单

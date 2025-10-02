@@ -7,6 +7,7 @@
 
 import Cocoa
 import FinderSync
+import OSLog
 
 /// 菜单上下文信息
 public struct MenuContext {
@@ -58,8 +59,8 @@ public protocol MenuActionHandler: AnyObject {
     func handleExecuteScriptAction(scriptIndex: Int, targetURL: URL, urls: [URL])
 }
 
-/// 公用的菜单构建器
-public class SharedMenuBuilder {
+/// 公用的菜单构建器和动作分发器
+public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     // MARK: - 私有属性
     private var menuItems: [MenuItem] = []
@@ -77,14 +78,14 @@ public class SharedMenuBuilder {
     private var pathLocalizations: [String: String] = [:]
     private var appLocalizations: [String: String] = [:]
     
-    // 动作处理器
-    public weak var actionHandler: MenuActionHandler?
+    // 动作处理器已合并到本类中
     
     // 当前上下文（用于动作处理）
     private var currentContext: MenuContext?
     
     // MARK: - 初始化
-    public init() {
+    public override init() {
+        super.init()
         loadAllData()
         initializePathLocalizations()
     }
@@ -92,7 +93,7 @@ public class SharedMenuBuilder {
     // MARK: - 公共方法
     
     /// 构建菜单
-    public func buildMenu(for context: MenuContext) -> NSMenu {
+    public func buildMenu(for context: MenuContext, target: AnyObject? = nil) -> NSMenu {
         // 保存当前上下文
         currentContext = context
         
@@ -121,12 +122,30 @@ public class SharedMenuBuilder {
             buildFileMenu(menu, context: context, showIcon: showIcon)
         }
         
+        // 设置菜单项目标
+        setMenuItemsTarget(menu, target: target)
+        
         return menu
     }
     
     /// 刷新数据
     public func refreshData() {
         loadAllData()
+    }
+    
+    /// 设置菜单项目标
+    private func setMenuItemsTarget(_ menu: NSMenu, target: AnyObject?) {
+        for item in menu.items {
+            if let action = item.action {
+                if let target = target {
+                    // 如果提供了目标对象，使用提供的目标
+                    item.target = target
+                } else {
+                    // 如果没有提供目标对象，使用 SharedMenuBuilder 本身
+                    item.target = self
+                }
+            }
+        }
     }
     
     // MARK: - 私有方法
@@ -319,6 +338,11 @@ public class SharedMenuBuilder {
             )
         }
         
+        // 添加测试菜单项
+        let testMenuItem = NSMenuItem(title: "🦜 测试菜单项", action: #selector(publicTestAction(_:)), keyEquivalent: "")
+        testMenuItem.target = self
+        menu.addItem(testMenuItem)
+        
         // 添加主要菜单项
         if let currentMenuItems = currentMenuItems {
             for item in currentMenuItems where item.isEnabled {
@@ -353,8 +377,9 @@ public class SharedMenuBuilder {
             menuItem = NSMenuItem(title: localizedTitle,
                                   action: #selector(handleMainMenuAction(_:)),
                                   keyEquivalent: "")
-            menuItem.target = self
+            // 不在这里设置目标，由调用者设置
             menuItem.tag = item.actionType.rawValue
+            logInfo("🦜 设置菜单项目标: \(item.title), target: \(menuItem.target != nil ? "已设置" : "未设置"), self: \(self)")
         }
         
         if showIcon, let image = NSImage(named: item.icon) {
@@ -401,6 +426,7 @@ public class SharedMenuBuilder {
             }
             copySubmenu.addItem(copyMenuItem)
             moveSubmenu.addItem(moveMenuItem)
+            logInfo("🦜 子菜单项目标设置: \(localizedTitle), copyTarget: \(copyMenuItem.target != nil ? "已设置" : "未设置"), moveTarget: \(moveMenuItem.target != nil ? "已设置" : "未设置")")
         }
         copyMenu.submenu = copySubmenu
         moveMenu.submenu = moveSubmenu
@@ -694,20 +720,34 @@ public class SharedMenuBuilder {
     
     // MARK: - 动作处理方法
     
-    @objc private func handleMainMenuAction(_ sender: NSMenuItem) {
+    @objc public func handleMainMenuAction(_ sender: NSMenuItem) {
+        logInfo("🦜 SharedMenuBuilder.handleMainMenuAction 被调用，tag: \(sender.tag)")
+        logInfo("🦜 当前实例: \(self)")
         guard let context = currentContext,
               let actionType = MenuItemActionType(rawValue: sender.tag),
               let menuItemData = menuItems.first(where: { $0.actionType.rawValue == sender.tag }) else {
+            logError("🦜 handleMainMenuAction 参数无效")
             return
         }
         
         let target = context.targetURL ?? URL(fileURLWithPath: "/")
         let urls = context.selectedURLs ?? []
         
-        actionHandler?.handleMenuAction(actionType: actionType, target: target, urls: urls, menuItem: menuItemData)
+        logInfo("🦜 调用 handleMenuAction，actionType: \(actionType.rawValue)")
+        handleMenuAction(actionType: actionType, target: target, urls: urls, menuItem: menuItemData)
     }
     
-    @objc private func handleSubMenuAction(_ sender: NSMenuItem) {
+    // 添加一个简单的测试方法
+    @objc private func testAction(_ sender: NSMenuItem) {
+        logInfo("🦜 testAction 被调用！")
+    }
+    
+    // 添加一个公共的测试方法
+    @objc public func publicTestAction(_ sender: NSMenuItem) {
+        logInfo("🦜 publicTestAction 被调用！")
+    }
+    
+    @objc public func handleSubMenuAction(_ sender: NSMenuItem) {
         guard let context = currentContext,
               let actionType = MenuItemActionType(rawValue: sender.tag) else {
             return
@@ -716,92 +756,92 @@ public class SharedMenuBuilder {
         let target = context.targetURL ?? URL(fileURLWithPath: "/")
         let urls = context.selectedURLs ?? []
         
-        actionHandler?.handleMenuAction(actionType: actionType, target: target, urls: urls, menuItem: nil)
+        handleMenuAction(actionType: actionType, target: target, urls: urls, menuItem: nil)
     }
     
-    @objc private func handleQuickLaunchAction(_ sender: NSMenuItem) {
+    @objc public func handleQuickLaunchAction(_ sender: NSMenuItem) {
         let index = sender.tag
         guard index >= 0 && index < quickLaunchItems.count else { return }
         let item = quickLaunchItems[index]
-        actionHandler?.handleQuickLaunchAction(item: item)
+        handleQuickLaunchAction(item: item)
     }
     
-    @objc private func handleQuickAccessAction(_ sender: NSMenuItem) {
+    @objc public func handleQuickAccessAction(_ sender: NSMenuItem) {
         let index = sender.tag
         guard index >= 0 && index < quickAccessItems.count else { return }
         let item = quickAccessItems[index]
-        actionHandler?.handleQuickAccessAction(item: item)
+        handleQuickAccessAction(item: item)
     }
     
-    @objc private func handleCopyToAction(_ sender: NSMenuItem) {
+    @objc public func handleCopyToAction(_ sender: NSMenuItem) {
         let index = sender.tag
         guard index >= 0 && index < copyAndMoveItems.count else { return }
         let item = copyAndMoveItems[index]
         let urls = currentContext?.selectedURLs ?? []
-        actionHandler?.handleCopyToAction(item: item, urls: urls)
+        handleCopyToAction(item: item, urls: urls)
     }
     
-    @objc private func handleMoveToAction(_ sender: NSMenuItem) {
+    @objc public func handleMoveToAction(_ sender: NSMenuItem) {
         let index = sender.tag
         guard index >= 0 && index < copyAndMoveItems.count else { return }
         let item = copyAndMoveItems[index]
         let urls = currentContext?.selectedURLs ?? []
-        actionHandler?.handleMoveToAction(item: item, urls: urls)
+        handleMoveToAction(item: item, urls: urls)
     }
     
-    @objc private func handleNewFileAction(_ sender: NSMenuItem) {
+    @objc public func handleNewFileAction(_ sender: NSMenuItem) {
         let fileType = NewFileType(rawValue: sender.tag)
         guard let fileType = fileType else { return }
         
         // 找到对应的NewFileItem
         if let item = newFileItems.first(where: { $0.fileType == fileType }) {
             let targetURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-            actionHandler?.handleNewFileAction(item: item, targetURL: targetURL)
+            handleNewFileAction(item: item, targetURL: targetURL)
         }
     }
     
-    @objc private func handleScreenCaptureAction(_ sender: NSMenuItem) {
+    @objc public func handleScreenCaptureAction(_ sender: NSMenuItem) {
         let index = sender.tag
         guard index >= 0 && index < screenCaptureItems.count else { return }
         let item = screenCaptureItems[index]
         let targetURL = currentContext?.targetURL
-        actionHandler?.handleScreenCaptureAction(item: item, targetURL: targetURL)
+        handleScreenCaptureAction(item: item, targetURL: targetURL)
     }
     
-    @objc private func handleDuplicateFileCleanupAction(_ sender: NSMenuItem) {
+    @objc public func handleDuplicateFileCleanupAction(_ sender: NSMenuItem) {
         let index = sender.tag
         guard index >= 0 && index < duplicateFileCleanupItems.count else { return }
         let item = duplicateFileCleanupItems[index]
         let urls = currentContext?.selectedURLs ?? []
-        actionHandler?.handleDuplicateFileCleanupAction(item: item, urls: urls)
+        handleDuplicateFileCleanupAction(item: item, urls: urls)
     }
     
-    @objc private func handleCustomIconAction(_ sender: NSMenuItem) {
+    @objc public func handleCustomIconAction(_ sender: NSMenuItem) {
         let index = sender.tag
         guard index >= 0 && index < customIconItems.count else { return }
         let item = customIconItems[index]
         let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        actionHandler?.handleCustomIconAction(item: item, folderURL: folderURL)
+        handleCustomIconAction(item: item, folderURL: folderURL)
     }
     
-    @objc private func handleResetIconAction(_ sender: NSMenuItem) {
+    @objc public func handleResetIconAction(_ sender: NSMenuItem) {
         // 恢复原图标动作 - 这里需要实现具体逻辑
         print("恢复原图标")
     }
     
-    @objc private func handleOpenWithAction(_ sender: NSMenuItem) {
+    @objc public func handleOpenWithAction(_ sender: NSMenuItem) {
         let index = sender.tag
         guard index >= 0 && index < currentOpenWithMenuItems.count else { return }
         let item = currentOpenWithMenuItems[index]
         let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        actionHandler?.handleOpenWithAction(item: item, folderURL: folderURL)
+        handleOpenWithAction(item: item, folderURL: folderURL)
     }
     
-    @objc private func handleExecuteScriptAction(_ sender: NSMenuItem) {
+    @objc public func handleExecuteScriptAction(_ sender: NSMenuItem) {
         let scriptIndex = sender.tag
         let targetURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         let urls = currentContext?.selectedURLs ?? []
-        actionHandler?.handleExecuteScriptAction(scriptIndex: scriptIndex, targetURL: targetURL, urls: urls)
+        handleExecuteScriptAction(scriptIndex: scriptIndex, targetURL: targetURL, urls: urls)
     }
     
     // MARK: - 辅助方法
@@ -991,5 +1031,218 @@ public class SharedMenuBuilder {
         let fallbackName = (path as NSString).lastPathComponent.replacingOccurrences(of: ".app", with: "")
         appLocalizations[path] = fallbackName
         return fallbackName
+    }
+    
+    // MARK: - MenuActionHandler 协议实现
+    
+    public func handleMenuAction(actionType: MenuItemActionType, target: URL, urls: [URL], menuItem: MenuItemProtocol?) {
+        ActionManager.shared.handle(actionType: actionType, target: target, urls: urls, menuItem: menuItem)
+    }
+    
+    public func handleQuickLaunchAction(item: QuickLaunchItem) {
+        let appURL = URL(fileURLWithPath: item.path)
+        do { try NSWorkspace.shared.open(appURL) } catch { print("Failed to open app: \(error)") }
+    }
+    
+    public func handleQuickAccessAction(item: QuickAccessItem) {
+        switch item.type {
+        case .folder:
+            var folderURL: URL
+            let path = item.path
+            if path.hasPrefix("~/") {
+                if let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relativePath = String(path.dropFirst(2))
+                    folderURL = URL(fileURLWithPath: (homeDir as NSString).appendingPathComponent(relativePath))
+                } else {
+                    folderURL = URL(fileURLWithPath: path)
+                }
+            } else {
+                folderURL = URL(fileURLWithPath: path)
+            }
+            NSWorkspace.shared.open(folderURL)
+        case .webLink:
+            if let url = URL(string: item.path) { NSWorkspace.shared.open(url) }
+        }
+    }
+    
+    public func handleCopyToAction(item: CopyAndMoveItem, urls: [URL]) {
+        let destPath: String = Self.absolutePath(forTildePath: item.path)
+        let destinationURL = URL(fileURLWithPath: destPath)
+        FinderSyncAuthorization.shared.withSecureAccess(for: destinationURL) {
+            let fm = FileManager.default
+            var isDirectory: ObjCBool = false
+            if !fm.fileExists(atPath: destPath, isDirectory: &isDirectory) || !isDirectory.boolValue {
+                throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "目标路径不存在或不是目录"])
+            }
+            var copied: [URL] = []
+            var errors: [Error] = []
+            for src in urls {
+                let toURL = destinationURL.appendingPathComponent(src.lastPathComponent)
+                do { try fm.copyItem(at: src, to: toURL); copied.append(toURL) } catch { errors.append(error) }
+            }
+            if !errors.isEmpty && copied.isEmpty { throw errors.first! }
+            return copied
+        } completion: { _ in }
+    }
+    
+    public func handleMoveToAction(item: CopyAndMoveItem, urls: [URL]) {
+        let destPath: String = Self.absolutePath(forTildePath: item.path)
+        let destinationURL = URL(fileURLWithPath: destPath)
+        FinderSyncAuthorization.shared.withSecureAccess(for: destinationURL) {
+            let fm = FileManager.default
+            var isDirectory: ObjCBool = false
+            if !fm.fileExists(atPath: destPath, isDirectory: &isDirectory) || !isDirectory.boolValue {
+                throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "目标路径不存在或不是目录"])
+            }
+            var moved: [URL] = []
+            var errors: [Error] = []
+            for src in urls {
+                let toURL = destinationURL.appendingPathComponent(src.lastPathComponent)
+                do { try fm.moveItem(at: src, to: toURL); moved.append(toURL) } catch { errors.append(error) }
+            }
+            if !errors.isEmpty && moved.isEmpty { throw errors.first! }
+            return moved
+        } completion: { _ in }
+    }
+    
+    public func handleNewFileAction(item: NewFileItem, targetURL: URL) {
+        FinderSyncAuthorization.shared.withSecureAccess(for: targetURL) {
+            var templateFile = "EmptyTemplate"
+            var ext = "txt"
+            switch item.fileType {
+            case .TXT: ext = "txt"
+            case .RTF: ext = "rtf"
+            case .Word: templateFile = "Office"; ext = "docx"
+            case .Excel: templateFile = "Office"; ext = "xlsx"
+            case .PPT: templateFile = "Office"; ext = "pptx"
+            case .WPS_Word: templateFile = "WPS"; ext = "docx"
+            case .WPS_Excel: templateFile = "WPS"; ext = "xlsx"
+            case .WPS_PPT: templateFile = "WPS"; ext = "pptx"
+            case .Pages: ext = "pages"
+            case .Numbers: ext = "numbers"
+            case .Keynote: ext = "key"
+            case .AI: ext = "ai"
+            case .PSD: ext = "psd"
+            case .XML: ext = "xml"
+            case .Custom: ext = "txt"
+            default: break
+            }
+            guard let templateURL = Bundle.main.url(forResource: templateFile, withExtension: ext) else {
+                throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "未找到模板文件"])
+            }
+            let fm = FileManager.default
+            var targetFileURL = targetURL.appendingPathComponent("未命名.\(ext)")
+            if fm.fileExists(atPath: targetFileURL.path) {
+                let base = "未命名"
+                var n = 1
+                while true {
+                    let tryURL = targetURL.appendingPathComponent("\(base) (\(n)).\(ext)")
+                    if !fm.fileExists(atPath: tryURL.path) { targetFileURL = tryURL; break }
+                    n += 1
+                }
+            }
+            try fm.copyItem(at: templateURL, to: targetFileURL)
+            return targetFileURL
+        } completion: { result in
+            if case let .success(fileURLAny) = result, let fileURL = fileURLAny as? URL {
+                if let shared = UserDefaults(suiteName: UserDefaultsKeys.appGroup), shared.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) {
+                    NSWorkspace.shared.open(fileURL)
+                }
+            }
+        }
+    }
+    
+    public func handleScreenCaptureAction(item: ScreenCaptureItem, targetURL: URL?) {
+        switch item.actionType {
+        case .screenRecording:
+            let appURL = URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app")
+            if FileManager.default.fileExists(atPath: appURL.path) { NSWorkspace.shared.open(appURL) }
+        case .screenshot:
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            if item.storagePath.isEmpty {
+                task.arguments = ["-c", "-i"]
+                try? task.run()
+            } else {
+                var savePath = item.storagePath
+                if savePath.hasPrefix("~/"), let pw = getpwuid(getuid()) {
+                    let homeDir = String(cString: pw.pointee.pw_dir)
+                    let relative = String(savePath.dropFirst(2))
+                    savePath = (homeDir as NSString).appendingPathComponent(relative)
+                }
+                let fm = FileManager.default
+                let dir = (savePath as NSString).deletingLastPathComponent
+                if !fm.fileExists(atPath: dir) { try? fm.createDirectory(atPath: dir, withIntermediateDirectories: true) }
+                let df = DateFormatter(); df.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+                let fileName = "Screenshot \(df.string(from: Date())).png"
+                let fullPath = (savePath as NSString).appendingPathComponent(fileName)
+                task.arguments = ["-i", "-t", "png", fullPath]
+                try? task.run()
+            }
+        }
+    }
+    
+    public func handleDuplicateFileCleanupAction(item: DuplicateFileCleanupItem, urls: [URL]) {
+        // 留空：由主应用实现具体清理界面/流程
+    }
+    
+    public func handleCustomIconAction(item: CustomIconItem, folderURL: URL) {
+        let iconImage: NSImage? = NSImage(named: item.icon) ?? NSImage(contentsOfFile: item.icon)
+        guard let image = iconImage else { return }
+        FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
+            try NSWorkspace.shared.setIcon(image, forFile: folderURL.path, options: [])
+            return true
+        } completion: { _ in }
+    }
+    
+    public func handleOpenWithAction(item: OpenWithItem, folderURL: URL) {
+        let runOpenCommand: () -> Void = {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            var args: [String] = []
+            var targetPath = folderURL.path
+            if item.bundleIdentifier == "com.apple.dt.Xcode" {
+                if let candidate = self.findXcodeEntry(in: folderURL) { targetPath = candidate }
+                args = ["-a", "Xcode", targetPath]
+            } else if !item.bundleIdentifier.isEmpty {
+                args = ["-b", item.bundleIdentifier, targetPath]
+            } else if !item.name.isEmpty {
+                args = ["-a", item.name, targetPath]
+            } else {
+                args = [targetPath]
+            }
+            process.arguments = args
+            try? process.run(); process.waitUntilExit()
+        }
+        FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) { runOpenCommand(); return true } completion: { _ in }
+    }
+    
+    public func handleExecuteScriptAction(scriptIndex: Int, targetURL: URL, urls: [URL]) {
+        let scriptItems = ContexMenuItems.loadExecuteScriptItems()
+        guard scriptIndex >= 0 && scriptIndex < scriptItems.count else { return }
+        let tempMenuItem = SubMenuItem(icon: nil, title: "", actionType: .executeScript, isEnabled: true, comment: "", tag: scriptIndex)
+        ActionManager.shared.handle(actionType: .executeScript, target: targetURL, urls: urls, menuItem: tempMenuItem as MenuItemProtocol)
+    }
+    
+    // MARK: - Helpers
+    
+    private static func absolutePath(forTildePath path: String) -> String {
+        if path.hasPrefix("~/"), let pw = getpwuid(getuid()) {
+            let homeDir = String(cString: pw.pointee.pw_dir)
+            let relative = String(path.dropFirst(2))
+            return (homeDir as NSString).appendingPathComponent(relative)
+        }
+        return path
+    }
+    
+    private func findXcodeEntry(in folderURL: URL) -> String? {
+        let fm = FileManager.default
+        if let contents = try? fm.contentsOfDirectory(atPath: folderURL.path) {
+            if let ws = contents.first(where: { $0.hasSuffix(".xcworkspace") }) { return folderURL.appendingPathComponent(ws).path }
+            if let pj = contents.first(where: { $0.hasSuffix(".xcodeproj") }) { return folderURL.appendingPathComponent(pj).path }
+            if contents.contains("Package.swift") { return folderURL.path }
+        }
+        return nil
     }
 }
