@@ -513,8 +513,6 @@ class FinderSync: FIFinderSync {
         let items = FIFinderSyncController.default().selectedItemURLs()
         let targetURL = FIFinderSyncController.default().targetedURL()
         
-        logInfo("🦜 FinderSync.menu 被调用，items: \(items?.count ?? 0), targetURL: \(targetURL?.path ?? "nil")")
-        
         // 创建菜单上下文
         let context = MenuContext(
             targetURL: targetURL,
@@ -525,15 +523,6 @@ class FinderSync: FIFinderSync {
         
         // 使用共享菜单构建器构建菜单，传递 FinderSync 作为目标
         let menu = menuBuilder.buildMenu(for: context, target: self)
-        
-        // 检查菜单项的目标设置
-//        for item in menu.items {
-//            if let action = item.action {
-//                let targetInfo = item.target != nil ? "已设置(\(item.target!))" : "未设置"
-//                logInfo("🦜 菜单项: \(item.title), action: \(action), target: \(targetInfo)")
-//                logInfo("🦜 menuBuilder实例: \(menuBuilder)")
-//            }
-//        }
         
         return menu
     }
@@ -664,76 +653,59 @@ class FinderSync: FIFinderSync {
     
     // MARK: - 测试方法
     
-    @objc private func testFinderSyncAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.testFinderSyncAction 被调用！")
-    }
+    
     
     // MARK: - 菜单项动作处理方法
     
     @objc private func handleMainMenuAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleMainMenuAction 被调用，tag: \(sender.tag)")
-        // 调用 SharedMenuBuilder 的方法
         menuBuilder.handleMainMenuAction(sender)
     }
     
     @objc private func handleSubMenuAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleSubMenuAction 被调用，tag: \(sender.tag)")
-        // 调用 SharedMenuBuilder 的方法
         menuBuilder.handleSubMenuAction(sender)
     }
     
     @objc private func handleQuickLaunchAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleQuickLaunchAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleQuickLaunchAction(sender)
     }
     
     @objc private func handleQuickAccessAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleQuickAccessAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleQuickAccessAction(sender)
     }
     
     @objc private func handleCopyToAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleCopyToAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleCopyToAction(sender)
     }
     
     @objc private func handleMoveToAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleMoveToAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleMoveToAction(sender)
     }
     
     @objc private func handleNewFileAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleNewFileAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleNewFileAction(sender)
     }
     
     @objc private func handleScreenCaptureAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleScreenCaptureAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleScreenCaptureAction(sender)
     }
     
     @objc private func handleDuplicateFileCleanupAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleDuplicateFileCleanupAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleDuplicateFileCleanupAction(sender)
     }
     
     @objc private func handleCustomIconAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleCustomIconAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleCustomIconAction(sender)
     }
     
     @objc private func handleResetIconAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleResetIconAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleResetIconAction(sender)
     }
     
     @objc private func handleOpenWithAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleOpenWithAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleOpenWithAction(sender)
     }
     
     @objc private func handleExecuteScriptAction(_ sender: NSMenuItem) {
-        logInfo("🦜 FinderSync.handleExecuteScriptAction 被调用，tag: \(sender.tag)")
         menuBuilder.handleExecuteScriptAction(sender)
     }
     
