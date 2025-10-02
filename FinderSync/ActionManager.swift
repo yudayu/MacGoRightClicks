@@ -351,9 +351,8 @@ class ActionManager {
         }
         
         actionHandlers[.airdrop] = { _, urls, _ in
-            
-                        // 通过 URL scheme 将 airdrop 操作传递到主app
-            //FinderSync.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
+            // 统一通过 ensureMainAppRunning 处理，内部会根据环境选择处理方式
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
         }
         
         //解压文件
@@ -466,8 +465,7 @@ class ActionManager {
             
             if deleteOption == 0 {
                 // 在主App中删除文件
-                //fix later
-//                FinderSync.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
+                SharedMenuBuilder.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
             } else {
                 // 获取父目录
                 let parentDirectory = firstURL.deletingLastPathComponent()
@@ -1214,9 +1212,27 @@ class ActionManager {
             }
         }
         actionHandlers[.video2folder] = { target, urls, _ in
-            //fix later
-            //FinderSync.ensureMainAppRunning(withCommand: .video2folder, urls: [target])
-            return
+            // 统一通过 ensureMainAppRunning 处理，内部会根据环境选择处理方式
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .video2folder, urls: [target])
+        }
+        
+        // File Info 处理 - 根据子菜单项确定具体的哈希类型
+        actionHandlers[.fileInfo] = { _, urls, menuItem in
+            if let subMenuItem = menuItem as? SubMenuItem {
+                // 根据 SubMenuItem 的 tag 来确定哈希类型
+                switch subMenuItem.tag {
+                case 0: // MD5
+                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .MD5, urls: urls)
+                case 1: // SHA1
+                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA1, urls: urls)
+                case 2: // SHA256
+                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA256, urls: urls)
+                case 3: // SHA512
+                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA512, urls: urls)
+                default:
+                    break
+                }
+            }
         }
         
         // 执行脚本

@@ -94,7 +94,7 @@ struct UserDefaultsKeys {
     static let deleteOption = "com.macgo.rightclicks.deleteOption"
 }
 
-enum MainAppCommand: String {
+public enum MainAppCommand: String {
     case confirmDelete = "confirmDelete"
     case MD5 = "md5"
     case SHA1 = "sha1"
@@ -167,6 +167,12 @@ public enum MenuItemActionType: Int, Codable {
     case screenshot2folder
     case video2folder
     case executeScript
+    case duplicateFileCleanup
+    case duplicateFileCleanupAll
+    case duplicateFileCleanupImages
+    case duplicateFileCleanupVideos
+    case duplicateFileCleanupDocuments
+    case duplicateFileCleanupArchives
 }
 
 enum ImageFormat {

@@ -343,11 +343,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
+        print("🦜 主应用接收到 URL scheme: \(urls)")
         for url in urls {
+            print("🦜 处理 URL: \(url)")
             guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
                   let command = components.host.flatMap({ MainAppCommand(rawValue: $0) }) else {
+                print("🦜 无法解析 URL 或命令: \(url)")
                 continue
             }
+            print("🦜 解析到命令: \(command.rawValue)")
             
             // 解析参数
             let queryItems = components.queryItems ?? []

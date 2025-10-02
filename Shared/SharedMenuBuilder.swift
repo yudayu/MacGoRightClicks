@@ -1036,7 +1036,152 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     // MARK: - MenuActionHandler 协议实现
     
     public func handleMenuAction(actionType: MenuItemActionType, target: URL, urls: [URL], menuItem: MenuItemProtocol?) {
+        #if FINDER_SYNC
+        // FinderSync 环境：通过 ensureMainAppRunning 调用主应用
+        logInfo("🦜 FinderSync 处理菜单动作: \(actionType.rawValue)")
+        handleMenuActionInFinderSync(actionType: actionType, target: target, urls: urls, menuItem: menuItem)
+        #else
+        // 主应用环境：直接调用 ActionManager
+        logInfo("🦜 主应用处理菜单动作: \(actionType.rawValue)")
         ActionManager.shared.handle(actionType: actionType, target: target, urls: urls, menuItem: menuItem)
+        #endif
+    }
+    
+    public static func ensureMainAppRunning(withCommand command: MainAppCommand, urls: [URL], notificationName: String? = nil) {
+        #if FINDER_SYNC
+        // FinderSync 环境：通过 URL scheme 调用主应用
+        logInfo("🦜 FinderSync 准备发送命令: \(command.rawValue), 文件: \(urls.map { $0.path })")
+        
+        // 检查主应用是否在运行
+        let runningApps = NSWorkspace.shared.runningApplications
+        let mainAppRunning = runningApps.contains { $0.bundleIdentifier == "com.MacGo.RightClicks" }
+        logInfo("🦜 主应用是否在运行: \(mainAppRunning)")
+        
+        // 检查是否能找到主应用
+        if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.MacGo.RightClicks") {
+            logInfo("🦜 找到主应用: \(appURL.path)")
+        } else {
+            logError("🦜 找不到主应用")
+        }
+        
+        var urlComponents = URLComponents(string: "macgorightclicks://\(command.rawValue)")!
+        
+        // 添加 URL 参数
+        var queryItems: [URLQueryItem] = []
+        
+        // 添加文件路径参数
+        if !urls.isEmpty {
+            let pathsString = urls.map { $0.path }.joined(separator: ",")
+            queryItems.append(URLQueryItem(name: "paths", value: pathsString))
+            logInfo("🦜 构建 URL 参数: paths=\(pathsString)")
+        }
+        
+        // 添加通知名称参数
+        if let notificationName = notificationName {
+            queryItems.append(URLQueryItem(name: "notification", value: notificationName))
+            logInfo("🦜 构建 URL 参数: notification=\(notificationName)")
+        }
+        
+        urlComponents.queryItems = queryItems
+        
+        guard let commandURL = urlComponents.url else { 
+            logError("🦜 无法构建命令 URL")
+            return 
+        }
+        
+        logInfo("🦜 发送命令 URL: \(commandURL.absoluteString)")
+        
+        // 尝试打开 URL
+        logInfo("🦜 开始调用 NSWorkspace.shared.open")
+        let success = NSWorkspace.shared.open(commandURL)
+        logInfo("🦜 打开 URL 结果: \(success)")
+        
+        if !success {
+            logError("🦜 URL scheme 打开失败，可能主应用未运行或 URL scheme 注册有问题")
+            
+            // 尝试直接启动主应用
+            logInfo("🦜 尝试直接启动主应用")
+            if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.MacGo.RightClicks") {
+                do {
+                    let app = try NSWorkspace.shared.launchApplication(at: appURL, options: [], configuration: [:])
+                    logInfo("🦜 启动主应用成功: \(app)")
+                    
+                    // 延迟一点时间再尝试打开 URL
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        logInfo("🦜 重试打开 URL")
+                        let retrySuccess = NSWorkspace.shared.open(commandURL)
+                        logInfo("🦜 重试打开 URL 结果: \(retrySuccess)")
+                    }
+                } catch {
+                    logError("🦜 启动主应用失败: \(error.localizedDescription)")
+                }
+            } else {
+                logError("🦜 找不到主应用，无法启动")
+            }
+        }
+        #else
+        // 主应用环境：直接调用 FinderSyncHelper 处理
+        logInfo("🦜 主应用直接处理命令: \(command.rawValue), 文件: \(urls.map { $0.path })")
+        FinderSyncHelper.handleCommand(command, forURLs: urls)
+        #endif
+    }
+    
+    /// 在 FinderSync 环境中处理菜单动作
+    private func handleMenuActionInFinderSync(actionType: MenuItemActionType, target: URL, urls: [URL], menuItem: MenuItemProtocol?) {
+        logInfo("🦜 FinderSync 处理动作: \(actionType.rawValue)")
+        
+        switch actionType {
+        case .fileInfo:
+            // File Info 需要根据子菜单项确定具体的哈希类型
+            if let menuItem = menuItem, let subMenuItem = menuItem as? SubMenuItem {
+                // 根据 SubMenuItem 的 tag 来确定哈希类型
+                switch subMenuItem.tag {
+                case 0: // MD5
+                    logInfo("🦜 发送 MD5 命令")
+                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .MD5, urls: urls)
+                case 1: // SHA1
+                    logInfo("🦜 发送 SHA1 命令")
+                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA1, urls: urls)
+                case 2: // SHA256
+                    logInfo("🦜 发送 SHA256 命令")
+                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA256, urls: urls)
+                case 3: // SHA512
+                    logInfo("🦜 发送 SHA512 命令")
+                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA512, urls: urls)
+                default:
+                    logInfo("🦜 未知的哈希类型: \(subMenuItem.tag)")
+                    break
+                }
+            }
+        case .airdrop:
+            logInfo("🦜 发送 AirDrop 命令")
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
+        case .delete:
+            logInfo("🦜 发送删除命令")
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
+        case .duplicateFileCleanup:
+            logInfo("🦜 发送清理重复文件命令")
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanup, urls: urls)
+        case .duplicateFileCleanupAll:
+            logInfo("🦜 发送清理所有重复文件命令")
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupAll, urls: urls)
+        case .duplicateFileCleanupImages:
+            logInfo("🦜 发送清理重复图片命令")
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupImages, urls: urls)
+        case .duplicateFileCleanupVideos:
+            logInfo("🦜 发送清理重复视频命令")
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupVideos, urls: urls)
+        case .duplicateFileCleanupDocuments:
+            logInfo("🦜 发送清理重复文档命令")
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupDocuments, urls: urls)
+        case .duplicateFileCleanupArchives:
+            logInfo("🦜 发送清理重复压缩包命令")
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupArchives, urls: urls)
+        default:
+            logInfo("🦜 发送其他命令: \(actionType.rawValue)")
+            // 其他动作直接调用 ActionManager
+            ActionManager.shared.handle(actionType: actionType, target: target, urls: urls, menuItem: menuItem)
+        }
     }
     
     public func handleQuickLaunchAction(item: QuickLaunchItem) {
@@ -1184,7 +1329,38 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     public func handleDuplicateFileCleanupAction(item: DuplicateFileCleanupItem, urls: [URL]) {
-        // 留空：由主应用实现具体清理界面/流程
+        #if FINDER_SYNC
+        // FinderSync 环境：通过 URL scheme 调用主应用
+        let command: MainAppCommand
+        switch item.actionType {
+        case .allFiles:
+            command = .duplicateFileCleanupAll
+        case .images:
+            command = .duplicateFileCleanupImages
+        case .videos:
+            command = .duplicateFileCleanupVideos
+        case .documents:
+            command = .duplicateFileCleanupDocuments
+        case .archives:
+            command = .duplicateFileCleanupArchives
+        }
+        
+        SharedMenuBuilder.ensureMainAppRunning(withCommand: command, urls: urls)
+        #else
+        // 主应用环境：直接调用 FinderSyncHelper
+        switch item.actionType {
+        case .allFiles:
+            FinderSyncHelper.duplicateFileCleanupAll(forURLs: urls)
+        case .images:
+            FinderSyncHelper.duplicateFileCleanupImages(forURLs: urls)
+        case .videos:
+            FinderSyncHelper.duplicateFileCleanupVideos(forURLs: urls)
+        case .documents:
+            FinderSyncHelper.duplicateFileCleanupDocuments(forURLs: urls)
+        case .archives:
+            FinderSyncHelper.duplicateFileCleanupArchives(forURLs: urls)
+        }
+        #endif
     }
     
     public func handleCustomIconAction(item: CustomIconItem, folderURL: URL) {

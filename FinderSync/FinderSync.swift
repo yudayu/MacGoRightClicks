@@ -526,30 +526,17 @@ class FinderSync: FIFinderSync {
         // 使用共享菜单构建器构建菜单，传递 FinderSync 作为目标
         let menu = menuBuilder.buildMenu(for: context, target: self)
         
-        // 添加 FinderSync 测试菜单项
-        let finderSyncTestItem = NSMenuItem(title: "🦜 FinderSync测试", action: #selector(testFinderSyncAction(_:)), keyEquivalent: "")
-        finderSyncTestItem.target = self
-        menu.insertItem(finderSyncTestItem, at: 0)
-        
         // 检查菜单项的目标设置
-        for item in menu.items {
-            if let action = item.action {
-                let targetInfo = item.target != nil ? "已设置(\(item.target!))" : "未设置"
-                logInfo("🦜 菜单项: \(item.title), action: \(action), target: \(targetInfo)")
-                logInfo("🦜 menuBuilder实例: \(menuBuilder)")
-            }
-        }
+//        for item in menu.items {
+//            if let action = item.action {
+//                let targetInfo = item.target != nil ? "已设置(\(item.target!))" : "未设置"
+//                logInfo("🦜 菜单项: \(item.title), action: \(action), target: \(targetInfo)")
+//                logInfo("🦜 menuBuilder实例: \(menuBuilder)")
+//            }
+//        }
         
         return menu
     }
-
-    // MARK: - 已移除：retargetMenuActions 和 mapSelectorFromSharedToFinderSync 方法，现在由 MenuActionDispatcher 统一处理
-    
-    // MARK: - 已移除：sampleAction @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-
-    // MARK: - 已移除：executeScript @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-    
-    // MARK: - 已移除：openWithApp @IBAction 方法，现在由 MenuActionDispatcher 统一处理
 
     // 在选中的目录里寻找可供 Xcode 打开的入口（.xcworkspace 优先，其次 .xcodeproj）
     private func findXcodeEntry(in folderURL: URL) -> String? {
@@ -593,52 +580,31 @@ class FinderSync: FIFinderSync {
         }
     }
     
-    // MARK: - 已移除：fileInfo @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-    
-    // MARK: - 已移除：quickLauch @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-    
-    // MARK: - 已移除：quickAccess @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-    
-    // MARK: - 已移除：setFolderIcon @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-
-    // MARK: - 已移除：copyTo @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-    
-    // MARK: - 已移除：newFile @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-    
-    // MARK: - 已移除：screenCapture @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-    
-    // MARK: - 已移除：duplicateFileCleanup @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-    
-    
-    // MARK: - 已移除：moveTo @IBAction 方法，现在由 MenuActionDispatcher 统一处理
-    
-    // MARK: - 已移除：filterMenuItems 和 evaluateCondition 方法，现在由 SharedMenuBuilder 统一处理
-    
-    public static func ensureMainAppRunning(withCommand command: MainAppCommand, urls: [URL], notificationName: String? = nil) {
-        // 构建命令 URL
-        var urlComponents = URLComponents(string: "macgorightclicks://\(command.rawValue)")!
-        
-        // 添加 URL 参数
-        var queryItems: [URLQueryItem] = []
-        
-        // 添加文件路径参数
-        if !urls.isEmpty {
-            let pathsString = urls.map { $0.path }.joined(separator: ",")
-            queryItems.append(URLQueryItem(name: "paths", value: pathsString))
-        }
-        
-        // 添加通知名称参数
-        if let notificationName = notificationName {
-            queryItems.append(URLQueryItem(name: "notification", value: notificationName))
-        }
-        
-        urlComponents.queryItems = queryItems
-        
-        guard let commandURL = urlComponents.url else { return }
-        
-        // 尝试打开 URL
-        NSWorkspace.shared.open(commandURL)
-    }
+//    public static func ensureMainAppRunning(withCommand command: MainAppCommand, urls: [URL], notificationName: String? = nil) {
+//        // 构建命令 URL
+//        var urlComponents = URLComponents(string: "macgorightclicks://\(command.rawValue)")!
+//        
+//        // 添加 URL 参数
+//        var queryItems: [URLQueryItem] = []
+//        
+//        // 添加文件路径参数
+//        if !urls.isEmpty {
+//            let pathsString = urls.map { $0.path }.joined(separator: ",")
+//            queryItems.append(URLQueryItem(name: "paths", value: pathsString))
+//        }
+//        
+//        // 添加通知名称参数
+//        if let notificationName = notificationName {
+//            queryItems.append(URLQueryItem(name: "notification", value: notificationName))
+//        }
+//        
+//        urlComponents.queryItems = queryItems
+//        
+//        guard let commandURL = urlComponents.url else { return }
+//        
+//        // 尝试打开 URL
+//        NSWorkspace.shared.open(commandURL)
+//    }
     
     // MARK: helper
     

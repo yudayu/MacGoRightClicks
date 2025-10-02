@@ -386,17 +386,27 @@ class FinderSyncHelper {
     }
     
     static func handleCommand(_ command: MainAppCommand, forURLs urls: [URL]) {
+        print("🦜 FinderSyncHelper.handleCommand: \(command.rawValue), 文件: \(urls.map { $0.path })")
+        
         if command != .showTrialExpiredPanel {
             // 使用 AuthorizationManager 而不是直接调用 FinderSyncAuthorization
+            print("🦜 开始请求文件访问权限，文件: \(urls[0].path)")
             AuthorizationManager.shared.withSecureAccess(for: urls[0]) {
                 // 这个闭包在获得权限后执行
-                commandHandlers[command]?(urls)
+                print("🦜 获得权限，执行命令: \(command.rawValue)")
+                if let handler = commandHandlers[command] {
+                    print("🦜 找到命令处理器，执行: \(command.rawValue)")
+                    handler(urls)
+                } else {
+                    print("🦜 未找到命令处理器: \(command.rawValue)")
+                }
                 return true
             } completion: { result in
                 switch result {
                 case .failure(let error):
-                    print("授权失败: \(error.localizedDescription)")
+                    print("🦜 授权失败: \(error.localizedDescription)")
                 default:
+                    print("🦜 授权完成")
                     break
                 }
             }
@@ -404,22 +414,63 @@ class FinderSyncHelper {
         }
         
         // 如果是显示试用过期面板，直接执行命令
-        commandHandlers[command]?(urls)
+        print("🦜 直接执行命令: \(command.rawValue)")
+        if let handler = commandHandlers[command] {
+            print("🦜 找到命令处理器，执行: \(command.rawValue)")
+            handler(urls)
+        } else {
+            print("🦜 未找到命令处理器: \(command.rawValue)")
+        }
     }
     
     private static func airDrop(forURLs urls: [URL]) {
+        print("🦜 airDrop 函数被调用，文件: \(urls.map { $0.path })")
+        
+        // 检查文件是否存在和可访问
+        for url in urls {
+            let fileExists = FileManager.default.fileExists(atPath: url.path)
+            let isReadable = FileManager.default.isReadableFile(atPath: url.path)
+            let fileSize = try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64 ?? 0
+            print("🦜 文件 \(url.path)")
+            print("🦜 - 存在: \(fileExists)")
+            print("🦜 - 可读: \(isReadable)")
+            print("🦜 - 大小: \(fileSize) bytes")
+            
+            // 检查文件扩展名
+            let fileExtension = url.pathExtension
+            print("🦜 - 扩展名: \(fileExtension)")
+        }
+        
         DispatchQueue.main.async {
             // 获取 AirDrop 分享服务
             guard let airDropService = NSSharingService(named: .sendViaAirDrop) else {
-                print("AirDrop 服务不可用")
+                print("🦜 AirDrop 服务不可用")
                 return
             }
             
-            // 设置委托（可选，用于处理回调）
-            //airDropService.delegate = self
+            print("🦜 开始执行 AirDrop，文件数量: \(urls.count)")
+            print("🦜 AirDrop 服务: \(airDropService)")
             
-            // 执行分享
-            airDropService.perform(withItems: urls)
+            // 尝试使用 NSItemProvider 包装文件
+            let itemProviders = urls.compactMap { url -> NSItemProvider? in
+                guard FileManager.default.fileExists(atPath: url.path) else {
+                    print("🦜 文件不存在，跳过: \(url.path)")
+                    return nil
+                }
+                return NSItemProvider(contentsOf: url)
+            }
+            
+            print("🦜 创建了 \(itemProviders.count) 个 ItemProvider")
+            
+            if itemProviders.isEmpty {
+                print("🦜 没有有效的 ItemProvider，使用原始 URLs")
+                // 执行分享
+                airDropService.perform(withItems: urls)
+            } else {
+                print("🦜 使用 ItemProvider 执行分享")
+                // 执行分享
+                airDropService.perform(withItems: itemProviders)
+            }
         }
         return
     }
@@ -559,9 +610,11 @@ class FinderSyncHelper {
     
     // MARK: - 重复文件清理相关方法
     
-    private static func duplicateFileCleanup(forURLs urls: [URL]) {
+    public static func duplicateFileCleanup(forURLs urls: [URL]) {
+        print("🦜 duplicateFileCleanup 函数被调用，文件: \(urls.map { $0.path })")
         // 通用重复文件清理入口，显示选择界面
         DispatchQueue.main.async {
+            print("🦜 显示重复文件清理选择界面")
             let alert = NSAlert()
             alert.messageText = "重复文件清理"
             alert.informativeText = "请选择要清理的文件类型"
@@ -593,23 +646,23 @@ class FinderSyncHelper {
         }
     }
     
-    private static func duplicateFileCleanupAll(forURLs urls: [URL]) {
+    public static func duplicateFileCleanupAll(forURLs urls: [URL]) {
         performDuplicateFileCleanup(forURLs: urls, fileType: .allFiles)
     }
     
-    private static func duplicateFileCleanupImages(forURLs urls: [URL]) {
+    public static func duplicateFileCleanupImages(forURLs urls: [URL]) {
         performDuplicateFileCleanup(forURLs: urls, fileType: .images)
     }
     
-    private static func duplicateFileCleanupVideos(forURLs urls: [URL]) {
+    public static func duplicateFileCleanupVideos(forURLs urls: [URL]) {
         performDuplicateFileCleanup(forURLs: urls, fileType: .videos)
     }
     
-    private static func duplicateFileCleanupDocuments(forURLs urls: [URL]) {
+    public static func duplicateFileCleanupDocuments(forURLs urls: [URL]) {
         performDuplicateFileCleanup(forURLs: urls, fileType: .documents)
     }
     
-    private static func duplicateFileCleanupArchives(forURLs urls: [URL]) {
+    public static func duplicateFileCleanupArchives(forURLs urls: [URL]) {
         performDuplicateFileCleanup(forURLs: urls, fileType: .archives)
     }
     
