@@ -88,6 +88,67 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         super.init()
         loadAllData()
         initializePathLocalizations()
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleMenuUpdate),
+            name: .menuItemsUpdated,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleMenuUpdate),
+            name: .quickLaunchItemsUpdated,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleMenuUpdate),
+            name: .quickAccessItemsUpdated,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleMenuUpdate),
+            name: .copyAndMoveItemsUpdated,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleMenuUpdate),
+            name: .newFileItemsUpdated,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleMenuUpdate),
+            name: .screenCaptureItemsUpdated,
+            object: nil
+        )
+        
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleMenuUpdate),
+            name: .duplicateFileCleanupItemsUpdated,
+            object: nil
+        )
+        
+        // 自定义图标更新
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(handleMenuUpdate),
+            name: .customIconsUpdated,
+            object: nil
+        )
+    }
+    
+    @objc private func handleMenuUpdate(_ notification: Notification) {
+        refreshData()
     }
     
     // MARK: - 公共方法
@@ -738,15 +799,41 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleSubMenuAction(_ sender: NSMenuItem) {
+        print("🦜 handleSubMenuAction 被调用，tag: \(sender.tag)")
         guard let context = currentContext,
               let actionType = MenuItemActionType(rawValue: sender.tag) else {
+            print("🦜 无法解析 actionType，tag: \(sender.tag)")
             return
         }
         
+        print("🦜 解析到 actionType: \(actionType.rawValue)")
         let target = context.targetURL ?? URL(fileURLWithPath: "/")
         let urls = context.selectedURLs ?? []
         
-        handleMenuAction(actionType: actionType, target: target, urls: urls, menuItem: nil)
+        // 为子菜单项创建 SubMenuItem
+        let subMenuItem: SubMenuItem?
+        if actionType == .md5Hash || actionType == .sha1Hash || actionType == .sha256Hash || actionType == .sha512Hash {
+            // 这些是哈希类型的子菜单项
+            let tag: Int
+            switch actionType {
+            case .md5Hash:
+                tag = 0
+            case .sha1Hash:
+                tag = 1
+            case .sha256Hash:
+                tag = 2
+            case .sha512Hash:
+                tag = 3
+            default:
+                tag = 0
+            }
+            subMenuItem = SubMenuItem(icon: nil, title: "", actionType: actionType, isEnabled: true, comment: "", tag: tag)
+            print("🦜 创建 SubMenuItem，actionType: \(actionType.rawValue), tag: \(tag)")
+        } else {
+            subMenuItem = nil
+        }
+        
+        handleMenuAction(actionType: actionType, target: target, urls: urls, menuItem: subMenuItem)
     }
     
     @objc public func handleQuickLaunchAction(_ sender: NSMenuItem) {
@@ -801,8 +888,10 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     @objc public func handleDuplicateFileCleanupAction(_ sender: NSMenuItem) {
         let index = sender.tag
         guard index >= 0 && index < duplicateFileCleanupItems.count else { return }
+        guard let targetURL = currentContext?.targetURL else { return }
+        
         let item = duplicateFileCleanupItems[index]
-        let urls = currentContext?.selectedURLs ?? []
+        let urls = [targetURL]
         handleDuplicateFileCleanupAction(item: item, urls: urls)
     }
     
@@ -1026,13 +1115,8 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     // MARK: - MenuActionHandler 协议实现
     
     public func handleMenuAction(actionType: MenuItemActionType, target: URL, urls: [URL], menuItem: MenuItemProtocol?) {
-        #if FINDER_SYNC
-        // FinderSync 环境：通过 ensureMainAppRunning 调用主应用
-        handleMenuActionInFinderSync(actionType: actionType, target: target, urls: urls, menuItem: menuItem)
-        #else
-        // 主应用环境：直接调用 ActionManager
+        // 统一通过 ActionManager 处理，ActionManager 内部会根据环境选择处理方式
         ActionManager.shared.handle(actionType: actionType, target: target, urls: urls, menuItem: menuItem)
-        #endif
     }
     
     public static func ensureMainAppRunning(withCommand command: MainAppCommand, urls: [URL], notificationName: String? = nil) {
@@ -1069,47 +1153,6 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         #endif
     }
     
-    /// 在 FinderSync 环境中处理菜单动作
-    private func handleMenuActionInFinderSync(actionType: MenuItemActionType, target: URL, urls: [URL], menuItem: MenuItemProtocol?) {
-        switch actionType {
-        case .fileInfo:
-            // File Info 需要根据子菜单项确定具体的哈希类型
-            if let menuItem = menuItem, let subMenuItem = menuItem as? SubMenuItem {
-                // 根据 SubMenuItem 的 tag 来确定哈希类型
-                switch subMenuItem.tag {
-                case 0: // MD5
-                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .MD5, urls: urls)
-                case 1: // SHA1
-                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA1, urls: urls)
-                case 2: // SHA256
-                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA256, urls: urls)
-                case 3: // SHA512
-                    SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA512, urls: urls)
-                default:
-                    break
-                }
-            }
-        case .airdrop:
-            SharedMenuBuilder.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
-        case .delete:
-            SharedMenuBuilder.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
-        case .duplicateFileCleanup:
-            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanup, urls: urls)
-        case .duplicateFileCleanupAll:
-            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupAll, urls: urls)
-        case .duplicateFileCleanupImages:
-            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupImages, urls: urls)
-        case .duplicateFileCleanupVideos:
-            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupVideos, urls: urls)
-        case .duplicateFileCleanupDocuments:
-            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupDocuments, urls: urls)
-        case .duplicateFileCleanupArchives:
-            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupArchives, urls: urls)
-        default:
-            // 其他动作直接调用 ActionManager
-            ActionManager.shared.handle(actionType: actionType, target: target, urls: urls, menuItem: menuItem)
-        }
-    }
     
     public func handleQuickLaunchAction(item: QuickLaunchItem) {
         let appURL = URL(fileURLWithPath: item.path)
@@ -1256,7 +1299,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     public func handleDuplicateFileCleanupAction(item: DuplicateFileCleanupItem, urls: [URL]) {
-        #if FINDER_SYNC
+//        #if FINDER_SYNC
         // FinderSync 环境：通过 URL scheme 调用主应用
         let command: MainAppCommand
         switch item.actionType {
@@ -1273,21 +1316,21 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         }
         
         SharedMenuBuilder.ensureMainAppRunning(withCommand: command, urls: urls)
-        #else
-        // 主应用环境：直接调用 FinderSyncHelper
-        switch item.actionType {
-        case .allFiles:
-            FinderSyncHelper.duplicateFileCleanupAll(forURLs: urls)
-        case .images:
-            FinderSyncHelper.duplicateFileCleanupImages(forURLs: urls)
-        case .videos:
-            FinderSyncHelper.duplicateFileCleanupVideos(forURLs: urls)
-        case .documents:
-            FinderSyncHelper.duplicateFileCleanupDocuments(forURLs: urls)
-        case .archives:
-            FinderSyncHelper.duplicateFileCleanupArchives(forURLs: urls)
-        }
-        #endif
+//        #else
+//        // 主应用环境：直接调用 FinderSyncHelper
+//        switch item.actionType {
+//        case .allFiles:
+//            FinderSyncHelper.duplicateFileCleanupAll(forURLs: urls)
+//        case .images:
+//            FinderSyncHelper.duplicateFileCleanupImages(forURLs: urls)
+//        case .videos:
+//            FinderSyncHelper.duplicateFileCleanupVideos(forURLs: urls)
+//        case .documents:
+//            FinderSyncHelper.duplicateFileCleanupDocuments(forURLs: urls)
+//        case .archives:
+//            FinderSyncHelper.duplicateFileCleanupArchives(forURLs: urls)
+//        }
+//        #endif
     }
     
     public func handleCustomIconAction(item: CustomIconItem, folderURL: URL) {

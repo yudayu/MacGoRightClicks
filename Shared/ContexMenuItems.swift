@@ -983,6 +983,7 @@ class ContexMenuItems {
                     .menuItemsUpdated,
                     object: nil
                 )
+                
             }
         } catch {
             print(NSLocalizedString("保存菜单项失败: %@", comment: "Save menu items failed"), error)

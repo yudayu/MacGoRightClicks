@@ -74,9 +74,10 @@ class FinderSyncHelper {
     ]
     
     static func md5(ofFile filePath: URL){
+        print("🦜 md5 函数被调用，文件: \(filePath.path)")
         let fileURL = filePath
         guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
-            print("无法读取文件")
+            print("🦜 无法读取文件: \(fileURL.path)")
             return
         }
         
@@ -94,17 +95,20 @@ class FinderSyncHelper {
             _ = CC_MD5_Final($0.baseAddress, &context)
         }
         
+        let hashString = hash.map { String(format: "%02x", $0) }.joined()
+        print("🦜 MD5 计算完成: \(hashString)")
         showCopyableAlert(
             messageText: "MD5",
-            informativeText: hash.map { String(format: "%02x", $0) }.joined()
+            informativeText: hashString
         )
         
         //return hash.map { String(format: "%02x", $0) }.joined()
     }
     
     static func sha1(ofFile fileURL: URL){
+        print("🦜 sha1 函数被调用，文件: \(fileURL.path)")
         guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
-            print("无法读取文件")
+            print("🦜 无法读取文件: \(fileURL.path)")
             return
         }
         
@@ -125,16 +129,18 @@ class FinderSyncHelper {
         }
         
         // 将哈希值转换为十六进制字符串
-        //return hash.map { String(format: "%02x", $0) }.joined()
+        let hashString = hash.map { String(format: "%02x", $0) }.joined()
+        print("🦜 SHA1 计算完成: \(hashString)")
         showCopyableAlert(
             messageText: "SHA1",
-            informativeText: hash.map { String(format: "%02x", $0) }.joined()
+            informativeText: hashString
         )
     }
     
     static func sha256(ofFile fileURL: URL) {
+        print("🦜 sha256 函数被调用，文件: \(fileURL.path)")
         guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
-            print("无法读取文件")
+            print("🦜 无法读取文件: \(fileURL.path)")
             return
         }
         
@@ -155,16 +161,18 @@ class FinderSyncHelper {
         }
         
         // 将哈希值转换为十六进制字符串
-        //return hash.map { String(format: "%02x", $0) }.joined()
+        let hashString = hash.map { String(format: "%02x", $0) }.joined()
+        print("🦜 SHA256 计算完成: \(hashString)")
         showCopyableAlert(
             messageText: "SHA256",
-            informativeText: hash.map { String(format: "%02x", $0) }.joined()
+            informativeText: hashString
         )
     }
     
     static func sha512(ofFile fileURL: URL) {
+        print("🦜 sha512 函数被调用，文件: \(fileURL.path)")
         guard let fileHandle = try? FileHandle(forReadingFrom: fileURL) else {
-            print("无法读取文件")
+            print("🦜 无法读取文件: \(fileURL.path)")
             return
         }
         
@@ -185,10 +193,11 @@ class FinderSyncHelper {
         }
         
         // 将哈希值转换为十六进制字符串
-        //return hash.map { String(format: "%02x", $0) }.joined()
+        let hashString = hash.map { String(format: "%02x", $0) }.joined()
+        print("🦜 SHA512 计算完成: \(hashString)")
         showCopyableAlert(
             messageText: "SHA512",
-            informativeText: hash.map { String(format: "%02x", $0) }.joined()
+            informativeText: hashString
         )
     }
     
@@ -541,6 +550,7 @@ class FinderSyncHelper {
     }
     
     static func showCopyableAlert(messageText: String, informativeText: String) {
+        print("🦜 showCopyableAlert 被调用: \(messageText)")
         DispatchQueue.main.async {
             let alert = NSAlert()
             alert.messageText = messageText
@@ -552,9 +562,12 @@ class FinderSyncHelper {
             NSApp.activate(ignoringOtherApps: true)
             let response = alert.runModal()
             if response == .alertFirstButtonReturn {  // 点击"复制"按钮
+                print("🦜 用户选择复制到剪贴板")
                 let pasteboard = NSPasteboard.general
                 pasteboard.clearContents()
                 pasteboard.setString(informativeText, forType: .string)
+            } else {
+                print("🦜 用户取消")
             }
         }
     }

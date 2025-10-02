@@ -172,62 +172,63 @@ class FinderSync: FIFinderSync {
         // 数据加载已移至 SharedMenuBuilder
         
         // 注册观察者以监听菜单项更新
-        DistributedNotificationCenter.default().addObserver(
-            self,
-            selector: #selector(handleMenuItemsUpdate),
-            name: .menuItemsUpdated,
-            object: nil
-        )
-        
-        DistributedNotificationCenter.default().addObserver(
-            self,
-            selector: #selector(handleQuickLaunchItemsUpdate),
-            name: .quickLaunchItemsUpdated,
-            object: nil
-        )
-        
-        DistributedNotificationCenter.default().addObserver(
-            self,
-            selector: #selector(handleQuickAccessItemsUpdate),
-            name: .quickAccessItemsUpdated,
-            object: nil
-        )
-        
-        DistributedNotificationCenter.default().addObserver(
-            self,
-            selector: #selector(handleCopyAndMoveItemsUpdate),
-            name: .copyAndMoveItemsUpdated,
-            object: nil
-        )
-        
-        DistributedNotificationCenter.default().addObserver(
-            self,
-            selector: #selector(handlenewFileItemsUpdated),
-            name: .newFileItemsUpdated,
-            object: nil
-        )
-        
-        DistributedNotificationCenter.default().addObserver(
-            self,
-            selector: #selector(handleScreenCaptureItemsUpdate),
-            name: .screenCaptureItemsUpdated,
-            object: nil
-        )
-        
-        DistributedNotificationCenter.default().addObserver(
-            self,
-            selector: #selector(handleDuplicateFileCleanupItemsUpdate),
-            name: .duplicateFileCleanupItemsUpdated,
-            object: nil
-        )
-        
-        // 自定义图标更新
-        DistributedNotificationCenter.default().addObserver(
-            self,
-            selector: #selector(handleCustomIconItemsUpdate),
-            name: .customIconsUpdated,
-            object: nil
-        )
+        // 统一到 SharedMenuBuilder 处理
+//        DistributedNotificationCenter.default().addObserver(
+//            self,
+//            selector: #selector(handleMenuItemsUpdate),
+//            name: .menuItemsUpdated,
+//            object: nil
+//        )
+//        
+//        DistributedNotificationCenter.default().addObserver(
+//            self,
+//            selector: #selector(handleQuickLaunchItemsUpdate),
+//            name: .quickLaunchItemsUpdated,
+//            object: nil
+//        )
+//        
+//        DistributedNotificationCenter.default().addObserver(
+//            self,
+//            selector: #selector(handleQuickAccessItemsUpdate),
+//            name: .quickAccessItemsUpdated,
+//            object: nil
+//        )
+//        
+//        DistributedNotificationCenter.default().addObserver(
+//            self,
+//            selector: #selector(handleCopyAndMoveItemsUpdate),
+//            name: .copyAndMoveItemsUpdated,
+//            object: nil
+//        )
+//        
+//        DistributedNotificationCenter.default().addObserver(
+//            self,
+//            selector: #selector(handlenewFileItemsUpdated),
+//            name: .newFileItemsUpdated,
+//            object: nil
+//        )
+//        
+//        DistributedNotificationCenter.default().addObserver(
+//            self,
+//            selector: #selector(handleScreenCaptureItemsUpdate),
+//            name: .screenCaptureItemsUpdated,
+//            object: nil
+//        )
+//        
+//        DistributedNotificationCenter.default().addObserver(
+//            self,
+//            selector: #selector(handleDuplicateFileCleanupItemsUpdate),
+//            name: .duplicateFileCleanupItemsUpdated,
+//            object: nil
+//        )
+//        
+//        // 自定义图标更新
+//        DistributedNotificationCenter.default().addObserver(
+//            self,
+//            selector: #selector(handleCustomIconItemsUpdate),
+//            name: .customIconsUpdated,
+//            object: nil
+//        )
         
         // 监听语言变更通知
         DistributedNotificationCenter.default.addObserver(
@@ -388,49 +389,38 @@ class FinderSync: FIFinderSync {
         UserDefaults.standard.synchronize()
     }
     
-//    private func updateMenuItems() {
-//        // 重新创建菜单项以更新本地化文本
-//        // 这里需要根据你的具体实现来刷新菜单项
-//    }
+
     
     @objc private func handleMenuItemsUpdate(_ notification: Notification) {
-        NSLog("收到菜单项更新通知")
         menuBuilder.refreshData()
     }
     
     @objc private func handleQuickLaunchItemsUpdate(_ notification: Notification) {
-        NSLog("收到快速启动更新通知")
         menuBuilder.refreshData()
     }
     
     @objc private func handleQuickAccessItemsUpdate(_ notification: Notification) {
-        NSLog("收到快速访问更新通知")
         appLocalizations = [:]
         menuBuilder.refreshData()
     }
     
     @objc private func handleCopyAndMoveItemsUpdate(_ notification: Notification) {
-        NSLog("收到复制移动更新通知")
         menuBuilder.refreshData()
     }
 
     @objc private func handlenewFileItemsUpdated(_ notification: Notification) {
-        NSLog("收到新文件更新通知")
         menuBuilder.refreshData()
     }
 
     @objc private func handleScreenCaptureItemsUpdate(_ notification: Notification) {
-        NSLog("收到录屏/截屏更新通知")
         menuBuilder.refreshData()
     }
     
     @objc private func handleDuplicateFileCleanupItemsUpdate(_ notification: Notification) {
-        NSLog("收到重复文件清理更新通知")
         menuBuilder.refreshData()
     }
 
     @objc private func handleCustomIconItemsUpdate(_ notification: Notification) {
-        NSLog("收到自定义图标更新通知")
         menuBuilder.refreshData()
         // 强制 Finder 重新询问菜单
         DistributedNotificationCenter.default().post(

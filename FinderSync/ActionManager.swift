@@ -1235,6 +1235,31 @@ class ActionManager {
             }
         }
         
+        // 哈希计算处理 - 统一处理，FinderSync 和主应用都通过这里
+        actionHandlers[.md5Hash] = { _, urls, _ in
+            print("🦜 ActionManager 处理 MD5 哈希，文件: \(urls.map { $0.path })")
+            guard let fileURL = urls.first else { return }
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .MD5, urls: urls)
+        }
+        
+        actionHandlers[.sha1Hash] = { _, urls, _ in
+            print("🦜 ActionManager 处理 SHA1 哈希，文件: \(urls.map { $0.path })")
+            guard let fileURL = urls.first else { return }
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA1, urls: urls)
+        }
+        
+        actionHandlers[.sha256Hash] = { _, urls, _ in
+            print("🦜 ActionManager 处理 SHA256 哈希，文件: \(urls.map { $0.path })")
+            guard let fileURL = urls.first else { return }
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA256, urls: urls)
+        }
+        
+        actionHandlers[.sha512Hash] = { _, urls, _ in
+            print("🦜 ActionManager 处理 SHA512 哈希，文件: \(urls.map { $0.path })")
+            guard let fileURL = urls.first else { return }
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .SHA512, urls: urls)
+        }
+        
         // 执行脚本
         actionHandlers[.executeScript] = { [weak self] target, urls, menuItem in
             self?.executeScript(target: target, selectedURLs: urls, menuItem: menuItem)
@@ -1243,8 +1268,44 @@ class ActionManager {
     }
     
     func handle(actionType: MenuItemActionType, target:URL, urls: [URL], menuItem: MenuItemProtocol?) {
+        handleInFinderSync(actionType: actionType, target: target, urls: urls, menuItem: menuItem)
+    }
+    
+    /// 在 FinderSync 环境中处理菜单动作
+    private func handleInFinderSync(actionType: MenuItemActionType, target: URL, urls: [URL], menuItem: MenuItemProtocol?) {
+        switch actionType {
+        case .fileInfo:
+            // File Info 主菜单项，不做任何处理
+            break
+        case .airdrop:
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
+        case .delete:
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
+        case .duplicateFileCleanup:
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanup, urls: urls)
+        case .duplicateFileCleanupAll:
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupAll, urls: urls)
+        case .duplicateFileCleanupImages:
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupImages, urls: urls)
+        case .duplicateFileCleanupVideos:
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupVideos, urls: urls)
+        case .duplicateFileCleanupDocuments:
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupDocuments, urls: urls)
+        case .duplicateFileCleanupArchives:
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanupArchives, urls: urls)
+        case .video2folder:
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .video2folder, urls: [target])
+        default:
+            // 其他动作（包括 hash 相关）使用 actionHandlers
+            if let handler = actionHandlers[actionType] {
+                handler(target, urls, menuItem)
+            }
+        }
+    }
+    
+    /// 在主应用环境中处理菜单动作
+    private func handleInMainApp(actionType: MenuItemActionType, target: URL, urls: [URL], menuItem: MenuItemProtocol?) {
         if let handler = actionHandlers[actionType] {
-            // 直接传递 MenuItemProtocol，不要强制转换为 MenuItem
             handler(target, urls, menuItem)
         }
     }
