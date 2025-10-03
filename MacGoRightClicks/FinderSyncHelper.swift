@@ -50,6 +50,9 @@ class FinderSyncHelper {
         .stopScreenRecording: { _ in
             stopScreenRecording()
         },
+        .screenshotSaveAs: { urls in
+            screenshotSaveAs(forURLs: urls)
+        },
         .duplicateFileCleanup: { urls in
             duplicateFileCleanup(forURLs: urls)
         },
@@ -636,6 +639,58 @@ class FinderSyncHelper {
         DispatchQueue.main.async {
             // 显示重复文件清理窗口
             DuplicateFileCleanupWindow.show(forURLs: urls, fileType: fileType)
+        }
+    }
+    
+    // MARK: - 截图保存到指定位置
+    public static func screenshotSaveAs(forURLs urls: [URL]) {
+        guard let tempFileURL = urls.first else { return }
+        
+        DispatchQueue.main.async {
+            showScreenshotSavePanel(for: tempFileURL)
+        }
+    }
+    
+    private static func showScreenshotSavePanel(for tempFileURL: URL) {
+        let savePanel = NSSavePanel()
+        savePanel.title = "保存截图"
+        savePanel.message = "选择截图保存位置"
+        savePanel.allowedContentTypes = [.png]
+        savePanel.nameFieldStringValue = tempFileURL.deletingPathExtension().lastPathComponent
+        
+        // 设置默认保存位置为桌面
+        if let desktopURL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first {
+            savePanel.directoryURL = desktopURL
+        }
+        
+        savePanel.begin { response in
+            if response == .OK, let destinationURL = savePanel.url {
+                do {
+                    // 将临时文件移动到目标位置
+                    try FileManager.default.moveItem(at: tempFileURL, to: destinationURL)
+                    NSLog("截图已保存到: %@", destinationURL.path)
+                    
+                    // 显示成功通知
+                    let notification = NSUserNotification()
+                    notification.title = "截图保存成功"
+                    notification.informativeText = "截图已保存到: \(destinationURL.lastPathComponent)"
+                    notification.soundName = NSUserNotificationDefaultSoundName
+                    NSUserNotificationCenter.default.deliver(notification)
+                    
+                } catch {
+                    NSLog("保存截图失败: %@", error.localizedDescription)
+                    
+                    // 显示错误通知
+                    let notification = NSUserNotification()
+                    notification.title = "截图保存失败"
+                    notification.informativeText = error.localizedDescription
+                    notification.soundName = NSUserNotificationDefaultSoundName
+                    NSUserNotificationCenter.default.deliver(notification)
+                }
+            } else {
+                // 用户取消了保存，删除临时文件
+                try? FileManager.default.removeItem(at: tempFileURL)
+            }
         }
     }
     

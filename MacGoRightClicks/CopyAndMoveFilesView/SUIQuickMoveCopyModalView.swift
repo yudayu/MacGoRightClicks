@@ -83,6 +83,10 @@ struct SUIQuickMoveCopyModalView: View {
         .onChange(of: copyAndMoveItems) { _ in
             // 当项目列表发生变化时，自动保存数据
             ContexMenuItems.saveCopyAndMoveItems(copyAndMoveItems)
+            
+            // 检查是否有任何项目被启用，更新主开关状态
+            let hasEnabledItems = copyAndMoveItems.contains { $0.isEnabled }
+            updateMainToggleState(enabled: hasEnabledItems)
         }
     }
     
@@ -97,8 +101,8 @@ struct SUIQuickMoveCopyModalView: View {
             showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.copyAndMoveIconEnable)
         }
         
-        // 设置主开关状态
-        isEnabled = copyAndMoveItems.allSatisfy { $0.isEnabled }
+        // 设置主开关状态 - 检查是否有任何项目被启用
+        isEnabled = copyAndMoveItems.contains { $0.isEnabled }
     }
     
     private func toggleAllItems(enabled: Bool) {
@@ -108,11 +112,21 @@ struct SUIQuickMoveCopyModalView: View {
             return newItem
         }
         ContexMenuItems.saveCopyAndMoveItems(copyAndMoveItems)
+        
+        // 更新主功能开关
+        updateMainToggleState(enabled: enabled)
     }
     
     private func saveIconSettings(enabled: Bool) {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             sharedDefaults.set(enabled, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+        }
+    }
+    
+    private func updateMainToggleState(enabled: Bool) {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(enabled, forKey: UserDefaultsKeys.copyAndMoveEnable)
+            sharedDefaults.synchronize()
         }
     }
     

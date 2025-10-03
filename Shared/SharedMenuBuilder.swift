@@ -462,6 +462,9 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         let moveSubmenu = NSMenu()
         
         for (index, item) in copyAndMoveItems.enumerated() {
+            // 只处理启用的项目
+            guard item.isEnabled else { continue }
+            
             let localizedTitle = getFolderLocalizedName(item.path)
         let copyMenuItem = NSMenuItem(title: localizedTitle,
                                       action: #selector(handleCopyToAction(_:)),
@@ -476,17 +479,23 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             
             if isIconEnable {
                 if let image = NSImage(contentsOfFile: item.icon) {
-                    copyMenuItem.image = image
-                    moveMenuItem.image = image
+                    let resized = ContexMenuItems.resizeIcon(image, to: NSSize(width: 24, height: 24))
+
+                    copyMenuItem.image = resized
+                    moveMenuItem.image = resized
                 }
             }
             copySubmenu.addItem(copyMenuItem)
             moveSubmenu.addItem(moveMenuItem)
         }
-        copyMenu.submenu = copySubmenu
-        moveMenu.submenu = moveSubmenu
-        menu.addItem(copyMenu)
-        menu.addItem(moveMenu)
+        
+        // 只有当有启用的项目时才添加主菜单项
+        if !copySubmenu.items.isEmpty {
+            copyMenu.submenu = copySubmenu
+            moveMenu.submenu = moveSubmenu
+            menu.addItem(copyMenu)
+            menu.addItem(moveMenu)
+        }
     }
     
     private func buildCustomIconsMenuIfNeeded(_ menu: NSMenu, selectedURL: URL, showIcon: Bool) {
@@ -1295,6 +1304,38 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                 task.arguments = ["-i", "-t", "png", fullPath]
                 try? task.run()
             }
+        case .screenshotSaveAs:
+            // 截图到临时文件，然后通知主app显示保存面板
+            screenshotToTempAndNotifyMainApp()
+        }
+    }
+    
+    private func screenshotToTempAndNotifyMainApp() {
+        // 创建临时文件路径
+        let tempDir = FileManager.default.temporaryDirectory
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
+        let fileName = "Screenshot_\(dateFormatter.string(from: Date())).png"
+        let tempFilePath = tempDir.appendingPathComponent(fileName)
+        
+        // 执行截图到临时文件
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        task.arguments = ["-i", "-t", "png", tempFilePath.path]
+        
+        do {
+            try task.run()
+            task.waitUntilExit()
+            
+            // 检查截图是否成功
+            if task.terminationStatus == 0 && FileManager.default.fileExists(atPath: tempFilePath.path) {
+                // 通知主app显示保存面板
+                SharedMenuBuilder.ensureMainAppRunning(withCommand: .screenshotSaveAs, urls: [tempFilePath])
+            } else {
+                NSLog("截图失败，退出状态: %d", task.terminationStatus)
+            }
+        } catch {
+            NSLog("执行截图命令失败: %@", error.localizedDescription)
         }
     }
     

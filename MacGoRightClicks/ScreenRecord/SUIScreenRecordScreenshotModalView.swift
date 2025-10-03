@@ -12,6 +12,7 @@ struct SUIScreenRecordScreenshotModalView: View {
     @State private var showIcons = true
     @State private var screenCaptureItems: [ScreenCaptureItem] = []
     @State private var selectedRowIndex: Int? = nil
+    @State private var showingLocationDialog = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -78,6 +79,16 @@ struct SUIScreenRecordScreenshotModalView: View {
         ) {
             contentView
         }
+        .overlay(
+            Group {
+                if showingLocationDialog {
+                    ScreenshotLocationDialog(isPresented: $showingLocationDialog) { selectedPath in
+                        addScreenshotLocation(path: selectedPath)
+                    }
+                    .zIndex(1000)
+                }
+            }
+        )
         .onAppear {
             loadScreenCaptureItems()
             loadSettings()
@@ -146,8 +157,23 @@ struct SUIScreenRecordScreenshotModalView: View {
     }
     
     private func addScreenshotLocation() {
-        // TODO: 实现添加截图保存位置功能
-        print("添加截图保存位置")
+        showingLocationDialog = true
+    }
+    
+    private func addScreenshotLocation(path: String) {
+        // 创建新的截图保存位置菜单项
+        let newItem = ScreenCaptureItem(
+            title: "截图并保存到 \(URL(fileURLWithPath: path).lastPathComponent)",
+            actionType: .screenshot,
+            storagePath: path
+        )
+        
+        // 添加到列表
+        screenCaptureItems.append(newItem)
+        
+        // 保存到 UserDefaults
+        saveScreenCaptureItems()
+        updateScreenCaptureEnableState()
     }
     
     private func resetToDefaults() {
@@ -156,8 +182,18 @@ struct SUIScreenRecordScreenshotModalView: View {
     }
     
     private func deleteSelectedItem() {
-        // TODO: 实现删除选中项目功能
-        print("删除选中项目")
+        guard let selectedIndex = selectedRowIndex,
+              selectedIndex >= 0 && selectedIndex < screenCaptureItems.count else {
+            return
+        }
+        
+        // 删除选中的项目
+        screenCaptureItems.remove(at: selectedIndex)
+        selectedRowIndex = nil
+        
+        // 保存更改
+        saveScreenCaptureItems()
+        updateScreenCaptureEnableState()
     }
     
     private func calculateThreeStateToggleState() -> ThreeStateToggleState {
@@ -271,6 +307,8 @@ struct ScreenCaptureItemRow: View {
                 return "剪贴板" // 默认到剪贴板
             }
             return item.storagePath
+        case .screenshotSaveAs:
+            return "选择保存位置" // 截图并保存到...
         }
     }
 }
@@ -294,6 +332,12 @@ struct ScreenCaptureItemIcon: View {
                     .resizable()
                     .frame(width: 16, height: 16)
                     .foregroundColor(.blue)
+            case .screenshotSaveAs:
+                // 截图保存到...图标
+                Image(systemName: "camera.badge.ellipsis")
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                    .foregroundColor(.orange)
             }
         }
     }

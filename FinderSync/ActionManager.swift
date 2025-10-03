@@ -1211,6 +1211,11 @@ class ActionManager {
                 NSLog("执行截屏命令失败: %@", error.description as NSString)
             }
         }
+        
+        actionHandlers[.screenshotSaveAs] = { target, urls, _ in
+            // 截图到临时文件，然后通知主app显示保存面板
+            self.screenshotToTempAndNotifyMainApp()
+        }
         actionHandlers[.video2folder] = { target, urls, _ in
             // 统一通过 ensureMainAppRunning 处理，内部会根据环境选择处理方式
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .video2folder, urls: [target])
@@ -1597,6 +1602,36 @@ class ActionManager {
                     NSLog("FinderSync: 显示文件操作失败: \(error.localizedDescription)")
                 }
             }
+        }
+    }
+    
+    // MARK: - 截图保存到指定位置
+    private func screenshotToTempAndNotifyMainApp() {
+        // 创建临时文件路径
+        let tempDir = FileManager.default.temporaryDirectory
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
+        let fileName = "Screenshot_\(dateFormatter.string(from: Date())).png"
+        let tempFilePath = tempDir.appendingPathComponent(fileName)
+        
+        // 执行截图到临时文件
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        task.arguments = ["-i", "-t", "png", tempFilePath.path]
+        
+        do {
+            try task.run()
+            task.waitUntilExit()
+            
+            // 检查截图是否成功
+            if task.terminationStatus == 0 && FileManager.default.fileExists(atPath: tempFilePath.path) {
+                // 通知主app显示保存面板
+                SharedMenuBuilder.ensureMainAppRunning(withCommand: .screenshotSaveAs, urls: [tempFilePath])
+            } else {
+                NSLog("截图失败，退出状态: %d", task.terminationStatus)
+            }
+        } catch {
+            NSLog("执行截图命令失败: %@", error.localizedDescription)
         }
     }
 }

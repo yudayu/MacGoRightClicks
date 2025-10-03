@@ -105,6 +105,7 @@ public enum MainAppCommand: String {
     case newFile = "newFile"
     case video2folder = "video2folder"
     case stopScreenRecording = "stopScreenRecording"
+    case screenshotSaveAs = "screenshotSaveAs"
     
     // 重复文件清理相关命令
     case duplicateFileCleanup = "duplicateFileCleanup"
@@ -165,6 +166,7 @@ public enum MenuItemActionType: Int, Codable {
     case screenshot2clipboard
     case screenshot2desktop
     case screenshot2folder
+    case screenshotSaveAs
     case video2folder
     case executeScript
     case duplicateFileCleanup

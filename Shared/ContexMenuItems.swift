@@ -13,6 +13,7 @@ import OSLog
 public enum ScreenCaptureActionType: String, Codable, CaseIterable {
     case screenRecording = "screenRecording"
     case screenshot = "screenshot"
+    case screenshotSaveAs = "screenshotSaveAs"
     
     var displayName: String {
         switch self {
@@ -20,6 +21,8 @@ public enum ScreenCaptureActionType: String, Codable, CaseIterable {
             return "录屏"
         case .screenshot:
             return "截图"
+        case .screenshotSaveAs:
+            return "截图并保存到..."
         }
     }
     
@@ -28,6 +31,8 @@ public enum ScreenCaptureActionType: String, Codable, CaseIterable {
         case .screenRecording:
             return "video"
         case .screenshot:
+            return "camera"
+        case .screenshotSaveAs:
             return "camera"
         }
     }
@@ -1007,6 +1012,11 @@ class ContexMenuItems {
                 title: "截图并保存到桌面",
                 actionType: .screenshot,
                 storagePath: "~/Desktop"
+            ),
+            ScreenCaptureItem(
+                title: "截图并保存到...",
+                actionType: .screenshotSaveAs,
+                storagePath: ""
             )
         ]
     }
