@@ -51,7 +51,7 @@ public class LogManager {
         if !fileManager.fileExists(atPath: logURL.path) {
             let success = fileManager.createFile(atPath: logURL.path, contents: nil, attributes: nil)
             if success {
-                logInfo("📝 创建日志文件: \(logURL.path)")
+//                logInfo("📝 创建日志文件: \(logURL.path)")
             } else {
                 print("❌ 创建日志文件失败: \(logURL.path)")
             }

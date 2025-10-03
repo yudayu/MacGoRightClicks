@@ -10,6 +10,11 @@ import Foundation
 import AXSwift
 import ApplicationServices
 
+// MARK: - 通知名称
+extension Notification.Name {
+    static let cloudMenuSettingsChanged = Notification.Name("cloudMenuSettingsChanged")
+}
+
 struct CloudSettingsView: View {
     @State private var isEnabled = false
     @State private var useModifierKey = false
@@ -108,19 +113,26 @@ struct CloudSettingsView: View {
                     )
                     .onTapGesture { refreshPermissionStatus() }
                 } else {
-                    Button {
+                    HStack(spacing: 6) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .foregroundColor(.orange)
+                            .font(.system(size: 12))
+                        Text("授权辅助功能")
+                            .foregroundColor(.orange)
+                            .font(.system(size: 11))
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.orange.opacity(0.30))
+                    )
+                    .onTapGesture {
                         triggerSystemPermissionRequest()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                             openAccessibilitySettings()
                         }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "lock.open")
-                            Text("授权辅助功能")
-                        }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
                 }
                 
                 // 自动化权限状态指示器 / 授权按钮
@@ -140,16 +152,23 @@ struct CloudSettingsView: View {
                             .fill(Color.green.opacity(0.1))
                     )
                 } else {
-                    Button {
-                        requestAutomationPermission()
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "lock.open")
-                            Text("授权自动化")
-                        }
+                    HStack(spacing: 6) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .foregroundColor(.orange)
+                            .font(.system(size: 12))
+                        Text("授权自动化")
+                            .foregroundColor(.orange)
+                            .font(.system(size: 11))
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.orange.opacity(0.30))
+                    )
+                    .onTapGesture {
+                        requestAutomationPermission()
+                    }
                 }
             }
             .padding(.horizontal, 16)
@@ -227,22 +246,77 @@ struct CloudSettingsView: View {
     
     /// 检查自动化权限
     private func checkAutomationPermission() {
-        hasAutomationPermission = AutomationPermissionManager.shared.hasFinderAutomationPermission()
-//        print("🔍 自动化权限状态: \(hasAutomationPermission)")
+        // 只检查 Finder 的自动化权限
+        let finderPermission = AutomationPermissionManager.shared.hasFinderAutomationPermission()
+        
+        // 只有 Finder 权限才认为有完整的自动化权限
+        hasAutomationPermission = finderPermission
+        
+        print("🔍 自动化权限状态 - Finder: \(finderPermission), 综合: \(hasAutomationPermission)")
     }
     
     /// 请求自动化权限
     private func requestAutomationPermission() {
         print("🚀 开始请求自动化权限...")
         
-        // 使用 AutomationPermissionManager 请求权限
-        AutomationPermissionManager.shared.forceTriggerPermissionDialog()
+        // 主动执行 AppleScript 来触发权限申请
+        executePermissionRequestScript()
         
         // 延迟检查权限状态
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
             self.checkAutomationPermission()
             if !self.hasAutomationPermission {
                 self.showAutomationPermissionAlert = true
+            }
+        }
+    }
+    
+    /// 执行权限请求脚本
+    private func executePermissionRequestScript() {
+        print("🔧 执行权限请求脚本...")
+        
+        // 执行需要权限的 AppleScript 来触发系统权限弹窗
+        let permissionScript = """
+        tell application "Finder"
+            activate
+            set frontWindow to front window
+            set targetPath to POSIX path of (target of frontWindow as alias)
+            return targetPath
+        end tell
+        """
+        
+        if let script = NSAppleScript(source: permissionScript) {
+            var error: NSDictionary?
+            let result = script.executeAndReturnError(&error)
+            
+            if let error = error {
+                print("❌ 权限请求脚本失败: \(error)")
+                // 如果失败，尝试更简单的脚本
+                trySimplePermissionScript()
+            } else {
+                print("✅ 权限请求脚本成功: \(result.stringValue ?? "无结果")")
+            }
+        }
+    }
+    
+    /// 尝试简单的权限脚本
+    private func trySimplePermissionScript() {
+        print("🔄 尝试简单的权限脚本...")
+        
+        let simpleScript = """
+        tell application "Finder"
+            return name
+        end tell
+        """
+        
+        if let script = NSAppleScript(source: simpleScript) {
+            var error: NSDictionary?
+            let result = script.executeAndReturnError(&error)
+            
+            if let error = error {
+                print("❌ 简单权限脚本失败: \(error)")
+            } else {
+                print("✅ 简单权限脚本成功: \(result.stringValue ?? "无结果")")
             }
         }
     }
@@ -424,6 +498,9 @@ struct CloudSettingsView: View {
         defaults.set(selectedModifierKey, forKey: "cloudMenuModifierKey")
         
         defaults.synchronize()
+        
+        // 通知 CloudHotkeyDetector 设置已改变
+        NotificationCenter.default.post(name: .cloudMenuSettingsChanged, object: nil)
     }
 }
 
