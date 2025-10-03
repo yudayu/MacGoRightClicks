@@ -206,6 +206,11 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                     item.target = self
                 }
             }
+            
+            // 递归设置子菜单中的菜单项目标
+            if let submenu = item.submenu {
+                setMenuItemsTarget(submenu, target: target)
+            }
         }
     }
     
@@ -351,10 +356,18 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         buildScreenCaptureMenuIfNeeded(menu, showIcon: showIcon)
         buildDuplicateFileCleanupMenuIfNeeded(menu, showIcon: showIcon)
         
-        // 添加主要菜单项
-        for item in currentMenuItems where item.isEnabled {
-            let menuItem = createMenuItem(from: item, showIcon: showIcon)
-            menu.addItem(menuItem)
+        // 检查是否需要合并显示菜单项
+        let shouldMergeMenuItems = checkMergeMenuItemsSetting()
+        
+        if shouldMergeMenuItems {
+            // 合并显示：将所有菜单项放到"MacGO右键"子菜单中
+            buildMergedMenu(menu, currentMenuItems: currentMenuItems, showIcon: showIcon)
+        } else {
+            // 正常显示：直接添加主要菜单项
+            for item in currentMenuItems where item.isEnabled {
+                let menuItem = createMenuItem(from: item, showIcon: showIcon)
+                menu.addItem(menuItem)
+            }
         }
     }
     
@@ -400,11 +413,19 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         }
         
         
-        // 添加主要菜单项
-        if let currentMenuItems = currentMenuItems {
-            for item in currentMenuItems where item.isEnabled {
-                let menuItem = createMenuItem(from: item, showIcon: showIcon)
-                menu.addItem(menuItem)
+        // 检查是否需要合并显示菜单项
+        let shouldMergeMenuItems = checkMergeMenuItemsSetting()
+        
+        if shouldMergeMenuItems {
+            // 合并显示：将所有菜单项放到"MacGO右键"子菜单中
+            buildMergedMenu(menu, currentMenuItems: currentMenuItems, showIcon: showIcon)
+        } else {
+            // 正常显示：直接添加主要菜单项
+            if let currentMenuItems = currentMenuItems {
+                for item in currentMenuItems where item.isEnabled {
+                    let menuItem = createMenuItem(from: item, showIcon: showIcon)
+                    menu.addItem(menuItem)
+                }
             }
         }
     }
@@ -443,6 +464,44 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         }
         
         return menuItem
+    }
+    
+    // MARK: - 合并菜单相关方法
+    
+    /// 检查是否需要合并显示菜单项
+    private func checkMergeMenuItemsSetting() -> Bool {
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
+            return false
+        }
+        return sharedDefaults.bool(forKey: UserDefaultsKeys.mergeMenuItems)
+    }
+    
+    /// 构建合并的菜单
+    private func buildMergedMenu(_ menu: NSMenu, currentMenuItems: [MenuItem]?, showIcon: Bool) {
+        guard let currentMenuItems = currentMenuItems, !currentMenuItems.isEmpty else { return }
+        
+        // 创建"MacGO右键"主菜单项
+        let macGoMenuItem = NSMenuItem(title: "MacGO右键", action: nil, keyEquivalent: "")
+        
+        // 创建子菜单
+        let subMenu = NSMenu()
+        
+        // 添加所有启用的菜单项到子菜单
+        for item in currentMenuItems where item.isEnabled {
+            let menuItem = createMenuItem(from: item, showIcon: showIcon)
+            subMenu.addItem(menuItem)
+        }
+        
+        // 设置子菜单
+        macGoMenuItem.submenu = subMenu
+        
+        // 添加图标（如果启用）
+        if showIcon, let image = NSImage(named: "MacGoRightClicks") {
+            macGoMenuItem.image = image
+        }
+        
+        // 将主菜单项添加到菜单
+        menu.addItem(macGoMenuItem)
     }
     
     // MARK: - 子菜单构建方法
