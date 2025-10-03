@@ -286,13 +286,15 @@ struct MenuItemOptions: View {
                 // 只显示一个checkbox，根据菜单项类型显示不同选项
                 HStack(spacing: 6) {
                     let selectedIndex = item.dropdownSelectedIndex ?? 0
-                    let isChecked = selectedIndex == 1 // 第二个选项（隐藏/需要再次确认）缺省勾选
+                    // 对于删除操作：索引0="需要再次确认"，索引1="不需要再次确认"
+                    // 对于剪切操作：索引0="显示"，索引1="隐藏"
+                    let isChecked = selectedIndex == 0 // 第一个选项（需要再次确认/显示）缺省勾选
                     
                     Toggle("", isOn: Binding(
                         get: { isChecked },
                         set: { newValue in 
-                            // 根据checkbox状态设置选中索引：false=0, true=1
-                            onDropdownChange(newValue ? 1 : 0)
+                            // 根据checkbox状态设置选中索引：true=0, false=1
+                            onDropdownChange(newValue ? 0 : 1)
                         }
                     ))
                     .toggleStyle(.checkbox)

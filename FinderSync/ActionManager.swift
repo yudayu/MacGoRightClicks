@@ -228,7 +228,7 @@ class ActionManager {
             self.cutFiles = urls
             
             // 如果需要隐藏文件，则隐藏它们
-            if cutOption == 1 {
+            if cutOption == 0 {
                 self.hideFiles(urls)
             }
             
