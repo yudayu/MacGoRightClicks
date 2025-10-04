@@ -13,6 +13,7 @@ struct SUIQuickMoveCopyModalView: View {
     @State private var copyAndMoveItems: [CopyAndMoveItem] = []
     @State private var showAddMoveCopyDialog = false
     @State private var selectedRowIndex: Int? = nil
+    @State private var showDeleteConfirmation = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -92,6 +93,18 @@ struct SUIQuickMoveCopyModalView: View {
                     AddMoveCopyDialog(isPresented: $showAddMoveCopyDialog) { path, name, autoSync in
                         addMoveCopyItem(path: path, name: name, autoSync: autoSync)
                     }
+                }
+                
+                if showDeleteConfirmation {
+                    DeleteConfirmationDialog(
+                        title: "删除移动项?",
+                        onCancel: { showDeleteConfirmation = false },
+                        onConfirm: {
+                            showDeleteConfirmation = false
+                            performDelete()
+                        }
+                    )
+                    .zIndex(1000)
                 }
             }
         )
@@ -220,8 +233,17 @@ struct SUIQuickMoveCopyModalView: View {
     }
     
     private func deleteSelectedItem() {
-        // TODO: 实现删除选中项目功能
-        print("删除选中项目")
+        guard selectedRowIndex != nil else { return }
+        showDeleteConfirmation = true
+    }
+    
+    private func performDelete() {
+        guard let selectedIndex = selectedRowIndex,
+              selectedIndex >= 0 && selectedIndex < copyAndMoveItems.count else { return }
+        
+        copyAndMoveItems.remove(at: selectedIndex)
+        selectedRowIndex = nil
+        ContexMenuItems.saveCopyAndMoveItems(copyAndMoveItems)
     }
     
     private func calculateThreeStateToggleState() -> ThreeStateToggleState {

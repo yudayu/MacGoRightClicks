@@ -13,6 +13,7 @@ struct SUIScreenRecordScreenshotModalView: View {
     @State private var screenCaptureItems: [ScreenCaptureItem] = []
     @State private var selectedRowIndex: Int? = nil
     @State private var showingLocationDialog = false
+    @State private var showDeleteConfirmation = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -85,6 +86,18 @@ struct SUIScreenRecordScreenshotModalView: View {
                     ScreenshotLocationDialog(isPresented: $showingLocationDialog) { selectedPath in
                         addScreenshotLocation(path: selectedPath)
                     }
+                    .zIndex(1000)
+                }
+                
+                if showDeleteConfirmation {
+                    DeleteConfirmationDialog(
+                        title: "删除录屏项?",
+                        onCancel: { showDeleteConfirmation = false },
+                        onConfirm: {
+                            showDeleteConfirmation = false
+                            performDelete()
+                        }
+                    )
                     .zIndex(1000)
                 }
             }
@@ -182,6 +195,11 @@ struct SUIScreenRecordScreenshotModalView: View {
     }
     
     private func deleteSelectedItem() {
+        guard selectedRowIndex != nil else { return }
+        showDeleteConfirmation = true
+    }
+    
+    private func performDelete() {
         guard let selectedIndex = selectedRowIndex,
               selectedIndex >= 0 && selectedIndex < screenCaptureItems.count else {
             return

@@ -66,14 +66,9 @@ struct DeleteConfirmationDialog: View {
 }
 
 #Preview {
-    ZStack {
-        Color.black.opacity(0.3)
-            .ignoresSafeArea()
-        
-        DeleteConfirmationDialog(
-            title: "删除脚本?",
-            onCancel: { print("取消") },
-            onConfirm: { print("确定") }
-        )
-    }
+    DeleteConfirmationDialog(
+        title: "删除脚本?",
+        onCancel: { print("取消") },
+        onConfirm: { print("确定") }
+    )
 }

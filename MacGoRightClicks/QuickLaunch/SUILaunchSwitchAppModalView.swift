@@ -14,6 +14,7 @@ struct SUILaunchSwitchAppModalView: View {
     @State private var showIcons = false
     @State private var quickLaunchItems: [QuickLaunchItem] = []
     @State private var selectedRowIndex: Int? = nil
+    @State private var showDeleteConfirmation = false
     
     var body: some View {
         SUISecondaryPageContainer(
@@ -93,6 +94,21 @@ struct SUILaunchSwitchAppModalView: View {
         .onChange(of: quickLaunchItems) { _ in
             saveSettings()
         }
+        .overlay(
+            Group {
+                if showDeleteConfirmation {
+                    DeleteConfirmationDialog(
+                        title: "删除快速启动项?",
+                        onCancel: { showDeleteConfirmation = false },
+                        onConfirm: {
+                            showDeleteConfirmation = false
+                            performDelete()
+                        }
+                    )
+                    .zIndex(1000)
+                }
+            }
+        )
     }
     
     // MARK: - 私有方法
@@ -202,6 +218,11 @@ struct SUILaunchSwitchAppModalView: View {
     }
     
     private func deleteSelectedItem() {
+        guard selectedRowIndex != nil else { return }
+        showDeleteConfirmation = true
+    }
+    
+    private func performDelete() {
         guard let selectedIndex = selectedRowIndex,
               selectedIndex >= 0 && selectedIndex < quickLaunchItems.count else { return }
         

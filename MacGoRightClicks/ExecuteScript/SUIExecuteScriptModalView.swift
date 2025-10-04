@@ -12,6 +12,7 @@ struct SUIExecuteScriptModalView: View {
     @State private var executeScriptItems: [ExecuteScriptItem] = []
     @State private var selectedItemId: UUID?
     @State private var showAddScriptSheet = false
+    @State private var showDeleteConfirmation = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -146,6 +147,18 @@ struct SUIExecuteScriptModalView: View {
                 .shadow(color: Color.black.opacity(0.2), radius: 20, x: 0, y: 8)
                 .zIndex(1)
             }
+            
+            if showDeleteConfirmation {
+                DeleteConfirmationDialog(
+                    title: "删除脚本?",
+                    onCancel: { showDeleteConfirmation = false },
+                    onConfirm: {
+                        showDeleteConfirmation = false
+                        performDelete()
+                    }
+                )
+                .zIndex(1000)
+            }
         }
     }
     
@@ -242,6 +255,11 @@ struct SUIExecuteScriptModalView: View {
     }
     
     private func deleteSelectedItem() {
+        guard selectedItemId != nil else { return }
+        showDeleteConfirmation = true
+    }
+    
+    private func performDelete() {
         if let selectedId = selectedItemId,
            let itemToDelete = executeScriptItems.first(where: { $0.id == selectedId }) {
             // 从沙盒中删除脚本文件

@@ -14,6 +14,7 @@ struct SUIOpenWithModalView: View {
     @State private var selectedItemId: UUID?
     @State private var isScanning = false
     @State private var scanStartAt: Date? = nil
+    @State private var showDeleteConfirmation = false
     
     let onBackTap: () -> Void
     
@@ -103,6 +104,18 @@ struct SUIOpenWithModalView: View {
                         .shadow(radius: 8)
                     }
                 }
+                
+                if showDeleteConfirmation {
+                    DeleteConfirmationDialog(
+                        title: "删除打开方式?",
+                        onCancel: { showDeleteConfirmation = false },
+                        onConfirm: {
+                            showDeleteConfirmation = false
+                            performDelete()
+                        }
+                    )
+                    .zIndex(1000)
+                }
             }
         )
         .onChange(of: openWithItems) { _ in
@@ -139,6 +152,11 @@ struct SUIOpenWithModalView: View {
     }
     
     private func deleteSelectedItem() {
+        guard selectedItemId != nil else { return }
+        showDeleteConfirmation = true
+    }
+    
+    private func performDelete() {
         if let selectedId = selectedItemId {
             openWithItems.removeAll { $0.id == selectedId }
             selectedItemId = nil

@@ -14,6 +14,7 @@ struct SUICreateBlankFileModalView: View {
     @State private var newFileItems: [NewFileItem] = []
     @State private var selectedRowIndex: Int? = nil
     @State private var showAddTemplateDialog = false
+    @State private var showDeleteConfirmation = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -103,6 +104,18 @@ struct SUICreateBlankFileModalView: View {
                     AddFileTemplateDialog(isPresented: $showAddTemplateDialog) { path, name in
                         addTemplateItem(path: path, name: name)
                     }
+                }
+                
+                if showDeleteConfirmation {
+                    DeleteConfirmationDialog(
+                        title: "删除文件模板?",
+                        onCancel: { showDeleteConfirmation = false },
+                        onConfirm: {
+                            showDeleteConfirmation = false
+                            performDelete()
+                        }
+                    )
+                    .zIndex(1000)
                 }
             }
         )
@@ -216,8 +229,17 @@ struct SUICreateBlankFileModalView: View {
     }
     
     private func deleteSelectedItem() {
-        // TODO: 实现删除选中项目功能
-        print("删除选中项目")
+        guard selectedRowIndex != nil else { return }
+        showDeleteConfirmation = true
+    }
+    
+    private func performDelete() {
+        guard let selectedIndex = selectedRowIndex,
+              selectedIndex >= 0 && selectedIndex < newFileItems.count else { return }
+        
+        newFileItems.remove(at: selectedIndex)
+        selectedRowIndex = nil
+        ContexMenuItems.saveNewFileItems(newFileItems)
     }
     
     private func calculateThreeStateToggleState() -> ThreeStateToggleState {

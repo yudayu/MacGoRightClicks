@@ -12,6 +12,7 @@ struct SUIRightClickOperationsModalView: View {
     @State private var showIcons = true
     @State private var mergeMenuItems = false
     @State private var menuItems: [MenuItem] = []
+    @State private var showDeleteConfirmation = false
     @State private var selectedRowIndex: Int? = nil
     
     var body: some View {
@@ -92,6 +93,21 @@ struct SUIRightClickOperationsModalView: View {
         .onChange(of: mergeMenuItems) { newValue in
             saveMergeMenuItemsSettings(enabled: newValue)
         }
+        .overlay(
+            Group {
+                if showDeleteConfirmation {
+                    DeleteConfirmationDialog(
+                        title: "删除菜单项?",
+                        onCancel: { showDeleteConfirmation = false },
+                        onConfirm: {
+                            showDeleteConfirmation = false
+                            performDelete()
+                        }
+                    )
+                    .zIndex(1000)
+                }
+            }
+        )
     }
     
     // MARK: - 数据加载和保存
@@ -135,6 +151,20 @@ struct SUIRightClickOperationsModalView: View {
         ContexMenuItems.resetContextMenu()
         loadMenuItems()
         loadSettings()
+    }
+    
+    private func deleteSelectedItem() {
+        guard selectedRowIndex != nil else { return }
+        showDeleteConfirmation = true
+    }
+    
+    private func performDelete() {
+        guard let selectedIndex = selectedRowIndex,
+              selectedIndex >= 0 && selectedIndex < menuItems.count else { return }
+        
+        menuItems.remove(at: selectedIndex)
+        selectedRowIndex = nil
+        ContexMenuItems.saveMenuItems(menuItems)
     }
     
     private func saveDropdownSettings(for item: MenuItem, selectedIndex: Int) {

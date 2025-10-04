@@ -13,6 +13,7 @@ struct SUICustomIconsModalView: View {
     @State private var customIconItems: [CustomIconItem] = []
     @State private var selectedItemId: UUID?
     @State private var showAddIconSheet = false
+    @State private var showDeleteConfirmation = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -131,6 +132,18 @@ struct SUICustomIconsModalView: View {
                 .shadow(color: Color.black.opacity(0.2), radius: 20, x: 0, y: 8)
                 .zIndex(1)
             }
+            
+            if showDeleteConfirmation {
+                DeleteConfirmationDialog(
+                    title: "删除图标?",
+                    onCancel: { showDeleteConfirmation = false },
+                    onConfirm: {
+                        showDeleteConfirmation = false
+                        performDelete()
+                    }
+                )
+                .zIndex(1000)
+            }
         }
     }
     
@@ -174,6 +187,11 @@ struct SUICustomIconsModalView: View {
     }
     
     private func deleteSelectedItem() {
+        guard selectedItemId != nil else { return }
+        showDeleteConfirmation = true
+    }
+    
+    private func performDelete() {
         if let selectedId = selectedItemId {
             customIconItems.removeAll { $0.id == selectedId }
             selectedItemId = nil

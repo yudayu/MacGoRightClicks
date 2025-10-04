@@ -15,6 +15,7 @@ struct SUIAccessFolderWebModalView: View {
     @State private var selectedRowIndex: Int? = nil
     @State private var showAddWebDialog = false
     @State private var showAddFolderDialog = false
+    @State private var showDeleteConfirmation = false
     
     var body: some View {
         SUISecondaryPageContainer(
@@ -141,6 +142,18 @@ struct SUIAccessFolderWebModalView: View {
                     AddFolderDialog(isPresented: $showAddFolderDialog) { path, name, autoSync in
                         addFolderItem(path: path, name: name, autoSync: autoSync)
                     }
+                }
+                
+                if showDeleteConfirmation {
+                    DeleteConfirmationDialog(
+                        title: "删除访问项?",
+                        onCancel: { showDeleteConfirmation = false },
+                        onConfirm: {
+                            showDeleteConfirmation = false
+                            performDelete()
+                        }
+                    )
+                    .zIndex(1000)
                 }
             }
         )
@@ -301,6 +314,11 @@ struct SUIAccessFolderWebModalView: View {
     }
     
     private func deleteSelectedItem() {
+        guard selectedRowIndex != nil else { return }
+        showDeleteConfirmation = true
+    }
+    
+    private func performDelete() {
         guard let selectedIndex = selectedRowIndex,
               selectedIndex >= 0 && selectedIndex < quickAccessItems.count else { return }
         
