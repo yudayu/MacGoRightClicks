@@ -10,6 +10,7 @@ import Foundation
 import StoreKit
 import FinderSync
 
+@main
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     var mainWindow: NSWindow! // 声明 mainWindow 属性
@@ -31,8 +32,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // 添加属性来保存延时执行的工作项
     private var unresponsiveAlertWorkItem: DispatchWorkItem?
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        
+    func applicationDidFinishLaunching(_ notification: Notification) {        
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
         
@@ -75,7 +75,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         setupNotificationObserver()
         setupMainWindow()
-        setupMainMenu()
+        
+        // 延迟设置菜单，确保应用完全启动
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            self.setupMainMenu()
+        }
         
         // 初始化执行脚本功能
         initializeExecuteScripts()
@@ -84,6 +88,38 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // STANDALONE版本直接检查激活状态
         ActivationManager.shared.checkActivation()
 #endif
+    }
+
+    func setupMenus() {
+        func setupMainMenu() {
+            let mainMenu = NSMenu()
+
+            // 🔹 App 菜单（Quit 等）
+            let appMenuItem = NSMenuItem()
+            let appMenu = NSMenu()
+            appMenuItem.submenu = appMenu
+            mainMenu.addItem(appMenuItem)
+
+            let appName = ProcessInfo.processInfo.processName
+            appMenu.addItem(withTitle: "Quit \(appName)", action: #selector(NSApp.terminate(_:)), keyEquivalent: "q")
+
+            // 🔹 Edit 菜单
+            let editMenuItem = NSMenuItem()
+            let editMenu = NSMenu(title: "Edit")
+            editMenuItem.submenu = editMenu
+            mainMenu.addItem(editMenuItem)
+
+            editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+            editMenu.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+            editMenu.addItem(NSMenuItem.separator())
+            editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+            editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+            editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+            editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+
+            // 🔹 应用菜单设置
+            NSApp.mainMenu = mainMenu
+        }
     }
     
     // 初始化执行脚本功能
@@ -490,6 +526,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 彻底隐藏黄灯和绿灯，只保留红灯
         setupWindowButtons()
         
+        mainWindow.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        
         mainWindow.delegate = self
         
         // 在显示主窗口之前，先显示试用提醒面板
@@ -530,11 +569,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let mainMenu = NSMenu()
         NSApp.mainMenu = mainMenu
         
+        print("🔧 正在设置主菜单...")
+        
         // 添加应用菜单
         let appMenuItem = NSMenuItem()
         mainMenu.addItem(appMenuItem)
         
-        let appMenu = NSMenu(title: "App")
+        let appMenu = NSMenu(title: "MacGo右键")
         appMenuItem.submenu = appMenu
         
         // "关于"菜单项
@@ -545,14 +586,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
         
         let openPreferencesItem = NSMenuItem(title: NSLocalizedString("偏好设置", comment: "Preferences menu item"), action: #selector(openPreferences), keyEquivalent: "")
-        aboutItem.target = self
+        openPreferencesItem.target = self
         appMenu.addItem(openPreferencesItem)
         
         appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
         
         //隐藏MacGO右键
         let hidingItem = NSMenuItem(title: NSLocalizedString("隐藏MacGO右键", comment: "Hide menu item"), action: #selector(hiding), keyEquivalent: "")
-        aboutItem.target = self
+        hidingItem.target = self
         appMenu.addItem(hidingItem)
         
         appMenu.addItem(NSMenuItem.separator()) // 添加分隔线
@@ -561,6 +602,40 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let quitItem = NSMenuItem(title: NSLocalizedString("退出", comment: "Quit menu item"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         appMenu.addItem(quitItem)
+        
+        // 添加 Edit 菜单
+        let editMenuItem = NSMenuItem()
+        mainMenu.addItem(editMenuItem)
+        
+        let editMenu = NSMenu(title: "Edit")
+        editMenuItem.submenu = editMenu
+        
+        // 添加剪贴板操作菜单项
+        let undoItem = NSMenuItem(title: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+        editMenu.addItem(undoItem)
+        
+        let redoItem = NSMenuItem(title: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        editMenu.addItem(redoItem)
+        
+        editMenu.addItem(NSMenuItem.separator())
+        
+        let cutItem = NSMenuItem(title: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(cutItem)
+        
+        let copyItem = NSMenuItem(title: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(copyItem)
+        
+        let pasteItem = NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(pasteItem)
+        
+        let selectAllItem = NSMenuItem(title: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editMenu.addItem(selectAllItem)
+        
+        print("✅ 主菜单设置完成")
+        
+        // 强制刷新菜单栏
+        NSApp.mainMenu?.update()
+        print("🔄 菜单栏已刷新")
     }
     
     // MARK: 窗口按钮设置

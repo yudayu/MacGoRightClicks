@@ -319,6 +319,7 @@
 				"zh-Hant",
 				ja,
 				es,
+				Base,
 			);
 			mainGroup = 698B77812D5F24A200298FA7;
 			minimizedProjectReferenceProxies = 1;
@@ -489,6 +490,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This app needs permission to control other apps to provide enhanced automation features.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -934,6 +936,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This app needs permission to control other apps to provide enhanced automation features.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1036,6 +1039,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This app needs permission to control other apps to provide enhanced automation features.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1148,6 +1152,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = RightFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This app needs permission to control other apps to provide enhanced automation features.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
