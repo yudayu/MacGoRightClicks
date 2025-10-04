@@ -15,40 +15,46 @@ struct ScreenshotLocationDialog: View {
     @State private var selectedPath: String = ""
     
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 0) {
             // 标题
             Text("添加截图存储位置")
-                .font(.headline)
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(.primary)
+
+            Divider().padding(.top, 12)
             
             // 路径选择区域
-            HStack(spacing: 12) {
+            HStack {
                 // 路径显示框
                 HStack {
                     Text(selectedPath.isEmpty ? "请选择截图存储位置" : selectedPath)
-                        .font(.system(size: 14))
+                        .font(.system(size: 13))
                         .foregroundColor(selectedPath.isEmpty ? .secondary : .primary)
                         .lineLimit(1)
                         .truncationMode(.middle)
+                        .padding(.leading, 12)
                     
                     Spacer()
+                    
+                    // 选择按钮
+                    Button("选择") {
+                        selectFolder()
+                    }
+                    .buttonStyle(LocationSelectButtonStyle())
+                    .padding(.trailing, 12)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .frame(height: 42)
                 .background(
                     RoundedRectangle(cornerRadius: 8)
                         .fill(Color.secondary.opacity(0.1))
                 )
-                
-                // 选择按钮
-                Button("选择") {
-                    selectFolder()
-                }
-                .buttonStyle(LocationSelectButtonStyle())
             }
+            .padding(.top, 24)
+
+            Spacer()
             
             // 底部按钮
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 Spacer()
                 
                 Button("取消") {
@@ -66,8 +72,8 @@ struct ScreenshotLocationDialog: View {
                 .disabled(selectedPath.isEmpty)
             }
         }
-        .padding(24)
-        .frame(width: 400)
+        .padding(16)
+        .frame(width: 350, height: 202)
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(.regularMaterial)
@@ -102,10 +108,10 @@ struct ScreenshotLocationDialog: View {
 struct LocationSelectButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .medium))
+            .font(.system(size: 12, weight: .medium))
             .foregroundColor(.primary)
             .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            .frame(height: 24)
             .background(
                 RoundedRectangle(cornerRadius: 6)
                     .fill(Color.secondary.opacity(0.2))
@@ -118,10 +124,10 @@ struct LocationSelectButtonStyle: ButtonStyle {
 struct CancelButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .medium))
+            .font(.system(size: 13))
             .foregroundColor(.primary)
             .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            .frame(height: 30)
             .background(
                 RoundedRectangle(cornerRadius: 6)
                     .fill(Color.secondary.opacity(0.2))
@@ -134,10 +140,10 @@ struct CancelButtonStyle: ButtonStyle {
 struct ConfirmButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .medium))
+            .font(.system(size: 13))
             .foregroundColor(.white)
             .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            .frame(height: 30)
             .background(
                 RoundedRectangle(cornerRadius: 6)
                     .fill(configuration.isPressed ? Color.accentColor.opacity(0.8) : Color.accentColor)
