@@ -742,10 +742,8 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         let submenu = NSMenu()
         
         for (index, item) in quickAccessItems.enumerated() {
-            var title = item.title
-            if item.type != .webLink {
-                title = getFolderLocalizedName(item.path)
-            }
+            // 使用用户设置的标题，而不是路径的本地化名称
+            let title = item.title
             
             let menuItem = NSMenuItem(title: title,
                                       action: #selector(handleQuickAccessAction(_:)),

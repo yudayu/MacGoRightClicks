@@ -11,6 +11,7 @@ struct SUIQuickMoveCopyModalView: View {
     @State private var isEnabled = true
     @State private var showIcons = true
     @State private var copyAndMoveItems: [CopyAndMoveItem] = []
+    @State private var showAddMoveCopyDialog = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -80,6 +81,15 @@ struct SUIQuickMoveCopyModalView: View {
         .onChange(of: showIcons) { newValue in
             saveIconSettings(enabled: newValue)
         }
+        .overlay(
+            Group {
+                if showAddMoveCopyDialog {
+                    AddMoveCopyDialog(isPresented: $showAddMoveCopyDialog) { path, name, autoSync in
+                        addMoveCopyItem(path: path, name: name, autoSync: autoSync)
+                    }
+                }
+            }
+        )
         .onChange(of: copyAndMoveItems) { _ in
             // 当项目列表发生变化时，自动保存数据
             ContexMenuItems.saveCopyAndMoveItems(copyAndMoveItems)
@@ -131,8 +141,71 @@ struct SUIQuickMoveCopyModalView: View {
     }
     
     private func addFolder() {
-        // TODO: 实现添加文件夹功能
-        print("添加文件夹")
+        showAddMoveCopyDialog = true
+    }
+    
+    private func addMoveCopyItem(path: String, name: String, autoSync: Bool) {
+        // 获取系统文件夹图标
+        let folderIcon = getSystemFolderIcon(for: path)
+        
+        // 创建 CopyAndMoveItem
+        let newItem = CopyAndMoveItem(
+            icon: folderIcon,
+            title: name,
+            path: path
+        )
+        
+        // 添加到列表
+        copyAndMoveItems.append(newItem)
+        
+        // 如果启用了自动同步，添加到快速访问列表
+        if autoSync {
+            syncToQuickAccess(path: path, name: name)
+        }
+    }
+    
+    private func getSystemFolderIcon(for path: String) -> String {
+        // 将带波浪号的路径转换为绝对路径
+        let absolutePath: String
+        
+        if path.hasPrefix("~/") {
+            // 使用 getpwuid 获取真实的用户主目录
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+            } else {
+                absolutePath = path
+                print("无法获取用户主目录")
+            }
+        } else {
+            absolutePath = path
+        }
+        
+        // 获取系统文件夹图标（暂时不使用，直接返回通用图标名称）
+        _ = NSWorkspace.shared.icon(forFile: absolutePath)
+        
+        // 返回通用的文件夹图标名称
+        return "folder"
+    }
+    
+    private func syncToQuickAccess(path: String, name: String) {
+        // 创建 QuickAccessItem
+        let quickAccessItem = QuickAccessItem(
+            icon: getSystemFolderIcon(for: path),
+            title: name,
+            path: path,
+            type: .folder
+        )
+        
+        // 加载现有的快速访问项目
+        var existingItems = ContexMenuItems.loadQuickAccessItems()
+        
+        // 检查是否已存在相同路径的项目
+        if !existingItems.contains(where: { $0.path == path && $0.type == .folder }) {
+            existingItems.append(quickAccessItem)
+            ContexMenuItems.saveQuickAccessItems(existingItems)
+        }
     }
     
     private func resetToDefaults() {

@@ -14,6 +14,7 @@ struct SUIAccessFolderWebModalView: View {
     @State private var quickAccessItems: [QuickAccessItem] = []
     @State private var selectedRowIndex: Int? = nil
     @State private var showAddWebDialog = false
+    @State private var showAddFolderDialog = false
     
     var body: some View {
         SUISecondaryPageContainer(
@@ -135,6 +136,12 @@ struct SUIAccessFolderWebModalView: View {
                         addWebItem(url: url, name: name)
                     }
                 }
+                
+                if showAddFolderDialog {
+                    AddFolderDialog(isPresented: $showAddFolderDialog) { path, name, autoSync in
+                        addFolderItem(path: path, name: name, autoSync: autoSync)
+                    }
+                }
             }
         )
         .onAppear {
@@ -200,33 +207,78 @@ struct SUIAccessFolderWebModalView: View {
     }
     
     private func addFolder() {
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.allowsMultipleSelection = false
-        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser
+        showAddFolderDialog = true
+    }
+    
+    private func addFolderItem(path: String, name: String, autoSync: Bool) {
+        // 获取系统文件夹图标
+        let folderIcon = getSystemFolderIcon(for: path)
+        let newItem = QuickAccessItem(icon: folderIcon, title: name, path: path, type: .folder)
         
-        panel.begin { response in
-            guard response == .OK,
-                  let folderURL = panel.url else { return }
-            
-            let folderPath = folderURL.path
-            let newItem = QuickAccessItem(path: folderPath)
-            
-            // 找到第一个类型为 .webLink 的项的索引
-            if let webLinkIndex = quickAccessItems.firstIndex(where: { $0.type == .webLink }) {
-                // 在该索引之前插入 newItem
-                quickAccessItems.insert(newItem, at: webLinkIndex)
-            } else {
-                // 如果没有找到 .webLink 类型的项，则直接添加到末尾
-                quickAccessItems.append(newItem)
-            }
-            
-            // 更新UI
-            DispatchQueue.main.async {
-                selectedRowIndex = getGlobalIndex(for: newItem)
-            }
+        // 找到第一个类型为 .webLink 的项的索引
+        if let webLinkIndex = quickAccessItems.firstIndex(where: { $0.type == .webLink }) {
+            // 在该索引之前插入 newItem
+            quickAccessItems.insert(newItem, at: webLinkIndex)
+        } else {
+            // 如果没有找到 .webLink 类型的项，则直接添加到末尾
+            quickAccessItems.append(newItem)
         }
+        
+        // 如果启用了自动同步，添加到快速移动/复制列表
+        if autoSync {
+            syncToQuickMoveCopy(path: path, name: name)
+        }
+        
+        // 更新UI
+        DispatchQueue.main.async {
+            selectedRowIndex = getGlobalIndex(for: newItem)
+        }
+    }
+    
+    private func syncToQuickMoveCopy(path: String, name: String) {
+        // 获取系统文件夹图标
+        let folderIcon = getSystemFolderIcon(for: path)
+        
+        // 创建 CopyAndMoveItem
+        let copyAndMoveItem = CopyAndMoveItem(
+            icon: folderIcon,
+            title: name,
+            path: path
+        )
+        
+        // 加载现有的快速移动/复制项目
+        var existingItems = ContexMenuItems.loadCopyAndMoveItems()
+        
+        // 检查是否已存在相同路径的项目
+        if !existingItems.contains(where: { $0.path == path }) {
+            existingItems.append(copyAndMoveItem)
+            ContexMenuItems.saveCopyAndMoveItems(existingItems)
+        }
+    }
+    
+    private func getSystemFolderIcon(for path: String) -> String {
+        // 将带波浪号的路径转换为绝对路径
+        let absolutePath: String
+        
+        if path.hasPrefix("~/") {
+            // 使用 getpwuid 获取真实的用户主目录
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                let relativePath = String(path.dropFirst(2)) // 移除 "~/"
+                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+            } else {
+                absolutePath = path
+                print("无法获取用户主目录")
+            }
+        } else {
+            absolutePath = path
+        }
+        
+        // 获取系统文件夹图标（暂时不使用，直接返回通用图标名称）
+        _ = NSWorkspace.shared.icon(forFile: absolutePath)
+        
+        // 返回通用的文件夹图标名称
+        return "folder"
     }
     
     private func addWeb() {
@@ -322,7 +374,7 @@ struct AccessFolderWebItemRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             
             // 路径
-            Text(item.path)
+            Text(abbreviatedPath(item.path))
                 .font(.system(size: 11))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -336,6 +388,29 @@ struct AccessFolderWebItemRow: View {
         .onTapGesture {
             onSelect()
         }
+    }
+    
+    private func abbreviatedPath(_ path: String) -> String {
+        // 获取用户主目录
+        let homeDirectory = FileManager.default.homeDirectoryForCurrentUser.path
+        
+        // 如果路径以用户主目录开头，用 ~ 替代
+        if path.hasPrefix(homeDirectory) {
+            let relativePath = String(path.dropFirst(homeDirectory.count))
+            return "~\(relativePath)"
+        }
+        
+        // 对于其他路径，如果太长则截断显示
+        if path.count > 30 {
+            let components = path.components(separatedBy: "/")
+            if components.count > 3 {
+                // 显示最后两个组件
+                let lastTwo = components.suffix(2).joined(separator: "/")
+                return ".../\(lastTwo)"
+            }
+        }
+        
+        return path
     }
 }
 
