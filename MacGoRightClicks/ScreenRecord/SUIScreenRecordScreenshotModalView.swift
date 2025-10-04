@@ -292,7 +292,10 @@ struct ScreenCaptureItemRow: View {
         .background(
             RoundedRectangle(cornerRadius: 8)
                 .fill(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
         )
+        .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
         }
@@ -324,19 +327,19 @@ struct ScreenCaptureItemIcon: View {
                 // 录屏图标
                 Image(systemName: "video")
                     .resizable()
-                    .frame(width: 16, height: 16)
+                    .frame(width: 24, height: 24)
                     .foregroundColor(.green)
             case .screenshot:
                 // 截图图标
                 Image(systemName: "camera")
                     .resizable()
-                    .frame(width: 16, height: 16)
+                    .frame(width: 24, height: 24)
                     .foregroundColor(.blue)
             case .screenshotSaveAs:
                 // 截图保存到...图标
                 Image(systemName: "camera.badge.ellipsis")
                     .resizable()
-                    .frame(width: 16, height: 16)
+                    .frame(width: 24, height: 24)
                     .foregroundColor(.orange)
             }
         }

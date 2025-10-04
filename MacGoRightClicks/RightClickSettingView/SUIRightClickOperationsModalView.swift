@@ -12,6 +12,7 @@ struct SUIRightClickOperationsModalView: View {
     @State private var showIcons = true
     @State private var mergeMenuItems = false
     @State private var menuItems: [MenuItem] = []
+    @State private var selectedRowIndex: Int? = nil
     
     var body: some View {
         SUISecondaryPageContainer(
@@ -38,6 +39,7 @@ struct SUIRightClickOperationsModalView: View {
                             ForEach(Array(menuItems.enumerated()), id: \.offset) { index, item in
                                 MenuItemRow(
                                     item: $menuItems[index],
+                                    isSelected: selectedRowIndex == index,
                                     onToggle: { enabled in
                                         menuItems[index].isEnabled = enabled
                                         ContexMenuItems.saveMenuItems(menuItems)
@@ -46,6 +48,9 @@ struct SUIRightClickOperationsModalView: View {
                                         menuItems[index].dropdownSelectedIndex = selectedIndex
                                         ContexMenuItems.saveMenuItems(menuItems)
                                         saveDropdownSettings(for: item, selectedIndex: selectedIndex)
+                                    },
+                                    onSelect: {
+                                        selectedRowIndex = index
                                     }
                                 )
                                 
@@ -199,8 +204,10 @@ struct TableHeader: View {
 // MARK: - 菜单项行
 struct MenuItemRow: View {
     @Binding var item: MenuItem
+    let isSelected: Bool
     let onToggle: (Bool) -> Void
     let onDropdownChange: (Int) -> Void
+    let onSelect: () -> Void
     
     var body: some View {
         HStack(spacing: 0) {
@@ -232,7 +239,16 @@ struct MenuItemRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(Color.clear)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+        )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onSelect()
+        }
     }
 }
 
@@ -244,12 +260,12 @@ struct MenuItemIcon: View {
         if let iconName = icon, let nsImage = NSImage(named: iconName) {
             Image(nsImage: nsImage)
                 .resizable()
-                .frame(width: 16, height: 16)
+                .frame(width: 24, height: 24)
                 .foregroundColor(.primary)
         } else {
             RoundedRectangle(cornerRadius: 2)
                 .fill(Color.gray.opacity(0.3))
-                .frame(width: 16, height: 16)
+                .frame(width: 24, height: 24)
         }
     }
 }

@@ -263,7 +263,13 @@ struct OpenWithItemRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+        )
+        .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
         }

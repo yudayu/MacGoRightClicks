@@ -12,6 +12,7 @@ struct SUIQuickMoveCopyModalView: View {
     @State private var showIcons = true
     @State private var copyAndMoveItems: [CopyAndMoveItem] = []
     @State private var showAddMoveCopyDialog = false
+    @State private var selectedRowIndex: Int? = nil
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -33,7 +34,11 @@ struct SUIQuickMoveCopyModalView: View {
                     VStack(spacing: 0) {
                         ForEach(Array(copyAndMoveItems.enumerated()), id: \.offset) { index, item in
                             QuickMoveCopyItemRow(
-                                item: $copyAndMoveItems[index]
+                                item: $copyAndMoveItems[index],
+                                isSelected: selectedRowIndex == index,
+                                onSelect: {
+                                    selectedRowIndex = index
+                                }
                             )
                             
                             if index < copyAndMoveItems.count - 1 {
@@ -276,6 +281,8 @@ struct QuickMoveCopyTableHeader: View {
 // MARK: - 项目行
 struct QuickMoveCopyItemRow: View {
     @Binding var item: CopyAndMoveItem
+    let isSelected: Bool
+    let onSelect: () -> Void
     
     var body: some View {
         HStack(spacing: 0) {
@@ -310,7 +317,16 @@ struct QuickMoveCopyItemRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(Color.clear)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+        )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onSelect()
+        }
     }
 }
 

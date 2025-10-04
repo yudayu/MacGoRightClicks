@@ -1206,8 +1206,8 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         
         urlComponents.queryItems = queryItems
         
-        guard let commandURL = urlComponents.url else { 
-            return 
+        guard let commandURL = urlComponents.url else {
+            return
         }
         
         // 尝试打开 URL
@@ -1288,27 +1288,6 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     public func handleNewFileAction(item: NewFileItem, targetURL: URL) {
-        NSLog("📝 开始处理新建文件操作")
-        NSLog("📁 目标路径: \(targetURL.path)")
-        NSLog("📄 文件类型: \(item.fileType)")
-        
-        // 检查是否为 iCloud 文件夹，需要特殊处理
-        let isICloudFolder = targetURL.path.contains("Mobile Documents") || 
-                           targetURL.path.contains("iCloud") ||
-                           targetURL.path.contains("com~apple~CloudDocs")
-        
-        if isICloudFolder {
-            NSLog("🌤 检测到 iCloud 文件夹: \(targetURL.path)")
-        }
-        
-        #if FINDER_SYNC
-        // 在 FinderSync 扩展中，需要特殊处理权限
-        NSLog("🔧 在 FinderSync 扩展中处理新建文件")
-        #else
-        // 在主应用中，使用不同的处理方式
-        NSLog("🔧 在主应用中处理新建文件")
-        #endif
-        
         FinderSyncAuthorization.shared.withSecureAccess(for: targetURL) {
             var templateURL: URL
             var ext = "txt"
@@ -1346,24 +1325,6 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             }
             
             let fm = FileManager.default
-            
-            // 检查目标目录的权限
-            let canWrite = fm.isWritableFile(atPath: targetURL.path)
-            let canRead = fm.isReadableFile(atPath: targetURL.path)
-            NSLog("📁 目标目录权限检查: 可读=\(canRead), 可写=\(canWrite)")
-            
-            if !canWrite {
-                throw NSError(domain: "SharedMenuBuilder", code: 403, userInfo: [NSLocalizedDescriptionKey: "目标目录没有写入权限"])
-            }
-            
-            // 检查模板文件是否存在
-            let templateExists = fm.fileExists(atPath: templateURL.path)
-            NSLog("📄 模板文件检查: 路径=\(templateURL.path), 存在=\(templateExists)")
-            
-            if !templateExists {
-                throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "模板文件不存在: \(templateURL.path)"])
-            }
-            
             var targetFileURL = targetURL.appendingPathComponent("未命名.\(ext)")
             if fm.fileExists(atPath: targetFileURL.path) {
                 let base = "未命名"
@@ -1374,48 +1335,12 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                     n += 1
                 }
             }
-            
-            NSLog("📝 准备复制模板文件: \(templateURL.path) -> \(targetFileURL.path)")
             try fm.copyItem(at: templateURL, to: targetFileURL)
-            NSLog("✅ 模板文件复制成功")
-            
             return targetFileURL
         } completion: { result in
-            switch result {
-            case .success(let fileURLAny):
-                if let fileURL = fileURLAny as? URL {
-                    NSLog("✅ 成功创建新文件: \(fileURL.path)")
-                    #if FINDER_SYNC
-                    NSLog("🔧 在 FinderSync 扩展中成功创建文件")
-                    #else
-                    NSLog("🔧 在主应用中成功创建文件")
-                    #endif
-                    if let shared = UserDefaults(suiteName: UserDefaultsKeys.appGroup), shared.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) {
-                        NSWorkspace.shared.open(fileURL)
-                    }
-                }
-            case .failure(let error):
-                NSLog("❌ 创建新文件失败: \(error.localizedDescription)")
-                NSLog("📁 目标路径: \(targetURL.path)")
-                NSLog("📄 模板类型: \(item.fileType)")
-                if let templatePath = item.templatePath {
-                    NSLog("📄 模板路径: \(templatePath)")
-                }
-                
-                #if FINDER_SYNC
-                NSLog("🔧 在 FinderSync 扩展中创建文件失败")
-                #else
-                NSLog("🔧 在主应用中创建文件失败")
-                #endif
-                
-                // 显示错误提示给用户
-                DispatchQueue.main.async {
-                    let alert = NSAlert()
-                    alert.messageText = "创建新文件失败"
-                    alert.informativeText = "无法在指定位置创建新文件。\n\n错误信息：\(error.localizedDescription)\n\n目标路径：\(targetURL.path)"
-                    alert.alertStyle = .warning
-                    alert.addButton(withTitle: "确定")
-                    alert.runModal()
+            if case let .success(fileURLAny) = result, let fileURL = fileURLAny as? URL {
+                if let shared = UserDefaults(suiteName: UserDefaultsKeys.appGroup), shared.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) {
+                    NSWorkspace.shared.open(fileURL)
                 }
             }
         }

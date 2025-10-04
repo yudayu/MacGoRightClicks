@@ -335,7 +335,10 @@ struct CreateBlankFileItemRow: View {
         .background(
             RoundedRectangle(cornerRadius: 8)
                 .fill(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
         )
+        .contentShape(Rectangle()) // 添加这行，让整个区域都可以点击
         .onTapGesture {
             onSelect()
         }
