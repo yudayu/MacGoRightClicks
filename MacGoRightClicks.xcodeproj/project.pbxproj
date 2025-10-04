@@ -139,6 +139,19 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				ActionManager.swift,
+				Template/EmptyTemplate.ai,
+				Template/EmptyTemplate.key,
+				Template/EmptyTemplate.numbers,
+				Template/EmptyTemplate.pages,
+				Template/EmptyTemplate.psd,
+				Template/EmptyTemplate.txt,
+				Template/EmptyTemplate.xml,
+				Template/Office.docx,
+				Template/Office.pptx,
+				Template/Office.xlsx,
+				Template/WPS.docx,
+				Template/WPS.pptx,
+				Template/WPS.xlsx,
 			);
 			target = 698B77892D5F24A200298FA7 /* RightFlow */;
 		};
