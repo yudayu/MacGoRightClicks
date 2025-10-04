@@ -19837,6 +19837,9 @@
     "添加文件夹" : {
 
     },
+    "添加文件模板" : {
+
+    },
     "添加文件模版" : {
       "comment" : "Add file template button title",
       "localizations" : {

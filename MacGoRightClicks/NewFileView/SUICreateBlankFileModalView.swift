@@ -13,6 +13,7 @@ struct SUICreateBlankFileModalView: View {
     @State private var autoOpenAfterCreate = false
     @State private var newFileItems: [NewFileItem] = []
     @State private var selectedRowIndex: Int? = nil
+    @State private var showAddTemplateDialog = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -96,6 +97,15 @@ struct SUICreateBlankFileModalView: View {
         .onChange(of: autoOpenAfterCreate) { newValue in
             saveAutoOpenSettings(enabled: newValue)
         }
+        .overlay(
+            Group {
+                if showAddTemplateDialog {
+                    AddFileTemplateDialog(isPresented: $showAddTemplateDialog) { path, name in
+                        addTemplateItem(path: path, name: name)
+                    }
+                }
+            }
+        )
         .onChange(of: newFileItems) { _ in
             // 当项目列表发生变化时，自动保存数据
             ContexMenuItems.saveNewFileItems(newFileItems)
@@ -140,9 +150,64 @@ struct SUICreateBlankFileModalView: View {
     }
     
     private func addFileTemplate() {
-        // TODO: 实现添加文件模版功能
-        print("添加文件模版")
+        showAddTemplateDialog = true
     }
+    
+    private func addTemplateItem(path: String, name: String) {
+        // 将模板文件复制到 App Group 目录
+        if let templatePath = copyTemplateToAppGroup(sourcePath: path, templateName: name) {
+            // 创建 NewFileItem，使用自定义类型
+            let newItem = NewFileItem(
+                fileType: .Custom,
+                title: name,
+                templatePath: templatePath
+            )
+            
+            // 添加到列表
+            newFileItems.append(newItem)
+            
+            // 更新UI
+            DispatchQueue.main.async {
+                selectedRowIndex = newFileItems.count - 1
+            }
+        }
+    }
+    
+    private func copyTemplateToAppGroup(sourcePath: String, templateName: String) -> String? {
+        // 获取 App Group 目录
+        guard let appGroupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup) else {
+            print("无法获取 App Group 目录")
+            return nil
+        }
+        
+        // 创建模板目录
+        let templatesDir = appGroupURL.appendingPathComponent("Templates")
+        do {
+            try FileManager.default.createDirectory(at: templatesDir, withIntermediateDirectories: true, attributes: nil)
+        } catch {
+            print("创建模板目录失败: \(error)")
+            return nil
+        }
+        
+        // 生成目标文件名
+        let sourceURL = URL(fileURLWithPath: sourcePath)
+        let fileExtension = sourceURL.pathExtension
+        let targetFileName = "\(templateName).\(fileExtension)"
+        let targetURL = templatesDir.appendingPathComponent(targetFileName)
+        
+        // 复制文件
+        do {
+            if FileManager.default.fileExists(atPath: targetURL.path) {
+                try FileManager.default.removeItem(at: targetURL)
+            }
+            try FileManager.default.copyItem(at: sourceURL, to: targetURL)
+            return targetURL.path
+        } catch {
+            print("复制模板文件失败: \(error)")
+            return nil
+        }
+    }
+    
     
     private func resetToDefaults() {
         newFileItems = ContexMenuItems.defaultNewFileItems()

@@ -138,3 +138,4 @@ struct AddFolderDialog: View {
         print("Selected path: \(path), name: \(name), autoSync: \(autoSync)")
     }
 }
+

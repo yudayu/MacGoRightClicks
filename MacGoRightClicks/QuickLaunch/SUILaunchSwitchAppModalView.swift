@@ -142,12 +142,21 @@ struct SUILaunchSwitchAppModalView: View {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        if #available(macOS 12.0, *) {
-            panel.allowedContentTypes = [UTType(filenameExtension: "app")!]
-        } else {
-            panel.allowedFileTypes = ["app"]
-        }
-        panel.directoryURL = URL(fileURLWithPath: NSString(string: "/Applications").expandingTildeInPath)
+        
+        // 设置只允许选择 .app 文件
+        panel.allowedFileTypes = ["app"]
+        
+        // 设置标题和消息
+        panel.title = "选择应用程序"
+        panel.message = "请选择要添加的应用程序"
+        
+        // 设置默认目录为应用程序文件夹
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        
+        // 设置使用图标显示方式
+        panel.canCreateDirectories = false
+        panel.showsHiddenFiles = false
+        panel.treatsFilePackagesAsDirectories = false
         
         panel.begin { response in
             guard response == .OK,
