@@ -1289,29 +1289,41 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     public func handleNewFileAction(item: NewFileItem, targetURL: URL) {
         FinderSyncAuthorization.shared.withSecureAccess(for: targetURL) {
-            var templateFile = "EmptyTemplate"
+            var templateURL: URL
             var ext = "txt"
-            switch item.fileType {
-            case .TXT: ext = "txt"
-            case .RTF: ext = "rtf"
-            case .Word: templateFile = "Office"; ext = "docx"
-            case .Excel: templateFile = "Office"; ext = "xlsx"
-            case .PPT: templateFile = "Office"; ext = "pptx"
-            case .WPS_Word: templateFile = "WPS"; ext = "docx"
-            case .WPS_Excel: templateFile = "WPS"; ext = "xlsx"
-            case .WPS_PPT: templateFile = "WPS"; ext = "pptx"
-            case .Pages: ext = "pages"
-            case .Numbers: ext = "numbers"
-            case .Keynote: ext = "key"
-            case .AI: ext = "ai"
-            case .PSD: ext = "psd"
-            case .XML: ext = "xml"
-            case .Custom: ext = "txt"
-            default: break
+            
+            // 处理自定义模板
+            if item.fileType == .Custom, let templatePath = item.templatePath {
+                templateURL = URL(fileURLWithPath: templatePath)
+                // 从模板文件路径获取扩展名
+                ext = templateURL.pathExtension
+            } else {
+                // 处理系统内置模板
+                var templateFile = "EmptyTemplate"
+                switch item.fileType {
+                case .TXT: ext = "txt"
+                case .RTF: ext = "rtf"
+                case .Word: templateFile = "Office"; ext = "docx"
+                case .Excel: templateFile = "Office"; ext = "xlsx"
+                case .PPT: templateFile = "Office"; ext = "pptx"
+                case .WPS_Word: templateFile = "WPS"; ext = "docx"
+                case .WPS_Excel: templateFile = "WPS"; ext = "xlsx"
+                case .WPS_PPT: templateFile = "WPS"; ext = "pptx"
+                case .Pages: ext = "pages"
+                case .Numbers: ext = "numbers"
+                case .Keynote: ext = "key"
+                case .AI: ext = "ai"
+                case .PSD: ext = "psd"
+                case .XML: ext = "xml"
+                case .Custom: ext = "txt"
+                default: break
+                }
+                guard let bundleTemplateURL = Bundle.main.url(forResource: templateFile, withExtension: ext) else {
+                    throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "未找到模板文件"])
+                }
+                templateURL = bundleTemplateURL
             }
-            guard let templateURL = Bundle.main.url(forResource: templateFile, withExtension: ext) else {
-                throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "未找到模板文件"])
-            }
+            
             let fm = FileManager.default
             var targetFileURL = targetURL.appendingPathComponent("未命名.\(ext)")
             if fm.fileExists(atPath: targetFileURL.path) {
