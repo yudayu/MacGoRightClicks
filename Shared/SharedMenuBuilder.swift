@@ -1478,7 +1478,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         // 通过 URL Scheme 通知主应用执行脚本，传递脚本索引和上下文信息
         // URLs格式: [targetURL, selectedURL1, selectedURL2, ..., 脚本索引URL]
         // 脚本索引放在URLs最后一个位置，格式为 "scriptIndex:脚本索引"
-        let scriptIndexURL = URL(fileURLWithPath: "scriptIndex:\(scriptIndex)")
+        let scriptIndexURL = URL(fileURLWithPath: "/scriptIndex:\(scriptIndex)")
         SharedMenuBuilder.ensureMainAppRunning(withCommand: .executeScript, urls: [targetURL] + urls + [scriptIndexURL])
     }
     

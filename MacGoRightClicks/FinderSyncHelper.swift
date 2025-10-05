@@ -707,24 +707,38 @@ class FinderSyncHelper {
             return
         }
         
-        // 从URLs最后一个元素获取脚本索引
-        let scriptIndexString = urls.last!.path
-        print("🦜 脚本索引字符串: \(scriptIndexString)")
-        
-        // 检查是否以 /scriptIndex: 开头
-        guard scriptIndexString.hasPrefix("/scriptIndex:"),
-              let scriptIndex = Int(String(scriptIndexString.dropFirst("/scriptIndex:".count))) else {
-            print("❌ 无法解析脚本索引: \(scriptIndexString)")
-            DispatchQueue.main.async {
-                let alert = NSAlert()
-                alert.messageText = "脚本执行失败"
-                alert.informativeText = "无法解析脚本索引: \(scriptIndexString)"
-                alert.alertStyle = .critical
-                alert.addButton(withTitle: "确定")
-                alert.runModal()
+            // 从URLs最后一个元素获取脚本索引
+            let scriptIndexString = urls.last!.path
+            print("🦜 脚本索引字符串: \(scriptIndexString)")
+
+            // 解析脚本索引，现在格式统一为 /scriptIndex:数字
+            let scriptIndex: Int
+            if scriptIndexString.hasPrefix("/scriptIndex:") {
+                guard let index = Int(String(scriptIndexString.dropFirst("/scriptIndex:".count))) else {
+                    print("❌ 无法解析脚本索引: \(scriptIndexString)")
+                    DispatchQueue.main.async {
+                        let alert = NSAlert()
+                        alert.messageText = "脚本执行失败"
+                        alert.informativeText = "无法解析脚本索引: \(scriptIndexString)"
+                        alert.alertStyle = .critical
+                        alert.addButton(withTitle: "确定")
+                        alert.runModal()
+                    }
+                    return
+                }
+                scriptIndex = index
+            } else {
+                print("❌ 无法解析脚本索引: \(scriptIndexString)")
+                DispatchQueue.main.async {
+                    let alert = NSAlert()
+                    alert.messageText = "脚本执行失败"
+                    alert.informativeText = "无法解析脚本索引: \(scriptIndexString)"
+                    alert.alertStyle = .critical
+                    alert.addButton(withTitle: "确定")
+                    alert.runModal()
+                }
+                return
             }
-            return
-        }
         
         let targetURL = urls[0]  // URLs[0] 是目标目录
         let selectedURLs = Array(urls.dropFirst().dropLast())  // URLs[1:-1] 是选中的文件

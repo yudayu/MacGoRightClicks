@@ -20,7 +20,7 @@ fi
 echo "✅ 咖啡因已安装，正在启动..."
 
 # 启动咖啡因（防止屏幕保护程序）
-caffeine -a &
+caffeinate -dims &
 
 # 获取咖啡因进程ID
 CAFFEINE_PID=$!
