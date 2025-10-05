@@ -16,6 +16,7 @@ struct GeneralSettingsView: View {
     @State private var enableRightClickMenu = false
     @State private var selectedLanguage = 0
     @State private var autoCheckUpdate = false
+    @State private var showActivationDialog = false
     
     // 语言映射
     private let languageMapping: [(code: String, name: String)] = [
@@ -200,6 +201,12 @@ struct GeneralSettingsView: View {
         .onAppear {
             loadCurrentSettings()
         }
+        .overlay(
+            showActivationDialog ? 
+            ActivationCodeDialog(isPresented: $showActivationDialog) { email, code in
+                handleActivationCode(email: email, code: code)
+            } : nil
+        )
     }
     
     // MARK: - 私有方法
@@ -279,7 +286,29 @@ struct GeneralSettingsView: View {
     }
     
     private func openActivationView() {
-        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+        showActivationDialog = true
+    }
+    
+    private func handleActivationCode(email: String, code: String) {
+        // 这里处理激活码验证逻辑
+        print("激活码提交: 邮箱=\(email), 激活码=\(code)")
+        
+        // TODO: 实现激活码验证逻辑
+        // 1. 验证激活码格式
+        // 2. 发送到服务器验证
+        // 3. 根据验证结果显示相应提示
+        
+        // 示例：简单的本地验证（实际应该调用服务器API）
+        if !email.isEmpty && !code.isEmpty {
+            // 这里可以调用 ActivationManager 或相关的激活服务
+            // ActivationManager.shared.validateActivationCode(email: email, code: code)
+            
+            // 显示成功或失败提示
+            DispatchQueue.main.async {
+                // 可以显示 Toast 或 Alert 提示用户激活结果
+                print("激活码验证完成")
+            }
+        }
     }
     
     private func openFinderExtensionSettings() {

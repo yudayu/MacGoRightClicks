@@ -15533,6 +15533,9 @@
     "授权辅助功能" : {
 
     },
+    "授权邮箱" : {
+
+    },
     "授权邮箱:" : {
       "comment" : "License email label",
       "localizations" : {
@@ -19500,6 +19503,9 @@
     "此功能需要自动化权限才能执行 AppleScript。请在系统偏好设置中允许此应用控制其他应用。" : {
 
     },
+    "没有激活码?请点击下方链接前往购买" : {
+
+    },
     "没有激活码？请点击下方链接前往购买" : {
       "comment" : "No activation code hint",
       "localizations" : {
@@ -20382,6 +20388,9 @@
           }
         }
       }
+    },
+    "激活码" : {
+
     },
     "激活码:" : {
       "comment" : "Activation code label",
