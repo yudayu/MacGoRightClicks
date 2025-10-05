@@ -16,7 +16,7 @@ struct GeneralSettingsView: View {
     @State private var enableRightClickMenu = false
     @State private var selectedLanguage = 0
     @State private var autoCheckUpdate = false
-    @State private var showActivationDialog = false
+    @State private var activationWindowController: ActivationCodeWindowController?
     
     // 语言映射
     private let languageMapping: [(code: String, name: String)] = [
@@ -201,12 +201,6 @@ struct GeneralSettingsView: View {
         .onAppear {
             loadCurrentSettings()
         }
-        .overlay(
-            showActivationDialog ? 
-            ActivationCodeDialog(isPresented: $showActivationDialog) { email, code in
-                handleActivationCode(email: email, code: code)
-            } : nil
-        )
     }
     
     // MARK: - 私有方法
@@ -286,29 +280,57 @@ struct GeneralSettingsView: View {
     }
     
     private func openActivationView() {
-        showActivationDialog = true
+        // 创建并显示激活码窗口
+        activationWindowController = ActivationCodeWindowController { email, code in
+            handleActivationCode(email: email, code: code)
+        }
+        activationWindowController?.showWindow()
     }
     
     private func handleActivationCode(email: String, code: String) {
-        // 这里处理激活码验证逻辑
-        print("激活码提交: 邮箱=\(email), 激活码=\(code)")
+        // 验证输入
+        guard !email.isEmpty && !code.isEmpty else {
+            showAlert(title: "输入错误", message: "请填写完整的邮箱和激活码")
+            return
+        }
         
-        // TODO: 实现激活码验证逻辑
-        // 1. 验证激活码格式
-        // 2. 发送到服务器验证
-        // 3. 根据验证结果显示相应提示
+        // 验证邮箱格式
+        guard isValidEmail(email) else {
+            showAlert(title: "邮箱格式错误", message: "请输入有效的邮箱地址")
+            return
+        }
         
-        // 示例：简单的本地验证（实际应该调用服务器API）
-        if !email.isEmpty && !code.isEmpty {
-            // 这里可以调用 ActivationManager 或相关的激活服务
-            // ActivationManager.shared.validateActivationCode(email: email, code: code)
-            
-            // 显示成功或失败提示
+        // 调用网络服务进行激活
+        NetworkService.shared.activateProduct(code: code, email: email) { success, message in
             DispatchQueue.main.async {
-                // 可以显示 Toast 或 Alert 提示用户激活结果
-                print("激活码验证完成")
+                if success {
+                    // 激活成功
+                    showAlert(title: "激活成功", message: "软件已成功激活，感谢您的支持！")
+                    // 刷新界面状态（如果需要）
+                    loadCurrentSettings()
+                } else {
+                    // 激活失败
+                    showAlert(title: "激活失败", message: message)
+                }
             }
         }
+    }
+    
+    // 验证邮箱格式
+    private func isValidEmail(_ email: String) -> Bool {
+        let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
+        let emailPredicate = NSPredicate(format: "SELF MATCHES %@", emailRegex)
+        return emailPredicate.evaluate(with: email)
+    }
+    
+    // 显示提示对话框
+    private func showAlert(title: String, message: String) {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.alertStyle = title.contains("成功") ? .informational : .warning
+        alert.addButton(withTitle: "确定")
+        alert.runModal()
     }
     
     private func openFinderExtensionSettings() {

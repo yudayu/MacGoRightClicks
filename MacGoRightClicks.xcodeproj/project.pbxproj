@@ -100,8 +100,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Assets.xcassets,
-				CustomIcons/FolderIcon1.png,
-				CustomIcons/FolderIcon2.png,
 			);
 			target = 6950E43C2D98168700CE8758 /* FinderSyncExt */;
 		};
