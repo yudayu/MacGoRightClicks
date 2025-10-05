@@ -1475,10 +1475,11 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     public func handleExecuteScriptAction(scriptIndex: Int, targetURL: URL, urls: [URL]) {
-        let scriptItems = ContexMenuItems.loadExecuteScriptItems()
-        guard scriptIndex >= 0 && scriptIndex < scriptItems.count else { return }
-        let tempMenuItem = SubMenuItem(icon: nil, title: "", actionType: .executeScript, isEnabled: true, comment: "", tag: scriptIndex)
-        ActionManager.shared.handle(actionType: .executeScript, target: targetURL, urls: urls, menuItem: tempMenuItem as MenuItemProtocol)
+        // 通过 URL Scheme 通知主应用执行脚本，传递脚本索引和上下文信息
+        // URLs格式: [targetURL, selectedURL1, selectedURL2, ..., 脚本索引URL]
+        // 脚本索引放在URLs最后一个位置，格式为 "scriptIndex:脚本索引"
+        let scriptIndexURL = URL(fileURLWithPath: "scriptIndex:\(scriptIndex)")
+        SharedMenuBuilder.ensureMainAppRunning(withCommand: .executeScript, urls: [targetURL] + urls + [scriptIndexURL])
     }
     
     // MARK: - Helpers

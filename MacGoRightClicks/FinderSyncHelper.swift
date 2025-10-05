@@ -71,6 +71,9 @@ class FinderSyncHelper {
         .duplicateFileCleanupArchives: { urls in
             duplicateFileCleanupArchives(forURLs: urls)
         },
+        .executeScript: { urls in
+            executeScript(forURLs: urls)
+        },
         .showTrialExpiredPanel: {_ in
             showTrialExpiredPanel()
         }
@@ -693,5 +696,170 @@ class FinderSyncHelper {
             }
         }
     }
+    
+    // MARK: - 脚本执行处理
+    
+    private static func executeScript(forURLs urls: [URL]) {
+        print("🦜 executeScript 被调用，URLs: \(urls.map { $0.path })")
+        
+        guard urls.count >= 2 else {
+            print("❌ URLs参数不足，至少需要目标目录和脚本索引")
+            return
+        }
+        
+        // 从URLs最后一个元素获取脚本索引
+        let scriptIndexString = urls.last!.path
+        print("🦜 脚本索引字符串: \(scriptIndexString)")
+        
+        // 检查是否以 /scriptIndex: 开头
+        guard scriptIndexString.hasPrefix("/scriptIndex:"),
+              let scriptIndex = Int(String(scriptIndexString.dropFirst("/scriptIndex:".count))) else {
+            print("❌ 无法解析脚本索引: \(scriptIndexString)")
+            DispatchQueue.main.async {
+                let alert = NSAlert()
+                alert.messageText = "脚本执行失败"
+                alert.informativeText = "无法解析脚本索引: \(scriptIndexString)"
+                alert.alertStyle = .critical
+                alert.addButton(withTitle: "确定")
+                alert.runModal()
+            }
+            return
+        }
+        
+        let targetURL = urls[0]  // URLs[0] 是目标目录
+        let selectedURLs = Array(urls.dropFirst().dropLast())  // URLs[1:-1] 是选中的文件
+        
+        print("🦜 解析到脚本索引: \(scriptIndex)")
+        print("🦜 目标目录: \(targetURL.path)")
+        print("🦜 选中文件: \(selectedURLs.map { $0.path })")
+        
+        // 加载脚本列表
+        let scriptItems = ContexMenuItems.loadExecuteScriptItems()
+        print("🦜 加载到脚本数量: \(scriptItems.count)")
+        
+        // 检查脚本索引是否有效
+        guard scriptIndex >= 0 && scriptIndex < scriptItems.count else {
+            print("❌ 脚本索引超出范围: \(scriptIndex), 总脚本数: \(scriptItems.count)")
+            DispatchQueue.main.async {
+                let alert = NSAlert()
+                alert.messageText = "脚本执行失败"
+                alert.informativeText = "脚本索引超出范围: \(scriptIndex)"
+                alert.alertStyle = .critical
+                alert.addButton(withTitle: "确定")
+                alert.runModal()
+            }
+            return
+        }
+        
+        let scriptItem = scriptItems[scriptIndex]
+        print("🦜 执行脚本: \(scriptItem.name)")
+        print("🦜 脚本ID: \(scriptItem.id)")
+        print("🦜 脚本类型: \(scriptItem.scriptType.displayName)")
+        print("🦜 用户脚本路径: \(scriptItem.scriptPath)")
+        print("🦜 沙盒脚本路径: \(scriptItem.sandboxScriptPath)")
+        print("🦜 应用包脚本路径: \(scriptItem.bundledScriptPath ?? "nil")")
+        print("🦜 脚本是否启用: \(scriptItem.isEnabled)")
+        print("🦜 是否在主菜单显示: \(scriptItem.isShowInMainMenu)")
+        
+        // 检查脚本是否启用
+        guard scriptItem.isEnabled else {
+            print("⚠️ 脚本已禁用: \(scriptItem.name)")
+            DispatchQueue.main.async {
+                let alert = NSAlert()
+                alert.messageText = "脚本执行失败"
+                alert.informativeText = "脚本已禁用: \(scriptItem.name)"
+                alert.alertStyle = .warning
+                alert.addButton(withTitle: "确定")
+                alert.runModal()
+            }
+            return
+        }
+        
+        // 检查脚本文件是否存在
+        let fileManager = FileManager.default
+        let sandboxScriptExists = fileManager.fileExists(atPath: scriptItem.sandboxScriptPath)
+        let userScriptExists = !scriptItem.scriptPath.isEmpty && fileManager.fileExists(atPath: scriptItem.scriptPath)
+        let bundledScriptExists = scriptItem.bundledScriptPath != nil && fileManager.fileExists(atPath: scriptItem.bundledScriptPath!)
+        
+        print("🦜 沙盒脚本文件存在: \(sandboxScriptExists)")
+        print("🦜 用户脚本文件存在: \(userScriptExists)")
+        print("🦜 应用包脚本文件存在: \(bundledScriptExists)")
+        
+        if sandboxScriptExists {
+            print("🦜 将使用沙盒脚本文件: \(scriptItem.sandboxScriptPath)")
+        } else if userScriptExists {
+            print("🦜 将使用用户脚本文件: \(scriptItem.scriptPath)")
+        } else if bundledScriptExists {
+            print("🦜 将使用应用包脚本文件: \(scriptItem.bundledScriptPath!)")
+        } else {
+            print("❌ 没有找到可用的脚本文件")
+        }
+        
+        // 执行脚本
+        executeSelectedScript(script: scriptItem, targetURL: targetURL, selectedURLs: selectedURLs)
+    }
+    
+    
+    private static func executeSelectedScript(script: ExecuteScriptItem, targetURL: URL, selectedURLs: [URL]) {
+        // 用于存储脚本输出
+        var scriptOutput = ""
+        var scriptError = ""
+        
+        // 异步执行脚本
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                try ScriptManager.shared.executeScript(script, targetURL: targetURL, selectedURLs: selectedURLs) { stdout, stderr in
+                    if !stdout.isEmpty {
+                        print("📤 脚本输出: \(stdout)")
+                        scriptOutput += stdout
+                    }
+                    if !stderr.isEmpty {
+                        print("📥 脚本错误: \(stderr)")
+                        scriptError += stderr
+                    }
+                }
+                
+                // 在主线程中显示结果
+                DispatchQueue.main.async {
+                    // 显示结果对话框
+                    let resultAlert = NSAlert()
+                    resultAlert.messageText = "脚本执行成功"
+                    
+                    var informativeText = "脚本: \(script.name)\n\n"
+                    if !scriptOutput.isEmpty {
+                        informativeText += "脚本输出:\n\(scriptOutput)"
+                    }
+                    if !scriptError.isEmpty {
+                        informativeText += "\n\n错误输出:\n\(scriptError)"
+                    }
+                    
+                    resultAlert.informativeText = informativeText
+                    resultAlert.alertStyle = .informational
+                    resultAlert.addButton(withTitle: "复制")
+                    resultAlert.addButton(withTitle: "确定")
+                    
+                    let response = resultAlert.runModal()
+                    
+                    // 如果用户点击了"复制"按钮
+                    if response == .alertFirstButtonReturn {
+                        let pasteboard = NSPasteboard.general
+                        pasteboard.clearContents()
+                        pasteboard.setString(informativeText, forType: .string)
+                    }
+                }
+            } catch {
+                // 在主线程中显示错误
+                DispatchQueue.main.async {
+                    let errorAlert = NSAlert()
+                    errorAlert.messageText = "脚本执行失败"
+                    errorAlert.informativeText = "脚本: \(script.name)\n错误: \(error.localizedDescription)"
+                    errorAlert.alertStyle = .critical
+                    errorAlert.addButton(withTitle: "确定")
+                    errorAlert.runModal()
+                }
+            }
+        }
+    }
+    
     
 }

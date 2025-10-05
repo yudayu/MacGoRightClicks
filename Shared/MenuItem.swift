@@ -115,6 +115,9 @@ public enum MainAppCommand: String {
     case duplicateFileCleanupDocuments = "duplicateFileCleanupDocuments"
     case duplicateFileCleanupArchives = "duplicateFileCleanupArchives"
     
+    // 脚本执行相关命令
+    case executeScript = "executeScript"
+    
     case showTrialExpiredPanel = "showTrialExpiredPanel"
     case requestAuthorization = "requestAuthorization"
 }
@@ -814,7 +817,18 @@ public struct ExecuteScriptItem: Codable, Equatable {
     
     // 获取脚本在应用包中的路径
     public var bundledScriptPath: String? {
-        guard let bundlePath = Bundle.main.path(forResource: "example_script", ofType: "sh") else {
+        // 根据脚本名称映射到对应的脚本文件
+        let scriptFileName: String
+        switch name {
+        case "禁止屏幕保护程序":
+            scriptFileName = "disable_screensaver"
+        case "恢复屏幕保护程序":
+            scriptFileName = "restore_screensaver"
+        default:
+            return nil
+        }
+        
+        guard let bundlePath = Bundle.main.path(forResource: scriptFileName, ofType: "sh") else {
             return nil
         }
         return bundlePath

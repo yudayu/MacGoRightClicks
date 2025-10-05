@@ -135,7 +135,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let isInitialized = sharedDefaults.bool(forKey: "com.macgo.rightclicks.executeScriptsInitialized")
         if isInitialized {
             logInfo("✅ 执行脚本功能已初始化")
-            return
+            // 临时：强制重新初始化以更新脚本
+            logInfo("🔄 强制重新初始化脚本配置")
+            sharedDefaults.removeObject(forKey: "com.macgo.rightclicks.executeScriptsInitialized")
+            sharedDefaults.removeObject(forKey: "com.macgo.rightclicks.executeScripts")
         }
         
         logInfo("📝 首次初始化执行脚本功能")
@@ -144,18 +147,26 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         sharedDefaults.set(true, forKey: "com.macgo.rightclicks.executeScriptsEnable")
         logInfo("✅ 已启用执行脚本功能开关")
         
-        // 创建默认的测试脚本
-        let testScript = ExecuteScriptItem(
-            name: "文件信息统计",
+        // 创建默认的屏幕保护程序控制脚本
+        let disableScreensaverScript = ExecuteScriptItem(
+            name: "禁止屏幕保护程序",
             scriptPath: "", // 空路径，将使用bundledScriptPath
             scriptType: .shell,
             isEnabled: true,
             isShowInMainMenu: false
         )
         
-        logInfo("📦 创建测试脚本: \(testScript.name)")
+        let restoreScreensaverScript = ExecuteScriptItem(
+            name: "恢复屏幕保护程序",
+            scriptPath: "", // 空路径，将使用bundledScriptPath
+            scriptType: .shell,
+            isEnabled: true,
+            isShowInMainMenu: false
+        )
         
-        let scripts = [testScript]
+        logInfo("📦 创建屏幕保护程序控制脚本")
+        
+        let scripts = [disableScreensaverScript, restoreScreensaverScript]
         if let data = try? JSONEncoder().encode(scripts) {
             sharedDefaults.set(data, forKey: "com.macgo.rightclicks.executeScripts")
             sharedDefaults.set(true, forKey: "com.macgo.rightclicks.executeScriptsInitialized")
@@ -163,10 +174,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             
             // 安装脚本到App Group目录
             do {
-                try ScriptManager.shared.installScript(testScript)
-                logInfo("✅ 测试脚本安装成功")
+                try ScriptManager.shared.installScript(disableScreensaverScript)
+                logInfo("✅ 禁止屏幕保护程序脚本安装成功")
+                
+                try ScriptManager.shared.installScript(restoreScreensaverScript)
+                logInfo("✅ 恢复屏幕保护程序脚本安装成功")
             } catch {
-                logError("❌ 测试脚本安装失败: \(error.localizedDescription)")
+                logError("❌ 屏幕保护程序控制脚本安装失败: \(error.localizedDescription)")
             }
         } else {
             logError("❌ 执行脚本功能初始化失败 - 无法编码脚本数据")
@@ -415,6 +429,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel.notificationName = notificationName // 传递通知名称
         panel.beginAuthorization {}
     }
+    
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         // 如果窗口存在但被隐藏了，就重新显示并显示Dock图标
