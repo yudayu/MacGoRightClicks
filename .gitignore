@@ -3,3 +3,6 @@
 *.xcbkptlist
 /.vscode
 /.swiftpm
+.DS_Store
+.DS_Store
+FinderSync/.DS_Store
