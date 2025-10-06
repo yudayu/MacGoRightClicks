@@ -40,16 +40,14 @@ struct SwiftUIMainView: View {
                                       // 先处理二级页面隐藏和窗口大小调整
                                       NotificationCenter.default.post(name: .mainViewChanged, object: nil)
                                       
-                                      // 延迟时间确保二级页面隐藏动画完成，然后开始主视图动画
-                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                                          withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                                              currentView = .objectMenu
-                                          }
-                                          
-                                          // 动画完成后重置过渡状态
-                                          DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                                              isTransitioning = false
-                                          }
+                                      // 立即开始主视图动画
+                                      withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                                          currentView = .objectMenu
+                                      }
+                                      
+                                      // 动画完成后重置过渡状态
+                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                                          isTransitioning = false
                                       }
                                   },
                                   onEnvironmentMenuTap: {
@@ -59,16 +57,14 @@ struct SwiftUIMainView: View {
                                       // 先处理二级页面隐藏和窗口大小调整
                                       NotificationCenter.default.post(name: .mainViewChanged, object: nil)
                                       
-                                      // 延迟时间确保二级页面隐藏动画完成，然后开始主视图动画
-                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                                          withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                                              currentView = .environmentMenu
-                                          }
-                                          
-                                          // 动画完成后重置过渡状态
-                                          DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                                              isTransitioning = false
-                                          }
+                                      // 立即开始主视图动画
+                                      withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                                          currentView = .environmentMenu
+                                      }
+                                      
+                                      // 动画完成后重置过渡状态
+                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                                          isTransitioning = false
                                       }
                                   })
                 }
@@ -81,15 +77,13 @@ struct SwiftUIMainView: View {
             // 对象操作菜单视图 - 只在 objectMenu 状态时显示
             if currentView == .objectMenu {
                 SUIObjectMenuView(onBackTap: {
-                    // 先处理二级页面隐藏和窗口大小调整
-                    NotificationCenter.default.post(name: .mainViewChanged, object: nil)
+                    // 先处理二级页面隐藏和窗口大小调整（回退操作使用更快的动画）
+                    NotificationCenter.default.post(name: .mainViewChangedBack, object: nil)
                     
-                                      // 延迟时间确保二级页面隐藏动画完成，然后开始主视图动画
-                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                                          withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                                              currentView = .main
-                                          }
-                                      }
+                    // 立即开始主视图动画
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                        currentView = .main
+                    }
                 })
                 .transition(.asymmetric(
                     insertion: .move(edge: .trailing).combined(with: .opacity),
@@ -100,15 +94,13 @@ struct SwiftUIMainView: View {
             // 环境操作菜单视图 - 只在 environmentMenu 状态时显示
             if currentView == .environmentMenu {
                 SUIEnvironmentMenuView(onBackTap: {
-                    // 先处理二级页面隐藏和窗口大小调整
-                    NotificationCenter.default.post(name: .mainViewChanged, object: nil)
+                    // 先处理二级页面隐藏和窗口大小调整（回退操作使用更快的动画）
+                    NotificationCenter.default.post(name: .mainViewChangedBack, object: nil)
                     
-                                      // 延迟时间确保二级页面隐藏动画完成，然后开始主视图动画
-                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                                          withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                                              currentView = .main
-                                          }
-                                      }
+                    // 立即开始主视图动画
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                        currentView = .main
+                    }
                 })
                 .transition(.asymmetric(
                     insertion: .move(edge: .trailing).combined(with: .opacity),

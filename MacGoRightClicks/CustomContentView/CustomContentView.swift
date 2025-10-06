@@ -135,8 +135,12 @@ class CustomContentView: NSView {
     private func setupNotifications() {
         // 监听主视图变化通知
         NotificationCenter.default.addObserver(self,
-                                             selector: #selector(handleMainViewChanged),
+                                             selector: #selector(handleMainViewChangedForward),
                                              name: .mainViewChanged,
+                                             object: nil)
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleMainViewChangedBack),
+                                             name: .mainViewChangedBack,
                                              object: nil)
         
         NotificationCenter.default.addObserver(self,
@@ -222,7 +226,15 @@ class CustomContentView: NSView {
                                              object: nil)
     }
     
-    @objc private func handleMainViewChanged() {
+    @objc private func handleMainViewChangedForward() {
+        handleMainViewChanged(isBackToMain: false)
+    }
+    
+    @objc private func handleMainViewChangedBack() {
+        handleMainViewChanged(isBackToMain: true)
+    }
+    
+    private func handleMainViewChanged(isBackToMain: Bool) {
         // 设置过渡状态，防止在动画过程中触发二级页面
         isTransitioning = true
         
@@ -237,8 +249,12 @@ class CustomContentView: NSView {
             // 发送隐藏通知，让二级页面执行隐藏动画
             NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
             
+            // 根据是否是回退操作调整动画时间
+            let animationDuration: Double = isBackToMain ? 0.3 : 0.6
+            let windowResizeDelay: Double = isBackToMain ? 0.4 : 0.6
+            
             // 等待二级页面隐藏动画完成后再处理窗口大小和移除视图
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + windowResizeDelay) {
                 // 重置窗口大小
                 if let window = self.window {
                     window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
@@ -258,10 +274,8 @@ class CustomContentView: NSView {
                 self.isTransitioning = false
             }
         } else {
-            // 如果没有二级页面，直接重置过渡状态
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                self.isTransitioning = false
-            }
+            // 如果没有二级页面，立即重置过渡状态
+            self.isTransitioning = false
         }
     }
     

@@ -64,4 +64,5 @@ extension Notification.Name {
     
     // 主视图变化通知 - 用于隐藏二级页面
     static let mainViewChanged = Notification.Name("mainViewChanged")
+    static let mainViewChangedBack = Notification.Name("mainViewChangedBack")
 }
