@@ -182,11 +182,8 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
                 let locationType = isInCloudStorageFinder ? "Finder" : "桌面"
                 print("🚫 阻止右键事件传递到 \(locationType)，显示自定义菜单")
                 
-                // 处理选中状态（在显示菜单前）
-                self.handleSelectionState(at: mouseLocation)
-                
-                // 显示自定义菜单
-                self.showCustomContextMenu(at: mouseLocation)
+                // 处理选中状态并显示菜单
+                self.handleSelectionAndShowMenu(at: mouseLocation)
                 
                 // 完全阻止事件传递
                 return nil
@@ -202,13 +199,14 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         return Unmanaged.passUnretained(event)
     }
     
-    /// 处理选中状态
-    private func handleSelectionState(at location: CGPoint) {
-        print("🎯 处理选中状态 - 位置: \(location)")
+    /// 处理选中状态并显示菜单
+    private func handleSelectionAndShowMenu(at location: CGPoint) {
+        print("🎯 处理选中状态并显示菜单 - 位置: \(location)")
         
         // 获取被点击的项目信息
         guard let clickedItem = cloudStorageDetector.getClickedItemInfo(at: location) else {
-            print("ℹ️ 未点击到具体项目，不处理选中状态")
+            print("ℹ️ 未点击到具体项目，直接显示菜单")
+            self.showCustomContextMenu(at: location)
             return
         }
         
@@ -216,7 +214,8 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         
         // 检查被点击项目是否已被选中
         if cloudStorageDetector.isItemSelected(clickedItem) {
-            print("✅ 被点击项目已选中，不改变选中状态")
+            print("✅ 被点击项目已选中，直接显示菜单")
+            self.showCustomContextMenu(at: location)
             return
         }
         
@@ -224,6 +223,12 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         
         // 更新选中状态：取消所有选中，选中被点击项目
         cloudStorageDetector.updateSelectionState(clickedItem: clickedItem)
+        
+        // 等待系统更新选中状态，然后显示菜单
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            print("⏱️ 选中状态更新完成，显示菜单")
+            self.showCustomContextMenu(at: location)
+        }
     }
     
     /// 显示自定义上下文菜单
@@ -231,7 +236,8 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         print("🎯 显示自定义上下文菜单")
         print("   位置: \(location)")
         
-        // 获取当前上下文信息（包含点击目标与选中项）
+        // 获取更新后的上下文信息（包含点击目标与选中项）
+        // 注意：这里使用更新后的选中状态
         let gathered = cloudStorageDetector.gatherContext(at: location)
         
         // 在构造菜单前输出关键信息
@@ -438,8 +444,8 @@ class CloudStorageDetector {
             return gatherDesktopContext(at: location)
         }
         
-        // 选中项（AppleScript）
-        let selectedPaths = getSelectedItems()
+        // 选中项（使用更新后的选中状态）
+        let selectedPaths = getCurrentSelectedItems()
         selectedURLs = selectedPaths.compactMap { URL(fileURLWithPath: $0) }
         
         // 点击项信息
@@ -481,8 +487,8 @@ class CloudStorageDetector {
             targetURL = URL(fileURLWithPath: desktopPath)
         }
         
-        // 获取桌面选中的项目
-        let selectedPaths = getDesktopSelectedItems()
+        // 获取桌面选中的项目（使用更新后的选中状态）
+        let selectedPaths = getCurrentSelectedItems()
         selectedURLs = selectedPaths.compactMap { URL(fileURLWithPath: $0) }
         
         // 检查点击的桌面项目
