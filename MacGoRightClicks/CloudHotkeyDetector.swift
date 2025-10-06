@@ -22,6 +22,13 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     // 菜单构建器
     private let menuBuilder = SharedMenuBuilder()
     
+    // 菜单状态跟踪
+    private var currentMenu: NSMenu?
+    
+    // 性能优化缓存
+    private var lastDetectionLocation: CGPoint = .zero
+    private var lastDetectionResult: (isInDock: Bool, isOnDesktop: Bool, isInCloudStorage: Bool) = (false, false, false)
+    private var detectionCacheValid = false
     
     // 用户设置
     private var isEnabled = false
@@ -57,6 +64,9 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     /// 停止监听热键
     func stopMonitoring() {
         guard isMonitoring else { return }
+        
+        // 清理菜单状态
+        resetMenuState()
         
         if let eventTap = eventTap {
             CFMachPortInvalidate(eventTap)
@@ -127,8 +137,16 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     }
     
     private func handleEvent(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+        print("🎯 事件回调触发 - 类型: \(type.rawValue), 位置: \(event.location)")
+        
+        // 检查是否有菜单显示，如果有则处理菜单隐藏逻辑
+        if currentMenu != nil {
+            handleMenuVisibilityEvents(type: type, event: event)
+        }
+        
         switch type {
         case .rightMouseDown:
+            print("🎯 处理右键按下事件")
             return handleRightMouseDown(event: event)
         case .otherMouseDown:
             return handleOtherMouseDown(event: event)
@@ -146,12 +164,15 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     
     private func handleRightMouseDown(event: CGEvent) -> Unmanaged<CGEvent>? {
         print("🖱️ 右键事件触发 - 位置: \(event.location)")
+        print("🖱️ 事件时间戳: \(event.timestamp)")
+        print("🖱️ 事件类型: \(event.type.rawValue)")
         
         // 检查是否启用修饰键+右键
         guard useModifierKey else { 
             print("⚠️ 修饰键功能未启用")
             return Unmanaged.passUnretained(event) 
         }
+        print("✅ 修饰键功能已启用")
         
         // 检查修饰键状态
         let flags = event.flags
@@ -162,24 +183,16 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
             print("✅ 修饰键匹配，开始检测位置")
             let mouseLocation = event.location
             
-            // 首先检查是否在 Dock 区域，如果是则直接返回
-            if cloudStorageDetector.isMouseInDockArea(at: mouseLocation) {
+            // 使用缓存的检测结果
+            let detectionResult = getCachedDetectionResult(at: mouseLocation)
+            
+            if detectionResult.isInDock {
                 print("❌ 鼠标在 Dock 区域，不显示自定义菜单")
                 return Unmanaged.passUnretained(event)
             }
             
-            // 检查是否在云存储 Finder 中
-            let isInFinderWindow = cloudStorageDetector.isMouseInFinderWindow(at: mouseLocation)
-            let isInCloudStorageFinder = isInFinderWindow && cloudStorageDetector.isMouseInCloudStorageFinder(at: mouseLocation)
-            print("🔍 Finder 检测: 在窗口=\(isInFinderWindow), 云存储=\(isInCloudStorageFinder)")
-            
-            // 检查是否在云存储桌面中
-            let isOnDesktop = cloudStorageDetector.isMouseOnDesktop(at: mouseLocation)
-            let isInCloudStorageDesktop = isOnDesktop && cloudStorageDetector.isMouseInCloudStorageDesktop(at: mouseLocation)
-            print("🔍 桌面检测: 在桌面=\(isOnDesktop), 云存储=\(isInCloudStorageDesktop)")
-            
-            if isInCloudStorageFinder || isInCloudStorageDesktop {
-                let locationType = isInCloudStorageFinder ? "Finder" : "桌面"
+            if detectionResult.isInCloudStorage {
+                let locationType = detectionResult.isOnDesktop ? "桌面" : "Finder"
                 print("🚫 阻止右键事件传递到 \(locationType)，显示自定义菜单")
                 
                 // 处理选中状态并显示菜单
@@ -189,14 +202,12 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
                 return nil
             } else {
                 print("ℹ️ 不在云存储区域，正常传递事件")
+                return Unmanaged.passUnretained(event)
             }
         } else {
             print("⚠️ 修饰键不匹配，正常传递事件")
+            return Unmanaged.passUnretained(event)
         }
-        
-        // 如果不在云存储区域中，正常传递事件
-        checkCloudStorageAndLog(event: event)
-        return Unmanaged.passUnretained(event)
     }
     
     /// 处理选中状态并显示菜单
@@ -280,8 +291,145 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
             // 设置菜单的响应者
             menu.delegate = self
             
+            // 保存当前菜单引用
+            self.currentMenu = menu
+            
             // 显示菜单
             menu.popUp(positioning: nil, at: menuLocation, in: nil)
+        }
+    }
+    
+    // MARK: - 性能优化
+    
+    /// 获取缓存的检测结果
+    private func getCachedDetectionResult(at location: CGPoint) -> (isInDock: Bool, isOnDesktop: Bool, isInCloudStorage: Bool) {
+        // 如果位置变化很小且缓存有效，直接返回缓存结果
+        let distance = sqrt(pow(location.x - lastDetectionLocation.x, 2) + pow(location.y - lastDetectionLocation.y, 2))
+        if distance < 10 && detectionCacheValid {
+            print("🚀 使用缓存检测结果")
+            return lastDetectionResult
+        }
+        
+        print("🔍 执行完整检测")
+        
+        // 优化检测顺序：先检测最可能的情况
+        let isInDock = cloudStorageDetector.isMouseInDockArea(at: location)
+        if isInDock {
+            // 如果在 Dock 区域，直接返回，不进行其他检测
+            lastDetectionLocation = location
+            lastDetectionResult = (true, false, false)
+            detectionCacheValid = true
+            return lastDetectionResult
+        }
+        
+        // 检测是否在 Finder 窗口中
+        let isInFinderWindow = cloudStorageDetector.isMouseInFinderWindow(at: location)
+        if isInFinderWindow {
+            // 在 Finder 窗口中，检查是否为云存储
+            let isInCloudStorageFinder = cloudStorageDetector.isMouseInCloudStorageFinder(at: location)
+            lastDetectionLocation = location
+            lastDetectionResult = (false, false, isInCloudStorageFinder)
+            detectionCacheValid = true
+            print("🔍 检测结果: Dock=false, 桌面=false, 云存储=\(isInCloudStorageFinder)")
+            return lastDetectionResult
+        }
+        
+        // 检测是否在桌面（只有在不是 Finder 窗口时才检测）
+        let isOnDesktop = cloudStorageDetector.isMouseOnDesktop(at: location)
+        if isOnDesktop {
+            // 在桌面，检查是否为云存储桌面
+            let isInCloudStorageDesktop = cloudStorageDetector.isMouseInCloudStorageDesktop(at: location)
+            lastDetectionLocation = location
+            lastDetectionResult = (false, true, isInCloudStorageDesktop)
+            detectionCacheValid = true
+            print("🔍 检测结果: Dock=false, 桌面=true, 云存储=\(isInCloudStorageDesktop)")
+            return lastDetectionResult
+        }
+        
+        // 都不在
+        lastDetectionLocation = location
+        lastDetectionResult = (false, false, false)
+        detectionCacheValid = true
+        print("🔍 检测结果: Dock=false, 桌面=false, 云存储=false")
+        return lastDetectionResult
+    }
+    
+    /// 清除检测缓存
+    private func clearDetectionCache() {
+        detectionCacheValid = false
+        // 清除所有缓存
+        cloudStorageDetector.clearAllCaches()
+        print("🔄 清除检测缓存")
+    }
+    
+    // MARK: - 菜单状态管理
+    
+    /// 隐藏当前菜单
+    private func hideCurrentMenu() {
+        guard let menu = currentMenu else { return }
+        
+        print("🚫 隐藏菜单")
+        
+        // 取消菜单
+        menu.cancelTracking()
+        
+        // 清理状态
+        currentMenu = nil
+        
+        // 清除检测缓存
+        clearDetectionCache()
+    }
+    
+    /// 重置菜单状态
+    private func resetMenuState() {
+        print("🔄 重置菜单状态")
+        
+        hideCurrentMenu()
+    }
+    
+    /// 处理菜单可见性相关事件
+    private func handleMenuVisibilityEvents(type: CGEventType, event: CGEvent) {
+        switch type {
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+            // 任何鼠标点击都隐藏菜单
+            print("🖱️ 检测到鼠标点击，隐藏菜单")
+            hideCurrentMenu()
+            
+        case .keyDown:
+            // ESC 键隐藏菜单
+            let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
+            if keyCode == 53 { // ESC 键
+                print("⌨️ 检测到 ESC 键，隐藏菜单")
+                hideCurrentMenu()
+            }
+            
+        case .flagsChanged:
+            // 修饰键变化可能表示焦点切换
+            print("⌨️ 检测到修饰键变化，可能切换焦点")
+            // 延迟一点时间再隐藏，避免误判
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                if self.currentMenu != nil {
+                    print("🔄 延迟隐藏菜单")
+                    self.hideCurrentMenu()
+                }
+            }
+            
+        default:
+            break
+        }
+    }
+    
+    // MARK: - NSMenuDelegate
+    
+    func menuDidClose(_ menu: NSMenu) {
+        print("📋 菜单已关闭")
+        resetMenuState()
+    }
+    
+    func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
+        // 菜单项高亮时的处理
+        if item != nil {
+            print("📋 菜单项高亮")
         }
     }
     
@@ -293,7 +441,7 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         let buttonNumber = event.getIntegerValueField(.mouseEventButtonNumber)
         
         if buttonNumber == 2 { // 中键
-            checkCloudStorageAndLog(event: event)
+            // 中键点击处理（如果需要的话）
         }
         
         return Unmanaged.passUnretained(event)
@@ -309,45 +457,112 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         }
     }
     
-    private func checkCloudStorageAndLog(event: CGEvent) {
-        // 获取鼠标位置
-        let mouseLocation = event.location
-        
-        // 检查是否在 Finder 窗口中
-        let isInFinderWindow = cloudStorageDetector.isMouseInFinderWindow(at: mouseLocation)
-        
-        if isInFinderWindow {
-            // 进一步检查是否为云存储 Finder
-            if cloudStorageDetector.isMouseInCloudStorageFinder(at: mouseLocation) {
-                print("☁️ 云存储 Finder 热键触发")
-                print("   位置: \(mouseLocation)")
-                print("   时间: \(Date())")
-                
-                // 检测鼠标点击的区域和选中的项目
-                cloudStorageDetector.analyzeClickAreaAndSelection(at: mouseLocation)
-            }
-        }
-        
-        // 检查是否在桌面上
-        let isOnDesktop = cloudStorageDetector.isMouseOnDesktop(at: mouseLocation)
-        
-        if isOnDesktop {
-            // 进一步检查是否为云存储桌面
-            if cloudStorageDetector.isMouseInCloudStorageDesktop(at: mouseLocation) {
-                print("☁️ 云存储桌面热键触发")
-                print("   位置: \(mouseLocation)")
-                print("   时间: \(Date())")
-                
-                // 检测桌面点击的区域和选中的项目
-                cloudStorageDetector.analyzeDesktopClickAreaAndSelection(at: mouseLocation)
-            }
-        }
-    }
 }
 
 // MARK: - 云存储检测器
 
 class CloudStorageDetector {
+    
+    // 路径检测缓存
+    private var pathCache: [String: Bool] = [:]
+    
+    // 权限检查缓存
+    private var permissionCache: [String: Bool] = [:]
+    
+    // 窗口检测缓存
+    private var windowDetectionCache: [String: (isFinder: Bool, isDesktop: Bool)] = [:]
+    
+    // AXSwift 遍历结果缓存
+    private var axSwiftCache: [String: (appTitle: String?, isDock: Bool, isFinder: Bool)] = [:]
+    
+    /// 检查 Finder 权限（带缓存）
+    private func hasCachedFinderPermission() -> Bool {
+        let key = "finder_permission"
+        if let cached = permissionCache[key] {
+            return cached
+        }
+        
+        let hasPermission = AutomationPermissionManager.shared.hasFinderAutomationPermission()
+        permissionCache[key] = hasPermission
+        return hasPermission
+    }
+    
+    /// 统一的 AXSwift 遍历方法（带缓存）
+    private func getAXSwiftInfo(at location: CGPoint) -> (appTitle: String?, isDock: Bool, isFinder: Bool) {
+        let key = "\(location.x),\(location.y)"
+        
+        if let cached = axSwiftCache[key] {
+            return cached
+        }
+        
+        // 获取系统范围的辅助功能元素
+        let systemWide = AXUIElementCreateSystemWide()
+        
+        // 获取鼠标位置下的元素
+        var element: AXUIElement?
+        let result = AXUIElementCopyElementAtPosition(systemWide, Float(location.x), Float(location.y), &element)
+        
+        guard result == .success, let targetElement = element else {
+            let emptyResult = (appTitle: nil as String?, isDock: false, isFinder: false)
+            axSwiftCache[key] = emptyResult
+            return emptyResult
+        }
+        
+        // 向上查找应用元素
+        var currentElement = targetElement
+        var appTitle: String?
+        var isDock = false
+        var isFinder = false
+        
+        for _ in 0..<10 {
+            // 检查是否为 Dock 元素
+            if isDockElement(currentElement) {
+                isDock = true
+                break
+            }
+            
+            // 获取元素角色
+            var role: CFTypeRef?
+            let roleResult = AXUIElementCopyAttributeValue(currentElement, kAXRoleAttribute as CFString, &role)
+            
+            if roleResult == .success, let roleString = role as? String {
+                if roleString == kAXApplicationRole {
+                    // 获取应用标题
+                    var title: CFTypeRef?
+                    let titleResult = AXUIElementCopyAttributeValue(currentElement, kAXTitleAttribute as CFString, &title)
+                    
+                    if titleResult == .success, let titleString = title as? String {
+                        appTitle = titleString
+                        isFinder = (titleString == "Finder")
+                    }
+                    break
+                }
+            }
+            
+            // 获取父元素
+            var parent: CFTypeRef?
+            let parentResult = AXUIElementCopyAttributeValue(currentElement, kAXParentAttribute as CFString, &parent)
+            
+            if parentResult == .success, let parentElement = parent {
+                currentElement = parentElement as! AXUIElement
+            } else {
+                break
+            }
+        }
+        
+        let finalResult = (appTitle: appTitle, isDock: isDock, isFinder: isFinder)
+        axSwiftCache[key] = finalResult
+        return finalResult
+    }
+    
+    /// 清除所有缓存
+    func clearAllCaches() {
+        pathCache.removeAll()
+        permissionCache.removeAll()
+        windowDetectionCache.removeAll()
+        axSwiftCache.removeAll()
+        print("🔄 清除所有缓存")
+    }
     
     /// 检查鼠标是否在 Finder 窗口中（不区分是否为云存储）
     func isMouseInFinderWindow(at location: CGPoint) -> Bool {
@@ -359,44 +574,35 @@ class CloudStorageDetector {
     
     /// 检查鼠标是否在云存储 Finder 中
     func isMouseInCloudStorageFinder(at location: CGPoint) -> Bool {
-        guard getFinderWindowAt(location: location) != nil else {
+        guard let finderWindow = getFinderWindowAt(location: location) else {
             return false
         }
         
-        return isCloudStorageWindow(getFinderWindowAt(location: location)!)
+        return isCloudStorageWindow(finderWindow)
     }
     
     /// 检查鼠标是否在桌面上
     func isMouseOnDesktop(at location: CGPoint) -> Bool {
-        print("🔍 桌面检测开始 - 位置: \(location)")
-        
         // 首先排除 Dock 区域
         if isMouseInDockArea(at: location) {
-            print("❌ 鼠标在 Dock 区域，不是桌面")
             return false
         }
         
         // 方法1：通过窗口编号检测
         let windowNumber = NSWindow.windowNumber(at: location, belowWindowWithWindowNumber: 0)
-        print("🔍 窗口编号: \(windowNumber)")
         
         // 窗口编号为 0 可能表示在桌面，但需要进一步验证
         if windowNumber == 0 {
-            print("🔍 窗口编号为0，进一步验证是否为真实桌面")
-            
             // 检查是否有真实的应用窗口在这个位置
             if hasRealApplicationWindowAt(location: location) {
-                print("❌ 发现真实应用窗口，不是桌面")
                 return false
             }
             
             // 检查是否在 Finder 窗口中
             if isMouseInFinderWindow(at: location) {
-                print("❌ 在 Finder 窗口中，不是桌面")
                 return false
             }
             
-            print("✅ 确认为桌面")
             return true
         }
         
@@ -453,8 +659,9 @@ class CloudStorageDetector {
         var selectedURLs: [URL] = []
         var menuKind: FIMenuKind = .contextualMenuForItems
         
-        // 检查是否在桌面上
-        let isOnDesktop = isMouseOnDesktop(at: location)
+        // 使用缓存的 AXSwift 信息判断是否在桌面
+        let axInfo = getAXSwiftInfo(at: location)
+        let isOnDesktop = !axInfo.isDock && !axInfo.isFinder
         print("🔍 桌面检测结果: \(isOnDesktop)")
         
         if isOnDesktop {
@@ -690,9 +897,14 @@ class CloudStorageDetector {
     
     /// 检查路径是否为云存储
     private func isCloudStoragePath(_ path: String) -> Bool {
+        // 检查缓存
+        if let cachedResult = pathCache[path] {
+            return cachedResult
+        }
+        
         print("☁️ 云存储路径检测: \(path)")
         
-        // 方法1：通过路径标识检测
+        // 方法1：通过路径标识检测（最快）
         let cloudIdentifiers = [
             "iCloud",
             "iCloud Drive", 
@@ -710,6 +922,7 @@ class CloudStorageDetector {
         for identifier in cloudIdentifiers {
             if path.contains(identifier) {
                 print("✅ 通过路径标识检测到云存储: \(identifier)")
+                pathCache[path] = true
                 return true
             }
         }
@@ -717,22 +930,26 @@ class CloudStorageDetector {
         // 方法2：通过文件系统属性检测
         if isCloudStorageByFileSystem(path) {
             print("✅ 通过文件系统属性检测到云存储")
+            pathCache[path] = true
             return true
         }
         
         // 方法3：通过检查父目录
         if isCloudStorageByParentDirectory(path) {
             print("✅ 通过父目录检测到云存储")
+            pathCache[path] = true
             return true
         }
         
         // 方法4：检查是否为 iCloud 同步的桌面
         if isICloudDesktop(path) {
             print("✅ 检测到 iCloud 同步桌面")
+            pathCache[path] = true
             return true
         }
         
         print("❌ 不是云存储路径")
+        pathCache[path] = false
         return false
     }
     
@@ -863,66 +1080,48 @@ class CloudStorageDetector {
     
     /// 检查指定位置是否有真正的应用窗口（排除系统窗口）
     private func hasRealApplicationWindowAt(location: CGPoint) -> Bool {
-        print("🔍 检查位置 \(location) 是否有真实应用窗口")
-        
         // 获取所有窗口
         let windowList = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
         
         guard let windows = windowList as? [[String: Any]] else {
-            print("❌ 无法获取窗口列表")
             return false
         }
         
-        print("🔍 找到 \(windows.count) 个窗口")
-        
-        for (index, window) in windows.enumerated() {
-            if let bounds = window[kCGWindowBounds as String] as? [String: Any],
-               let x = bounds["X"] as? CGFloat,
-               let y = bounds["Y"] as? CGFloat,
-               let width = bounds["Width"] as? CGFloat,
-               let height = bounds["Height"] as? CGFloat {
-                
-                let windowFrame = CGRect(x: x, y: y, width: width, height: height)
-                let windowName = window[kCGWindowName as String] as? String ?? "未知窗口"
-                let windowOwner = window[kCGWindowOwnerName as String] as? String ?? "未知应用"
-                let windowLayer = window[kCGWindowLayer as String] as? Int ?? 0
-                
-                print("🔍 窗口\(index): \(windowName) (\(windowOwner)) 层: \(windowLayer) 范围: \(windowFrame)")
-                
-                if windowFrame.contains(location) {
-                    // 检查是否为真正的应用窗口
-                    if isRealApplicationWindow(window: window) {
-                        print("✅ 找到覆盖鼠标位置的真实应用窗口: \(windowName) (\(windowOwner))")
-                        return true
-                    } else {
-                        print("ℹ️ 忽略系统窗口: \(windowName) (\(windowOwner))")
-                    }
+        // 只检查可能覆盖鼠标位置的窗口，减少遍历
+        for window in windows {
+            guard let bounds = window[kCGWindowBounds as String] as? [String: Any],
+                  let x = bounds["X"] as? CGFloat,
+                  let y = bounds["Y"] as? CGFloat,
+                  let width = bounds["Width"] as? CGFloat,
+                  let height = bounds["Height"] as? CGFloat else {
+                continue
+            }
+            
+            let windowFrame = CGRect(x: x, y: y, width: width, height: height)
+            
+            // 只检查覆盖鼠标位置的窗口
+            if windowFrame.contains(location) {
+                // 检查是否为真正的应用窗口
+                if isRealApplicationWindow(window: window) {
+                    let windowName = window[kCGWindowName as String] as? String ?? "未知窗口"
+                    let windowOwner = window[kCGWindowOwnerName as String] as? String ?? "未知应用"
+                    print("✅ 找到覆盖鼠标位置的真实应用窗口: \(windowName) (\(windowOwner))")
+                    return true
                 }
             }
         }
         
-        print("✅ 该位置无真实应用窗口覆盖")
         return false
     }
     
     /// 检查鼠标是否在 Dock 区域
     func isMouseInDockArea(at location: CGPoint) -> Bool {
-        print("🔍 检查是否在 Dock 区域 - 位置: \(location)")
-        
-        // 通过 AXSwift 检测 Dock
-        if isMouseInDockByAXSwift(at: location) {
-            print("✅ 通过 AXSwift 检测到 Dock")
-            return true
-        }
-        
-        print("✅ 鼠标不在 Dock 区域")
-        return false
+        let axInfo = getAXSwiftInfo(at: location)
+        return axInfo.isDock
     }
     
     /// 通过 AXSwift 检测是否在 Dock 区域
     private func isMouseInDockByAXSwift(at location: CGPoint) -> Bool {
-        print("🔍 通过 AXSwift 检测 Dock 区域")
-        
         // 获取系统范围的辅助功能元素
         let systemWide = AXUIElementCreateSystemWide()
         
@@ -931,23 +1130,16 @@ class CloudStorageDetector {
         let result = AXUIElementCopyElementAtPosition(systemWide, Float(location.x), Float(location.y), &element)
         
         guard result == .success, let targetElement = element else {
-            print("❌ 无法获取鼠标位置下的元素")
             return false
         }
         
         // 检查元素是否为 Dock 相关
         if isDockElement(targetElement) {
-            print("✅ 鼠标在 Dock 元素上")
             return true
         }
         
         // 向上查找 Dock 元素
-        if findDockElement(from: targetElement) != nil {
-            print("✅ 鼠标在 Dock 区域内")
-            return true
-        }
-        
-        return false
+        return findDockElement(from: targetElement) != nil
     }
     
     /// 检查元素是否为 Dock 元素
@@ -1149,7 +1341,7 @@ class CloudStorageDetector {
     /// 获取桌面选中的项目
     private func getDesktopSelectedItems() -> [String] {
         // 通过 AppleScript 获取桌面选中的项目
-        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+        guard hasCachedFinderPermission() else {
             return []
         }
         
@@ -1207,13 +1399,18 @@ class CloudStorageDetector {
     
     /// 获取被点击的项目信息（统一接口）
     func getClickedItemInfo(at location: CGPoint) -> (name: String?, path: String?, isFile: Bool)? {
-        // 首先尝试通过 AXSwift 获取
-        if let axItem = getClickedItemByAXSwift(at: location) {
-            return axItem
+        // 使用缓存的 AXSwift 信息
+        let axInfo = getAXSwiftInfo(at: location)
+        
+        // 如果在 Finder 中，尝试获取项目信息
+        if axInfo.isFinder {
+            if let axItem = getClickedItemByAXSwift(at: location) {
+                return axItem
+            }
         }
         
-        // 如果 AXSwift 失败，尝试桌面方法
-        if isMouseOnDesktop(at: location) {
+        // 如果在桌面，尝试桌面方法
+        if !axInfo.isDock && !axInfo.isFinder {
             if let desktopItem = getDesktopClickedItem(at: location) {
                 return (
                     name: desktopItem.url.lastPathComponent,
@@ -1302,7 +1499,7 @@ class CloudStorageDetector {
     /// 获取当前选中的项目
     private func getCurrentSelectedItems() -> [String] {
         // 通过 AppleScript 获取选中的项目
-        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+        guard hasCachedFinderPermission() else {
             print("❌ 无自动化权限")
             return []
         }
@@ -1401,7 +1598,7 @@ class CloudStorageDetector {
     /// 获取桌面点击的项目信息
     private func getDesktopClickedItem(at location: CGPoint) -> (url: URL, isFile: Bool)? {
         // 通过 AppleScript 获取桌面点击的项目
-        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+        guard hasCachedFinderPermission() else {
             return nil
         }
         
@@ -1443,7 +1640,7 @@ class CloudStorageDetector {
     /// 通过 AppleScript 获取 Finder 窗口路径
     private func getFinderWindowPathByAppleScript() -> String? {
         // 首先检查自动化权限
-        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+        guard hasCachedFinderPermission() else {
             return nil
         }
         
@@ -1757,7 +1954,7 @@ class CloudStorageDetector {
     private func getSelectedItemsByAppleScript() -> [String]? {
         
         // 首先检查自动化权限
-        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+        guard hasCachedFinderPermission() else {
             return nil
         }
         
