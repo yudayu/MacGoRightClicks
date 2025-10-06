@@ -1243,9 +1243,9 @@ class CloudStorageDetector {
         
         // 排除系统窗口名称
         if systemWindowNames.contains(windowName) {
-            return false
-        }
-        
+        return false
+    }
+    
         // 排除全屏但无名称的窗口（可能是桌面背景）
         if windowName.isEmpty && windowOwner.isEmpty {
             return false
@@ -1289,6 +1289,27 @@ class CloudStorageDetector {
         }
         
         print("❌ 桌面路径不存在: \(desktopPath)")
+        return nil
+    }
+    
+    /// 解析完整文件名（通过文件名匹配）
+    private func resolveFullFilename(from incompletePath: String) -> String? {
+        let url = URL(fileURLWithPath: incompletePath)
+        let dir = url.deletingLastPathComponent()
+        let base = url.lastPathComponent
+        
+        // 枚举该目录下的所有文件名
+        guard let files = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else {
+            return nil
+        }
+        
+        // 找到与 base 名字匹配（忽略扩展名）的真实文件
+        if let match = files.first(where: {
+            URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent == base
+        }) {
+            return dir.appendingPathComponent(match).path
+        }
+        
         return nil
     }
     
@@ -1339,11 +1360,36 @@ class CloudStorageDetector {
         var path: String?
         var isFile = false
         
-        // 获取元素名称
+        // 获取元素名称（尝试多种属性）
         var title: CFTypeRef?
         let titleResult = AXUIElementCopyAttributeValue(targetElement, kAXTitleAttribute as CFString, &title)
         if titleResult == .success, let titleString = title as? String {
             name = titleString
+            print("🔍 通过标题获取文件名: \(titleString)")
+        }
+        
+        // 尝试获取描述属性（可能包含完整文件名）
+        var description: CFTypeRef?
+        let descriptionResult = AXUIElementCopyAttributeValue(targetElement, kAXDescriptionAttribute as CFString, &description)
+        if descriptionResult == .success, let descriptionString = description as? String {
+            print("🔍 描述属性: \(descriptionString)")
+            // 如果描述包含文件扩展名，使用描述作为文件名
+            if descriptionString.contains(".") && !descriptionString.contains(" ") {
+                name = descriptionString
+                print("🔍 通过描述获取文件名: \(descriptionString)")
+            }
+        }
+        
+        // 尝试获取值属性
+        var value: CFTypeRef?
+        let valueResult = AXUIElementCopyAttributeValue(targetElement, kAXValueAttribute as CFString, &value)
+        if valueResult == .success, let valueString = value as? String {
+            print("🔍 值属性: \(valueString)")
+            // 如果值包含文件扩展名，使用值作为文件名
+            if valueString.contains(".") && !valueString.contains(" ") {
+                name = valueString
+                print("🔍 通过值获取文件名: \(valueString)")
+            }
         }
         
         // 获取元素路径
@@ -1359,14 +1405,24 @@ class CloudStorageDetector {
         if urlResult == .success, let urlString = url as? String {
             path = urlString
             print("🔍 获取到完整路径: \(urlString)")
-        } else {
+            } else {
             // 如果无法获取完整路径，尝试构建完整路径
             if let filename = path, !filename.isEmpty {
-                // 获取当前 Finder 窗口的路径
-                if let windowPath = getFinderWindowPathByAppleScript() {
-                    let fullPath = windowPath.hasSuffix("/") ? windowPath + filename : windowPath + "/" + filename
-                    path = fullPath
-                    print("🔍 构建完整路径: \(fullPath)")
+                // 检查是否在桌面（使用更可靠的桌面检测方法）
+                if isMouseOnDesktop(at: location) {
+                    // 在桌面情况下，直接使用桌面路径
+                    if let desktopPath = getDesktopPath() {
+                        let fullPath = desktopPath.hasSuffix("/") ? desktopPath + filename : desktopPath + "/" + filename
+                        path = fullPath
+                        print("🔍 构建桌面完整路径: \(fullPath)")
+                    }
+                } else {
+                    // 在 Finder 窗口中，使用 Finder 窗口路径
+                    if let windowPath = getFinderWindowPathByAppleScript() {
+                        let fullPath = windowPath.hasSuffix("/") ? windowPath + filename : windowPath + "/" + filename
+                        path = fullPath
+                        print("🔍 构建 Finder 完整路径: \(fullPath)")
+                    }
                 }
             }
         }
@@ -1380,12 +1436,23 @@ class CloudStorageDetector {
             isFile = fileRoles.contains(roleString)
         }
         
+        // 如果路径存在但文件名不完整，尝试通过文件系统获取完整文件名
+        if let currentPath = path, !currentPath.isEmpty {
+            if let fullPath = resolveFullFilename(from: currentPath) {
+                let url = URL(fileURLWithPath: fullPath)
+                let fullFileName = url.lastPathComponent
+                name = fullFileName
+                path = fullPath
+                print("🔍 通过文件名匹配找到完整路径: \(fullPath)")
+            }
+        }
+        
         if name != nil || path != nil {
             print("✅ 获取到项目信息: \(name ?? "无名称") - \(path ?? "无路径")")
             return (name: name, path: path, isFile: isFile)
         }
         
-        return nil
+            return nil
     }
     
     /// 检查项目是否已被选中
@@ -1460,12 +1527,12 @@ class CloudStorageDetector {
                         itemPaths.append(itemString)
                     }
                 }
-                return itemPaths
+                    return itemPaths
             }
         }
         
-        return []
-    }
+                    return []
+                }
     
     /// 更新选中状态（使用 AXSwift）
     func updateSelectionState(clickedItem: (name: String?, path: String?, isFile: Bool)) {
@@ -1518,9 +1585,9 @@ class CloudStorageDetector {
     private func getFinderApplication() -> AXUIElement? {
         let runningApps = NSWorkspace.shared.runningApplications
         guard let finderApp = runningApps.first(where: { $0.bundleIdentifier == "com.apple.finder" }) else {
-            return nil
-        }
-        
+        return nil
+    }
+    
         return AXUIElementCreateApplication(finderApp.processIdentifier)
     }
     
@@ -1690,7 +1757,7 @@ class CloudStorageDetector {
             
             if error != nil {
                 print("❌ AppleScript 更新选中状态失败: \(error!)")
-            } else {
+                } else {
                 if let resultString = result.stringValue {
                     print("✅ AppleScript 选中状态更新结果: \(resultString)")
                 } else {
