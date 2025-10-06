@@ -75,6 +75,10 @@ struct SwiftUIMainView: View {
                 ))
             }
         }
+        .onChange(of: currentView) { newValue in
+            // 当主视图发生变化时（无论是切换到子菜单还是回退到主界面），都自动隐藏当前显示的二级页面
+            NotificationCenter.default.post(name: .mainViewChanged, object: nil)
+        }
     }
 }
 

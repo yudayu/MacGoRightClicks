@@ -130,6 +130,12 @@ class CustomContentView: NSView {
     }
     
     private func setupNotifications() {
+        // 监听主视图变化通知
+        NotificationCenter.default.addObserver(self,
+                                             selector: #selector(handleMainViewChanged),
+                                             name: .mainViewChanged,
+                                             object: nil)
+        
         NotificationCenter.default.addObserver(self,
                                              selector: #selector(handleRightClickSettingClicked),
                                              name: .rightClickSettingClicked,
@@ -211,6 +217,37 @@ class CustomContentView: NSView {
                                              selector: #selector(handleScreenRecordScreenshotClicked),
                                                name: .screenRecordScreenshotClicked,
                                              object: nil)
+    }
+    
+    @objc private func handleMainViewChanged() {
+        print("🏃 主视图发生变化，准备隐藏当前二级页面")
+        
+        // 如果当前有二级页面显示，则隐藏它
+        if let currentVC = currentViewController {
+            print("🏃 当前有二级页面显示，准备隐藏")
+            
+            // 获取页面类型，用于发送 pageClosed 通知
+            var pageType: String?
+            if let hostingController = currentVC as? NSHostingController<SimpleAnimatedView> {
+                pageType = hostingController.rootView.pageType
+            }
+            
+            // 发送隐藏通知，让动画执行
+            NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+            
+            // 等待动画完成后再移除
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                currentVC.view.removeFromSuperview()
+                currentVC.removeFromParent()
+                self.currentViewController = nil
+                
+                // 页面关闭完成后，发送 pageClosed 通知
+                if let pageType = pageType {
+                    print("页面关闭完成，发送 pageClosed 通知，页面类型：\(pageType)")
+                    NotificationCenter.default.post(name: .pageClosed, object: pageType)
+                }
+            }
+        }
     }
     
     @objc private func handleRightClickSettingClicked() {

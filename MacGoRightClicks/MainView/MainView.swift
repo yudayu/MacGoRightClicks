@@ -61,4 +61,7 @@ extension Notification.Name {
     // 页面状态通知 - 用于控制按钮选中状态
     static let pageOpened = Notification.Name("pageOpened")
     static let pageClosed = Notification.Name("pageClosed")
+    
+    // 主视图变化通知 - 用于隐藏二级页面
+    static let mainViewChanged = Notification.Name("mainViewChanged")
 }
