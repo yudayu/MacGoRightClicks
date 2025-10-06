@@ -232,24 +232,31 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         
         print("🔄 被点击项目未选中，更新选中状态")
         
-        // 更新选中状态：取消所有选中，选中被点击项目
+        // 同步更新选中状态：取消所有选中，选中被点击项目
         cloudStorageDetector.updateSelectionState(clickedItem: clickedItem)
         
-        // 等待系统更新选中状态，然后显示菜单
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            print("⏱️ 选中状态更新完成，显示菜单")
+        // 直接使用我们计算得到的新选中URL
+        guard let clickedPath = clickedItem.path else {
+            print("❌ 无法获取被点击项目路径")
             self.showCustomContextMenu(at: location)
+            return
         }
+        
+        let updatedSelectedPaths = [clickedPath]
+        print("📋 使用计算得到的新选中状态: \(updatedSelectedPaths)")
+        
+        // 立即显示菜单，使用我们计算得到的新选中状态
+        self.showCustomContextMenu(at: location, precomputedSelectedPaths: updatedSelectedPaths)
     }
     
     /// 显示自定义上下文菜单
-    private func showCustomContextMenu(at location: CGPoint) {
+    private func showCustomContextMenu(at location: CGPoint, precomputedSelectedPaths: [String]? = nil) {
         print("🎯 显示自定义上下文菜单")
         print("   位置: \(location)")
         
         // 获取更新后的上下文信息（包含点击目标与选中项）
         // 注意：这里使用更新后的选中状态
-        let gathered = cloudStorageDetector.gatherContext(at: location)
+        let gathered = cloudStorageDetector.gatherContext(at: location, precomputedSelectedPaths: precomputedSelectedPaths)
         
         // 在构造菜单前输出关键信息
         let selectedCount = gathered.selectedURLs.count
@@ -650,7 +657,7 @@ class CloudStorageDetector {
     }
     
     /// 收集给菜单使用的上下文（点击的目标、选中的项目、菜单类型）
-    func gatherContext(at location: CGPoint) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
+    func gatherContext(at location: CGPoint, precomputedSelectedPaths: [String]? = nil) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
         var targetURL: URL? = nil
         var selectedURLs: [URL] = []
         var menuKind: FIMenuKind = .contextualMenuForItems
@@ -662,13 +669,13 @@ class CloudStorageDetector {
         
         if isOnDesktop {
             print("📁 使用桌面上下文")
-            return gatherDesktopContext(at: location)
+            return gatherDesktopContext(at: location, precomputedSelectedPaths: precomputedSelectedPaths)
         } else {
             print("📁 使用 Finder 窗口上下文")
         }
         
-        // 选中项（使用更新后的选中状态）
-        let selectedPaths = getCurrentSelectedItems()
+        // 选中项（优先使用预计算的选中状态）
+        let selectedPaths = precomputedSelectedPaths ?? getCurrentSelectedItems()
         selectedURLs = selectedPaths.compactMap { URL(fileURLWithPath: $0) }
         
         // 点击项信息
@@ -699,7 +706,7 @@ class CloudStorageDetector {
     }
     
     /// 收集桌面上下文
-    private func gatherDesktopContext(at location: CGPoint) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
+    private func gatherDesktopContext(at location: CGPoint, precomputedSelectedPaths: [String]? = nil) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
         var targetURL: URL? = nil
         var selectedURLs: [URL] = []
         var menuKind: FIMenuKind = .contextualMenuForContainer
@@ -709,8 +716,8 @@ class CloudStorageDetector {
             targetURL = URL(fileURLWithPath: desktopPath)
         }
         
-        // 获取桌面选中的项目（使用更新后的选中状态）
-        let selectedPaths = getCurrentSelectedItems()
+        // 获取桌面选中的项目（优先使用预计算的选中状态）
+        let selectedPaths = precomputedSelectedPaths ?? getCurrentSelectedItems()
         selectedURLs = selectedPaths.compactMap { URL(fileURLWithPath: $0) }
         
         // 检查点击的桌面项目
@@ -1346,6 +1353,24 @@ class CloudStorageDetector {
             path = filenameString
         }
         
+        // 尝试获取完整路径
+        var url: CFTypeRef?
+        let urlResult = AXUIElementCopyAttributeValue(targetElement, kAXURLAttribute as CFString, &url)
+        if urlResult == .success, let urlString = url as? String {
+            path = urlString
+            print("🔍 获取到完整路径: \(urlString)")
+        } else {
+            // 如果无法获取完整路径，尝试构建完整路径
+            if let filename = path, !filename.isEmpty {
+                // 获取当前 Finder 窗口的路径
+                if let windowPath = getFinderWindowPathByAppleScript() {
+                    let fullPath = windowPath.hasSuffix("/") ? windowPath + filename : windowPath + "/" + filename
+                    path = fullPath
+                    print("🔍 构建完整路径: \(fullPath)")
+                }
+            }
+        }
+        
         // 判断是否为文件
         var role: CFTypeRef?
         let roleResult = AXUIElementCopyAttributeValue(targetElement, kAXRoleAttribute as CFString, &role)
@@ -1385,7 +1410,7 @@ class CloudStorageDetector {
     }
     
     /// 获取当前选中的项目
-    private func getCurrentSelectedItems() -> [String] {
+    func getCurrentSelectedItems() -> [String] {
         // 通过 AppleScript 获取选中的项目
         guard hasCachedFinderPermission() else {
             print("❌ 无自动化权限")
@@ -1442,33 +1467,221 @@ class CloudStorageDetector {
         return []
     }
     
-    /// 更新选中状态
+    /// 更新选中状态（使用 AXSwift）
     func updateSelectionState(clickedItem: (name: String?, path: String?, isFile: Bool)) {
-        print("🔄 更新选中状态")
+        print("🔄 更新选中状态（AXSwift）")
         
         guard let itemPath = clickedItem.path else {
             print("❌ 无法获取项目路径")
             return
         }
         
-        // 通过 AppleScript 更新选中状态
+        // 尝试使用 AXSwift 更新选中状态
+        if updateSelectionStateByAXSwift(clickedItem: clickedItem) {
+            print("✅ AXSwift 选中状态更新成功")
+            return
+        }
+        
+        // 如果 AXSwift 失败，回退到 AppleScript
+        print("⚠️ AXSwift 更新失败，回退到 AppleScript")
+        updateSelectionStateByAppleScript(clickedItem: clickedItem, itemPath: itemPath)
+    }
+    
+    /// 通过 AXSwift 更新选中状态
+    private func updateSelectionStateByAXSwift(clickedItem: (name: String?, path: String?, isFile: Bool)) -> Bool {
+        // 获取系统范围的辅助功能元素
+        let systemWide = AXUIElementCreateSystemWide()
+        
+        // 获取 Finder 应用
+        guard let finderApp = getFinderApplication() else {
+            print("❌ 无法获取 Finder 应用")
+            return false
+        }
+        
+        // 获取 Finder 的主窗口
+        guard let finderWindow = getFinderMainWindow(from: finderApp) else {
+            print("❌ 无法获取 Finder 主窗口")
+            return false
+        }
+        
+        // 获取文件列表
+        guard let fileList = getFileListFromWindow(finderWindow) else {
+            print("❌ 无法获取文件列表")
+            return false
+        }
+        
+        // 查找目标文件并设置选中状态
+        return setSelectionForTargetFile(in: fileList, clickedItem: clickedItem)
+    }
+    
+    /// 获取 Finder 应用
+    private func getFinderApplication() -> AXUIElement? {
+        let runningApps = NSWorkspace.shared.runningApplications
+        guard let finderApp = runningApps.first(where: { $0.bundleIdentifier == "com.apple.finder" }) else {
+            return nil
+        }
+        
+        return AXUIElementCreateApplication(finderApp.processIdentifier)
+    }
+    
+    /// 获取 Finder 主窗口
+    private func getFinderMainWindow(from finderApp: AXUIElement) -> AXUIElement? {
+        var windows: CFTypeRef?
+        let result = AXUIElementCopyAttributeValue(finderApp, kAXWindowsAttribute as CFString, &windows)
+        
+        guard result == .success, let windowsArray = windows as? [AXUIElement], !windowsArray.isEmpty else {
+            return nil
+        }
+        
+        // 返回第一个窗口（通常是主窗口）
+        return windowsArray.first
+    }
+    
+    /// 从窗口获取文件列表
+    private func getFileListFromWindow(_ window: AXUIElement) -> AXUIElement? {
+        // 查找文件列表元素
+        return findFileListElement(in: window)
+    }
+    
+    /// 查找文件列表元素
+    private func findFileListElement(in element: AXUIElement, depth: Int = 0) -> AXUIElement? {
+        // 限制递归深度
+        guard depth < 10 else { return nil }
+        
+        // 检查当前元素是否为文件列表
+        var role: CFTypeRef?
+        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
+        
+        if roleResult == .success, let roleString = role as? String {
+            if roleString == "AXList" || roleString == kAXListRole {
+                return element
+            }
+        }
+        
+        // 获取子元素
+        var children: CFTypeRef?
+        let childrenResult = AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &children)
+        
+        guard childrenResult == .success, let childrenArray = children as? [AXUIElement] else {
+            return nil
+        }
+        
+        // 递归查找子元素
+        for child in childrenArray {
+            if let fileList = findFileListElement(in: child, depth: depth + 1) {
+                return fileList
+            }
+        }
+        
+        return nil
+    }
+    
+    /// 为目标文件设置选中状态
+    private func setSelectionForTargetFile(in fileList: AXUIElement, clickedItem: (name: String?, path: String?, isFile: Bool)) -> Bool {
+        // 获取文件列表中的所有行
+        var children: CFTypeRef?
+        let childrenResult = AXUIElementCopyAttributeValue(fileList, kAXChildrenAttribute as CFString, &children)
+        
+        guard childrenResult == .success, let childrenArray = children as? [AXUIElement] else {
+            return false
+        }
+        
+        // 查找目标文件
+        for child in childrenArray {
+            if let fileName = getElementTitle(child) {
+                // 优先使用文件名匹配
+                if fileName == clickedItem.name {
+                    print("🔍 AXSwift 找到目标文件: \(fileName)")
+                    return setElementSelected(child, selected: true)
+                }
+                // 如果文件名不匹配，尝试使用路径的最后一部分
+                if let itemPath = clickedItem.path, !itemPath.isEmpty {
+                    let pathComponents = itemPath.components(separatedBy: "/")
+                    if let lastComponent = pathComponents.last, fileName == lastComponent {
+                        print("🔍 AXSwift 通过路径找到目标文件: \(fileName)")
+                        return setElementSelected(child, selected: true)
+                    }
+                }
+            }
+        }
+        
+        return false
+    }
+    
+    /// 获取元素标题
+    private func getElementTitle(_ element: AXUIElement) -> String? {
+        var title: CFTypeRef?
+        let titleResult = AXUIElementCopyAttributeValue(element, kAXTitleAttribute as CFString, &title)
+        
+        if titleResult == .success, let titleString = title as? String {
+            return titleString
+        }
+        
+        return nil
+    }
+    
+    /// 设置元素选中状态
+    private func setElementSelected(_ element: AXUIElement, selected: Bool) -> Bool {
+        let result = AXUIElementSetAttributeValue(element, kAXSelectedAttribute as CFString, selected as CFBoolean)
+        return result == .success
+    }
+    
+    /// 通过 AppleScript 更新选中状态（备用方法）
+    private func updateSelectionStateByAppleScript(clickedItem: (name: String?, path: String?, isFile: Bool), itemPath: String) {
+        print("🔍 AppleScript 更新选中状态:")
+        print("   项目名称: \(clickedItem.name ?? "无")")
+        print("   项目路径: \(clickedItem.path ?? "无")")
+        print("   完整路径: \(itemPath)")
+        
         let script = """
         tell application "Finder"
             try
+                -- 首先尝试使用完整路径
                 set targetItem to POSIX file "\(itemPath)" as alias
                 set selection to {targetItem}
+                return "完整路径选择成功"
             on error
-                -- 如果路径无效，尝试通过名称选择
-                set targetName to "\(clickedItem.name ?? "")"
-                set allItems to every item of front window
-                repeat with currentItem in allItems
-                    if name of currentItem is targetName then
-                        set selection to {currentItem}
-                        exit repeat
+                try
+                    -- 如果完整路径失败，尝试使用项目名称在当前窗口中选择
+                    set targetName to "\(clickedItem.name ?? "")"
+                    if targetName is not "" and targetName is not "无" then
+                        set allItems to every item of front window
+                        repeat with currentItem in allItems
+                            if name of currentItem is targetName then
+                                set selection to {currentItem}
+                                return "通过名称选择成功: " & targetName
+                            end if
+                        end repeat
                     end if
-                end repeat
+                    
+                    -- 尝试使用路径的最后一部分
+                    set pathComponents to my splitString("\(clickedItem.path ?? "")", "/")
+                    if (count of pathComponents) > 0 then
+                        set targetName to last item of pathComponents
+                        if targetName is not "" then
+                            set allItems to every item of front window
+                            repeat with currentItem in allItems
+                                if name of currentItem is targetName then
+                                    set selection to {currentItem}
+                                    return "通过路径选择成功: " & targetName
+                                end if
+                            end repeat
+                        end if
+                    end if
+                    
+                    return "未找到目标项目"
+                on error errorMessage
+                    return "选择失败: " & errorMessage
+                end try
             end try
         end tell
+        
+        on splitString(theString, theDelimiter)
+            set AppleScript's text item delimiters to theDelimiter
+            set theStringList to every text item of theString
+            set AppleScript's text item delimiters to ""
+            return theStringList
+        end splitString
         """
         
         if let appleScript = NSAppleScript(source: script) {
@@ -1476,9 +1689,13 @@ class CloudStorageDetector {
             let result = appleScript.executeAndReturnError(&error)
             
             if error != nil {
-                print("❌ 更新选中状态失败: \(error!)")
+                print("❌ AppleScript 更新选中状态失败: \(error!)")
             } else {
-                print("✅ 选中状态更新成功")
+                if let resultString = result.stringValue {
+                    print("✅ AppleScript 选中状态更新结果: \(resultString)")
+                } else {
+                    print("✅ AppleScript 选中状态更新成功")
+                }
             }
         }
     }
