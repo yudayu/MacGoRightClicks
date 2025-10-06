@@ -11,16 +11,26 @@ import AppKit
 // MARK: - 通用菜单容器视图
 struct SUIMenuContainerView: View {
     let onBackTap: () -> Void
+    let currentViewType: ViewType
+    let onEditTap: () -> Void
     let content: () -> AnyView
     
-    init(onBackTap: @escaping () -> Void, @ViewBuilder content: @escaping () -> some View) {
+    init(onBackTap: @escaping () -> Void, 
+         currentViewType: ViewType, 
+         onEditTap: @escaping () -> Void,
+         @ViewBuilder content: @escaping () -> some View) {
         self.onBackTap = onBackTap
+        self.currentViewType = currentViewType
+        self.onEditTap = onEditTap
         self.content = { AnyView(content()) }
     }
     
     var body: some View {
         SUIBackgroundContainer {
-            SUIMenuContent(onBackTap: onBackTap, content: content)
+            SUIMenuContent(onBackTap: onBackTap, 
+                          currentViewType: currentViewType, 
+                          onEditTap: onEditTap, 
+                          content: content)
         }
     }
 }
@@ -28,6 +38,7 @@ struct SUIMenuContainerView: View {
 // MARK: - 对象操作菜单视图（使用通用容器）
 struct SUIObjectMenuView: View {
     let onBackTap: () -> Void
+    let onEditTap: () -> Void
     
     @State private var rightClickOperationsSelected = false
     @State private var quickMoveCopySelected = false
@@ -35,7 +46,9 @@ struct SUIObjectMenuView: View {
     @State private var openWithSelected = false
     
     var body: some View {
-        SUIMenuContainerView(onBackTap: onBackTap) {
+        SUIMenuContainerView(onBackTap: onBackTap, 
+                           currentViewType: .objectMenu, 
+                           onEditTap: onEditTap) {
             // 这里将添加对象操作菜单的具体内容
             VStack {
                 Text("对象操作菜单")
@@ -249,6 +262,7 @@ struct ObjectMenuItemView: View {
 // MARK: - 环境操作菜单视图（使用通用容器）
 struct SUIEnvironmentMenuView: View {
     let onBackTap: () -> Void
+    let onEditTap: () -> Void
     
     @State private var newFileSelected = false
     @State private var cleanupSelected = false
@@ -259,7 +273,9 @@ struct SUIEnvironmentMenuView: View {
     @State private var isTransitioning = false
     
     var body: some View {
-        SUIMenuContainerView(onBackTap: onBackTap) {
+        SUIMenuContainerView(onBackTap: onBackTap, 
+                           currentViewType: .environmentMenu, 
+                           onEditTap: onEditTap) {
             // 这里将添加环境操作菜单的具体内容
             VStack {
                 Text("环境操作菜单")
@@ -518,13 +534,17 @@ struct EnvironmentMenuItemView: View {
 // MARK: - 通用菜单内容组件
 struct SUIMenuContent: View {
     let onBackTap: () -> Void
+    let currentViewType: ViewType
+    let onEditTap: () -> Void
     let content: () -> AnyView
     
     var body: some View {
         // 内容区域
         VStack(alignment: .leading, spacing: 0) {
             // 顶部导航栏：返回按钮 + 三个图标按钮
-            SUIMenuNavigationBar(onBackTap: onBackTap)
+            SUIMenuNavigationBar(onBackTap: onBackTap, 
+                               currentViewType: currentViewType, 
+                               onEditTap: onEditTap)
                 .padding(.top, 25)
                 .padding(.leading, 10)
             
@@ -539,6 +559,8 @@ struct SUIMenuContent: View {
 // MARK: - 菜单导航栏组件
 struct SUIMenuNavigationBar: View {
     let onBackTap: () -> Void
+    let currentViewType: ViewType
+    let onEditTap: () -> Void
     
     var body: some View {
         HStack(spacing: 10) {
@@ -561,11 +583,11 @@ struct SUIMenuNavigationBar: View {
             
             // 三个图标按钮的导航栏
             HStack(spacing: 0) {
-                // 编辑按钮
+                // 编辑按钮 - 根据当前视图类型显示不同图标
                 Button(action: {
-                    // 编辑功能
+                    onEditTap()
                 }) {
-                    Image("edit")
+                    Image(currentViewType == .objectMenu ? "edit" : "objMenu")
                         .resizable()
                         .frame(width: 20, height: 20)
                         .foregroundColor(.primary)
@@ -625,11 +647,11 @@ struct SUIMenuNavigationBar: View {
 
 // MARK: - Previews
 #Preview("对象操作菜单") {
-    SUIObjectMenuView(onBackTap: {})
+    SUIObjectMenuView(onBackTap: {}, onEditTap: {})
 }
 
 #Preview("环境操作菜单") {
-    SUIEnvironmentMenuView(onBackTap: {})
+    SUIEnvironmentMenuView(onBackTap: {}, onEditTap: {})
 }
 
 
@@ -637,7 +659,7 @@ struct SUIMenuNavigationBar: View {
 
 
 #Preview("通用菜单容器") {
-    SUIMenuContainerView(onBackTap: {}) {
+    SUIMenuContainerView(onBackTap: {}, currentViewType: .objectMenu, onEditTap: {}) {
         VStack(alignment: .leading, spacing: 16) {
             Text("自定义菜单内容")
                 .font(.headline)

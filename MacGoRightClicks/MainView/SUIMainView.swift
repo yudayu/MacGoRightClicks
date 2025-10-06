@@ -84,6 +84,19 @@ struct SwiftUIMainView: View {
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
                         currentView = .main
                     }
+                }, onEditTap: {
+                    // 切换到环境操作菜单
+                    guard !isTransitioning else { return }
+                    isTransitioning = true
+                    
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                        currentView = .environmentMenu
+                    }
+                    
+                    // 动画完成后重置过渡状态
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        isTransitioning = false
+                    }
                 })
                 .transition(.asymmetric(
                     insertion: .move(edge: .trailing).combined(with: .opacity),
@@ -100,6 +113,19 @@ struct SwiftUIMainView: View {
                     // 立即开始主视图动画
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
                         currentView = .main
+                    }
+                }, onEditTap: {
+                    // 切换到对象操作菜单
+                    guard !isTransitioning else { return }
+                    isTransitioning = true
+                    
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                        currentView = .objectMenu
+                    }
+                    
+                    // 动画完成后重置过渡状态
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        isTransitioning = false
                     }
                 })
                 .transition(.asymmetric(
