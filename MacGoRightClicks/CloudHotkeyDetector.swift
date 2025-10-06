@@ -22,30 +22,17 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     // 菜单构建器
     private let menuBuilder = SharedMenuBuilder()
     
-    // 动作分发器
-    // MenuActionDispatcher 已合并到 SharedMenuBuilder 中
     
     // 用户设置
     private var isEnabled = false
     private var useModifierKey = false
     private var useMiddleClick = false
-    private var useThreeFingerTap = false
     private var selectedModifierKey = 0
-    
-    // 修饰键映射
-    private let modifierKeyMapping: [(code: String, name: String)] = [
-        ("shift", "Shift"),
-        ("command", "Command"),
-        ("option", "Option"),
-        ("control", "Control")
-    ]
     
     private override init() {
         super.init()
         loadSettings()
         
-        // 设置菜单构建器的动作处理器
-        // actionHandler 已合并到 SharedMenuBuilder 中
     }
     
     // MARK: - 公共方法
@@ -101,11 +88,10 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         isEnabled = defaults.bool(forKey: "cloudMenuEnabled")
         useModifierKey = defaults.bool(forKey: "cloudMenuUseModifierKey")
         useMiddleClick = defaults.bool(forKey: "cloudMenuUseMiddleClick")
-        useThreeFingerTap = defaults.bool(forKey: "cloudMenuUseThreeFingerTap")
         selectedModifierKey = defaults.integer(forKey: "cloudMenuModifierKey")
         
-        // 确保 selectedModifierKey 在有效范围内
-        if selectedModifierKey >= modifierKeyMapping.count {
+        // 确保 selectedModifierKey 在有效范围内 (0-3)
+        if selectedModifierKey < 0 || selectedModifierKey > 3 {
             selectedModifierKey = 0
         }
     }
@@ -196,6 +182,9 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
                 let locationType = isInCloudStorageFinder ? "Finder" : "桌面"
                 print("🚫 阻止右键事件传递到 \(locationType)，显示自定义菜单")
                 
+                // 处理选中状态（在显示菜单前）
+                self.handleSelectionState(at: mouseLocation)
+                
                 // 显示自定义菜单
                 self.showCustomContextMenu(at: mouseLocation)
                 
@@ -211,6 +200,30 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         // 如果不在云存储区域中，正常传递事件
         checkCloudStorageAndLog(event: event)
         return Unmanaged.passUnretained(event)
+    }
+    
+    /// 处理选中状态
+    private func handleSelectionState(at location: CGPoint) {
+        print("🎯 处理选中状态 - 位置: \(location)")
+        
+        // 获取被点击的项目信息
+        guard let clickedItem = cloudStorageDetector.getClickedItemInfo(at: location) else {
+            print("ℹ️ 未点击到具体项目，不处理选中状态")
+            return
+        }
+        
+        print("🔍 被点击项目: \(clickedItem.name ?? "未知") - \(clickedItem.path ?? "无路径")")
+        
+        // 检查被点击项目是否已被选中
+        if cloudStorageDetector.isItemSelected(clickedItem) {
+            print("✅ 被点击项目已选中，不改变选中状态")
+            return
+        }
+        
+        print("🔄 被点击项目未选中，更新选中状态")
+        
+        // 更新选中状态：取消所有选中，选中被点击项目
+        cloudStorageDetector.updateSelectionState(clickedItem: clickedItem)
     }
     
     /// 显示自定义上下文菜单
@@ -266,7 +279,6 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         }
     }
     
-    // MARK: - 已移除：所有 MenuActionHandler 协议实现已移至 MenuActionDispatcher
     
     private func handleOtherMouseDown(event: CGEvent) -> Unmanaged<CGEvent>? {
         // 检查是否启用中键点击
@@ -1165,6 +1177,199 @@ class CloudStorageDetector {
         }
         
         return []
+    }
+    
+    /// 获取被点击的项目信息（统一接口）
+    func getClickedItemInfo(at location: CGPoint) -> (name: String?, path: String?, isFile: Bool)? {
+        // 首先尝试通过 AXSwift 获取
+        if let axItem = getClickedItemByAXSwift(at: location) {
+            return axItem
+        }
+        
+        // 如果 AXSwift 失败，尝试桌面方法
+        if isMouseOnDesktop(at: location) {
+            if let desktopItem = getDesktopClickedItem(at: location) {
+                return (
+                    name: desktopItem.url.lastPathComponent,
+                    path: desktopItem.url.path,
+                    isFile: desktopItem.isFile
+                )
+            }
+        }
+        
+        return nil
+    }
+    
+    /// 通过 AXSwift 获取被点击的项目信息
+    private func getClickedItemByAXSwift(at location: CGPoint) -> (name: String?, path: String?, isFile: Bool)? {
+        print("🔍 通过 AXSwift 获取被点击项目信息")
+        
+        // 获取系统范围的辅助功能元素
+        let systemWide = AXUIElementCreateSystemWide()
+        
+        // 获取鼠标位置下的元素
+        var element: AXUIElement?
+        let result = AXUIElementCopyElementAtPosition(systemWide, Float(location.x), Float(location.y), &element)
+        
+        guard result == .success, let targetElement = element else {
+            print("❌ 无法获取鼠标位置下的元素")
+            return nil
+        }
+        
+        // 获取元素信息
+        var name: String?
+        var path: String?
+        var isFile = false
+        
+        // 获取元素名称
+        var title: CFTypeRef?
+        let titleResult = AXUIElementCopyAttributeValue(targetElement, kAXTitleAttribute as CFString, &title)
+        if titleResult == .success, let titleString = title as? String {
+            name = titleString
+        }
+        
+        // 获取元素路径
+        var filename: CFTypeRef?
+        let filenameResult = AXUIElementCopyAttributeValue(targetElement, kAXFilenameAttribute as CFString, &filename)
+        if filenameResult == .success, let filenameString = filename as? String {
+            path = filenameString
+        }
+        
+        // 判断是否为文件
+        var role: CFTypeRef?
+        let roleResult = AXUIElementCopyAttributeValue(targetElement, kAXRoleAttribute as CFString, &role)
+        if roleResult == .success, let roleString = role as? String {
+            // 检查是否为文件相关的角色
+            let fileRoles = [kAXRowRole, kAXCellRole, "AXList"]
+            isFile = fileRoles.contains(roleString)
+        }
+        
+        if name != nil || path != nil {
+            print("✅ 获取到项目信息: \(name ?? "无名称") - \(path ?? "无路径")")
+            return (name: name, path: path, isFile: isFile)
+        }
+        
+        return nil
+    }
+    
+    /// 检查项目是否已被选中
+    func isItemSelected(_ item: (name: String?, path: String?, isFile: Bool)) -> Bool {
+        print("🔍 检查项目是否已被选中: \(item.name ?? "未知")")
+        
+        // 获取当前选中的项目
+        let selectedItems = getCurrentSelectedItems()
+        
+        // 比较路径
+        if let itemPath = item.path {
+            for selectedItem in selectedItems {
+                if selectedItem == itemPath {
+                    print("✅ 项目已被选中")
+                    return true
+                }
+            }
+        }
+        
+        print("❌ 项目未被选中")
+        return false
+    }
+    
+    /// 获取当前选中的项目
+    private func getCurrentSelectedItems() -> [String] {
+        // 通过 AppleScript 获取选中的项目
+        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+            print("❌ 无自动化权限")
+            return []
+        }
+        
+        let script = """
+        tell application "Finder"
+            set theSelection to selection
+            set itemPaths to {}
+            if theSelection is not {} then
+                repeat with currentItem in theSelection
+                    try
+                        set itemPath to POSIX path of (currentItem as alias)
+                        set end of itemPaths to itemPath
+                    on error
+                        try
+                            set itemName to name of currentItem
+                            set end of itemPaths to itemName
+                        on error
+                            set end of itemPaths to "unknown"
+                        end try
+                    end try
+                end repeat
+            end if
+            return itemPaths
+        end tell
+        """
+        
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            
+            if error != nil {
+                print("❌ AppleScript 执行失败")
+                return []
+            }
+            
+            if result.descriptorType == cAEList {
+                if result.numberOfItems == 0 {
+                    return []
+                }
+                
+                var itemPaths: [String] = []
+                for i in 1...result.numberOfItems {
+                    if let item = result.atIndex(i), let itemString = item.stringValue {
+                        itemPaths.append(itemString)
+                    }
+                }
+                return itemPaths
+            }
+        }
+        
+        return []
+    }
+    
+    /// 更新选中状态
+    func updateSelectionState(clickedItem: (name: String?, path: String?, isFile: Bool)) {
+        print("🔄 更新选中状态")
+        
+        guard let itemPath = clickedItem.path else {
+            print("❌ 无法获取项目路径")
+            return
+        }
+        
+        // 通过 AppleScript 更新选中状态
+        let script = """
+        tell application "Finder"
+            try
+                set targetItem to POSIX file "\(itemPath)" as alias
+                set selection to {targetItem}
+            on error
+                -- 如果路径无效，尝试通过名称选择
+                set targetName to "\(clickedItem.name ?? "")"
+                set allItems to every item of front window
+                repeat with currentItem in allItems
+                    if name of currentItem is targetName then
+                        set selection to {currentItem}
+                        exit repeat
+                    end if
+                end repeat
+            end try
+        end tell
+        """
+        
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            
+            if error != nil {
+                print("❌ 更新选中状态失败: \(error!)")
+            } else {
+                print("✅ 选中状态更新成功")
+            }
+        }
     }
     
     /// 获取桌面点击的项目信息
