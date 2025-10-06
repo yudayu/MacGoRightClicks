@@ -159,30 +159,50 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     }
     
     private func handleRightMouseDown(event: CGEvent) -> Unmanaged<CGEvent>? {
+        print("🖱️ 右键事件触发 - 位置: \(event.location)")
+        
         // 检查是否启用修饰键+右键
-        guard useModifierKey else { return Unmanaged.passUnretained(event) }
+        guard useModifierKey else { 
+            print("⚠️ 修饰键功能未启用")
+            return Unmanaged.passUnretained(event) 
+        }
         
         // 检查修饰键状态
         let flags = event.flags
         let requiredModifier = getRequiredModifier()
+        print("🔍 修饰键状态: \(flags.rawValue), 需要: \(requiredModifier.rawValue)")
         
         if flags.contains(requiredModifier) {
-            // 检查是否在云存储 Finder 中
+            print("✅ 修饰键匹配，开始检测位置")
             let mouseLocation = event.location
-            let isInFinderWindow = cloudStorageDetector.isMouseInFinderWindow(at: mouseLocation)
             
-            if isInFinderWindow && cloudStorageDetector.isMouseInCloudStorageFinder(at: mouseLocation) {
-                print("🚫 阻止右键事件传递到 Finder，显示自定义菜单")
+            // 检查是否在云存储 Finder 中
+            let isInFinderWindow = cloudStorageDetector.isMouseInFinderWindow(at: mouseLocation)
+            let isInCloudStorageFinder = isInFinderWindow && cloudStorageDetector.isMouseInCloudStorageFinder(at: mouseLocation)
+            print("🔍 Finder 检测: 在窗口=\(isInFinderWindow), 云存储=\(isInCloudStorageFinder)")
+            
+            // 检查是否在云存储桌面中
+            let isOnDesktop = cloudStorageDetector.isMouseOnDesktop(at: mouseLocation)
+            let isInCloudStorageDesktop = isOnDesktop && cloudStorageDetector.isMouseInCloudStorageDesktop(at: mouseLocation)
+            print("🔍 桌面检测: 在桌面=\(isOnDesktop), 云存储=\(isInCloudStorageDesktop)")
+            
+            if isInCloudStorageFinder || isInCloudStorageDesktop {
+                let locationType = isInCloudStorageFinder ? "Finder" : "桌面"
+                print("🚫 阻止右键事件传递到 \(locationType)，显示自定义菜单")
                 
                 // 显示自定义菜单
                 self.showCustomContextMenu(at: mouseLocation)
                 
-                // 完全阻止事件传递到 Finder
+                // 完全阻止事件传递
                 return nil
+            } else {
+                print("ℹ️ 不在云存储区域，正常传递事件")
             }
+        } else {
+            print("⚠️ 修饰键不匹配，正常传递事件")
         }
         
-        // 如果不在云存储 Finder 中，正常传递事件
+        // 如果不在云存储区域中，正常传递事件
         checkCloudStorageAndLog(event: event)
         return Unmanaged.passUnretained(event)
     }
@@ -269,7 +289,7 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         // 获取鼠标位置
         let mouseLocation = event.location
         
-        // 首先检查是否在 Finder 窗口中
+        // 检查是否在 Finder 窗口中
         let isInFinderWindow = cloudStorageDetector.isMouseInFinderWindow(at: mouseLocation)
         
         if isInFinderWindow {
@@ -281,6 +301,21 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
                 
                 // 检测鼠标点击的区域和选中的项目
                 cloudStorageDetector.analyzeClickAreaAndSelection(at: mouseLocation)
+            }
+        }
+        
+        // 检查是否在桌面上
+        let isOnDesktop = cloudStorageDetector.isMouseOnDesktop(at: mouseLocation)
+        
+        if isOnDesktop {
+            // 进一步检查是否为云存储桌面
+            if cloudStorageDetector.isMouseInCloudStorageDesktop(at: mouseLocation) {
+                print("☁️ 云存储桌面热键触发")
+                print("   位置: \(mouseLocation)")
+                print("   时间: \(Date())")
+                
+                // 检测桌面点击的区域和选中的项目
+                cloudStorageDetector.analyzeDesktopClickAreaAndSelection(at: mouseLocation)
             }
         }
     }
@@ -307,11 +342,77 @@ class CloudStorageDetector {
         return isCloudStorageWindow(finderWindow)
     }
     
+    /// 检查鼠标是否在桌面上
+    func isMouseOnDesktop(at location: CGPoint) -> Bool {
+        print("🔍 桌面检测开始 - 位置: \(location)")
+        
+        // 方法1：通过窗口编号检测（最可靠）
+        let windowNumber = NSWindow.windowNumber(at: location, belowWindowWithWindowNumber: 0)
+        print("🔍 窗口编号: \(windowNumber)")
+        
+        // 窗口编号为 0 表示在桌面
+        if windowNumber == 0 {
+            print("✅ 桌面检测成功 - 窗口编号为0")
+            return true
+        }
+        
+        // 方法2：通过检查鼠标位置是否在所有窗口之外
+        let screens = NSScreen.screens
+        print("🔍 屏幕数量: \(screens.count)")
+        
+        for (index, screen) in screens.enumerated() {
+            let screenFrame = screen.frame
+            print("🔍 屏幕\(index) 范围: \(screenFrame)")
+            
+            if screenFrame.contains(location) {
+                print("🔍 鼠标在屏幕\(index)内")
+                
+                // 改进的窗口检测：检查是否有真正的应用窗口覆盖
+                if !hasRealApplicationWindowAt(location: location) {
+                    print("✅ 桌面检测成功 - 无真实应用窗口覆盖")
+                    return true
+                }
+            }
+        }
+        
+        print("❌ 桌面检测失败")
+        return false
+    }
+    
+    /// 检查鼠标是否在云存储桌面中
+    func isMouseInCloudStorageDesktop(at location: CGPoint) -> Bool {
+        print("☁️ 云存储桌面检测开始 - 位置: \(location)")
+        
+        // 首先检查是否在桌面
+        guard isMouseOnDesktop(at: location) else {
+            print("❌ 不在桌面上")
+            return false
+        }
+        
+        print("✅ 在桌面上，检查是否为云存储")
+        
+        // 检查桌面路径是否为云存储
+        if let desktopPath = getDesktopPath() {
+            print("🔍 桌面路径: \(desktopPath)")
+            let isCloud = isCloudStoragePath(desktopPath)
+            print("☁️ 是否为云存储: \(isCloud)")
+            return isCloud
+        }
+        
+        print("❌ 无法获取桌面路径")
+        return false
+    }
+    
     /// 收集给菜单使用的上下文（点击的目标、选中的项目、菜单类型）
     func gatherContext(at location: CGPoint) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
         var targetURL: URL? = nil
         var selectedURLs: [URL] = []
         var menuKind: FIMenuKind = .contextualMenuForItems
+        
+        // 检查是否在桌面上
+        if isMouseOnDesktop(at: location) {
+            return gatherDesktopContext(at: location)
+        }
         
         // 选中项（AppleScript）
         let selectedPaths = getSelectedItems()
@@ -336,6 +437,40 @@ class CloudStorageDetector {
         }
         
         // 判定菜单类型：无选中项视为空白区域；否则为文件/文件夹菜单
+        if selectedURLs.isEmpty {
+            menuKind = .contextualMenuForContainer
+        } else {
+            menuKind = .contextualMenuForItems
+        }
+        
+        return (targetURL, selectedURLs, menuKind)
+    }
+    
+    /// 收集桌面上下文
+    private func gatherDesktopContext(at location: CGPoint) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
+        var targetURL: URL? = nil
+        var selectedURLs: [URL] = []
+        var menuKind: FIMenuKind = .contextualMenuForContainer
+        
+        // 获取桌面路径
+        if let desktopPath = getDesktopPath() {
+            targetURL = URL(fileURLWithPath: desktopPath)
+        }
+        
+        // 获取桌面选中的项目
+        let selectedPaths = getDesktopSelectedItems()
+        selectedURLs = selectedPaths.compactMap { URL(fileURLWithPath: $0) }
+        
+        // 检查点击的桌面项目
+        if let clickedItem = getDesktopClickedItem(at: location) {
+            if clickedItem.isFile {
+                targetURL = clickedItem.url.deletingLastPathComponent()
+            } else {
+                targetURL = clickedItem.url
+            }
+        }
+        
+        // 判定菜单类型
         if selectedURLs.isEmpty {
             menuKind = .contextualMenuForContainer
         } else {
@@ -505,6 +640,7 @@ class CloudStorageDetector {
     
     /// 检查路径是否为云存储
     private func isCloudStoragePath(_ path: String) -> Bool {
+        print("☁️ 云存储路径检测: \(path)")
         
         // 方法1：通过路径标识检测
         let cloudIdentifiers = [
@@ -523,25 +659,30 @@ class CloudStorageDetector {
         
         for identifier in cloudIdentifiers {
             if path.contains(identifier) {
+                print("✅ 通过路径标识检测到云存储: \(identifier)")
                 return true
             }
         }
         
         // 方法2：通过文件系统属性检测
         if isCloudStorageByFileSystem(path) {
+            print("✅ 通过文件系统属性检测到云存储")
             return true
         }
         
         // 方法3：通过检查父目录
         if isCloudStorageByParentDirectory(path) {
+            print("✅ 通过父目录检测到云存储")
             return true
         }
         
         // 方法4：检查是否为 iCloud 同步的桌面
         if isICloudDesktop(path) {
+            print("✅ 检测到 iCloud 同步桌面")
             return true
         }
         
+        print("❌ 不是云存储路径")
         return false
     }
     
@@ -634,6 +775,274 @@ class CloudStorageDetector {
     }
     
     
+    /// 检查指定位置是否有可见窗口
+    private func hasVisibleWindowAt(location: CGPoint) -> Bool {
+        print("🔍 检查位置 \(location) 是否有可见窗口")
+        
+        // 获取所有窗口
+        let windowList = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
+        
+        guard let windows = windowList as? [[String: Any]] else {
+            print("❌ 无法获取窗口列表")
+            return false
+        }
+        
+        print("🔍 找到 \(windows.count) 个窗口")
+        
+        for (index, window) in windows.enumerated() {
+            if let bounds = window[kCGWindowBounds as String] as? [String: Any],
+               let x = bounds["X"] as? CGFloat,
+               let y = bounds["Y"] as? CGFloat,
+               let width = bounds["Width"] as? CGFloat,
+               let height = bounds["Height"] as? CGFloat {
+                
+                let windowFrame = CGRect(x: x, y: y, width: width, height: height)
+                let windowName = window[kCGWindowName as String] as? String ?? "未知窗口"
+                
+                print("🔍 窗口\(index): \(windowName) 范围: \(windowFrame)")
+                
+                if windowFrame.contains(location) {
+                    print("✅ 找到覆盖鼠标位置的窗口: \(windowName)")
+                    return true
+                }
+            }
+        }
+        
+        print("✅ 该位置无窗口覆盖")
+        return false
+    }
+    
+    /// 检查指定位置是否有真正的应用窗口（排除系统窗口）
+    private func hasRealApplicationWindowAt(location: CGPoint) -> Bool {
+        print("🔍 检查位置 \(location) 是否有真实应用窗口")
+        
+        // 获取所有窗口
+        let windowList = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
+        
+        guard let windows = windowList as? [[String: Any]] else {
+            print("❌ 无法获取窗口列表")
+            return false
+        }
+        
+        print("🔍 找到 \(windows.count) 个窗口")
+        
+        for (index, window) in windows.enumerated() {
+            if let bounds = window[kCGWindowBounds as String] as? [String: Any],
+               let x = bounds["X"] as? CGFloat,
+               let y = bounds["Y"] as? CGFloat,
+               let width = bounds["Width"] as? CGFloat,
+               let height = bounds["Height"] as? CGFloat {
+                
+                let windowFrame = CGRect(x: x, y: y, width: width, height: height)
+                let windowName = window[kCGWindowName as String] as? String ?? "未知窗口"
+                let windowOwner = window[kCGWindowOwnerName as String] as? String ?? "未知应用"
+                let windowLayer = window[kCGWindowLayer as String] as? Int ?? 0
+                
+                print("🔍 窗口\(index): \(windowName) (\(windowOwner)) 层: \(windowLayer) 范围: \(windowFrame)")
+                
+                if windowFrame.contains(location) {
+                    // 检查是否为真正的应用窗口
+                    if isRealApplicationWindow(window: window) {
+                        print("✅ 找到覆盖鼠标位置的真实应用窗口: \(windowName) (\(windowOwner))")
+                        return true
+                    } else {
+                        print("ℹ️ 忽略系统窗口: \(windowName) (\(windowOwner))")
+                    }
+                }
+            }
+        }
+        
+        print("✅ 该位置无真实应用窗口覆盖")
+        return false
+    }
+    
+    /// 判断是否为真正的应用窗口
+    private func isRealApplicationWindow(window: [String: Any]) -> Bool {
+        let windowName = window[kCGWindowName as String] as? String ?? ""
+        let windowOwner = window[kCGWindowOwnerName as String] as? String ?? ""
+        let windowLayer = window[kCGWindowLayer as String] as? Int ?? 0
+        
+        // 排除系统窗口
+        let systemWindowOwners = [
+            "Window Server",
+            "Dock",
+            "SystemUIServer",
+            "Control Center",
+            "NotificationCenter",
+            "Spotlight",
+            "Finder"
+        ]
+        
+        // 排除系统窗口名称
+        let systemWindowNames = [
+            "Menubar",
+            "Desktop",
+            "Desktop Window",
+            "Desktop Picture"
+        ]
+        
+        // 排除低层级窗口（通常是系统UI）
+        if windowLayer < 0 {
+            return false
+        }
+        
+        // 排除系统应用
+        if systemWindowOwners.contains(windowOwner) {
+            return false
+        }
+        
+        // 排除系统窗口名称
+        if systemWindowNames.contains(windowName) {
+            return false
+        }
+        
+        // 排除全屏但无名称的窗口（可能是桌面背景）
+        if windowName.isEmpty && windowOwner.isEmpty {
+            return false
+        }
+        
+        // 排除过大的窗口（可能是桌面背景）
+        if let bounds = window[kCGWindowBounds as String] as? [String: Any],
+           let width = bounds["Width"] as? CGFloat,
+           let height = bounds["Height"] as? CGFloat {
+            // 如果窗口覆盖整个屏幕且没有名称，可能是桌面背景
+            if width > 2000 && height > 1000 && windowName.isEmpty {
+                return false
+            }
+        }
+        
+        return true
+    }
+    
+    /// 获取桌面路径
+    private func getDesktopPath() -> String? {
+        print("🔍 获取桌面路径开始")
+        
+        // 方法1：通过 FileManager 获取桌面路径
+        if let desktopURL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first {
+            let path = desktopURL.path
+            print("✅ 通过 FileManager 获取桌面路径: \(path)")
+            return path
+        }
+        
+        print("⚠️ FileManager 方法失败，尝试用户主目录方法")
+        
+        // 方法2：通过用户主目录构建桌面路径
+        let homeDirectory = FileManager.default.homeDirectoryForCurrentUser
+        let desktopPath = homeDirectory.appendingPathComponent("Desktop").path
+        print("🔍 用户主目录: \(homeDirectory.path)")
+        print("🔍 构建的桌面路径: \(desktopPath)")
+        
+        if FileManager.default.fileExists(atPath: desktopPath) {
+            print("✅ 桌面路径存在: \(desktopPath)")
+            return desktopPath
+        }
+        
+        print("❌ 桌面路径不存在: \(desktopPath)")
+        return nil
+    }
+    
+    /// 获取桌面选中的项目
+    private func getDesktopSelectedItems() -> [String] {
+        // 通过 AppleScript 获取桌面选中的项目
+        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+            return []
+        }
+        
+        let script = """
+        tell application "Finder"
+            set theSelection to selection
+            set itemPaths to {}
+            if theSelection is not {} then
+                repeat with currentItem in theSelection
+                    try
+                        set itemPath to POSIX path of (currentItem as alias)
+                        set end of itemPaths to itemPath
+                    on error
+                        try
+                            set itemName to name of currentItem
+                            set end of itemPaths to itemName
+                        on error
+                            set end of itemPaths to "unknown"
+                        end try
+                    end try
+                end repeat
+            end if
+            return itemPaths
+        end tell
+        """
+        
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            
+            if let error = error {
+                return []
+            }
+            
+            if result.descriptorType == cAEList {
+                if result.numberOfItems == 0 {
+                    return []
+                }
+                
+                var itemPaths: [String] = []
+                for i in 1...result.numberOfItems {
+                    if let item = result.atIndex(i), let itemString = item.stringValue {
+                        itemPaths.append(itemString)
+                    }
+                }
+                return itemPaths
+            } else if let items = result.stringValue, !items.isEmpty {
+                let itemPaths = items.components(separatedBy: ", ")
+                return itemPaths
+            }
+        }
+        
+        return []
+    }
+    
+    /// 获取桌面点击的项目信息
+    private func getDesktopClickedItem(at location: CGPoint) -> (url: URL, isFile: Bool)? {
+        // 通过 AppleScript 获取桌面点击的项目
+        guard AutomationPermissionManager.shared.hasFinderAutomationPermission() else {
+            return nil
+        }
+        
+        let script = """
+        tell application "Finder"
+            try
+                set clickedItem to item at (item 1 of (get selection))
+                set itemPath to POSIX path of (clickedItem as alias)
+                set itemClass to class of clickedItem
+                return {itemPath, itemClass}
+            on error
+                return {"", ""}
+            end try
+        end tell
+        """
+        
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            
+            if let error = error {
+                return nil
+            }
+            
+            if result.descriptorType == cAEList && result.numberOfItems >= 2 {
+                if let pathItem = result.atIndex(1), let path = pathItem.stringValue,
+                   let classItem = result.atIndex(2), let itemClass = classItem.stringValue {
+                    
+                    let url = URL(fileURLWithPath: path)
+                    let isFile = (itemClass == "file")
+                    return (url: url, isFile: isFile)
+                }
+            }
+        }
+        
+        return nil
+    }
+    
     /// 通过 AppleScript 获取 Finder 窗口路径
     private func getFinderWindowPathByAppleScript() -> String? {
         // 首先检查自动化权限
@@ -711,6 +1120,49 @@ class CloudStorageDetector {
         
         // 5. 根据点击区域和选中项目进行相应处理
         handleClickAreaAndSelection(clickArea: clickArea, selectedItems: selectedItems, clickedItem: clickedItemInfo, location: location)
+    }
+    
+    /// 分析桌面点击的区域和选中的项目
+    func analyzeDesktopClickAreaAndSelection(at location: CGPoint) {
+        
+        // 1. 获取桌面选中的项目
+        let selectedItems = getDesktopSelectedItems()
+        
+        // 2. 获取被点击的桌面项目信息
+        let clickedItem = getDesktopClickedItem(at: location)
+        
+        // 3. 判断点击区域类型
+        let clickArea: ClickAreaType
+        if let clickedItem = clickedItem {
+            clickArea = clickedItem.isFile ? .fileOrFolder : .fileOrFolder
+        } else {
+            clickArea = .blankArea
+        }
+        
+        // 输出关键日志
+        print("🎯 桌面点击区域: \(clickArea)")
+        print("📋 桌面选中项目数量: \(selectedItems.count)")
+        
+        if let clickedItem = clickedItem {
+            print("📁 被点击的桌面项目:")
+            print("   名称: \(clickedItem.url.lastPathComponent)")
+            print("   路径: \(clickedItem.url.path)")
+            print("   类型: \(clickedItem.isFile ? "文件" : "文件夹")")
+        } else {
+            print("⬜ 点击桌面空白区域")
+        }
+        
+        if !selectedItems.isEmpty {
+            print("📋 所有选中的桌面项目:")
+            for (index, item) in selectedItems.enumerated() {
+                print("   \(index + 1). \(item)")
+            }
+        } else {
+            print("📋 没有选中的桌面项目")
+        }
+        
+        // 4. 根据点击区域和选中项目进行相应处理
+        handleDesktopClickAreaAndSelection(clickArea: clickArea, selectedItems: selectedItems, clickedItem: clickedItem, location: location)
     }
     
     /// 获取鼠标位置下的元素
@@ -996,6 +1448,34 @@ class CloudStorageDetector {
             break
             
         case .unknown:
+            break
+        }
+    }
+    
+    /// 处理桌面点击区域和选中项目
+    private func handleDesktopClickAreaAndSelection(clickArea: ClickAreaType, selectedItems: [String], clickedItem: (url: URL, isFile: Bool)?, location: CGPoint) {
+        
+        if let clickedItem = clickedItem {
+            print("🖱️ 桌面点击处理: \(clickedItem.url.lastPathComponent)")
+        }
+        
+        switch clickArea {
+        case .blankArea:
+            print("🖱️ 桌面空白区域点击")
+            break
+            
+        case .fileOrFolder:
+            if let clickedItem = clickedItem {
+                if clickedItem.isFile {
+                    print("🖱️ 桌面文件点击: \(clickedItem.url.lastPathComponent)")
+                } else {
+                    print("🖱️ 桌面文件夹点击: \(clickedItem.url.lastPathComponent)")
+                }
+            }
+            break
+            
+        case .unknown:
+            print("🖱️ 桌面未知区域点击")
             break
         }
     }
