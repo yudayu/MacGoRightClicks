@@ -176,6 +176,12 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
             print("✅ 修饰键匹配，开始检测位置")
             let mouseLocation = event.location
             
+            // 首先检查是否在 Dock 区域，如果是则直接返回
+            if cloudStorageDetector.isMouseInDockArea(at: mouseLocation) {
+                print("❌ 鼠标在 Dock 区域，不显示自定义菜单")
+                return Unmanaged.passUnretained(event)
+            }
+            
             // 检查是否在云存储 Finder 中
             let isInFinderWindow = cloudStorageDetector.isMouseInFinderWindow(at: mouseLocation)
             let isInCloudStorageFinder = isInFinderWindow && cloudStorageDetector.isMouseInCloudStorageFinder(at: mouseLocation)
@@ -345,6 +351,12 @@ class CloudStorageDetector {
     /// 检查鼠标是否在桌面上
     func isMouseOnDesktop(at location: CGPoint) -> Bool {
         print("🔍 桌面检测开始 - 位置: \(location)")
+        
+        // 首先排除 Dock 区域
+        if isMouseInDockArea(at: location) {
+            print("❌ 鼠标在 Dock 区域，不是桌面")
+            return false
+        }
         
         // 方法1：通过窗口编号检测（最可靠）
         let windowNumber = NSWindow.windowNumber(at: location, belowWindowWithWindowNumber: 0)
@@ -854,6 +866,151 @@ class CloudStorageDetector {
         
         print("✅ 该位置无真实应用窗口覆盖")
         return false
+    }
+    
+    /// 检查鼠标是否在 Dock 区域
+    func isMouseInDockArea(at location: CGPoint) -> Bool {
+        print("🔍 检查是否在 Dock 区域 - 位置: \(location)")
+        
+        // 方法1：通过窗口检测 Dock
+        if isMouseInDockWindow(at: location) {
+            print("✅ 通过窗口检测到 Dock")
+            return true
+        }
+        
+        // 方法2：通过屏幕区域检测 Dock
+        let screens = NSScreen.screens
+        
+        for (index, screen) in screens.enumerated() {
+            let screenFrame = screen.frame
+            print("🔍 屏幕\(index) 范围: \(screenFrame)")
+            
+            // 检查是否在屏幕范围内
+            if screenFrame.contains(location) {
+                // 获取 Dock 区域
+                let dockFrame = getDockFrame(for: screen)
+                print("🔍 屏幕\(index) Dock 区域: \(dockFrame)")
+                
+                if dockFrame.contains(location) {
+                    print("✅ 鼠标在 Dock 区域内")
+                    return true
+                }
+            }
+        }
+        
+        print("✅ 鼠标不在 Dock 区域")
+        return false
+    }
+    
+    /// 通过窗口检测是否在 Dock 区域
+    private func isMouseInDockWindow(at location: CGPoint) -> Bool {
+        print("🔍 通过窗口检测 Dock 区域")
+        
+        // 获取所有窗口
+        let windowList = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
+        
+        guard let windows = windowList as? [[String: Any]] else {
+            print("❌ 无法获取窗口列表")
+            return false
+        }
+        
+        for window in windows {
+            if let bounds = window[kCGWindowBounds as String] as? [String: Any],
+               let x = bounds["X"] as? CGFloat,
+               let y = bounds["Y"] as? CGFloat,
+               let width = bounds["Width"] as? CGFloat,
+               let height = bounds["Height"] as? CGFloat {
+                
+                let windowFrame = CGRect(x: x, y: y, width: width, height: height)
+                let windowName = window[kCGWindowName as String] as? String ?? ""
+                let windowOwner = window[kCGWindowOwnerName as String] as? String ?? ""
+                
+                // 检查是否为 Dock 窗口
+                if windowOwner == "Dock" || windowName.contains("Dock") {
+                    print("🔍 找到 Dock 窗口: \(windowName) (\(windowOwner)) 范围: \(windowFrame)")
+                    
+                    if windowFrame.contains(location) {
+                        print("✅ 鼠标在 Dock 窗口内")
+                        return true
+                    }
+                }
+            }
+        }
+        
+        return false
+    }
+    
+    /// 获取指定屏幕的 Dock 区域
+    private func getDockFrame(for screen: NSScreen) -> CGRect {
+        let screenFrame = screen.frame
+        let dockSize = getDockSize()
+        
+        // Dock 通常在屏幕底部
+        let dockHeight = dockSize.height
+        let dockWidth = dockSize.width
+        
+        // 计算 Dock 区域
+        let dockFrame: CGRect
+        
+        if dockSize.width > dockSize.height {
+            // 水平 Dock（在底部）
+            dockFrame = CGRect(
+                x: screenFrame.minX,
+                y: screenFrame.minY,
+                width: screenFrame.width,
+                height: dockHeight
+            )
+        } else {
+            // 垂直 Dock（在右侧或左侧）
+            // 这里简化处理，假设在右侧
+            dockFrame = CGRect(
+                x: screenFrame.maxX - dockWidth,
+                y: screenFrame.minY,
+                width: dockWidth,
+                height: screenFrame.height
+            )
+        }
+        
+        return dockFrame
+    }
+    
+    /// 获取 Dock 大小
+    private func getDockSize() -> CGSize {
+        // 通过 AppleScript 获取 Dock 大小
+        let script = """
+        tell application "System Events"
+            try
+                set dockSize to size of dock preferences
+                return dockSize
+            on error
+                return {0, 0}
+            end try
+        end tell
+        """
+        
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            
+            if let error = error {
+                print("⚠️ 无法获取 Dock 大小: \(error)")
+                // 返回默认大小
+                return CGSize(width: 0, height: 50)
+            }
+            
+            if let sizeString = result.stringValue {
+                // 解析大小字符串，格式通常是 "width, height"
+                let components = sizeString.components(separatedBy: ", ")
+                if components.count >= 2,
+                   let width = Double(components[0]),
+                   let height = Double(components[1]) {
+                    return CGSize(width: width, height: height)
+                }
+            }
+        }
+        
+        // 返回默认大小
+        return CGSize(width: 0, height: 50)
     }
     
     /// 判断是否为真正的应用窗口
