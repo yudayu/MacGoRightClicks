@@ -469,9 +469,6 @@ class CloudStorageDetector {
     // 权限检查缓存
     private var permissionCache: [String: Bool] = [:]
     
-    // 窗口检测缓存
-    private var windowDetectionCache: [String: (isFinder: Bool, isDesktop: Bool)] = [:]
-    
     // AXSwift 遍历结果缓存
     private var axSwiftCache: [String: (appTitle: String?, isDock: Bool, isFinder: Bool)] = [:]
     
@@ -559,7 +556,6 @@ class CloudStorageDetector {
     func clearAllCaches() {
         pathCache.removeAll()
         permissionCache.removeAll()
-        windowDetectionCache.removeAll()
         axSwiftCache.removeAll()
         print("🔄 清除所有缓存")
     }
@@ -676,8 +672,7 @@ class CloudStorageDetector {
         selectedURLs = selectedPaths.compactMap { URL(fileURLWithPath: $0) }
         
         // 点击项信息
-        if let element = getElementAtPosition(location),
-           let clicked = getClickedItemInfo(element) {
+        if let clicked = getClickedItemInfo(at: location) {
             if let path = clicked.path {
                 let clickedURL = URL(fileURLWithPath: path)
                 if clicked.isFile {
@@ -1120,27 +1115,6 @@ class CloudStorageDetector {
         return axInfo.isDock
     }
     
-    /// 通过 AXSwift 检测是否在 Dock 区域
-    private func isMouseInDockByAXSwift(at location: CGPoint) -> Bool {
-        // 获取系统范围的辅助功能元素
-        let systemWide = AXUIElementCreateSystemWide()
-        
-        // 获取鼠标位置下的元素
-        var element: AXUIElement?
-        let result = AXUIElementCopyElementAtPosition(systemWide, Float(location.x), Float(location.y), &element)
-        
-        guard result == .success, let targetElement = element else {
-            return false
-        }
-        
-        // 检查元素是否为 Dock 相关
-        if isDockElement(targetElement) {
-            return true
-        }
-        
-        // 向上查找 Dock 元素
-        return findDockElement(from: targetElement) != nil
-    }
     
     /// 检查元素是否为 Dock 元素
     private func isDockElement(_ element: AXUIElement) -> Bool {
@@ -1149,8 +1123,6 @@ class CloudStorageDetector {
         let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
         
         if roleResult == .success, let roleString = role as? String {
-            print("🔍 元素角色: \(roleString)")
-            
             // 检查是否为 Dock 相关角色
             let dockRoles = [
                 kAXApplicationRole,
@@ -1182,31 +1154,6 @@ class CloudStorageDetector {
     }
     
     /// 从元素向上查找 Dock 元素
-    private func findDockElement(from element: AXUIElement) -> AXUIElement? {
-        var currentElement = element
-        
-        // 最多向上查找 10 层
-        for i in 0..<10 {
-            print("🔍 向上查找第\(i)层")
-            
-            // 检查当前元素是否为 Dock
-            if isDockElement(currentElement) {
-                return currentElement
-            }
-            
-            // 获取父元素
-            var parent: CFTypeRef?
-            let parentResult = AXUIElementCopyAttributeValue(currentElement, kAXParentAttribute as CFString, &parent)
-            
-            if parentResult == .success, let parentElement = parent {
-                currentElement = parentElement as! AXUIElement
-            } else {
-                break
-            }
-        }
-        
-        return nil
-    }
     
     /// 获取父应用
     private func getParentApplication(_ element: AXUIElement) -> AXUIElement? {
@@ -1336,65 +1283,6 @@ class CloudStorageDetector {
         
         print("❌ 桌面路径不存在: \(desktopPath)")
         return nil
-    }
-    
-    /// 获取桌面选中的项目
-    private func getDesktopSelectedItems() -> [String] {
-        // 通过 AppleScript 获取桌面选中的项目
-        guard hasCachedFinderPermission() else {
-            return []
-        }
-        
-        let script = """
-        tell application "Finder"
-            set theSelection to selection
-            set itemPaths to {}
-            if theSelection is not {} then
-                repeat with currentItem in theSelection
-                    try
-                        set itemPath to POSIX path of (currentItem as alias)
-                        set end of itemPaths to itemPath
-                    on error
-                        try
-                            set itemName to name of currentItem
-                            set end of itemPaths to itemName
-                        on error
-                            set end of itemPaths to "unknown"
-                        end try
-                    end try
-                end repeat
-            end if
-            return itemPaths
-        end tell
-        """
-        
-        if let appleScript = NSAppleScript(source: script) {
-            var error: NSDictionary?
-            let result = appleScript.executeAndReturnError(&error)
-            
-            if let error = error {
-                return []
-            }
-            
-            if result.descriptorType == cAEList {
-                if result.numberOfItems == 0 {
-                    return []
-                }
-                
-                var itemPaths: [String] = []
-                for i in 1...result.numberOfItems {
-                    if let item = result.atIndex(i), let itemString = item.stringValue {
-                        itemPaths.append(itemString)
-                    }
-                }
-                return itemPaths
-            } else if let items = result.stringValue, !items.isEmpty {
-                let itemPaths = items.components(separatedBy: ", ")
-                return itemPaths
-            }
-        }
-        
-        return []
     }
     
     /// 获取被点击的项目信息（统一接口）
@@ -1673,91 +1561,7 @@ class CloudStorageDetector {
         return nil
     }
     
-    /// 分析鼠标点击的区域和选中的项目
-    func analyzeClickAreaAndSelection(at location: CGPoint) {
-        
-        // 1. 获取鼠标位置下的元素
-        guard let targetElement = getElementAtPosition(location) else {
-            return
-        }
-        
-        // 2. 判断点击的是空白区域还是文件/文件夹
-        let clickArea = determineClickArea(targetElement)
-        
-        // 3. 获取被点击的 item 信息
-        let clickedItemInfo = getClickedItemInfo(targetElement)
-        
-        // 4. 获取所有选中的项目
-        let selectedItems = getSelectedItems()
-        
-        // 输出关键日志
-        print("🎯 点击区域: \(clickArea)")
-        print("📋 选中项目数量: \(selectedItems.count)")
-        
-        if let clickedItemInfo = clickedItemInfo {
-            print("📁 被点击的项目:")
-            print("   名称: \(clickedItemInfo.name ?? "无")")
-            print("   路径: \(clickedItemInfo.path ?? "无")")
-            print("   类型: \(clickedItemInfo.isFile ? "文件" : "文件夹")")
-        } else {
-            print("⬜ 点击空白区域")
-        }
-        
-        if !selectedItems.isEmpty {
-            print("📋 所有选中的项目:")
-            for (index, item) in selectedItems.enumerated() {
-                print("   \(index + 1). \(item)")
-            }
-        } else {
-            print("📋 没有选中的项目")
-        }
-        
-        // 5. 根据点击区域和选中项目进行相应处理
-        handleClickAreaAndSelection(clickArea: clickArea, selectedItems: selectedItems, clickedItem: clickedItemInfo, location: location)
-    }
     
-    /// 分析桌面点击的区域和选中的项目
-    func analyzeDesktopClickAreaAndSelection(at location: CGPoint) {
-        
-        // 1. 获取桌面选中的项目
-        let selectedItems = getDesktopSelectedItems()
-        
-        // 2. 获取被点击的桌面项目信息
-        let clickedItem = getDesktopClickedItem(at: location)
-        
-        // 3. 判断点击区域类型
-        let clickArea: ClickAreaType
-        if let clickedItem = clickedItem {
-            clickArea = clickedItem.isFile ? .fileOrFolder : .fileOrFolder
-        } else {
-            clickArea = .blankArea
-        }
-        
-        // 输出关键日志
-        print("🎯 桌面点击区域: \(clickArea)")
-        print("📋 桌面选中项目数量: \(selectedItems.count)")
-        
-        if let clickedItem = clickedItem {
-            print("📁 被点击的桌面项目:")
-            print("   名称: \(clickedItem.url.lastPathComponent)")
-            print("   路径: \(clickedItem.url.path)")
-            print("   类型: \(clickedItem.isFile ? "文件" : "文件夹")")
-        } else {
-            print("⬜ 点击桌面空白区域")
-        }
-        
-        if !selectedItems.isEmpty {
-            print("📋 所有选中的桌面项目:")
-            for (index, item) in selectedItems.enumerated() {
-                print("   \(index + 1). \(item)")
-            }
-        } else {
-            print("📋 没有选中的桌面项目")
-        }
-        
-        // 4. 根据点击区域和选中项目进行相应处理
-        handleDesktopClickAreaAndSelection(clickArea: clickArea, selectedItems: selectedItems, clickedItem: clickedItem, location: location)
-    }
     
     /// 获取鼠标位置下的元素
     private func getElementAtPosition(_ location: CGPoint) -> AXUIElement? {
@@ -1773,313 +1577,6 @@ class CloudStorageDetector {
         }
     }
     
-    /// 判断点击区域类型
-    private func determineClickArea(_ element: AXUIElement) -> ClickAreaType {
-        
-        // 获取元素角色
-        var role: CFTypeRef?
-        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
-        
-        if roleResult == .success, let roleString = role as? String {
-            
-            // 检查是否为文件或文件夹
-            if isFileOrFolderElement(element) {
-                return .fileOrFolder
-            }
-            
-            // 检查是否为列表项
-            if roleString == kAXRowRole || roleString == kAXCellRole {
-                return .fileOrFolder
-            }
-            
-            // 检查是否为空白区域
-            if isBlankAreaElement(element) {
-                return .blankArea
-            }
-        }
-        
-        // 向上查找，看是否在文件列表中
-        if isInFileList(element) {
-            return .fileOrFolder
-        }
-        
-        return .unknown
-    }
-    
-    /// 检查元素是否为文件或文件夹
-    private func isFileOrFolderElement(_ element: AXUIElement) -> Bool {
-        // 检查元素是否有文件名属性
-        var filename: CFTypeRef?
-        let filenameResult = AXUIElementCopyAttributeValue(element, kAXFilenameAttribute as CFString, &filename)
-        
-        if filenameResult == .success, let _ = filename as? String {
-                            return true
-                        }
-        
-        // 检查元素是否有描述属性（可能包含文件信息）
-        var description: CFTypeRef?
-        let descriptionResult = AXUIElementCopyAttributeValue(element, kAXDescriptionAttribute as CFString, &description)
-        
-        if descriptionResult == .success, let descriptionString = description as? String {
-            // 如果描述包含文件扩展名，可能是文件
-            if descriptionString.contains(".") && !descriptionString.contains(" ") {
-                return true
-            }
-        }
-        
-        return false
-    }
-    
-    /// 获取被点击的 item 信息
-    private func getClickedItemInfo(_ element: AXUIElement) -> (name: String?, path: String?, isFile: Bool)? {
-        
-        var itemName: String?
-        var itemPath: String?
-        var isFile = false
-        
-        // 1. 获取文件名
-        var filename: CFTypeRef?
-        let filenameResult = AXUIElementCopyAttributeValue(element, kAXFilenameAttribute as CFString, &filename)
-        
-        if filenameResult == .success, let filenameString = filename as? String {
-            itemName = filenameString
-        }
-        
-        // 2. 获取文件路径（如果可能）
-        var path: CFTypeRef?
-        let pathResult = AXUIElementCopyAttributeValue(element, kAXFilenameAttribute as CFString, &path)
-        
-        if pathResult == .success, let pathString = path as? String {
-            // 检查是否是完整路径
-            if pathString.hasPrefix("/") {
-                itemPath = pathString
-            } else if let itemName = itemName {
-                // 如果是相对路径，尝试构建完整路径
-                if let windowPath = getFinderWindowPathByAppleScript() {
-                    itemPath = windowPath.hasSuffix("/") ? windowPath + itemName : windowPath + "/" + itemName
-                }
-            }
-        }
-        
-        // 3. 检查是否为文件
-        var role: CFTypeRef?
-        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
-        
-        if roleResult == .success, let roleString = role as? String {
-            // 检查是否为文件相关的角色
-            let fileRoles = [kAXRowRole, kAXCellRole, "AXList"]
-            isFile = fileRoles.contains(roleString)
-        }
-        
-        // 4. 通过描述属性进一步判断
-        var description: CFTypeRef?
-        let descriptionResult = AXUIElementCopyAttributeValue(element, kAXDescriptionAttribute as CFString, &description)
-        
-        if descriptionResult == .success, let descriptionString = description as? String {
-            // 如果描述包含文件扩展名，可能是文件
-            if descriptionString.contains(".") && !descriptionString.contains(" ") {
-                isFile = true
-            }
-        }
-        
-        if itemName != nil || itemPath != nil {
-            return (name: itemName, path: itemPath, isFile: isFile)
-        }
-        
-        return nil
-    }
-    
-    /// 检查元素是否为空白区域
-    private func isBlankAreaElement(_ element: AXUIElement) -> Bool {
-        var role: CFTypeRef?
-        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
-        
-        if roleResult == .success, let roleString = role as? String {
-            // 空白区域通常是这些角色
-            let blankAreaRoles = [
-                kAXGroupRole,
-                kAXScrollAreaRole,
-                kAXSplitGroupRole,
-                "AXList" // Finder 的文件列表
-            ]
-            
-            return blankAreaRoles.contains(roleString)
-        }
-        
-        return false
-    }
-    
-    /// 检查是否在文件列表中
-    private func isInFileList(_ element: AXUIElement) -> Bool {
-        var currentElement = element
-        
-        // 向上查找最多 5 层
-        for _ in 0..<5 {
-            var role: CFTypeRef?
-            let roleResult = AXUIElementCopyAttributeValue(currentElement, kAXRoleAttribute as CFString, &role)
-            
-            if roleResult == .success, let roleString = role as? String {
-                if roleString == "AXList" {
-                    return true
-                }
-            }
-            
-            // 获取父元素
-            var parent: CFTypeRef?
-            let parentResult = AXUIElementCopyAttributeValue(currentElement, kAXParentAttribute as CFString, &parent)
-            
-            if parentResult == .success, let parentElement = parent {
-                currentElement = parentElement as! AXUIElement
-            } else {
-                break
-            }
-        }
-        
-        return false
-    }
-    
-    /// 获取所有选中的项目
-    private func getSelectedItems() -> [String] {
-        
-        // 通过 AppleScript 获取选中的项目路径
-        if let appleScriptItems = getSelectedItemsByAppleScript() {
-            return appleScriptItems
-        } else {
-            return []
-        }
-    }
-    
-    /// 通过 AppleScript 获取选中的项目
-    // 保留这个正确的方法
-    private func getSelectedItemsByAppleScript() -> [String]? {
-        
-        // 首先检查自动化权限
-        guard hasCachedFinderPermission() else {
-            return nil
-        }
-        
-        let script = """
-        tell application "Finder"
-            set theSelection to selection
-            set itemPaths to {}
-            if theSelection is not {} then
-                repeat with currentItem in theSelection
-                    try
-                        set itemPath to POSIX path of (currentItem as alias)
-                        set end of itemPaths to itemPath
-                    on error
-                        try
-                            set itemName to name of currentItem
-                            set end of itemPaths to itemName
-                        on error
-                            set end of itemPaths to "unknown"
-                        end try
-                    end try
-                end repeat
-            end if
-            return itemPaths
-        end tell
-        """
-        
-        if let appleScript = NSAppleScript(source: script) {
-            var error: NSDictionary?
-            let result = appleScript.executeAndReturnError(&error)
-            
-            if error != nil {
-                return nil
-            }
-            
-            // result 是一个 NSAppleEventDescriptor，需要正确解析
-            
-            // 检查结果是否为列表
-            if result.descriptorType == cAEList {
-                
-                if result.numberOfItems == 0 {
-                    return []
-                }
-                
-                var itemPaths: [String] = []
-                for i in 1...result.numberOfItems {
-                    if let item = result.atIndex(i), let itemString = item.stringValue {
-                        itemPaths.append(itemString)
-                    }
-                }
-                
-                if !itemPaths.isEmpty {
-                    return itemPaths
-                } else {
-                    return []
-                }
-            } else if let items = result.stringValue, !items.isEmpty {
-                // 备用方法：如果结果是一个字符串
-                let itemPaths = items.components(separatedBy: ", ")
-                return itemPaths
-            }
-        }
-        
-        return nil
-    }
-    
-    
-    /// 处理点击区域和选中项目
-    private func handleClickAreaAndSelection(clickArea: ClickAreaType, selectedItems: [String], clickedItem: (name: String?, path: String?, isFile: Bool)?, location: CGPoint) {
-        
-        if clickedItem != nil {
-        }
-        
-        switch clickArea {
-        case .blankArea:
-            break
-            
-        case .fileOrFolder:
-            if let clickedItem = clickedItem {
-                if clickedItem.isFile {
-                    break
-                } else {
-                    break
-                }
-            }
-            break
-            
-        case .unknown:
-            break
-        }
-    }
-    
-    /// 处理桌面点击区域和选中项目
-    private func handleDesktopClickAreaAndSelection(clickArea: ClickAreaType, selectedItems: [String], clickedItem: (url: URL, isFile: Bool)?, location: CGPoint) {
-        
-        if let clickedItem = clickedItem {
-            print("🖱️ 桌面点击处理: \(clickedItem.url.lastPathComponent)")
-        }
-        
-        switch clickArea {
-        case .blankArea:
-            print("🖱️ 桌面空白区域点击")
-            break
-            
-        case .fileOrFolder:
-            if let clickedItem = clickedItem {
-                if clickedItem.isFile {
-                    print("🖱️ 桌面文件点击: \(clickedItem.url.lastPathComponent)")
-                } else {
-                    print("🖱️ 桌面文件夹点击: \(clickedItem.url.lastPathComponent)")
-                }
-            }
-            break
-            
-        case .unknown:
-            print("🖱️ 桌面未知区域点击")
-            break
-        }
-    }
     
 }
 
-// MARK: - 点击区域类型枚举
-
-enum ClickAreaType: String {
-    case blankArea = "空白区域"
-    case fileOrFolder = "文件或文件夹"
-    case unknown = "未知"
-}
