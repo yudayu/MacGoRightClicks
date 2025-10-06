@@ -341,11 +341,11 @@ class CloudStorageDetector {
     
     /// 检查鼠标是否在云存储 Finder 中
     func isMouseInCloudStorageFinder(at location: CGPoint) -> Bool {
-        guard let finderWindow = getFinderWindowAt(location: location) else {
+        guard getFinderWindowAt(location: location) != nil else {
             return false
         }
         
-        return isCloudStorageWindow(finderWindow)
+        return isCloudStorageWindow(getFinderWindowAt(location: location)!)
     }
     
     /// 检查鼠标是否在桌面上
@@ -730,7 +730,6 @@ class CloudStorageDetector {
     /// 通过文件系统属性检测云存储
     private func isCloudStorageByFileSystem(_ path: String) -> Bool {
         
-        let fileManager = FileManager.default
         let url = URL(fileURLWithPath: path)
         
         // 检查是否为 iCloud 同步的文件夹
@@ -872,65 +871,77 @@ class CloudStorageDetector {
     func isMouseInDockArea(at location: CGPoint) -> Bool {
         print("🔍 检查是否在 Dock 区域 - 位置: \(location)")
         
-        // 方法1：通过窗口检测 Dock
-        if isMouseInDockWindow(at: location) {
-            print("✅ 通过窗口检测到 Dock")
+        // 通过 AXSwift 检测 Dock
+        if isMouseInDockByAXSwift(at: location) {
+            print("✅ 通过 AXSwift 检测到 Dock")
             return true
-        }
-        
-        // 方法2：通过屏幕区域检测 Dock
-        let screens = NSScreen.screens
-        
-        for (index, screen) in screens.enumerated() {
-            let screenFrame = screen.frame
-            print("🔍 屏幕\(index) 范围: \(screenFrame)")
-            
-            // 检查是否在屏幕范围内
-            if screenFrame.contains(location) {
-                // 获取 Dock 区域
-                let dockFrame = getDockFrame(for: screen)
-                print("🔍 屏幕\(index) Dock 区域: \(dockFrame)")
-                
-                if dockFrame.contains(location) {
-                    print("✅ 鼠标在 Dock 区域内")
-                    return true
-                }
-            }
         }
         
         print("✅ 鼠标不在 Dock 区域")
         return false
     }
     
-    /// 通过窗口检测是否在 Dock 区域
-    private func isMouseInDockWindow(at location: CGPoint) -> Bool {
-        print("🔍 通过窗口检测 Dock 区域")
+    /// 通过 AXSwift 检测是否在 Dock 区域
+    private func isMouseInDockByAXSwift(at location: CGPoint) -> Bool {
+        print("🔍 通过 AXSwift 检测 Dock 区域")
         
-        // 获取所有窗口
-        let windowList = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
+        // 获取系统范围的辅助功能元素
+        let systemWide = AXUIElementCreateSystemWide()
         
-        guard let windows = windowList as? [[String: Any]] else {
-            print("❌ 无法获取窗口列表")
+        // 获取鼠标位置下的元素
+        var element: AXUIElement?
+        let result = AXUIElementCopyElementAtPosition(systemWide, Float(location.x), Float(location.y), &element)
+        
+        guard result == .success, let targetElement = element else {
+            print("❌ 无法获取鼠标位置下的元素")
             return false
         }
         
-        for window in windows {
-            if let bounds = window[kCGWindowBounds as String] as? [String: Any],
-               let x = bounds["X"] as? CGFloat,
-               let y = bounds["Y"] as? CGFloat,
-               let width = bounds["Width"] as? CGFloat,
-               let height = bounds["Height"] as? CGFloat {
+        // 检查元素是否为 Dock 相关
+        if isDockElement(targetElement) {
+            print("✅ 鼠标在 Dock 元素上")
+            return true
+        }
+        
+        // 向上查找 Dock 元素
+        if findDockElement(from: targetElement) != nil {
+            print("✅ 鼠标在 Dock 区域内")
+            return true
+        }
+        
+        return false
+    }
+    
+    /// 检查元素是否为 Dock 元素
+    private func isDockElement(_ element: AXUIElement) -> Bool {
+        // 获取元素角色
+        var role: CFTypeRef?
+        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
+        
+        if roleResult == .success, let roleString = role as? String {
+            print("🔍 元素角色: \(roleString)")
+            
+            // 检查是否为 Dock 相关角色
+            let dockRoles = [
+                kAXApplicationRole,
+                "AXDock"
+            ]
+            
+            if dockRoles.contains(roleString) {
+                // 进一步检查应用名称
+                var title: CFTypeRef?
+                let titleResult = AXUIElementCopyAttributeValue(element, kAXTitleAttribute as CFString, &title)
                 
-                let windowFrame = CGRect(x: x, y: y, width: width, height: height)
-                let windowName = window[kCGWindowName as String] as? String ?? ""
-                let windowOwner = window[kCGWindowOwnerName as String] as? String ?? ""
+                if titleResult == .success, let titleString = title as? String {
+                    print("🔍 元素标题: \(titleString)")
+                    if titleString.contains("Dock") || titleString.isEmpty {
+                        return true
+                    }
+                }
                 
-                // 检查是否为 Dock 窗口
-                if windowOwner == "Dock" || windowName.contains("Dock") {
-                    print("🔍 找到 Dock 窗口: \(windowName) (\(windowOwner)) 范围: \(windowFrame)")
-                    
-                    if windowFrame.contains(location) {
-                        print("✅ 鼠标在 Dock 窗口内")
+                // 检查父应用
+                if let parentApp = getParentApplication(element) {
+                    if isDockApplication(parentApp) {
                         return true
                     }
                 }
@@ -940,78 +951,76 @@ class CloudStorageDetector {
         return false
     }
     
-    /// 获取指定屏幕的 Dock 区域
-    private func getDockFrame(for screen: NSScreen) -> CGRect {
-        let screenFrame = screen.frame
-        let dockSize = getDockSize()
+    /// 从元素向上查找 Dock 元素
+    private func findDockElement(from element: AXUIElement) -> AXUIElement? {
+        var currentElement = element
         
-        // Dock 通常在屏幕底部
-        let dockHeight = dockSize.height
-        let dockWidth = dockSize.width
-        
-        // 计算 Dock 区域
-        let dockFrame: CGRect
-        
-        if dockSize.width > dockSize.height {
-            // 水平 Dock（在底部）
-            dockFrame = CGRect(
-                x: screenFrame.minX,
-                y: screenFrame.minY,
-                width: screenFrame.width,
-                height: dockHeight
-            )
-        } else {
-            // 垂直 Dock（在右侧或左侧）
-            // 这里简化处理，假设在右侧
-            dockFrame = CGRect(
-                x: screenFrame.maxX - dockWidth,
-                y: screenFrame.minY,
-                width: dockWidth,
-                height: screenFrame.height
-            )
+        // 最多向上查找 10 层
+        for i in 0..<10 {
+            print("🔍 向上查找第\(i)层")
+            
+            // 检查当前元素是否为 Dock
+            if isDockElement(currentElement) {
+                return currentElement
+            }
+            
+            // 获取父元素
+            var parent: CFTypeRef?
+            let parentResult = AXUIElementCopyAttributeValue(currentElement, kAXParentAttribute as CFString, &parent)
+            
+            if parentResult == .success, let parentElement = parent {
+                currentElement = parentElement as! AXUIElement
+            } else {
+                break
+            }
         }
         
-        return dockFrame
+        return nil
     }
     
-    /// 获取 Dock 大小
-    private func getDockSize() -> CGSize {
-        // 通过 AppleScript 获取 Dock 大小
-        let script = """
-        tell application "System Events"
-            try
-                set dockSize to size of dock preferences
-                return dockSize
-            on error
-                return {0, 0}
-            end try
-        end tell
-        """
+    /// 获取父应用
+    private func getParentApplication(_ element: AXUIElement) -> AXUIElement? {
+        var currentElement = element
         
-        if let appleScript = NSAppleScript(source: script) {
-            var error: NSDictionary?
-            let result = appleScript.executeAndReturnError(&error)
+        // 向上查找应用元素
+        for _ in 0..<10 {
+            var role: CFTypeRef?
+            let roleResult = AXUIElementCopyAttributeValue(currentElement, kAXRoleAttribute as CFString, &role)
             
-            if let error = error {
-                print("⚠️ 无法获取 Dock 大小: \(error)")
-                // 返回默认大小
-                return CGSize(width: 0, height: 50)
+            if roleResult == .success, let roleString = role as? String {
+                if roleString == kAXApplicationRole {
+                    return currentElement
+                }
             }
             
-            if let sizeString = result.stringValue {
-                // 解析大小字符串，格式通常是 "width, height"
-                let components = sizeString.components(separatedBy: ", ")
-                if components.count >= 2,
-                   let width = Double(components[0]),
-                   let height = Double(components[1]) {
-                    return CGSize(width: width, height: height)
-                }
+            // 获取父元素
+            var parent: CFTypeRef?
+            let parentResult = AXUIElementCopyAttributeValue(currentElement, kAXParentAttribute as CFString, &parent)
+            
+            if parentResult == .success, let parentElement = parent {
+                currentElement = parentElement as! AXUIElement
+            } else {
+                break
             }
         }
         
-        // 返回默认大小
-        return CGSize(width: 0, height: 50)
+        return nil
     }
+    
+    /// 检查是否为 Dock 应用
+    private func isDockApplication(_ app: AXUIElement) -> Bool {
+        // 获取应用标题
+        var title: CFTypeRef?
+        let titleResult = AXUIElementCopyAttributeValue(app, kAXTitleAttribute as CFString, &title)
+        
+        if titleResult == .success, let titleString = title as? String {
+            print("🔍 应用标题: \(titleString)")
+            return titleString.contains("Dock")
+        }
+        
+        return false
+    }
+    
     
     /// 判断是否为真正的应用窗口
     private func isRealApplicationWindow(window: [String: Any]) -> Bool {
@@ -1182,7 +1191,7 @@ class CloudStorageDetector {
             var error: NSDictionary?
             let result = appleScript.executeAndReturnError(&error)
             
-            if let error = error {
+            if error != nil {
                 return nil
             }
             
@@ -1222,7 +1231,7 @@ class CloudStorageDetector {
             var error: NSDictionary?
             let result = appleScript.executeAndReturnError(&error)
             
-            if let error = error {
+            if error != nil {
                 return nil
             }
             
@@ -1375,7 +1384,7 @@ class CloudStorageDetector {
         var filename: CFTypeRef?
         let filenameResult = AXUIElementCopyAttributeValue(element, kAXFilenameAttribute as CFString, &filename)
         
-        if filenameResult == .success, let filenameString = filename as? String {
+        if filenameResult == .success, let _ = filename as? String {
                             return true
                         }
         
@@ -1548,7 +1557,7 @@ class CloudStorageDetector {
             var error: NSDictionary?
             let result = appleScript.executeAndReturnError(&error)
             
-            if let error = error {
+            if error != nil {
                 return nil
             }
             
@@ -1587,7 +1596,7 @@ class CloudStorageDetector {
     /// 处理点击区域和选中项目
     private func handleClickAreaAndSelection(clickArea: ClickAreaType, selectedItems: [String], clickedItem: (name: String?, path: String?, isFile: Bool)?, location: CGPoint) {
         
-        if let clickedItem = clickedItem {
+        if clickedItem != nil {
         }
         
         switch clickArea {
