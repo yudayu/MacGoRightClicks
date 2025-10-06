@@ -5,262 +5,251 @@
 //  Created by Yu Dayu on 2025/3/22.
 //
 
-
+import SwiftUI
 import Cocoa
 
-class TrialReminderPanel: NSPanel {
-    var remainingTime: TimeInterval = 0
+// MARK: - SwiftUI View
+struct TrialReminderView: View {
+    @State private var remainingTime: TimeInterval = 0
+    @State private var timer: Timer?
+    let onContinue: () -> Void
+    let onActivate: () -> Void
+    let onPurchase: () -> Void
     
-    private lazy var iconImageView: NSImageView = {
-        let imageView = NSImageView()
-        imageView.image = NSImage(named: "AppIcon")
-        imageView.imageScaling = .scaleProportionallyUpOrDown
-        return imageView
-    }()
-    
-    private lazy var titleLabel: NSTextField = {
-        let label = NSTextField(labelWithString: NSLocalizedString("感谢您下载并且使用MacGO右键!", comment: "Thank you for downloading and using MacGO Right Click!"))
-        label.font = .systemFont(ofSize: 16, weight: .regular)
-        label.textColor = NSColor(red: 0.208, green: 0.208, blue: 0.208, alpha: 1)
-        return label
-    }()
-    
-    private lazy var subtitleLabel: NSTextField = {
-        let label = NSTextField(labelWithString: NSLocalizedString("成为 pro 用户可使用全部功能", comment: "Become a pro user to use all features"))
-        label.font = .systemFont(ofSize: 12)
-        label.textColor = NSColor(red: 0.208, green: 0.208, blue: 0.208, alpha: 1)
-        return label
-    }()
-    
-    private lazy var clockIcon: NSImageView = {
-        let imageView = NSImageView(image: NSImage(named: "Clock")!)
-        imageView.frame = CGRect(x: 0, y: 0, width: 14, height: 14)
-        imageView.alphaValue = 0.4
-        return imageView
-    }()
-    
-    private lazy var timeLabel: NSTextField = {
-        let label = NSTextField(labelWithString: "")
-        label.font = .systemFont(ofSize: 10)
-        label.textColor = NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1)
-        return label
-    }()
-        
-    var progressIndicators: [NSView] = (0..<7).map { _ in
-        let view = NSView(frame: NSRect(x: 0, y: 0, width: 26, height: 3))
-        view.wantsLayer = true
-        view.layer?.cornerRadius = 1.5
-        view.layer?.backgroundColor = NSColor.systemPink.cgColor
-        view.translatesAutoresizingMaskIntoConstraints = false
-        return view
-    }
-    
-    private lazy var continueButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("继续", comment: "Continue"), target: self, action: #selector(continueButtonTapped))
-        button.bezelStyle = .rounded
-        button.isBordered = false
-        button.wantsLayer = true
-        button.layer?.cornerRadius = 3
-        button.bezelStyle = .regularSquare
-        button.layer?.backgroundColor = NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
-        button.contentTintColor = .white
-        button.font = .systemFont(ofSize: 10)
-        return button
-    }()
-    
-    private lazy var activateButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("激活软件", comment: "Activate Software"), target: self, action: #selector(activateButtonTapped))
-        button.bezelStyle = .rounded
-        button.isBordered = false
-        button.wantsLayer = true
-        button.layer?.cornerRadius = 3
-        button.bezelStyle = .regularSquare
-        button.layer?.backgroundColor = NSColor(red: 0.008, green: 0.337, blue: 1, alpha: 1.0).cgColor
-        button.contentTintColor = .white
-        button.font = .systemFont(ofSize: 10)
-        return button
-    }()
-    
-    private lazy var purchaseButton: NSButton = {
-        let button = NSButton(title: NSLocalizedString("前往购买", comment: "Go to Purchase"), target: self, action: #selector(purchaseButtonTapped))
-        button.bezelStyle = .rounded
-        button.isBordered = false
-        button.wantsLayer = true
-        button.layer?.cornerRadius = 3
-        button.bezelStyle = .regularSquare
-        button.layer?.backgroundColor = NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1.0).cgColor
-        button.contentTintColor = .white
-        button.font = .systemFont(ofSize: 10)
-        return button
-    }()
-    
-    private class GradientBackgroundView: NSView {
-        override func draw(_ dirtyRect: NSRect) {
-            let gradient = NSGradient(colors: [
-                NSColor(red: 0.95, green: 0.95, blue: 1.0, alpha: 1.0),  // 浅蓝白色
-                NSColor(red: 1.0, green: 0.95, blue: 0.95, alpha: 1.0)   // 浅粉白色
-            ])
-            
-            let path = NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10)
-            gradient?.draw(in: path, angle: 45)
+    var body: some View {
+        VStack(spacing: 0) {
+                
+                // 顶部区域：图标和文字
+                HStack(alignment: .top, spacing: 15) {
+                    // 应用图标
+                    Image(nsImage: NSImage(named: "AppIcon") ?? NSImage())
+                        .resizable()
+                        .frame(width: 120, height: 120)
+                        .offset(x: -8)
+                    
+                    VStack(alignment: .leading) {
+                        // 主标题
+                        Text("感谢您下载并使用RightFlow")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundColor(.primary)
+                            .padding(.top, 12)
+                            
+                        
+                        // 副标题
+                        Text("成为Pro用户可使用全部功能")
+                            .font(.system(size: 12))
+                            .foregroundColor(.accentColor)
+                            .padding(.top, 4)
+
+                          Spacer().frame(height: 28)  
+                    
+                    // 中间区域：倒计时
+                        Text("您的使用时长还剩:")
+                            .font(.system(size: 13))
+                            .foregroundColor(.primary)
+                       
+                        Spacer().frame(height: 14)      
+                        
+                        // 大号倒计时显示
+                        Text(formatRemainingTime(remainingTime))
+                            .font(.system(size: 24, weight: .semibold))
+                            .foregroundColor(.primary)
+                            .multilineTextAlignment(.center)
+                    }
+                   
+                    Spacer()
+                }
+
+                Spacer()
+                
+                // 底部按钮区域
+                HStack() {
+                    // 继续按钮
+                    Button(action: onContinue) {
+                        Text("继续")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(.primary)
+                            .frame(width: 100, height: 36)
+                            .background(Color.secondary.opacity(0.2))
+                            .cornerRadius(8)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+
+                    Spacer()
+                    
+                    // 激活软件按钮（主要按钮）
+                    Button(action: onActivate) {
+                        Text("激活软件")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(.white)
+                            .frame(width: 100, height: 36)
+                            .background(Color.accentColor)
+                            .cornerRadius(8)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    
+                    // 前往购买按钮
+                    Button(action: onPurchase) {
+                        Text("前往购买")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(.primary)
+                            .frame(width: 100, height: 36)
+                            .background(Color.clear)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color.primary, lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    .padding(.leading, 8)
+                }
+                
+                
+            }
+            .padding(.horizontal, 32)
+            .padding(.top, 28)
+            .padding(.bottom, 40)
+            .frame(width: 590, height: 290)
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(.regularMaterial)
+                    .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+            )
+            .overlay(
+                // 关闭按钮 - 使用overlay定位在右上角
+                Button(action: {
+                    onContinue()
+                }) {
+                    Image(systemName: "xmark.circle")
+                        .font(.system(size: 20))
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(PlainButtonStyle())
+                .padding(.top, 10)
+                .padding(.trailing, 10),
+                alignment: .topTrailing
+            )
+        .onAppear {
+            updateRemainingTime()
+            startTimer()
+        }
+        .onDisappear {
+            stopTimer()
         }
     }
     
+    private func startTimer() {
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+            updateRemainingTime()
+        }
+    }
+    
+    private func stopTimer() {
+        timer?.invalidate()
+        timer = nil
+    }
+    
+    private func updateRemainingTime() {
+        let trialPeriod: TimeInterval = TimeInterval(ActivationManager.shared.trialDays * 24 * 60 * 60)
+        
+        guard let firstLaunchDate = ActivationManager.shared.getFirstLaunchDate() else {
+            remainingTime = 0
+            return
+        }
+        
+        let now = Date()
+        let trialEndDate = firstLaunchDate.addingTimeInterval(trialPeriod)
+        remainingTime = trialEndDate.timeIntervalSince(now)
+        
+        if remainingTime < 0 {
+            remainingTime = 0
+        }
+    }
+    
+    private func formatRemainingTime(_ timeInterval: TimeInterval) -> String {
+        if timeInterval <= 0 {
+            return "试用期已过"
+        }
+        
+        let days = Int(timeInterval / (24 * 60 * 60))
+        let hours = Int((timeInterval.truncatingRemainder(dividingBy: 24 * 60 * 60)) / (60 * 60))
+        let minutes = Int((timeInterval.truncatingRemainder(dividingBy: 60 * 60)) / 60)
+        
+        return "\(days)天 : \(hours)小时 : \(minutes)分"
+    }
+}
+
+// MARK: - NSPanel Wrapper
+class TrialReminderPanel: NSPanel {
+    private var completion: (() -> Void)?
+    private var hostingController: NSHostingController<TrialReminderView>?
+    
     override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing backingStoreType: NSWindow.BackingStoreType, defer flag: Bool) {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 515, height: 236),
-                  styleMask: [.borderless],
-                  backing: .buffered,
-                  defer: true)
+        super.init(contentRect: contentRect, styleMask: [.borderless], backing: .buffered, defer: true)
         
         self.isMovableByWindowBackground = true
         self.isOpaque = false
         self.backgroundColor = .clear
         self.hasShadow = true
         self.level = .floating
+        self.ignoresMouseEvents = false
         
-        // 设置窗口圆角和渐变背景
-        self.contentView = GradientBackgroundView()
-        self.contentView?.wantsLayer = true
-        self.contentView?.layer?.cornerRadius = 10
-        self.contentView?.layer?.masksToBounds = true
-    
-        setupUI()
+        setupSwiftUI()
     }
     
-    private var completion: (() -> Void)?
+    private func setupSwiftUI() {
+        let trialView = TrialReminderView(
+            onContinue: { [weak self] in
+                self?.handleContinue()
+            },
+            onActivate: { [weak self] in
+                self?.handleActivate()
+            },
+            onPurchase: { [weak self] in
+                self?.handlePurchase()
+            }
+        )
+        
+        hostingController = NSHostingController(rootView: trialView)
+        hostingController?.view.wantsLayer = true
+        hostingController?.view.layer?.cornerRadius = 16
+        hostingController?.view.layer?.masksToBounds = true
+        
+        self.contentView = hostingController?.view
+    }
         
     static func show(completion: @escaping () -> Void) {
-        let panel = TrialReminderPanel(contentRect: NSRect(x: 0, y: 0, width: 515, height: 236),
+        let panel = TrialReminderPanel(
+            contentRect: NSRect(x: 0, y: 0, width: 590, height: 290),
                                        styleMask: [.borderless],
                                        backing: .buffered,
-                                       defer: false)
-        panel.completion = completion
-        panel.updateRemainingTime()
+            defer: false
+        )
         
+        panel.completion = completion
+        
+        // 设置窗口位置
         if let screen = NSScreen.main {
             let screenRect = screen.visibleFrame
-            let panelHeight = panel.frame.height
             let x = 60.0
-            let y = screenRect.height -  panelHeight - 60.0
+            let y = screenRect.height - panel.frame.height - 60.0
             panel.setFrameOrigin(NSPoint(x: x, y: y))
         }
+        
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
-        
         NSApp.runModal(for: panel)
     }
     
-    private func setupUI() {
-        // 创建一个容器视图来持有所有控件
-        let containerView = NSView()
-        containerView.translatesAutoresizingMaskIntoConstraints = false
-        
-        // 将容器视图添加到渐变背景视图上
-        self.contentView?.addSubview(containerView)
-        
-        // 设置容器视图的约束，使其填充整个渐变背景视图
-        NSLayoutConstraint.activate([
-            containerView.leadingAnchor.constraint(equalTo: self.contentView!.leadingAnchor),
-            containerView.trailingAnchor.constraint(equalTo: self.contentView!.trailingAnchor),
-            containerView.topAnchor.constraint(equalTo: self.contentView!.topAnchor),
-            containerView.bottomAnchor.constraint(equalTo: self.contentView!.bottomAnchor)
-        ])
-        
-        // 添加所有子视图到容器视图
-        containerView.addSubview(iconImageView)
-        containerView.addSubview(titleLabel)
-        containerView.addSubview(subtitleLabel)
-        containerView.addSubview(clockIcon)
-        containerView.addSubview(timeLabel)
-        containerView.addSubview(continueButton)
-        containerView.addSubview(activateButton)
-        containerView.addSubview(purchaseButton)
-#if APP_STORE
-        activateButton.isHidden = true
-#endif
-        
-        for progressIndicator in progressIndicators {
-            containerView.addSubview(progressIndicator)
-        }
-        
-        // 设置约束
-        iconImageView.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
-        clockIcon.translatesAutoresizingMaskIntoConstraints = false
-        timeLabel.translatesAutoresizingMaskIntoConstraints = false
-        continueButton.translatesAutoresizingMaskIntoConstraints = false
-        activateButton.translatesAutoresizingMaskIntoConstraints = false
-        purchaseButton.translatesAutoresizingMaskIntoConstraints = false
-        
-        NSLayoutConstraint.activate([
-            // 图标约束
-            iconImageView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 45),
-            iconImageView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 45),
-            iconImageView.widthAnchor.constraint(equalToConstant: 73),
-            iconImageView.heightAnchor.constraint(equalToConstant: 73),
-            
-            // 标题约束
-            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 15),
-            titleLabel.topAnchor.constraint(equalTo: iconImageView.topAnchor, constant: 8),
-            
-            // 副标题约束
-            subtitleLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
-            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 5),
-            
-            clockIcon.leadingAnchor.constraint(equalTo: subtitleLabel.leadingAnchor),
-            clockIcon.topAnchor.constraint(equalTo: subtitleLabel.bottomAnchor, constant: 26),
-            
-            // 时间标签约束
-            timeLabel.leadingAnchor.constraint(equalTo: subtitleLabel.leadingAnchor, constant: 0),
-            timeLabel.topAnchor.constraint(equalTo: subtitleLabel.bottomAnchor, constant: 41),
-            
-            // 按钮约束
-            continueButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 24),
-            continueButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -27),
-            continueButton.widthAnchor.constraint(equalToConstant: 103),
-            continueButton.heightAnchor.constraint(equalToConstant: 16),
-            
-            activateButton.centerYAnchor.constraint(equalTo: continueButton.centerYAnchor),
-            activateButton.leadingAnchor.constraint(equalTo: continueButton.trailingAnchor, constant: 153),
-            activateButton.widthAnchor.constraint(equalToConstant: 103),
-            activateButton.heightAnchor.constraint(equalToConstant: 16),
-            
-            purchaseButton.leadingAnchor.constraint(equalTo: activateButton.trailingAnchor, constant: 6),
-            purchaseButton.centerYAnchor.constraint(equalTo: activateButton.centerYAnchor, constant: 0),
-            purchaseButton.widthAnchor.constraint(equalToConstant: 103),
-            purchaseButton.heightAnchor.constraint(equalToConstant: 16),
-        ])
-        
-        //倒计时条约束
-        for (index, progressIndicator) in progressIndicators.enumerated() {
-            
-            NSLayoutConstraint.activate([
-                progressIndicator.centerYAnchor.constraint(equalTo: timeLabel.centerYAnchor),
-                progressIndicator.widthAnchor.constraint(equalToConstant: 26),
-                progressIndicator.heightAnchor.constraint(equalToConstant: 3),
-            ])
-            
-            if index == 0 {
-                progressIndicator.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -205).isActive = true
-            } else {
-                progressIndicator.leadingAnchor.constraint(equalTo: progressIndicators[index - 1].trailingAnchor, constant: 4).isActive = true
-            }
-        }
-    }
-    
-    // MARK: - Button Actions
-    @objc private func continueButtonTapped() {
+    private func handleContinue() {
         NSApp.stopModal()
         self.close()
-        if remainingTime <= 0 {
-            NSApp.terminate(nil)
-        } else {
-            completion?()
+        if let completion = completion {
+            completion()
         }
     }
     
-    @objc private func activateButtonTapped() {
+    private func handleActivate() {
 #if APP_STORE
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
 #else
@@ -270,11 +259,12 @@ class TrialReminderPanel: NSPanel {
         self.close()
     }
     
-    @objc private func purchaseButtonTapped() {
-        DispatchQueue.main.async{
+    private func handlePurchase() {
+        DispatchQueue.main.async { [weak self] in
             NSApp.stopModal()
-            self.close()
+            self?.close()
         }
+        
 #if APP_STORE
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
 #else
@@ -282,48 +272,5 @@ class TrialReminderPanel: NSPanel {
             NSWorkspace.shared.open(url)
         }
 #endif
-    }
-}
-
-// MARK: - Public Interface
-extension TrialReminderPanel {
-    
-    func updateRemainingTime() {
-        let trialPeriod: TimeInterval = TimeInterval(ActivationManager.shared.trialDays * 24 * 60 * 60) // trialDays 天（秒）
-        
-        guard let firstLaunchDate = ActivationManager.shared.getFirstLaunchDate() else {
-            timeLabel.stringValue = NSLocalizedString("无法获取试用开始时间", comment: "Unable to get trial start time")
-            continueButton.title = NSLocalizedString("关闭", comment: "Close")
-            return
-        }
-        
-        let now = Date()
-        let trialEndDate = firstLaunchDate.addingTimeInterval(trialPeriod)
-        remainingTime = trialEndDate.timeIntervalSince(now)
-        if now >= trialEndDate {
-            timeLabel.stringValue = NSLocalizedString("您的试用期已过", comment: "Trial has expired")
-            remainingTime = TimeInterval(0)
-            continueButton.title = NSLocalizedString("关闭", comment: "Close")
-        } else {
-            
-            let remainingDays = Int(remainingTime / (24 * 60 * 60))
-            let remainingHours = Int((remainingTime.truncatingRemainder(dividingBy: 24 * 60 * 60)) / (60 * 60))
-            
-            if remainingHours == 0 {
-                timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %d 天", comment: "Trial time remaining: %d days"), remainingDays)
-            } else {
-                timeLabel.stringValue = String(format: NSLocalizedString("您的试用时长还剩 %1$d 天 %2$d 小时", comment: "Trial time remaining: %d days %d hours"), remainingDays, remainingHours)
-            }
-            
-            let remaining = remainingDays + (remainingHours >= 12 ? 1 : 0)
-            for (index, progressIndicator) in progressIndicators.enumerated() {
-                if index < remaining {
-                    progressIndicator.layer?.backgroundColor = NSColor(red: 0.946, green: 0.477, blue: 0.477, alpha: 1).cgColor;
-                } else {
-                    progressIndicator.layer?.backgroundColor = NSColor(red: 0.463, green: 0.463, blue: 0.463, alpha: 1).cgColor;
-                }
-                
-            }
-        }
     }
 }

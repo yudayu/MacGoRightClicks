@@ -12112,6 +12112,9 @@
         }
       }
     },
+    "您的使用时长还剩:" : {
+
+    },
     "您的使用权限已到期\n请输入激活码再次激活软件" : {
       "comment" : "License expired, please enter activation code again",
       "localizations" : {
@@ -12436,6 +12439,7 @@
     },
     "您的试用时长还剩 %d 天" : {
       "comment" : "Trial time remaining: %d days",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12543,6 +12547,7 @@
     },
     "您的试用期已过" : {
       "comment" : "Trial has expired",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13173,6 +13178,7 @@
     },
     "感谢您下载并且使用MacGO右键!" : {
       "comment" : "Thank you for downloading and using MacGO Right Click!",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13278,8 +13284,12 @@
         }
       }
     },
+    "感谢您下载并使用RightFlow" : {
+
+    },
     "成为 pro 用户可使用全部功能" : {
       "comment" : "Become a pro user to use all features",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13384,6 +13394,9 @@
           }
         }
       }
+    },
+    "成为Pro用户可使用全部功能" : {
+
     },
     "成功" : {
       "comment" : "Success",

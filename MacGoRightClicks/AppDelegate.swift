@@ -563,7 +563,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     self?.showMainWindowWithDockIcon()
                 }
             } else {
-                self.showMainWindowWithDockIcon()
+                TrialReminderPanel.show { [weak self] in
+                    self?.showMainWindowWithDockIcon()
+                }
+                // self.showMainWindowWithDockIcon()
             }
         } else {
             if NSWorkspace.shared.launchedAsLogInItem == true {
