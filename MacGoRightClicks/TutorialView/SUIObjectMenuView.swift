@@ -256,6 +256,7 @@ struct SUIEnvironmentMenuView: View {
     @State private var scriptSelected = false
     @State private var accessFolderSelected = false
     @State private var screenshotSelected = false
+    @State private var isTransitioning = false
     
     var body: some View {
         SUIMenuContainerView(onBackTap: onBackTap) {
@@ -298,6 +299,10 @@ struct SUIEnvironmentMenuView: View {
                             selectedBackgroundColor: Color(hex: "E6F4FF"),
                             isSelected: $cleanupSelected
                         ) { 
+                            // 如果正在过渡中，忽略点击
+                            if isTransitioning {
+                                return
+                            }
                             // 发送通知触发页面展开
                             NotificationCenter.default.post(name: .duplicateFileCleanupClicked, object: nil)
                         }

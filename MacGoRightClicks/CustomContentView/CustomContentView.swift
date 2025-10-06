@@ -21,6 +21,9 @@ class CustomContentView: NSView {
     // 当前显示的视图控制器
     private var currentViewController: NSViewController?
     
+    // 是否正在过渡中
+    private var isTransitioning = false
+    
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         commonInit()
@@ -220,33 +223,36 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleMainViewChanged() {
-        print("🏃 主视图发生变化，准备隐藏当前二级页面")
+        // 设置过渡状态，防止在动画过程中触发二级页面
+        isTransitioning = true
         
-        // 如果当前有二级页面显示，则隐藏它
+        // 如果当前有二级页面显示，则直接隐藏它（不带动画）
         if let currentVC = currentViewController {
-            print("🏃 当前有二级页面显示，准备隐藏")
-            
             // 获取页面类型，用于发送 pageClosed 通知
             var pageType: String?
             if let hostingController = currentVC as? NSHostingController<SimpleAnimatedView> {
                 pageType = hostingController.rootView.pageType
             }
             
-            // 发送隐藏通知，让动画执行
-            NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
-            
-            // 等待动画完成后再移除
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                currentVC.view.removeFromSuperview()
-                currentVC.removeFromParent()
-                self.currentViewController = nil
-                
-                // 页面关闭完成后，发送 pageClosed 通知
-                if let pageType = pageType {
-                    print("页面关闭完成，发送 pageClosed 通知，页面类型：\(pageType)")
-                    NotificationCenter.default.post(name: .pageClosed, object: pageType)
-                }
+            // 立即重置窗口大小（不使用动画，确保立即生效）
+            if let window = self.window {
+                window.setContentSize(NSSize(width: 238.0, height: window.frame.height))
             }
+            
+            // 直接移除视图，不使用动画
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            self.currentViewController = nil
+            
+            // 发送 pageClosed 通知
+            if let pageType = pageType {
+                NotificationCenter.default.post(name: .pageClosed, object: pageType)
+            }
+        }
+        
+        // 延迟重置过渡状态
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            self.isTransitioning = false
         }
     }
     
@@ -260,13 +266,9 @@ class CustomContentView: NSView {
     }
     
     @objc func handlePreferencesClicked() {
-        print("🏃 handlePreferencesClicked - currentViewController: \(String(describing: currentViewController))")
-        
         // 检查当前是否显示的是设置页面
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
-            print("🏃 类型转换成功，pageType: \(hostingController.rootView.pageType)")
             if hostingController.rootView.pageType == "preferences" {
-                print("🏃 当前显示的是设置页面，准备隐藏")
                 // 发送隐藏通知，让动画执行
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 等待动画完成后再移除
@@ -580,7 +582,10 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleDuplicateFileCleanupClicked() {
-        print("🏃 handleDuplicateFileCleanupClicked")
+        // 如果正在过渡中，忽略此通知
+        if isTransitioning {
+            return
+        }
         
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "duplicateFileCleanup" {
