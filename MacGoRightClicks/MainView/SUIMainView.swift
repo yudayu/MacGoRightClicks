@@ -40,8 +40,8 @@ struct SwiftUIMainView: View {
                                       // 先处理二级页面隐藏和窗口大小调整
                                       NotificationCenter.default.post(name: .mainViewChanged, object: nil)
                                       
-                                      // 延迟一点时间确保窗口大小调整完成，然后开始动画
-                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                      // 延迟时间确保二级页面隐藏动画完成，然后开始主视图动画
+                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                                           withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
                                               currentView = .objectMenu
                                           }
@@ -59,8 +59,8 @@ struct SwiftUIMainView: View {
                                       // 先处理二级页面隐藏和窗口大小调整
                                       NotificationCenter.default.post(name: .mainViewChanged, object: nil)
                                       
-                                      // 延迟一点时间确保窗口大小调整完成，然后开始动画
-                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                      // 延迟时间确保二级页面隐藏动画完成，然后开始主视图动画
+                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                                           withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
                                               currentView = .environmentMenu
                                           }
@@ -84,12 +84,12 @@ struct SwiftUIMainView: View {
                     // 先处理二级页面隐藏和窗口大小调整
                     NotificationCenter.default.post(name: .mainViewChanged, object: nil)
                     
-                    // 延迟一点时间确保窗口大小调整完成，然后开始动画
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                            currentView = .main
-                        }
-                    }
+                                      // 延迟时间确保二级页面隐藏动画完成，然后开始主视图动画
+                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                                          withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                                              currentView = .main
+                                          }
+                                      }
                 })
                 .transition(.asymmetric(
                     insertion: .move(edge: .trailing).combined(with: .opacity),
@@ -103,12 +103,12 @@ struct SwiftUIMainView: View {
                     // 先处理二级页面隐藏和窗口大小调整
                     NotificationCenter.default.post(name: .mainViewChanged, object: nil)
                     
-                    // 延迟一点时间确保窗口大小调整完成，然后开始动画
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
-                            currentView = .main
-                        }
-                    }
+                                      // 延迟时间确保二级页面隐藏动画完成，然后开始主视图动画
+                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                                          withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                                              currentView = .main
+                                          }
+                                      }
                 })
                 .transition(.asymmetric(
                     insertion: .move(edge: .trailing).combined(with: .opacity),

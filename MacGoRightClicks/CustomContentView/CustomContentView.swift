@@ -226,7 +226,7 @@ class CustomContentView: NSView {
         // 设置过渡状态，防止在动画过程中触发二级页面
         isTransitioning = true
         
-        // 如果当前有二级页面显示，则直接隐藏它（不带动画）
+        // 如果当前有二级页面显示，则使用动画隐藏它
         if let currentVC = currentViewController {
             // 获取页面类型，用于发送 pageClosed 通知
             var pageType: String?
@@ -234,25 +234,34 @@ class CustomContentView: NSView {
                 pageType = hostingController.rootView.pageType
             }
             
-            // 立即重置窗口大小（不使用动画，确保立即生效）
-            if let window = self.window {
-                window.setContentSize(NSSize(width: 238.0, height: window.frame.height))
-            }
+            // 发送隐藏通知，让二级页面执行隐藏动画
+            NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
             
-            // 直接移除视图，不使用动画
-            currentVC.view.removeFromSuperview()
-            currentVC.removeFromParent()
-            self.currentViewController = nil
-            
-            // 发送 pageClosed 通知
-            if let pageType = pageType {
-                NotificationCenter.default.post(name: .pageClosed, object: pageType)
+            // 等待二级页面隐藏动画完成后再处理窗口大小和移除视图
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                // 重置窗口大小
+                if let window = self.window {
+                    window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
+                }
+                
+                // 移除视图
+                currentVC.view.removeFromSuperview()
+                currentVC.removeFromParent()
+                self.currentViewController = nil
+                
+                // 发送 pageClosed 通知
+                if let pageType = pageType {
+                    NotificationCenter.default.post(name: .pageClosed, object: pageType)
+                }
+                
+                // 重置过渡状态
+                self.isTransitioning = false
             }
-        }
-        
-        // 延迟重置过渡状态
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            self.isTransitioning = false
+        } else {
+            // 如果没有二级页面，直接重置过渡状态
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                self.isTransitioning = false
+            }
         }
     }
     
