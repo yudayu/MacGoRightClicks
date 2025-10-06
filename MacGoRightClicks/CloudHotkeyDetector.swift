@@ -376,13 +376,27 @@ class CloudStorageDetector {
             return false
         }
         
-        // 方法1：通过窗口编号检测（最可靠）
+        // 方法1：通过窗口编号检测
         let windowNumber = NSWindow.windowNumber(at: location, belowWindowWithWindowNumber: 0)
         print("🔍 窗口编号: \(windowNumber)")
         
-        // 窗口编号为 0 表示在桌面
+        // 窗口编号为 0 可能表示在桌面，但需要进一步验证
         if windowNumber == 0 {
-            print("✅ 桌面检测成功 - 窗口编号为0")
+            print("🔍 窗口编号为0，进一步验证是否为真实桌面")
+            
+            // 检查是否有真实的应用窗口在这个位置
+            if hasRealApplicationWindowAt(location: location) {
+                print("❌ 发现真实应用窗口，不是桌面")
+                return false
+            }
+            
+            // 检查是否在 Finder 窗口中
+            if isMouseInFinderWindow(at: location) {
+                print("❌ 在 Finder 窗口中，不是桌面")
+                return false
+            }
+            
+            print("✅ 确认为桌面")
             return true
         }
         
@@ -440,8 +454,14 @@ class CloudStorageDetector {
         var menuKind: FIMenuKind = .contextualMenuForItems
         
         // 检查是否在桌面上
-        if isMouseOnDesktop(at: location) {
+        let isOnDesktop = isMouseOnDesktop(at: location)
+        print("🔍 桌面检测结果: \(isOnDesktop)")
+        
+        if isOnDesktop {
+            print("📁 使用桌面上下文")
             return gatherDesktopContext(at: location)
+        } else {
+            print("📁 使用 Finder 窗口上下文")
         }
         
         // 选中项（使用更新后的选中状态）
