@@ -91,89 +91,73 @@ class ActivationCodeWindowController: NSWindowController {
     }
 }
 
-// MARK: - 激活码对话框视图
-struct ActivationCodeDialogView: View {
-    let onActivationCodeSubmitted: (String, String) -> Void
-    let onClose: () -> Void
-    
-    @State private var email: String = ""
-    @State private var activationCode: String = ""
-    @State private var showSuccessView = false
-    @State private var activationInfo: ActivationSuccessInfo?
-    @State private var isActivating = false
+// MARK: - 激活码输入界面
+struct ActivationInputView: View {
+    @Binding var email: String
+    @Binding var activationCode: String
+    @Binding var isActivating: Bool
+    let onActivationSubmit: () -> Void
     
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            if showSuccessView, let info = activationInfo {
-                // 激活成功界面
-                ActivationSuccessView(
-                    activationInfo: info,
-                    onCancelActivation: {
-                        handleCancelActivation()
-                    }
-                )
-            } else {
-                // 激活码输入界面
-                VStack(spacing: 0) {
-                    // 标题
-                    Text("请输入激活码激活软件")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(.primary)
-                        .padding(.top, 10)
+        VStack(spacing: 0) {
+            // 标题
+            Text("请输入激活码激活软件")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(.primary)
+                .padding(.top, 60)
+            
+            // 输入区域
+            VStack(spacing: 16) {
+                // 授权邮箱输入框
+                TextField("授权邮箱", text: $email)
+                    .font(.system(size: 14))
+                    .foregroundColor(.primary)
+                    .padding(.horizontal, 12)
+                    .frame(height: 44)
+                    .textFieldStyle(PlainTextFieldStyle())
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.secondary.opacity(0.1))
+                    )
                 
-                
-                // 输入区域
-                VStack(spacing: 16) {
-                    // 授权邮箱输入框
-                    TextField("授权邮箱", text: $email)
-                        .font(.system(size: 14))
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, 12)
-                        .frame(height: 44)
-                        .textFieldStyle(PlainTextFieldStyle())
-                        .background(
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(Color.secondary.opacity(0.1))
-                        )
-                    
-                    // 激活码输入框
-                    TextField("激活码", text: $activationCode)
-                        .font(.system(size: 14))
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, 12)
-                        .frame(height: 44)
-                        .textFieldStyle(PlainTextFieldStyle())
-                        .background(
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(Color.secondary.opacity(0.1))
-                        )
+                // 激活码输入框
+                TextField("激活码", text: $activationCode)
+                    .font(.system(size: 14))
+                    .foregroundColor(.primary)
+                    .padding(.horizontal, 12)
+                    .frame(height: 44)
+                    .textFieldStyle(PlainTextFieldStyle())
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.secondary.opacity(0.1))
+                    )
+            }
+            .padding(.top, 48)
+            .padding(.horizontal, 32)
+            
+            // 确定按钮
+            Button(isActivating ? "激活中..." : "确定") {
+                if !email.isEmpty && !activationCode.isEmpty {
+                    onActivationSubmit()
                 }
-                .padding(.top,48)
-                .padding(.horizontal, 32)
-                
-                // 确定按钮
-                Button(isActivating ? "激活中..." : "确定") {
-                    if !email.isEmpty && !activationCode.isEmpty {
-                        handleActivationSubmit()
-                    }
-                }
-                .font(.system(size: 13))
-                .buttonStyle(ActivationConfirmButtonStyle())
-                .disabled(email.isEmpty || activationCode.isEmpty || isActivating)
-                .padding(.horizontal, 32)
-                .padding(.top, 32)
-                
-                // 购买链接信息
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack() {
+            }
+            .font(.system(size: 13))
+            .buttonStyle(ActivationConfirmButtonStyle())
+            .disabled(email.isEmpty || activationCode.isEmpty || isActivating)
+            .padding(.horizontal, 32)
+            .padding(.top, 32)
+            
+            // 购买链接信息
+            VStack(alignment: .leading, spacing: 4) {
+                HStack() {
                     Text("没有激活码?请点击下方链接前往购买")
                         .font(.system(size: 12))
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.leading)
-                        Spacer()
-                    }
-                    
-                    HStack() {
+                    Spacer()
+                }
+                
+                HStack() {
                     Button(action: {
                         // 打开购买链接
                         if let url = URL(string: "https://www.macgopro.com/rightflow/buy") {
@@ -189,20 +173,190 @@ struct ActivationCodeDialogView: View {
                     }
                     .buttonStyle(PlainButtonStyle())
                     Spacer()
-                    }
                 }
-                .padding(.horizontal, 32)
+            }
+            .padding(.horizontal, 32)
+            .padding(.top, 40)
+        }
+        .frame(width: 400, height: 432)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.regularMaterial)
+                .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+        )
+    }
+}
+
+// MARK: - 取消激活确认界面
+struct ActivationCancelConfirmView: View {
+    let onCancel: () -> Void
+    let onConfirm: () -> Void
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // 大图标
+            Image("activationCancel")
                 .padding(.top, 40)
+            
+            // 主标题
+            Text("取消激活")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(.primary)
+                .padding(.top, 24)
+                .multilineTextAlignment(.center)
+            
+            // 说明文字
+            Text("解除当前设备后,您可以在新的设备上或重新在此设备上输入激活码进行激活绑定")
+                .font(.system(size: 14))
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 16)
+                .padding(.horizontal, 32)
+            
+            Spacer()
+            
+            // 按钮区域
+            HStack(spacing: 8) {
+                // 取消按钮
+                Button("取消") {
+                    onCancel()
+                }
+                .buttonStyle(ActivationCancelButtonStyle())
+                .frame(maxWidth: .infinity)
+                
+                // 确定按钮
+                Button("确定") {
+                    onConfirm()
+                }
+                .buttonStyle(ActivationConfirmButtonStyle())
+                .frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, 32)
+            .padding(.bottom, 40)
+        }
+        .frame(width: 400, height: 432)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.regularMaterial)
+                .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+        )
+    }
+}
+
+// MARK: - 激活失败界面
+struct ActivationFailedView: View {
+    let message: String
+    let onConfirm: () -> Void
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // 大图标
+            Image("activationFault")
+                .padding(.top, 40)
+            
+            // 主标题
+            Text("激活失败")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(.primary)
+                .padding(.top, 24)
+                .multilineTextAlignment(.center)
+            
+            // 失败理由
+            Text(message)
+                .font(.system(size: 14))
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+                .padding(.horizontal, 32)
+            
+            Spacer()
+            
+            // 确定按钮
+            Button("确定") {
+                onConfirm()
+            }
+            .buttonStyle(ActivationConfirmButtonStyle())
+            .padding(.horizontal, 32)
+            .padding(.bottom, 40)
+        }
+        .frame(width: 400, height: 432)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.regularMaterial)
+                .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+        )
+    }
+}
+
+// MARK: - 激活码对话框视图
+struct ActivationCodeDialogView: View {
+    let onActivationCodeSubmitted: (String, String) -> Void
+    let onClose: () -> Void
+    
+    @State private var email: String = ""
+    @State private var activationCode: String = ""
+    @State private var showSuccessView = false
+    @State private var showCancelConfirmView = false
+    @State private var showFailedView = false
+    @State private var failureMessage: String = ""
+    @State private var activationInfo: ActivationSuccessInfo?
+    @State private var isActivating = false
+    
+    var body: some View {
+        Group {
+            if showCancelConfirmView {
+                // 取消激活确认界面
+                ActivationCancelConfirmView(
+                    onCancel: {
+                        showCancelConfirmView = false
+                    },
+                    onConfirm: {
+                        handleCancelActivationConfirm()
                     }
-                    .frame(width: 400, height: 432)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(.regularMaterial)
-                            .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+                )
+            } else if showFailedView {
+                // 激活失败界面
+                ActivationFailedView(
+                    message: failureMessage,
+                    onConfirm: {
+                        showFailedView = false
+                    }
+                )
+            } else if showSuccessView, let info = activationInfo {
+                // 根据激活类型显示不同的成功界面
+                if info.isLifetime {
+                    // 终身版本激活成功界面
+                    ActivationLifetimeSuccessView(
+                        activationInfo: info,
+                        onCancelActivation: {
+                            showCancelConfirmView = true
+                        }
+                    )
+                } else {
+                    // 时间限制版本激活成功界面
+                    ActivationSuccessView(
+                        activationInfo: info,
+                        onCancelActivation: {
+                            showCancelConfirmView = true
+                        }
                     )
                 }
-            
-            // 关闭按钮 - 绝对定位在右上角
+            } else {
+                // 激活码输入界面
+                ActivationInputView(
+                    email: $email,
+                    activationCode: $activationCode,
+                    isActivating: $isActivating,
+                    onActivationSubmit: handleActivationSubmit
+                )
+            }
+        }
+        .overlay(
+            // 关闭按钮 - 统一放在这一层
             Button(action: {
                 onClose()
             }) {
@@ -212,8 +366,9 @@ struct ActivationCodeDialogView: View {
             }
             .buttonStyle(PlainButtonStyle())
             .padding(.top, 10)
-            .padding(.trailing, 10)
-        }
+            .padding(.trailing, 10),
+            alignment: .topTrailing
+        )
     }
     
     // MARK: - 处理激活提交
@@ -222,18 +377,25 @@ struct ActivationCodeDialogView: View {
         
         isActivating = true
         
-        // 临时：直接切换到成功界面（用于测试视觉效果）
+        // 临时：模拟激活结果（用于调试）
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             isActivating = false
             
-            let successInfo = ActivationSuccessInfo(
-                email: email,
-                expirationDate: "2026年01月01日",
-                isLifetime: false
-            )
-            
-            activationInfo = successInfo
-            showSuccessView = true
+            // 模拟激活失败 - 如果激活码包含 "FAIL" 则显示失败界面
+            if activationCode.contains("FAIL") {
+                failureMessage = "激活码无效或已过期，请检查后重试。"
+                showFailedView = true
+            } else {
+                // 显示成功界面
+                let successInfo = ActivationSuccessInfo(
+                    email: email,
+                    expirationDate: "永久有效",
+                    isLifetime: true  // 强制显示终身版本
+                )
+                
+                activationInfo = successInfo
+                showSuccessView = true
+            }
         }
         
         // 注释掉网络请求，用于测试
@@ -274,13 +436,91 @@ struct ActivationCodeDialogView: View {
     
     // MARK: - 处理取消激活
     private func handleCancelActivation() {
+        // 显示取消激活确认界面
+        showCancelConfirmView = true
+    }
+    
+    // MARK: - 处理取消激活确认
+    private func handleCancelActivationConfirm() {
         // 这里应该调用取消激活的网络请求
         // 然后关闭对话框
         onClose()
     }
 }
 
-// MARK: - 激活成功界面
+// MARK: - 终身版本激活成功界面
+struct ActivationLifetimeSuccessView: View {
+    let activationInfo: ActivationSuccessInfo
+    let onCancelActivation: () -> Void
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // 大图标
+            Image("activationLife")
+                .padding(.top, 40)
+            
+            // 主标题
+            Text("您已经激活该软件终身使用权 \n 无需再次激活")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(.primary)
+                .padding(.top, 24)
+                .multilineTextAlignment(.center)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+            
+            // 授权邮箱信息
+            VStack(alignment: .center, spacing: 4) {
+                Text("授权邮箱")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                
+                Text(activationInfo.email)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(.primary)
+            }
+            .padding(.top, 24)
+            .padding(.horizontal, 32)
+            
+            Spacer()
+            
+            // 设备更换说明
+            VStack(alignment: .leading, spacing: 4) {
+                HStack() {
+                    Text("如果需要更换设备请点击取消激活后,输入新的激活码")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.leading)
+                    Spacer()
+                }
+                
+                HStack() {
+                    Button(action: {
+                        onCancelActivation()
+                    }) {
+                        Text(AttributedString("取消激活", attributes: AttributeContainer([
+                            .font: NSFont.systemFont(ofSize: 14),
+                            .foregroundColor: NSColor.controlTextColor,
+                            .underlineStyle: NSUnderlineStyle.single.rawValue,
+                            .baselineOffset: 4.0
+                        ])))
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    Spacer()
+                }
+            }
+            .padding(.horizontal, 32)
+            .padding(.bottom, 40)
+        }
+        .frame(width: 400, height: 432)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.regularMaterial)
+                .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+        )
+    }
+}
+
+// MARK: - 激活成功界面（时间限制版本）
 struct ActivationSuccessView: View {
     let activationInfo: ActivationSuccessInfo
     let onCancelActivation: () -> Void
@@ -362,6 +602,23 @@ struct ActivationSuccessView: View {
     }
 }
 
+// MARK: - 次要按钮样式
+struct ActivationCancelButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13))
+            .foregroundColor(.white)
+            .frame(height: 32)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.gray.opacity(0.6))
+            )
+            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+            .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
+    }
+}
+
 // MARK: - 激活确认按钮样式
 struct ActivationConfirmButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -377,28 +634,4 @@ struct ActivationConfirmButtonStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
             .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
     }
-}
-
-#Preview("深色模式") {
-    ActivationCodeDialogView(
-        onActivationCodeSubmitted: { email, code in
-            print("Email: \(email), Code: \(code)")
-        },
-        onClose: {
-            print("Close")
-        }
-    )
-    .preferredColorScheme(.dark)
-}
-
-#Preview("浅色模式") {
-    ActivationCodeDialogView(
-        onActivationCodeSubmitted: { email, code in
-            print("Email: \(email), Code: \(code)")
-        },
-        onClose: {
-            print("Close")
-        }
-    )
-    .preferredColorScheme(.light)
 }

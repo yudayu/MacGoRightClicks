@@ -11898,6 +11898,9 @@
         }
       }
     },
+    "您已经激活该软件终身使用权 \n 无需再次激活" : {
+
+    },
     "您已经激活软件" : {
       "comment" : "Software activated message",
       "localizations" : {
@@ -20306,6 +20309,9 @@
         }
       }
     },
+    "激活失败" : {
+
+    },
     "激活扩展" : {
       "comment" : "Activate extension button",
       "extractionState" : "stale",
@@ -24770,6 +24776,9 @@
           }
         }
       }
+    },
+    "解除当前设备后,您可以在新的设备上或重新在此设备上输入激活码进行激活绑定" : {
+
     },
     "触摸板上三指轻拍" : {
 
