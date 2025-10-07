@@ -79,7 +79,7 @@ struct SUIDuplicateFileCleanupModalView: View {
         return SUISecondaryPageContainer(
             title: "重复文件清理",
             description: "可扫描并清理操作位置的重复文件,通过删除重复文件,释放更多空间",
-            icon: Image("cleanupNoise"),
+            icon: Image("cleanupRight"),
             threeStateToggleState: threeStateToggleState,
             onThreeStateToggle: onThreeStateToggle
         ) {

@@ -1,17 +1,15 @@
 {
   "images" : [
     {
-      "filename" : "Group 310.png",
+      "filename" : "网页.pdf",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "Group 310@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "Group 310@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

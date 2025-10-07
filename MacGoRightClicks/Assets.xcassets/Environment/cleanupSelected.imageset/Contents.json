@@ -1,19 +1,8 @@
 {
   "images" : [
     {
-      "filename" : "Group 372.png",
-      "idiom" : "universal",
-      "scale" : "1x"
-    },
-    {
-      "filename" : "Group 372@2x.png",
-      "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "Group 372@3x.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "filename" : "重复文件清理.pdf",
+      "idiom" : "universal"
     }
   ],
   "info" : {

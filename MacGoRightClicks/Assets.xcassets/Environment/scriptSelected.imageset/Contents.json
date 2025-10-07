@@ -1,19 +1,8 @@
 {
   "images" : [
     {
-      "filename" : "Group 358.png",
-      "idiom" : "universal",
-      "scale" : "1x"
-    },
-    {
-      "filename" : "Group 358@2x.png",
-      "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "Group 358@3x.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "filename" : "执行脚本.pdf",
+      "idiom" : "universal"
     }
   ],
   "info" : {

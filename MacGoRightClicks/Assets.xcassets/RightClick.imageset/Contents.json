@@ -1,6 +1,7 @@
 {
   "images" : [
     {
+      "filename" : "右键操作功能.pdf",
       "idiom" : "universal",
       "scale" : "1x"
     },
@@ -11,7 +12,6 @@
           "value" : "dark"
         }
       ],
-      "filename" : "Group 384.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
@@ -26,7 +26,6 @@
           "value" : "dark"
         }
       ],
-      "filename" : "Group 384@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
@@ -41,7 +40,6 @@
           "value" : "dark"
         }
       ],
-      "filename" : "Group 384@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

@@ -22,7 +22,7 @@ struct SUIOpenWithModalView: View {
         SUISecondaryPageContainer(
             title: "打开方式",
             description: "管理右键菜单中的打开方式选项，可以添加、删除和配置应用程序",
-            icon: Image("openWith"),
+            icon: Image("openWithRight"),
             threeStateToggleState: calculateThreeStateToggleState(),
             onThreeStateToggle: { newState in
                 toggleAllItems(enabled: newState)
