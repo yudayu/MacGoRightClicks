@@ -357,6 +357,11 @@ struct AddIconSheetView: View {
             .padding(.vertical, 16)
         }
         .frame(width: 400, height: 530)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.regularMaterial)
+                .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+        )
     }
     
     private func pickFile() {
@@ -579,9 +584,9 @@ private struct FileIconFormView: View {
                 }
                 .padding(.vertical, 2)
 
-                let columns = Array(repeating: GridItem(.flexible(minimum: 52), spacing: 12, alignment: .center), count: 6)
+                let columns = Array(repeating: GridItem(.flexible(minimum: 52), spacing: 8, alignment: .center), count: 6)
                 ScrollView {
-                    LazyVGrid(columns: columns, spacing: 12) {
+                    LazyVGrid(columns: columns, spacing: 8) {
                         let source = emojiCategories.indices.contains(selectedCategoryIndex) ? emojiCategories[selectedCategoryIndex].emojis : allEmojis
                         ForEach(source, id: \.self) { emoji in
                             ZStack {
@@ -604,7 +609,7 @@ private struct FileIconFormView: View {
                     .padding(.vertical, 4)
                 }
                 // 仅网格区域可滚动，高度最多显示5行
-                .frame(height: 4 * 52 + 3 * 12 + 0)
+                .frame(height: 4 * 52 + 3 * 8 + 0)
             }
 
             // SF 符号（可展开/收起，和 emoji 互斥）
@@ -643,9 +648,9 @@ private struct FileIconFormView: View {
                 }
                 .padding(.vertical, 2)
 
-                let columns2 = Array(repeating: GridItem(.flexible(minimum: 52), spacing: 12, alignment: .center), count: 6)
+                let columns2 = Array(repeating: GridItem(.flexible(minimum: 52), spacing: 8, alignment: .center), count: 6)
                 ScrollView {
-                    LazyVGrid(columns: columns2, spacing: 12) {
+                    LazyVGrid(columns: columns2, spacing: 8) {
                         let source = sfSymbolCategories.indices.contains(selectedSFSymbolCategoryIndex) ? sfSymbolCategories[selectedSFSymbolCategoryIndex].symbols : []
                         ForEach(source, id: \.self) { name in
                             ZStack {
@@ -668,7 +673,7 @@ private struct FileIconFormView: View {
                     }
                     .padding(.vertical, 4)
                 }
-                .frame(height: 4 * 52 + 3 * 12 + 0)
+                .frame(height: 4 * 52 + 3 * 8 + 0)
             }
             
             Spacer()
@@ -808,7 +813,7 @@ private struct FolderIconFormView: View {
                                          Text(emoji)
                                              .font(.system(size: 20))
                                      }
-                                     .frame(height: 40)
+                                     .frame(height: 38)
                                      .overlay(
                                          RoundedRectangle(cornerRadius: 6)
                                              .stroke(selectedEmoji == emoji ? Color("AccentColor") : Color.clear, lineWidth: 2)
@@ -822,7 +827,7 @@ private struct FolderIconFormView: View {
                              .padding(.vertical, 4)
                          }
                          // 仅网格区域可滚动，高度最多显示5行
-                         .frame(height: 4 * 40 + 3 * 4 + 0)
+                         .frame(height: 4 * 38 + 3 * 4 + 0)
                      }
  
                      // SF 符号（可展开/收起，和 emoji 互斥）
@@ -873,7 +878,7 @@ private struct FolderIconFormView: View {
                                              .font(.system(size: 18, weight: .regular))
                                              .foregroundColor(.primary)
                                      }
-                                     .frame(height: 40)
+                                     .frame(height: 38)
                                      .overlay(
                                          RoundedRectangle(cornerRadius: 6)
                                              .stroke(selectedSFSymbol == name ? Color("AccentColor") : Color.clear, lineWidth: 2)
@@ -886,7 +891,7 @@ private struct FolderIconFormView: View {
                              }
                              .padding(.vertical, 4)
                          }
-                         .frame(height: 4 * 40 + 3 * 4 + 0)
+                         .frame(height: 4 * 38 + 3 * 4 + 0)
                      }
                  }
              }

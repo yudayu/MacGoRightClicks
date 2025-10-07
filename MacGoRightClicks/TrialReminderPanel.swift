@@ -69,7 +69,7 @@ struct TrialReminderView: View {
                         Text("继续")
                             .font(.system(size: 14, weight: .medium))
                             .foregroundColor(.primary)
-                            .frame(width: 100, height: 36)
+                            .frame(width: 124, height: 32)
                             .background(Color.secondary.opacity(0.2))
                             .cornerRadius(8)
                     }
@@ -82,7 +82,7 @@ struct TrialReminderView: View {
                         Text("激活软件")
                             .font(.system(size: 14, weight: .medium))
                             .foregroundColor(.white)
-                            .frame(width: 100, height: 36)
+                            .frame(width: 124, height: 32)
                             .background(Color.accentColor)
                             .cornerRadius(8)
                     }
@@ -93,7 +93,7 @@ struct TrialReminderView: View {
                         Text("前往购买")
                             .font(.system(size: 14, weight: .medium))
                             .foregroundColor(.primary)
-                            .frame(width: 100, height: 36)
+                            .frame(width: 124, height: 32)
                             .background(Color.clear)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 8)

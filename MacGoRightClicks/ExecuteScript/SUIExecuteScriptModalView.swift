@@ -141,10 +141,6 @@ struct SUIExecuteScriptModalView: View {
                         showAddScriptSheet = false
                     }
                 )
-                .frame(width: 350, height: 446)
-                .background(Color(nsColor: .windowBackgroundColor))
-                .cornerRadius(16)
-                .shadow(color: Color.black.opacity(0.2), radius: 20, x: 0, y: 8)
                 .zIndex(1)
             }
             
@@ -537,6 +533,11 @@ struct AddScriptSheetView: View {
             .padding(.vertical, 16)
         }
         .frame(width: 350, height: 446)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.regularMaterial)
+                .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+        )
     }
     
     private func pickFile() {
