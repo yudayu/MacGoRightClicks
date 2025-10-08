@@ -2,7 +2,7 @@
 //  ActivationCodeWindow.swift
 //  MacGoRightClicks
 //
-//  Created by Assistant on 2025/1/15.
+//  Created by Yu Dayu on 2025/1/15.
 //
 
 import SwiftUI
@@ -377,51 +377,42 @@ struct ActivationCodeDialogView: View {
         
         isActivating = true
         
-        // 临时：模拟激活结果（用于调试）
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            isActivating = false
-            
-            // 模拟激活失败 - 如果激活码包含 "FAIL" 则显示失败界面
-            if activationCode.contains("FAIL") {
-                failureMessage = "激活码无效或已过期，请检查后重试。"
-                showFailedView = true
-            } else {
-                // 显示成功界面
-                let successInfo = ActivationSuccessInfo(
-                    email: email,
-                    expirationDate: "永久有效",
-                    isLifetime: true  // 强制显示终身版本
-                )
-                
-                activationInfo = successInfo
-                showSuccessView = true
-            }
-        }
-        
-        // 注释掉网络请求，用于测试
-        /*
         // 调用网络服务进行激活
         NetworkService.shared.activateProduct(code: activationCode, email: email) { success, message in
             DispatchQueue.main.async {
                 isActivating = false
                 
                 if success {
-                    // 激活成功，切换到成功界面
+                    // 激活成功，获取激活信息并显示成功界面
+                    let activationState = ActivationManager.shared.currentState
+                    let isLifetime = activationState == .activeLifetime
+                    
+                    let expireTime: String
+                    if isLifetime {
+                        expireTime = "永久有效"
+                    } else if let expirationDate = ActivationManager.shared.getExpirationDate() {
+                        let formatter = DateFormatter()
+                        formatter.dateFormat = "yyyy年MM月dd日"
+                        expireTime = formatter.string(from: expirationDate)
+                    } else {
+                        expireTime = "未知"
+                    }
+                    
                     let successInfo = ActivationSuccessInfo(
                         email: email,
-                        expirationDate: "2026年01月01日", // 实际应该从激活结果获取
-                        isLifetime: false // 实际应该从激活结果获取
+                        expirationDate: expireTime,
+                        isLifetime: isLifetime
                     )
                     
                     activationInfo = successInfo
                     showSuccessView = true
                 } else {
-                    // 激活失败，显示错误提示
-                    showAlert(title: "激活失败", message: message)
+                    // 激活失败，显示失败界面
+                    failureMessage = message
+                    showFailedView = true
                 }
             }
         }
-        */
     }
     
     // MARK: - 显示错误提示
@@ -442,9 +433,25 @@ struct ActivationCodeDialogView: View {
     
     // MARK: - 处理取消激活确认
     private func handleCancelActivationConfirm() {
-        // 这里应该调用取消激活的网络请求
-        // 然后关闭对话框
-        onClose()
+        // 获取当前激活的激活码
+        guard let currentCode = ActivationManager.shared.getActivationCode() else {
+            // 如果没有激活码，直接关闭
+            onClose()
+            return
+        }
+        
+        // 调用取消激活的网络请求
+        NetworkService.shared.cancelActivation(code: currentCode) { success, message in
+            DispatchQueue.main.async {
+                if success {
+                    // 取消激活成功，关闭对话框
+                    onClose()
+                } else {
+                    // 取消激活失败，显示错误提示
+                    showAlert(title: "取消激活失败", message: message)
+                }
+            }
+        }
     }
 }
 

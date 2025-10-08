@@ -289,6 +289,11 @@ class CustomContentView: NSView {
     }
     
     @objc func handlePreferencesClicked() {
+        showPreferencesView()
+    }
+    
+    // 公共方法：显示设置页面
+    func showPreferencesView() {
         // 检查当前是否显示的是设置页面
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "preferences" {
@@ -450,7 +455,12 @@ class CustomContentView: NSView {
     
     // MARK: - 对象菜单功能处理方法
     @objc private func handleRightClickOperationsClicked() {
-        print("🏃 handleRightClickOperationsClicked")
+        showRightClickOperationsView()
+    }
+    
+    // 公共方法：显示右键操作功能页面
+    func showRightClickOperationsView() {
+        print("🏃 显示右键操作功能页面")
         
         // 检查当前是否显示的是右键操作功能页面
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
@@ -475,17 +485,23 @@ class CustomContentView: NSView {
             }
         }
         
-        // 显示右键操作功能页面
-        if let currentVC = currentViewController {
-            currentVC.view.removeFromSuperview()
-            currentVC.removeFromParent()
-            currentViewController = nil
-        }
+        // 先切换到对象操作菜单主视图
+        NotificationCenter.default.post(name: .switchToObjectMenu, object: nil)
         
-        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "rightClickOperations") {
-            SUIRightClickOperationsModalView()
-        })
-        showViewController(hostingController, width: 542)
+        // 延迟显示右键操作功能页面，确保主视图切换完成后再执行
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            // 显示右键操作功能页面
+            if let currentVC = self.currentViewController {
+                currentVC.view.removeFromSuperview()
+                currentVC.removeFromParent()
+                self.currentViewController = nil
+            }
+            
+            let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "rightClickOperations") {
+                SUIRightClickOperationsModalView()
+            })
+            self.showViewController(hostingController, width: 542)
+        }
     }
     
     @objc private func handleQuickMoveCopyClicked() {

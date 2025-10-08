@@ -127,7 +127,6 @@ struct SUICustomIconsModalView: View {
                     }
                 )
                 .frame(width: 400, height: 530)
-                .background(Color(nsColor: .windowBackgroundColor))
                 .cornerRadius(16)
                 .shadow(color: Color.black.opacity(0.2), radius: 20, x: 0, y: 8)
                 .zIndex(1)
@@ -606,6 +605,7 @@ private struct FileIconFormView: View {
                             }
                         }
                     }
+                    .dynamicTrailingPadding()
                     .padding(.vertical, 4)
                 }
                 // 仅网格区域可滚动，高度最多显示5行
@@ -671,6 +671,7 @@ private struct FileIconFormView: View {
                             }
                         }
                     }
+                    .dynamicTrailingPadding()
                     .padding(.vertical, 4)
                 }
                 .frame(height: 4 * 52 + 3 * 8 + 0)
@@ -799,10 +800,10 @@ private struct FolderIconFormView: View {
                                      .buttonStyle(.plain)
                                  }
                              }
-                         }
-                         .padding(.vertical, 2)
- 
-                         let columns = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
+                        }
+                        .padding(.vertical, 2)
+
+                        let columns = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
                          ScrollView {
                              LazyVGrid(columns: columns, spacing: 4) {
                                  let source = emojiCategories.indices.contains(selectedCategoryIndex) ? emojiCategories[selectedCategoryIndex].emojis : allEmojis
@@ -825,9 +826,9 @@ private struct FolderIconFormView: View {
                                  }
                              }
                              .padding(.vertical, 4)
-                         }
-                         // 仅网格区域可滚动，高度最多显示5行
-                         .frame(height: 4 * 38 + 3 * 4 + 0)
+                        }
+                        // 仅网格区域可滚动，高度最多显示5行
+                        .frame(height: 4 * 38 + 3 * 4 + 0)
                      }
  
                      // SF 符号（可展开/收起，和 emoji 互斥）
@@ -863,10 +864,10 @@ private struct FolderIconFormView: View {
                                      .buttonStyle(.plain)
                                  }
                              }
-                         }
-                         .padding(.vertical, 2)
- 
-                         let columns2 = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
+                        }
+                        .padding(.vertical, 2)
+
+                        let columns2 = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
                          ScrollView {
                              LazyVGrid(columns: columns2, spacing: 4) {
                                  let source = sfSymbolCategories.indices.contains(selectedSFSymbolCategoryIndex) ? sfSymbolCategories[selectedSFSymbolCategoryIndex].symbols : []
@@ -890,9 +891,9 @@ private struct FolderIconFormView: View {
                                  }
                              }
                              .padding(.vertical, 4)
-                         }
-                         .frame(height: 4 * 38 + 3 * 4 + 0)
-                     }
+                        }
+                        .frame(height: 4 * 38 + 3 * 4 + 0)
+                    }
                  }
              }
              Spacer()

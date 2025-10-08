@@ -223,18 +223,62 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     
     
     @objc private func openContexMenuSetting() {
-        showMainWindowWithDockIcon()
-        NotificationCenter.default.post(name: .showRightClickSettingView, object: nil)
+        // 先判断主窗口是否已经显示
+        if mainWindow.isVisible {
+            // 主窗口已显示，直接显示右键操作功能页面
+            if let customContentView = AppDelegate.getCustomContentView() {
+                customContentView.showRightClickOperationsView()
+            }
+        } else {
+            // 主窗口未显示，先显示主窗口再显示右键操作功能页面
+            showMainWindowWithDockIcon()
+            
+            // 延迟显示右键操作功能页面，确保主窗口完全显示后再执行
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                if let customContentView = AppDelegate.getCustomContentView() {
+                    customContentView.showRightClickOperationsView()
+                }
+            }
+        }
     }
     
     @objc private func openPreferences() {
-        showMainWindowWithDockIcon()
-        NotificationCenter.default.post(name: .showPreferencesView, object: nil)
+        // 先判断主窗口是否已经显示
+        if mainWindow.isVisible {
+            // 主窗口已显示，直接显示设置页面
+            if let customContentView = AppDelegate.getCustomContentView() {
+                customContentView.showPreferencesView()
+            }
+        } else {
+            // 主窗口未显示，先显示主窗口再显示设置页面
+            showMainWindowWithDockIcon()
+            
+            // 延迟显示设置页面，确保主窗口完全显示后再执行
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                if let customContentView = AppDelegate.getCustomContentView() {
+                    customContentView.showPreferencesView()
+                }
+            }
+        }
     }
     
+    // 添加属性来保持窗口控制器的引用
+    private var activationWindowController: ActivationCodeWindowController?
+    
     @objc private func openActiveView() {
-        showMainWindowWithDockIcon()
-        NotificationCenter.default.post(name: .showActiveView, object: nil)
+        // 如果已有窗口打开，先关闭
+        if let existingController = activationWindowController {
+            existingController.close()
+        }
+        
+        // 创建激活码窗口控制器
+        activationWindowController = ActivationCodeWindowController { email, activationCode in
+            // 处理激活码提交的回调
+            print("激活码提交: 邮箱=\(email), 激活码=\(activationCode)")
+        }
+        
+        // 显示激活码窗口
+        activationWindowController?.showWindow()
     }
     
     @objc private func hiding() {
@@ -504,7 +548,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         NotificationCenter.default.addObserver(self,
                                                selector: #selector(openActiveView),
-                                               name: Notification.Name("OpenActiveView"),
+                                               name: .showActiveView, //Notification.Name(.showActiveView),
                                                object: nil)
         
         DistributedNotificationCenter.default.addObserver(
@@ -541,9 +585,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 彻底隐藏黄灯和绿灯，只保留红灯
         setupWindowButtons()
         
-        mainWindow.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-        
         mainWindow.delegate = self
         
         // 在显示主窗口之前，先显示试用提醒面板
@@ -563,10 +604,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     self?.showMainWindowWithDockIcon()
                 }
             } else {
-                // TrialReminderPanel.show { [weak self] in
-                //     self?.showMainWindowWithDockIcon()
-                // }
-                 self.showMainWindowWithDockIcon()
+                  self.showMainWindowWithDockIcon()
             }
         } else {
             if NSWorkspace.shared.launchedAsLogInItem == true {

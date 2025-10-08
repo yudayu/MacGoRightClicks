@@ -1,9 +1,8 @@
 {
   "images" : [
     {
-      "filename" : "edit.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "1-light.pdf",
+      "idiom" : "universal"
     },
     {
       "appearances" : [
@@ -12,41 +11,8 @@
           "value" : "dark"
         }
       ],
-      "filename" : "icons8-edit_column 1.png",
-      "idiom" : "universal",
-      "scale" : "1x"
-    },
-    {
-      "filename" : "edit 2.png",
-      "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "appearances" : [
-        {
-          "appearance" : "luminosity",
-          "value" : "dark"
-        }
-      ],
-      "filename" : "icons8-edit_column 1@2x.png",
-      "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "edit 1.png",
-      "idiom" : "universal",
-      "scale" : "3x"
-    },
-    {
-      "appearances" : [
-        {
-          "appearance" : "luminosity",
-          "value" : "dark"
-        }
-      ],
-      "filename" : "icons8-edit_column 1@3x.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "filename" : "1-dark.pdf",
+      "idiom" : "universal"
     }
   ],
   "info" : {

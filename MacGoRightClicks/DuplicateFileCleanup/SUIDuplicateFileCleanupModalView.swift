@@ -21,11 +21,6 @@ struct SUIDuplicateFileCleanupModalView: View {
         }
         
         let contentView = VStack(spacing: 0) {
-            // 授权提示横幅
-            AuthorizationBanner()
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-            
             // 表头
             FileTypeTableHeader()
                 .padding(.top, 16)
@@ -84,6 +79,12 @@ struct SUIDuplicateFileCleanupModalView: View {
             onThreeStateToggle: onThreeStateToggle
         ) {
             contentView
+        }
+        .overlay(alignment: .top) {
+            // 授权提示横幅 - overlay 形式
+            AuthorizationBanner()
+                .padding(.horizontal, 16)
+                .padding(.top, 40)
         }
         .onAppear {
             loadSettings()
@@ -163,7 +164,7 @@ struct SUIDuplicateFileCleanupModalView: View {
 // MARK: - 授权提示横幅
 struct AuthorizationBanner: View {
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
             Image(systemName: "info.circle")
                 .font(.system(size: 12))
                 .foregroundColor(.yellow)
@@ -173,7 +174,7 @@ struct AuthorizationBanner: View {
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.leading)
             
-            Spacer()
+
             
             Button("去授权 >") {
                 // TODO: 实现授权跳转
@@ -182,9 +183,10 @@ struct AuthorizationBanner: View {
             .font(.system(size: 11))
             .foregroundColor(.accentColor)
             .buttonStyle(PlainButtonStyle())
+            Spacer()
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.vertical, 4)
         .background(
             RoundedRectangle(cornerRadius: 8)
                 .fill(Color.yellow.opacity(0.1))

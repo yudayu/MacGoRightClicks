@@ -137,6 +137,24 @@ struct SwiftUIMainView: View {
         .onChange(of: currentView) { newValue in
             // 主视图变化时的处理逻辑（如果需要的话）
         }
+        .onReceive(NotificationCenter.default.publisher(for: .switchToObjectMenu)) { _ in
+            // 切换到对象操作菜单
+            guard !isTransitioning else { return }
+            isTransitioning = true
+            
+            // 先处理二级页面隐藏和窗口大小调整
+            NotificationCenter.default.post(name: .mainViewChanged, object: nil)
+            
+            // 立即开始主视图动画
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                currentView = .objectMenu
+            }
+            
+            // 动画完成后重置过渡状态
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                isTransitioning = false
+            }
+        }
     }
 }
 

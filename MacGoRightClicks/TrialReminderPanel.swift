@@ -253,7 +253,7 @@ class TrialReminderPanel: NSPanel {
 #if APP_STORE
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
 #else
-        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+        NotificationCenter.default.post(name: .showActiveView, object: nil)
 #endif
         NSApp.stopModal()
         self.close()

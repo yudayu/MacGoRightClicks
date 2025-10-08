@@ -276,15 +276,21 @@ struct GeneralSettingsView: View {
     }
     
     private func openPurchaseView() {
+#if APP_STORE
         NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+#else
+        if let url = URL(string: "https://www.macgopro.com/rightflow/buy") {
+            NSWorkspace.shared.open(url)
+        }
+#endif
     }
     
     private func openActivationView() {
-        // 创建并显示激活码窗口
-        activationWindowController = ActivationCodeWindowController { email, code in
-            handleActivationCode(email: email, code: code)
-        }
-        activationWindowController?.showWindow()
+#if APP_STORE
+        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+#else
+        NotificationCenter.default.post(name: .showActiveView, object: nil)
+#endif
     }
     
     private func handleActivationCode(email: String, code: String) {
