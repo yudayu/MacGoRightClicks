@@ -1,7 +1,8 @@
 import Foundation
 import Cocoa
+import SwiftUI
 
-class UpdateManager {
+class UpdateManager: ObservableObject {
     
     static let shared = UpdateManager()
     
@@ -17,6 +18,9 @@ class UpdateManager {
         case readyToInstall(fileURL: URL)
     }
     
+    // 当前状态 - 支持 SwiftUI
+    @Published var currentStatus: UpdateStatus = .checking
+    
     // 状态变化回调
     var onStatusChanged: ((UpdateStatus) -> Void)?
     
@@ -25,7 +29,10 @@ class UpdateManager {
     
     // 检查更新
     func checkForUpdates() {
-        onStatusChanged?(.checking)
+        DispatchQueue.main.async {
+            self.currentStatus = .checking
+            self.onStatusChanged?(.checking)
+        }
         
         NetworkService.shared.checkForUpdates(currentVersion: currentVersion) { [weak self] success, info, versionData in
             guard let self = self else { return }
@@ -36,21 +43,29 @@ class UpdateManager {
                     if self.compareVersions(self.currentVersion, versionData.appVersion) == .orderedAscending {
                         // 有新版本
                         if let downloadURL = URL(string: versionData.appUrl) {
-                            self.onStatusChanged?(.available(
+                            let status = UpdateStatus.available(
                                 version: versionData.appVersion,
                                 downloadURL: downloadURL,
                                 remark: versionData.remark
-                            ))
+                            )
+                            self.currentStatus = status
+                            self.onStatusChanged?(status)
                         } else {
-                            self.onStatusChanged?(.error("下载链接无效"))
+                            let status = UpdateStatus.error("下载链接无效")
+                            self.currentStatus = status
+                            self.onStatusChanged?(status)
                         }
                     } else {
                         // 已是最新版本
-                        self.onStatusChanged?(.notAvailable)
+                        let status = UpdateStatus.notAvailable
+                        self.currentStatus = status
+                        self.onStatusChanged?(status)
                     }
                 } else {
                     // 检查失败
-                    self.onStatusChanged?(.error(info))
+                    let status = UpdateStatus.error(info)
+                    self.currentStatus = status
+                    self.onStatusChanged?(status)
                 }
             }
         }
@@ -67,14 +82,18 @@ class UpdateManager {
             
             if let error = error {
                 DispatchQueue.main.async {
-                    self.onStatusChanged?(.error("下载失败: \(error.localizedDescription)"))
+                    let status = UpdateStatus.error("下载失败: \(error.localizedDescription)")
+                    self.currentStatus = status
+                    self.onStatusChanged?(status)
                 }
                 return
             }
             
             guard let tempURL = tempURL else {
                 DispatchQueue.main.async {
-                    self.onStatusChanged?(.error("下载完成但找不到文件"))
+                    let status = UpdateStatus.error("下载完成但找不到文件")
+                    self.currentStatus = status
+                    self.onStatusChanged?(status)
                 }
                 return
             }
@@ -103,18 +122,24 @@ class UpdateManager {
                 try fileManager.moveItem(at: tempURL, to: destinationURL)
                 
                 DispatchQueue.main.async {
-                    self.onStatusChanged?(.readyToInstall(fileURL: destinationURL))
+                    let status = UpdateStatus.readyToInstall(fileURL: destinationURL)
+                    self.currentStatus = status
+                    self.onStatusChanged?(status)
                 }
             } catch {
                 DispatchQueue.main.async {
-                    self.onStatusChanged?(.error("保存更新文件失败: \(error.localizedDescription)"))
+                    let status = UpdateStatus.error("保存更新文件失败: \(error.localizedDescription)")
+                    self.currentStatus = status
+                    self.onStatusChanged?(status)
                 }
             }
         }
         
         observation = downloadTask?.progress.observe(\.fractionCompleted) { [weak self] progress, _ in
             DispatchQueue.main.async {
-                self?.onStatusChanged?(.downloading(progress: Float(progress.fractionCompleted)))
+                let status = UpdateStatus.downloading(progress: Float(progress.fractionCompleted))
+                self?.currentStatus = status
+                self?.onStatusChanged?(status)
             }
         }
         

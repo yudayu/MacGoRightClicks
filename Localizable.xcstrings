@@ -5886,6 +5886,9 @@
     "去设置" : {
 
     },
+    "发现RightFlow新版本" : {
+      "comment" : "New version found title"
+    },
     "发现新版本: %@" : {
       "comment" : "New version found status",
       "localizations" : {
@@ -16758,6 +16761,9 @@
         }
       }
     },
+    "新版本: %@" : {
+      "comment" : "New version label"
+    },
     "无法保存文件夹访问权限：%@" : {
       "comment" : "Authorization failure alert message",
       "localizations" : {
@@ -19301,6 +19307,9 @@
           }
         }
       }
+    },
+    "正在下载更新... %lld%%" : {
+
     },
     "正在扫描已安装的应用…" : {
 
@@ -23447,6 +23456,9 @@
         }
       }
     },
+    "立即更新" : {
+      "comment" : "Update now button"
+    },
     "立即设置" : {
       "comment" : "Set up now button",
       "localizations" : {
@@ -27560,6 +27572,9 @@
     },
     "路径:" : {
 
+    },
+    "跳过该版本" : {
+      "comment" : "Skip this version button"
     },
     "转为heic格式图片" : {
       "comment" : "Convert to heic",

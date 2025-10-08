@@ -264,6 +264,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     
     // 添加属性来保持窗口控制器的引用
     private var activationWindowController: ActivationCodeWindowController?
+    private var updateWindowController: UpdateWindowController?
     
     @objc private func openActiveView() {
         // 如果已有窗口打开，先关闭
@@ -279,6 +280,32 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 显示激活码窗口
         activationWindowController?.showWindow()
+    }
+    
+    // MARK: - 统一的更新窗口显示方法
+    @objc private func showUpdateWindow() {
+        // 如果已有更新窗口打开，直接激活现有窗口
+        if let existingController = updateWindowController {
+            existingController.window?.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        
+        // 创建更新窗口控制器并保存引用
+        updateWindowController = UpdateWindowController { [weak self] in
+            // 窗口关闭时的处理 - 清理引用
+            print("AppDelegate: 更新窗口关闭回调被调用")
+            self?.updateWindowController = nil
+        }
+        
+        // 显示更新窗口
+        updateWindowController?.showWindow()
+    }
+    
+    // MARK: - 强制关闭更新窗口的方法
+    private func closeUpdateWindow() {
+        updateWindowController?.close()
+        updateWindowController = nil
     }
     
     @objc private func hiding() {
@@ -424,6 +451,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationWillTerminate(_ aNotification: Notification) {
         // 停止云存储热键检测
         CloudHotkeyDetector.shared.stopMonitoring()
+        
+        // 清理窗口控制器
+        updateWindowController?.close()
+        updateWindowController = nil
+        activationWindowController?.close()
+        activationWindowController = nil
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
@@ -549,6 +582,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NotificationCenter.default.addObserver(self,
                                                selector: #selector(openActiveView),
                                                name: .showActiveView, //Notification.Name(.showActiveView),
+                                               object: nil)
+        
+        // 监听显示更新窗口的通知
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(showUpdateWindow),
+                                               name: Notification.Name("ShowUpdateWindow"),
                                                object: nil)
         
         DistributedNotificationCenter.default.addObserver(

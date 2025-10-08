@@ -272,7 +272,8 @@ struct GeneralSettingsView: View {
     }
     
     private func checkForUpdates() {
-        UpdateManager.shared.checkForUpdates()
+        // 通过通知显示更新窗口，由 AppDelegate 统一处理
+        NotificationCenter.default.post(name: Notification.Name("ShowUpdateWindow"), object: nil)
     }
     
     private func openPurchaseView() {

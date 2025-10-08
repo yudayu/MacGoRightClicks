@@ -108,34 +108,8 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     }
     
     @objc private func checkForUpdates() {
-        let updateVC = UpdateViewController()
-        updateVC.onCloseRequest = { [weak self] in
-            // 安全地关闭窗口
-            if let window = self?.updateWindow {
-                window.orderOut(nil)
-                self?.updateWindow = nil
-            }
-        }
-        
-        // 创建自定义窗口
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 300, height: 200),
-            styleMask: [.borderless],  // 无边框窗口
-            backing: .buffered,
-            defer: false
-        )
-        
-        window.contentViewController = updateVC
-        window.isOpaque = false
-        window.backgroundColor = NSColor.clear
-        window.hasShadow = true
-        window.center()
-        window.level = .floating  // 使窗口浮在其他窗口之上
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-        
-        // 保存窗口引用
-        self.updateWindow = window
+        // 通过通知显示更新窗口，由 AppDelegate 统一处理
+        NotificationCenter.default.post(name: Notification.Name("ShowUpdateWindow"), object: nil)
     }
     
     @objc private func purchase() {
