@@ -7,7 +7,6 @@
 
 import SwiftUI
 import Foundation
-import AXSwift
 import ApplicationServices
 
 // MARK: - 通知名称
@@ -24,6 +23,7 @@ struct CloudSettingsView: View {
     @State private var showUsageGuide = false
     @State private var hasAutomationPermission = false
     @State private var showAutomationPermissionAlert = false
+    @State private var hasAccessibilityPermission = false
     
     // 修饰键映射
     private let modifierKeyMapping: [(code: String, name: String)] = [
@@ -63,16 +63,22 @@ struct CloudSettingsView: View {
                             .toggleStyle(.checkbox)
                             .onChange(of: isEnabled) { newValue in
                                 if newValue {
-                                    // 当开启时，检查辅助功能权限
-                                    checkAccessibilityPermission { hasPermission in
-                                        if hasPermission {
-                                            // 有权限，保存设置
-                                            saveSettings()
-                                        } else {
-                                            // 没有权限，重置Toggle状态
-                                            DispatchQueue.main.async {
-                                                isEnabled = false
-                                            }
+                                    // 当开启时，检查所有权限
+                                    if hasAccessibilityPermission && hasAutomationPermission {
+                                        // 两个权限都有，保存设置
+                                        saveSettings()
+                                    } else {
+                                        // 权限不足，重置Toggle状态
+                                        DispatchQueue.main.async {
+                                            isEnabled = false
+                                        }
+                                        
+                                        // 显示权限不足提示
+                                        if !hasAccessibilityPermission {
+                                            print("⚠️ 需要辅助功能权限")
+                                        }
+                                        if !hasAutomationPermission {
+                                            print("⚠️ 需要自动化权限")
                                         }
                                     }
                                 } else {
@@ -83,20 +89,21 @@ struct CloudSettingsView: View {
                 .onTapGesture {
                     // 添加点击手势，方便用户重新检查权限
                     if !isEnabled {
-                        // 如果当前是关闭状态，点击时检查权限
-                        checkAccessibilityPermission { hasPermission in
-                            if hasPermission {
-                                DispatchQueue.main.async {
-                                    isEnabled = true
-                                    saveSettings()
-                                }
+                        // 如果当前是关闭状态，点击时检查所有权限
+                        checkAllPermissions()
+                        
+                        // 延迟一点时间让权限检查完成
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            if hasAccessibilityPermission && hasAutomationPermission {
+                                isEnabled = true
+                                saveSettings()
                             }
                         }
                     }
                 }
                 
                 // 权限状态指示器 / 授权按钮
-                if AXSwift.checkIsProcessTrusted() {
+                if hasAccessibilityPermission {
                     HStack(spacing: 4) {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundColor(.green)
@@ -121,8 +128,8 @@ struct CloudSettingsView: View {
                             .foregroundColor(.orange)
                             .font(.system(size: 11))
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
                     .background(
                         RoundedRectangle(cornerRadius: 8)
                             .fill(Color.orange.opacity(0.30))
@@ -231,6 +238,8 @@ struct CloudSettingsView: View {
         .onAppear {
             loadCurrentSettings()
             checkAutomationPermission()
+            checkAccessibilityPermissionStatus()
+            startPermissionMonitoring()
         }
         .alert("需要自动化权限", isPresented: $showAutomationPermissionAlert) {
             Button("去设置") {
@@ -243,6 +252,77 @@ struct CloudSettingsView: View {
     }
     
     // MARK: - 私有方法
+    
+    /// 检查辅助功能权限（使用系统API）
+    private func isAccessibilityPermissionGranted() -> Bool {
+        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): false]
+        return AXIsProcessTrustedWithOptions(options as CFDictionary)
+    }
+    
+    /// 检查并更新辅助功能权限状态
+    private func checkAccessibilityPermissionStatus() {
+        let hasPermission = isAccessibilityPermissionGranted()
+        DispatchQueue.main.async {
+            self.hasAccessibilityPermission = hasPermission
+        }
+        print("🔍 辅助功能权限状态: \(hasPermission)")
+    }
+    
+    /// 开始权限监控
+    private func startPermissionMonitoring() {
+        // 每2秒检查一次权限状态
+        Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
+            self.checkAllPermissions()
+        }
+        
+        // 监听应用激活事件，用户从系统设置返回时可能权限已改变
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            self.checkAllPermissions()
+        }
+        
+        print("🔍 开始权限状态监控")
+    }
+    
+    /// 检查所有权限状态
+    private func checkAllPermissions() {
+        // 检查辅助功能权限
+        let accessibilityPermission = isAccessibilityPermissionGranted()
+        
+        // 检查自动化权限
+        let automationPermission = AutomationPermissionManager.shared.hasFinderAutomationPermission()
+        
+        DispatchQueue.main.async {
+            // 更新状态变量
+            self.hasAccessibilityPermission = accessibilityPermission
+            self.hasAutomationPermission = automationPermission
+            
+            // 检查是否可以开启功能
+            self.updateToggleState()
+        }
+        
+        print("🔍 权限状态 - 辅助功能: \(accessibilityPermission), 自动化: \(automationPermission)")
+    }
+    
+    /// 更新Toggle状态
+    private func updateToggleState() {
+        let canEnable = hasAccessibilityPermission && hasAutomationPermission
+        
+        if canEnable && !isEnabled {
+            // 两个权限都有了，但Toggle还是关闭状态，自动开启
+            isEnabled = true
+            saveSettings()
+            print("✅ 检测到所有权限已获得，自动开启Toggle")
+        } else if !canEnable && isEnabled {
+            // 权限不足，但Toggle是开启状态，关闭Toggle
+            isEnabled = false
+            saveSettings()
+            print("⚠️ 权限不足，关闭Toggle")
+        }
+    }
     
     /// 检查自动化权限
     private func checkAutomationPermission() {
@@ -329,8 +409,13 @@ struct CloudSettingsView: View {
     /// 检查辅助功能权限
     private func checkAccessibilityPermission(completion: @escaping (Bool) -> Void) {
         // 检查是否已经有权限
-        let hasPermission = AXSwift.checkIsProcessTrusted()
+        let hasPermission = isAccessibilityPermissionGranted()
         print("当前权限状态: \(hasPermission)")
+        
+        // 更新状态变量
+        DispatchQueue.main.async {
+            self.hasAccessibilityPermission = hasPermission
+        }
         
         if hasPermission {
             completion(true)
@@ -340,9 +425,6 @@ struct CloudSettingsView: View {
             print("开始触发系统权限请求...")
             triggerSystemPermissionRequest()
             
-            // 开始轮询检测权限状态变化
-            startPermissionPolling()
-            
             // 不立即显示自定义弹窗，让系统弹窗自然显示
             // 用户会在系统弹窗中选择同意或拒绝
             completion(false)
@@ -351,43 +433,39 @@ struct CloudSettingsView: View {
     
     /// 触发系统权限请求（这会将应用添加到辅助功能列表）
     private func triggerSystemPermissionRequest() {
-        // 尝试多种方法来触发系统权限弹窗
+        // 使用系统API触发权限请求弹窗
+        print("尝试使用系统API触发权限请求...")
         
-        // 方法1：使用AXSwift直接触发权限请求弹窗
-        print("尝试使用AXSwift触发权限请求...")
-        let axSwiftResult = AXSwift.checkIsProcessTrusted()
-        print("方法1 - AXSwift.checkIsProcessTrusted()结果: \(axSwiftResult)")
-        
-        // 方法2：使用系统API触发权限请求弹窗
+        // 方法1：使用系统API触发权限请求弹窗
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true]
         let trusted = AXIsProcessTrustedWithOptions(options as CFDictionary)
-        print("方法2 - AXIsProcessTrustedWithOptions结果: \(trusted)")
+        print("方法1 - AXIsProcessTrustedWithOptions结果: \(trusted)")
         
-        // 方法3：尝试执行需要权限的操作来触发弹窗
+        // 方法2：尝试执行需要权限的操作来触发弹窗
         let appRef = AXUIElementCreateApplication(NSRunningApplication.current.processIdentifier)
         var value: CFTypeRef?
         let result = AXUIElementCopyAttributeValue(appRef, kAXTitleAttribute as CFString, &value)
-        print("方法3 - AXUIElementCopyAttributeValue结果: \(result)")
+        print("方法2 - AXUIElementCopyAttributeValue结果: \(result)")
         
-        // 方法4：尝试获取系统范围的辅助功能元素
+        // 方法3：尝试获取系统范围的辅助功能元素
         let systemWide = AXUIElementCreateSystemWide()
         var element: AXUIElement?
         let positionResult = AXUIElementCopyElementAtPosition(systemWide, 0.0, 0.0, &element)
-        print("方法4 - AXUIElementCopyElementAtPosition结果: \(positionResult)")
+        print("方法3 - AXUIElementCopyElementAtPosition结果: \(positionResult)")
         
-        // 方法5：尝试获取当前活跃应用的窗口
+        // 方法4：尝试获取当前活跃应用的窗口
         if let frontmostApp = NSWorkspace.shared.frontmostApplication {
             let frontAppRef = AXUIElementCreateApplication(frontmostApp.processIdentifier)
             var windows: CFArray?
             let windowResult = AXUIElementCopyAttributeValues(frontAppRef, kAXWindowsAttribute as CFString, 0, 100, &windows)
-            print("方法5 - 获取活跃应用窗口结果: \(windowResult)")
+            print("方法4 - 获取活跃应用窗口结果: \(windowResult)")
         }
         
-        // 方法6：延迟后再次尝试，有时需要时间触发
+        // 方法5：延迟后再次尝试，有时需要时间触发
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            print("延迟重试AXSwift权限请求...")
-            let retryAxSwiftResult = AXSwift.checkIsProcessTrusted()
-            print("方法6 - 延迟重试AXSwift结果: \(retryAxSwiftResult)")
+            print("延迟重试系统API权限请求...")
+            let retryResult = AXIsProcessTrustedWithOptions(options as CFDictionary)
+            print("方法5 - 延迟重试系统API结果: \(retryResult)")
         }
     }
     
@@ -400,76 +478,10 @@ struct CloudSettingsView: View {
     
     /// 刷新权限状态
     private func refreshPermissionStatus() {
-        // 重新检查权限状态
-        let hasPermission = AXSwift.checkIsProcessTrusted()
-        
-        if hasPermission && !isEnabled {
-            // 如果现在有权限了，但Toggle还是关闭状态，自动开启
-            DispatchQueue.main.async {
-                self.isEnabled = true
-                self.saveSettings()
-            }
-        }
-        
-        // 检查自动化权限状态
-        checkAutomationPermission()
-        
-        // 强制刷新UI
-        DispatchQueue.main.async {
-            // 这里可以添加UI刷新逻辑
-        }
+        // 使用统一的权限检查方法
+        checkAllPermissions()
     }
     
-    /// 开始权限状态轮询检测
-    private func startPermissionPolling() {
-        // 每2秒检查一次权限状态
-        Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
-            self.checkPermissionAndUpdateUI()
-        }
-        
-        // 同时监听应用激活事件，用户从系统设置返回时可能权限已改变
-        NotificationCenter.default.addObserver(
-            forName: NSApplication.didBecomeActiveNotification,
-            object: nil,
-            queue: .main
-        ) { _ in
-            self.checkPermissionAndUpdateUI()
-        }
-        
-        print("🔍 开始权限状态检测（轮询 + 应用激活监听）")
-    }
-    
-    /// 检查权限并更新UI
-    private func checkPermissionAndUpdateUI() {
-        let hasPermission = AXSwift.checkIsProcessTrusted()
-        
-        DispatchQueue.main.async {
-            if hasPermission && !self.isEnabled {
-                // 权限已获得，自动开启Toggle
-                self.isEnabled = true
-                self.saveSettings()
-                print("✅ 检测到权限已获得，自动开启Toggle")
-                
-                // 停止轮询
-                self.stopPermissionPolling()
-            }
-            
-            // 同时检查自动化权限状态
-            self.checkAutomationPermission()
-        }
-    }
-    
-    /// 停止权限状态轮询
-    private func stopPermissionPolling() {
-        // 移除通知监听
-        NotificationCenter.default.removeObserver(
-            self,
-            name: NSApplication.didBecomeActiveNotification,
-            object: nil
-        )
-        
-        print("🛑 停止权限状态检测")
-    }
     
     private func loadCurrentSettings() {
         // 从UserDefaults加载设置

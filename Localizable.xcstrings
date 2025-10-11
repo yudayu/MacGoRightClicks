@@ -18882,9 +18882,6 @@
         }
       }
     },
-    "检查状态" : {
-
-    },
     "检测更新" : {
       "comment" : "check for updates menu item",
       "extractionState" : "stale",
@@ -19655,9 +19652,6 @@
           }
         }
       }
-    },
-    "测试弹窗" : {
-
     },
     "添加到快速访问" : {
       "comment" : "Add to Quick Access",
