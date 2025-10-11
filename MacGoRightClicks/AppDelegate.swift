@@ -265,9 +265,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // 添加属性来保持窗口控制器的引用
     private var activationWindowController: ActivationCodeWindowController?
     private var updateWindowController: UpdateWindowController?
+    private var iapPurchaseWindowController: IAPPurchaseWindowController?
     
-    @objc private func openActiveView() {
-        // 如果已有窗口打开，先关闭
+    @objc private func openActivationView() {
+        // 如果已有激活码窗口打开，先关闭
         if let existingController = activationWindowController {
             existingController.close()
         }
@@ -280,6 +281,27 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 显示激活码窗口
         activationWindowController?.showWindow()
+    }
+    
+    @objc private func openIAPPurchaseView() {
+        // 如果已有IAP购买窗口打开，先关闭
+        if let existingIAPController = iapPurchaseWindowController {
+            existingIAPController.close()
+        }
+        
+        // 创建IAP购买窗口控制器
+        iapPurchaseWindowController = IAPPurchaseWindowController { [weak self] success in
+            // 处理购买完成的回调
+            print("IAP购买完成: 成功=\(success)")
+            if success {
+                // 购买成功，关闭IAP窗口
+                self?.iapPurchaseWindowController?.close()
+                self?.iapPurchaseWindowController = nil
+            }
+        }
+        
+        // 显示IAP购买窗口
+        iapPurchaseWindowController?.showWindow()
     }
     
     // MARK: - 统一的更新窗口显示方法
@@ -457,6 +479,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         updateWindowController = nil
         activationWindowController?.close()
         activationWindowController = nil
+        iapPurchaseWindowController?.close()
+        iapPurchaseWindowController = nil
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
@@ -580,8 +604,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                                                object: nil)
         
         NotificationCenter.default.addObserver(self,
-                                               selector: #selector(openActiveView),
+                                               selector: #selector(openActivationView),
                                                name: .showActiveView, //Notification.Name(.showActiveView),
+                                               object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(openIAPPurchaseView),
+                                               name: .showIAPPurchaseView,
                                                object: nil)
         
         // 监听显示更新窗口的通知

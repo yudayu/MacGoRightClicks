@@ -278,7 +278,7 @@ struct GeneralSettingsView: View {
     
     private func openPurchaseView() {
 #if APP_STORE
-        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+        NotificationCenter.default.post(name: .showIAPPurchaseView, object: nil)
 #else
         if let url = URL(string: "https://www.macgopro.com/rightflow/buy") {
             NSWorkspace.shared.open(url)
@@ -288,7 +288,7 @@ struct GeneralSettingsView: View {
     
     private func openActivationView() {
 #if APP_STORE
-        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+        NotificationCenter.default.post(name: .showIAPPurchaseView, object: nil)
 #else
         NotificationCenter.default.post(name: .showActiveView, object: nil)
 #endif

@@ -56,6 +56,7 @@ extension Notification.Name {
     static let showRightClickSettingView = Notification.Name("showRightClickSettingView")
     static let showPreferencesView = Notification.Name("showPreferencesView")
     static let showActiveView = Notification.Name("showActiveView")
+    static let showIAPPurchaseView = Notification.Name("showIAPPurchaseView")
     static let hideSecondaryView = Notification.Name("hideSecondaryView")
     
     // 页面状态通知 - 用于控制按钮选中状态
