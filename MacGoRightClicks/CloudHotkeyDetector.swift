@@ -214,83 +214,40 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     private func handleSelectionAndShowMenu(at location: CGPoint) {
         print("🎯 处理选中状态并显示菜单 - 位置: \(location)")
         
-        // 获取当前选中的项目
-        let currentSelectedItems = cloudStorageDetector.getCurrentSelectedItems()
-        print("🔍 当前选中项目数量: \(currentSelectedItems.count)")
-        print("🔍 当前选中项目: \(currentSelectedItems)")
-        
         // 获取被点击的项目信息
         guard let clickedItem = cloudStorageDetector.getClickedItemInfo(at: location) else {
-            print("ℹ️ 未点击到具体项目（空白区域），保持原有选中状态")
+            print("ℹ️ 未点击到具体项目，直接显示菜单")
             self.showCustomContextMenu(at: location)
             return
         }
         
         print("🔍 被点击项目: \(clickedItem.name ?? "未知") - \(clickedItem.path ?? "无路径")")
         
-        // 应用选中规则
-        let finalSelectedPaths = applySelectionRules(
-            currentSelected: currentSelectedItems,
-            clickedItem: clickedItem,
-            at: location
-        )
-        
-        // 显示菜单
-        if finalSelectedPaths != currentSelectedItems {
-            print("🔄 选中状态发生变化，更新选中状态")
-            // 更新 Finder 的选中状态
-            cloudStorageDetector.updateSelectionInFinder(selectedPaths: finalSelectedPaths)
-            // 使用新的选中状态显示菜单
-            self.showCustomContextMenu(at: location, precomputedSelectedPaths: finalSelectedPaths)
-        } else {
-            print("✅ 选中状态无变化，直接显示菜单")
+        // 检查被点击项目是否已被选中
+        if cloudStorageDetector.isItemSelected(clickedItem) {
+            print("✅ 被点击项目已选中，直接显示菜单")
             self.showCustomContextMenu(at: location)
+            return
         }
-    }
-    
-    /// 应用选中规则
-    private func applySelectionRules(
-        currentSelected: [String],
-        clickedItem: (name: String?, path: String?, isFile: Bool),
-        at location: CGPoint
-    ) -> [String] {
         
+        print("🔄 被点击项目未选中，更新选中状态")
+        
+        // 同步更新选中状态：取消所有选中，选中被点击项目
+        cloudStorageDetector.updateSelectionState(clickedItem: clickedItem)
+        
+        // 直接使用我们计算得到的新选中URL
         guard let clickedPath = clickedItem.path else {
-            print("❌ 无法获取被点击项目路径，保持原有选中状态")
-            return currentSelected
+            print("❌ 无法获取被点击项目路径")
+            self.showCustomContextMenu(at: location)
+            return
         }
         
-        // 规则1: 如果之前有选中的元素，右键点击了其中的元素，则不改变选中项目
-        print("🔍 检查路径匹配:")
-        print("   当前选中: \(currentSelected)")
-        print("   点击路径: \(clickedPath)")
+        let updatedSelectedPaths = [clickedPath]
+        print("📋 使用计算得到的新选中状态: \(updatedSelectedPaths)")
         
-        // 标准化路径进行比较（移除末尾斜杠）
-        let normalizedClickedPath = clickedPath.hasSuffix("/") ? String(clickedPath.dropLast()) : clickedPath
-        let normalizedCurrentSelected = currentSelected.map { path in
-            path.hasSuffix("/") ? String(path.dropLast()) : path
-        }
-        
-        print("   标准化后当前选中: \(normalizedCurrentSelected)")
-        print("   标准化后点击路径: \(normalizedClickedPath)")
-        print("   是否匹配: \(normalizedCurrentSelected.contains(normalizedClickedPath))")
-        
-        if normalizedCurrentSelected.contains(normalizedClickedPath) {
-            print("✅ 点击已选中元素，保持原有选中状态")
-            return currentSelected  // 保持原有的多选状态
-        }
-        
-        // 规则2: 如果之前有选中的元素，右键点击了其它的元素，则改变选中项目为右键点击的元素
-        if !currentSelected.isEmpty {
-            print("🔄 点击未选中元素，更新选中状态为点击的元素")
-            return [clickedPath]
-        }
-        
-        // 规则3: 如果之前没有选中的元素，右键点击了某个元素，则选中该元素
-        print("🔄 无选中元素时点击元素，选中该元素")
-        return [clickedPath]
+        // 立即显示菜单，使用我们计算得到的新选中状态
+        self.showCustomContextMenu(at: location, precomputedSelectedPaths: updatedSelectedPaths)
     }
-    
     
     /// 显示自定义上下文菜单
     private func showCustomContextMenu(at location: CGPoint, precomputedSelectedPaths: [String]? = nil) {
@@ -705,8 +662,10 @@ class CloudStorageDetector {
         var selectedURLs: [URL] = []
         var menuKind: FIMenuKind = .contextualMenuForItems
         
-        // 实时检测当前点击位置，不使用缓存
-        let isOnDesktop = isMouseOnDesktop(at: location)
+        // 使用缓存的 AXSwift 信息判断是否在桌面
+        let axInfo = getAXSwiftInfo(at: location)
+        let isOnDesktop = !axInfo.isDock && !axInfo.isFinder
+        print("🔍 桌面检测结果: \(isOnDesktop)")
         
         if isOnDesktop {
             print("📁 使用桌面上下文")
@@ -1356,18 +1315,25 @@ class CloudStorageDetector {
     
     /// 获取被点击的项目信息（统一接口）
     func getClickedItemInfo(at location: CGPoint) -> (name: String?, path: String?, isFile: Bool)? {
-        // 直接使用 AXSwift 获取项目信息，避免重复的窗口检测
-        if let axItem = getClickedItemByAXSwift(at: location) {
-            return axItem
+        // 使用缓存的 AXSwift 信息
+        let axInfo = getAXSwiftInfo(at: location)
+        
+        // 如果在 Finder 中，尝试获取项目信息
+        if axInfo.isFinder {
+            if let axItem = getClickedItemByAXSwift(at: location) {
+                return axItem
+            }
         }
         
-        // 如果 AXSwift 失败，尝试桌面方法
-        if let desktopItem = getDesktopClickedItem(at: location) {
-            return (
-                name: desktopItem.url.lastPathComponent,
-                path: desktopItem.url.path,
-                isFile: desktopItem.isFile
-            )
+        // 如果在桌面，尝试桌面方法
+        if !axInfo.isDock && !axInfo.isFinder {
+            if let desktopItem = getDesktopClickedItem(at: location) {
+                return (
+                    name: desktopItem.url.lastPathComponent,
+                    path: desktopItem.url.path,
+                    isFile: desktopItem.isFile
+                )
+            }
         }
         
         return nil
@@ -1442,17 +1408,20 @@ class CloudStorageDetector {
             } else {
             // 如果无法获取完整路径，尝试构建完整路径
             if let filename = path, !filename.isEmpty {
-                // 优先尝试使用 Finder 窗口路径（避免重复检测）
-                if let windowPath = getFinderWindowPathByAppleScript() {
-                    let fullPath = windowPath.hasSuffix("/") ? windowPath + filename : windowPath + "/" + filename
-                    path = fullPath
-                    print("🔍 构建 Finder 完整路径: \(fullPath)")
-                } else {
-                    // 如果无法获取 Finder 窗口路径，尝试桌面路径
+                // 检查是否在桌面（使用更可靠的桌面检测方法）
+                if isMouseOnDesktop(at: location) {
+                    // 在桌面情况下，直接使用桌面路径
                     if let desktopPath = getDesktopPath() {
                         let fullPath = desktopPath.hasSuffix("/") ? desktopPath + filename : desktopPath + "/" + filename
                         path = fullPath
                         print("🔍 构建桌面完整路径: \(fullPath)")
+                    }
+                } else {
+                    // 在 Finder 窗口中，使用 Finder 窗口路径
+                    if let windowPath = getFinderWindowPathByAppleScript() {
+                        let fullPath = windowPath.hasSuffix("/") ? windowPath + filename : windowPath + "/" + filename
+                        path = fullPath
+                        print("🔍 构建 Finder 完整路径: \(fullPath)")
                     }
                 }
             }
@@ -1892,51 +1861,6 @@ class CloudStorageDetector {
         }
     }
     
-    /// 更新选中状态到 Finder
-    func updateSelectionInFinder(selectedPaths: [String]) {
-        print("🔄 更新 Finder 选中状态: \(selectedPaths)")
-        
-        // 通过 AppleScript 更新 Finder 的选中状态
-        guard hasCachedFinderPermission() else {
-            print("❌ 无自动化权限，无法更新选中状态")
-            return
-        }
-        
-        let script = """
-        tell application "Finder"
-            try
-                set newSelection to {}
-                repeat with itemPath in {"\(selectedPaths.joined(separator: "\", \""))"}
-                    try
-                        set currentItem to POSIX file itemPath as alias
-                        set end of newSelection to currentItem
-                    on error
-                        -- 如果路径无效，跳过
-                    end try
-                end repeat
-                set selection to newSelection
-                return "选中状态更新成功"
-            on error errorMessage
-                return "选中状态更新失败: " & errorMessage
-            end try
-        end tell
-        """
-        
-        if let appleScript = NSAppleScript(source: script) {
-            var error: NSDictionary?
-            let result = appleScript.executeAndReturnError(&error)
-            
-            if error != nil {
-                print("❌ AppleScript 更新选中状态失败: \(error!)")
-            } else {
-                if let resultString = result.stringValue {
-                    print("✅ AppleScript 选中状态更新结果: \(resultString)")
-                } else {
-                    print("✅ AppleScript 选中状态更新成功")
-                }
-            }
-        }
-    }
     
 }
 
