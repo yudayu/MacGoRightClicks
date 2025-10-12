@@ -217,39 +217,55 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     private func handleSelectionAndShowMenu(at location: CGPoint) {
         print("🎯 处理选中状态并显示菜单 - 位置: \(location)")
         
+        // 获取右键点击之前已经被选中的 items
+        let previouslySelectedItems = cloudStorageDetector.getCurrentSelectedItems()
+        print("📋 右键点击之前已经被选中的 items:")
+        if previouslySelectedItems.isEmpty {
+            print("   (无选中项目)")
+        } else {
+            for (index, item) in previouslySelectedItems.enumerated() {
+                print("   [\(index + 1)] \(item)")
+            }
+        }
+        
         // 获取被点击的项目信息
         let clickedItem = cloudStorageDetector.getClickedItemInfo(at: location)
         
         if let clickedItem = clickedItem {
             print("🔍 被点击项目: \(clickedItem.name ?? "未知") - \(clickedItem.path ?? "无路径")")
             
-            // 检查被点击项目是否已被选中
-            if cloudStorageDetector.isItemSelected(clickedItem) {
-                print("✅ 被点击项目已选中，直接显示菜单")
-                self.showCustomContextMenu(at: location, precomputedClickedItem: clickedItem)
-                return
+            // 计算新的选中状态
+            let updatedSelectedPaths: [String]
+            
+            // 检查被点击项目是否在之前的选中列表中
+            let clickedPath = clickedItem.path ?? ""
+            let isClickedItemInPreviousSelection = previouslySelectedItems.contains { selectedPath in
+                // 处理路径匹配，考虑 / 结尾的情况
+                let normalizedSelectedPath = selectedPath.hasSuffix("/") ? selectedPath : selectedPath + "/"
+                let normalizedClickedPath = clickedPath.hasSuffix("/") ? clickedPath : clickedPath + "/"
+                return normalizedSelectedPath == normalizedClickedPath
             }
             
-            print("🔄 被点击项目未选中，更新选中状态")
-            
-            // 同步更新选中状态：取消所有选中，选中被点击项目
-            cloudStorageDetector.updateSelectionState(clickedItem: clickedItem)
-            
-            // 直接使用我们计算得到的新选中URL
-            guard let clickedPath = clickedItem.path else {
-                print("❌ 无法获取被点击项目路径")
-                self.showCustomContextMenu(at: location, precomputedClickedItem: clickedItem)
-                return
+            if isClickedItemInPreviousSelection {
+                print("✅ 被点击项目在之前选中列表中，保持之前的选中状态")
+                updatedSelectedPaths = previouslySelectedItems
+            } else {
+                print("🔄 被点击项目不在之前选中列表中，只选中被点击项目")
+                updatedSelectedPaths = [clickedPath]
+                
+                // 更新选中状态：取消所有选中，选中被点击项目
+                cloudStorageDetector.updateSelectionState(clickedItem: clickedItem)
             }
             
-            let updatedSelectedPaths = [clickedPath]
             print("📋 使用计算得到的新选中状态: \(updatedSelectedPaths)")
             
             // 立即显示菜单，使用我们计算得到的新选中状态和预获取的点击项目
             self.showCustomContextMenu(at: location, precomputedSelectedPaths: updatedSelectedPaths, precomputedClickedItem: clickedItem)
         } else {
             print("ℹ️ 未点击到具体项目，显示空白区域菜单")
-            self.showCustomContextMenu(at: location, precomputedClickedItem: nil)
+            // 点击空白处，保持之前的选中状态
+            print("📋 点击空白处，保持之前的选中状态: \(previouslySelectedItems)")
+            self.showCustomContextMenu(at: location, precomputedSelectedPaths: previouslySelectedItems, precomputedClickedItem: nil)
         }
     }
     
