@@ -1570,9 +1570,16 @@ class CloudStorageDetector {
         }
         
         let script = """
+        with timeout of 1 seconds
         tell application "Finder"
-            set theSelection to selection
             set itemPaths to {}
+            set theSelection to {}
+            -- 简单轮询等待 Finder 内部选择状态完成同步
+            repeat 3 times
+                set theSelection to selection
+                if theSelection is not {} then exit repeat
+                delay 0.05
+            end repeat
             if theSelection is not {} then
                 repeat with currentItem in theSelection
                     try
@@ -1590,6 +1597,7 @@ class CloudStorageDetector {
             end if
             return itemPaths
         end tell
+        end timeout
         """
         
         if let appleScript = NSAppleScript(source: script) {
@@ -1784,65 +1792,63 @@ class CloudStorageDetector {
         print("   项目名称: \(clickedItem.name ?? "无")")
         print("   项目路径: \(clickedItem.path ?? "无")")
         print("   完整路径: \(itemPath)")
-        
+
+        // 使用 'select' 而非直接设置 selection，以确保 Finder 内部选择状态与 UI 同步
+        // 同时加入少量 delay 与清空 selection，提升一致性
         let script = """
+        with timeout of 1 seconds
         tell application "Finder"
             try
-                -- 首先尝试使用完整路径
-                set targetItem to POSIX file "\(itemPath)" as alias
-                set selection to {targetItem}
-                return "完整路径选择成功"
-            on error
+                set targetAlias to POSIX file "\(itemPath)" as alias
+                activate
+                set selection to {}
+                delay 0.05
+                select targetAlias
+                delay 0.05
+                return "select success (alias)"
+            on error errMsg
                 try
-                    -- 如果完整路径失败，尝试使用项目名称在当前窗口中选择
                     set targetName to "\(clickedItem.name ?? "")"
                     if targetName is not "" and targetName is not "无" then
-                        set allItems to every item of front window
-                        repeat with currentItem in allItems
-                            if name of currentItem is targetName then
-                                set selection to {currentItem}
-                                return "通过名称选择成功: " & targetName
+                        activate
+                        set selection to {}
+                        delay 0.05
+                        try
+                            set candidates to every item of front window whose name is targetName
+                            if candidates is not {} then
+                                select item 1 of candidates
+                                delay 0.05
+                                return "select success (name): " & targetName
                             end if
-                        end repeat
+                        on error
+                            -- 忽略，用下面的回退
+                        end try
+                        -- 作为回退，继续使用 alias 再尝试一次
+                        try
+                            select POSIX file "\(itemPath)" as alias
+                            delay 0.05
+                            return "select success (fallback alias)"
+                        on error errMsg2
+                            return "选择失败: " & errMsg2
+                        end try
                     end if
-                    
-                    -- 尝试使用路径的最后一部分
-                    set pathComponents to my splitString("\(clickedItem.path ?? "")", "/")
-                    if (count of pathComponents) > 0 then
-                        set targetName to last item of pathComponents
-                        if targetName is not "" then
-                            set allItems to every item of front window
-                            repeat with currentItem in allItems
-                                if name of currentItem is targetName then
-                                    set selection to {currentItem}
-                                    return "通过路径选择成功: " & targetName
-                                end if
-                            end repeat
-                        end if
-                    end if
-                    
                     return "未找到目标项目"
-                on error errorMessage
-                    return "选择失败: " & errorMessage
+                on error errMsg3
+                    return "选择失败: " & errMsg3
                 end try
             end try
         end tell
-        
-        on splitString(theString, theDelimiter)
-            set AppleScript's text item delimiters to theDelimiter
-            set theStringList to every text item of theString
-            set AppleScript's text item delimiters to ""
-            return theStringList
-        end splitString
+        end timeout
+
         """
-        
+
         if let appleScript = NSAppleScript(source: script) {
             var error: NSDictionary?
             let result = appleScript.executeAndReturnError(&error)
-            
-            if error != nil {
-                print("❌ AppleScript 更新选中状态失败: \(error!)")
-                } else {
+
+            if let error = error {
+                print("❌ AppleScript 更新选中状态失败: \(error)")
+            } else {
                 if let resultString = result.stringValue {
                     print("✅ AppleScript 选中状态更新结果: \(resultString)")
                 } else {
