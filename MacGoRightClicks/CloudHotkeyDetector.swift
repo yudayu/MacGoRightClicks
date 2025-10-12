@@ -24,6 +24,10 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     
     // 菜单状态跟踪
     private var currentMenu: NSMenu?
+    private var pendingMenuWorkItem: DispatchWorkItem?
+    private var menuRequestCounter: UInt64 = 0
+    private var isMenuPending = false
+    private var deferredPopupAfterHide = false
     
     // 性能优化缓存
     private var lastDetectionLocation: CGPoint = .zero
@@ -110,6 +114,7 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         // 创建事件监听
         let eventMask = (1 << CGEventType.rightMouseDown.rawValue) |
                        (1 << CGEventType.otherMouseDown.rawValue) |
+                       (1 << CGEventType.leftMouseDown.rawValue) |
                        (1 << CGEventType.tapDisabledByTimeout.rawValue) |
                        (1 << CGEventType.tapDisabledByUserInput.rawValue)
         
@@ -139,9 +144,26 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     private func handleEvent(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         print("🎯 事件回调触发 - 类型: \(type.rawValue), 位置: \(event.location)")
         
-        // 检查是否有菜单显示，如果有则处理菜单隐藏逻辑
+        // 菜单可见时的特殊处理：
+        // - 右键：关闭旧菜单并在短延时后按新事件流程重新弹出（阻断系统事件）
+        // - 键盘/修饰键：交给可见性处理（如 ESC 关闭）
+        // - 其它鼠标事件：不截获，让 NSMenu 自己处理
         if currentMenu != nil {
-            handleMenuVisibilityEvents(type: type, event: event)
+            switch type {
+            case .rightMouseDown:
+                print("🔁 菜单可见期间再次右键，关闭并重新弹出")
+                // 复制事件供异步使用
+                let eventCopy = event.copy()!
+                hideCurrentMenu()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+                    _ = self.handleRightMouseDown(event: eventCopy)
+                }
+                return nil
+            case .keyDown, .flagsChanged:
+                handleMenuVisibilityEvents(type: type, event: event)
+            default:
+                break
+            }
         }
         
         switch type {
@@ -150,6 +172,13 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
             return handleRightMouseDown(event: event)
         case .otherMouseDown:
             return handleOtherMouseDown(event: event)
+        case .leftMouseDown:
+            // 当菜单可见时，不处理左键，让 NSMenu 自行处理点击（避免截获菜单点击）
+            if currentMenu != nil { return Unmanaged.passUnretained(event) }
+            // 菜单不可见时，左键只取消 pending（若有）
+            if let work = pendingMenuWorkItem { work.cancel(); pendingMenuWorkItem = nil; isMenuPending = false }
+            return Unmanaged.passUnretained(event)
+        
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             DispatchQueue.main.async {
                 self.stopMonitoring()
@@ -198,13 +227,23 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
                 let locationType = detectionResult.isOnDesktop ? "桌面" : "Finder"
                 print("🚫 阻止右键事件传递到 \(locationType)，显示自定义菜单")
                 
-                // 处理选中状态并显示菜单
-                self.handleSelectionAndShowMenu(at: mouseLocation)
+                // 若刚刚因为右键隐藏了菜单，则稍作延迟再弹出，避免与系统菜单跟踪冲突
+                if self.deferredPopupAfterHide {
+                    self.deferredPopupAfterHide = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                        self.handleSelectionAndShowMenu(at: mouseLocation)
+                    }
+                } else {
+                    // 处理选中状态并显示菜单
+                    self.handleSelectionAndShowMenu(at: mouseLocation)
+                }
                 
                 // 完全阻止事件传递
                 return nil
             } else {
                 print("ℹ️ 不在云存储区域，正常传递事件")
+                // 允许系统菜单显示时，主动隐藏我们可能残留的菜单状态
+                if self.currentMenu != nil { self.hideCurrentMenu() }
                 return Unmanaged.passUnretained(event)
             }
         } else {
@@ -297,32 +336,44 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
             menuKind: gathered.menuKind,
             location: location
         )
-        
-        // 使用菜单构建器创建菜单（不传递 target，使用默认的 SharedMenuBuilder 作为目标）
-        let menu = menuBuilder.buildMenu(for: context)
-        
-        // 显示菜单
+
+        // 在主线程构建并显示菜单，避免在事件 Tap 线程上触发 AppKit 调用
         DispatchQueue.main.async {
-            // 获取主屏幕信息
-            guard let screen = NSScreen.main else { return }
-            let screenHeight = screen.frame.height
-            
-            // 转换坐标系统：CGPoint (左下角原点) -> NSMenu (左上角原点)
-            let menuLocation = CGPoint(x: location.x, y: screenHeight - location.y)
-            
-            print("🎯 显示自定义菜单:")
-            print("   原始位置: \(location)")
-            print("   转换后位置: \(menuLocation)")
-            print("   屏幕高度: \(screenHeight)")
-            
-            // 设置菜单的响应者
-            menu.delegate = self
-            
-            // 保存当前菜单引用
-            self.currentMenu = menu
-            
-            // 显示菜单
-            menu.popUp(positioning: nil, at: menuLocation, in: nil)
+            // 若当前已有菜单显示，则不在此时再行弹出，交由用户关闭或点击触发隐藏
+            if self.currentMenu != nil {
+                print("⏸️ 菜单可见期间忽略重复弹出请求")
+                return
+            }
+
+            // 取消上一个 pending
+            if let work = self.pendingMenuWorkItem { work.cancel(); self.pendingMenuWorkItem = nil }
+
+            self.isMenuPending = true
+            let requestId = (self.menuRequestCounter &+ 1)
+            self.menuRequestCounter = requestId
+
+            let work = DispatchWorkItem { [weak self] in
+                guard let self = self else { return }
+                guard self.menuRequestCounter == requestId else { return }
+                guard self.isMonitoring else { return }
+
+                // 如果此时又有菜单显示了，放弃当前请求（由最新请求负责）
+                guard self.currentMenu == nil else { return }
+
+                let appKitPoint = NSEvent.mouseLocation
+                let menu = self.menuBuilder.buildMenu(for: context)
+                print("   菜单项数量: \(menu.items.count)")
+                print("🎯 显示自定义菜单:")
+                print("   AppKit位置(NSEvent.mouseLocation): \(appKitPoint)")
+                menu.delegate = self
+                self.currentMenu = menu
+                self.isMenuPending = false
+                self.pendingMenuWorkItem = nil
+                menu.popUp(positioning: nil, at: appKitPoint, in: nil)
+            }
+
+            self.pendingMenuWorkItem = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: work)
         }
     }
     
@@ -358,6 +409,11 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
             lastDetectionResult = (false, false, isInCloudStorageFinder)
             detectionCacheValid = true
             print("🔍 检测结果: Dock=false, 桌面=false, 云存储=\(isInCloudStorageFinder)")
+            if !isInCloudStorageFinder {
+                // 非云存储 Finder，允许事件继续传递
+                return lastDetectionResult
+            }
+            // 若是云存储 Finder，继续后续流程由上层决定是否弹菜单
             return lastDetectionResult
         }
         
@@ -402,6 +458,11 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         
         // 清理状态
         currentMenu = nil
+        isMenuPending = false
+        if let work = pendingMenuWorkItem {
+            work.cancel()
+            pendingMenuWorkItem = nil
+        }
         
         // 清除检测缓存
         clearDetectionCache()
@@ -417,11 +478,6 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     /// 处理菜单可见性相关事件
     private func handleMenuVisibilityEvents(type: CGEventType, event: CGEvent) {
         switch type {
-        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
-            // 任何鼠标点击都隐藏菜单
-            print("🖱️ 检测到鼠标点击，隐藏菜单")
-            hideCurrentMenu()
-            
         case .keyDown:
             // ESC 键隐藏菜单
             let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
@@ -450,7 +506,11 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     
     func menuDidClose(_ menu: NSMenu) {
         print("📋 菜单已关闭")
-        resetMenuState()
+        // 最小化清理，避免再次触发 cancelTracking
+        currentMenu = nil
+        isMenuPending = false
+        if let work = pendingMenuWorkItem { work.cancel(); pendingMenuWorkItem = nil }
+        clearDetectionCache()
     }
     
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
@@ -1629,162 +1689,18 @@ class CloudStorageDetector {
     
     /// 更新选中状态（使用 AXSwift）
     func updateSelectionState(clickedItem: (name: String?, path: String?, isFile: Bool)) {
-        print("🔄 更新选中状态（AXSwift）")
+        print("🔄 更新选中状态（AppleScript）")
         
         guard let itemPath = clickedItem.path else {
             print("❌ 无法获取项目路径")
             return
         }
         
-        // 尝试使用 AXSwift 更新选中状态
-        if updateSelectionStateByAXSwift(clickedItem: clickedItem) {
-            print("✅ AXSwift 选中状态更新成功")
-            return
-        }
-        
-        // 如果 AXSwift 失败，回退到 AppleScript
-        print("⚠️ AXSwift 更新失败，回退到 AppleScript")
+        // 直接使用 AppleScript 进行选择，AXSwift 不再用于设置 selection
         updateSelectionStateByAppleScript(clickedItem: clickedItem, itemPath: itemPath)
     }
     
-    /// 通过 AXSwift 更新选中状态
-    private func updateSelectionStateByAXSwift(clickedItem: (name: String?, path: String?, isFile: Bool)) -> Bool {
-        // 获取系统范围的辅助功能元素
-        let systemWide = AXUIElementCreateSystemWide()
-        
-        // 获取 Finder 应用
-        guard let finderApp = getFinderApplication() else {
-            print("❌ 无法获取 Finder 应用")
-            return false
-        }
-        
-        // 获取 Finder 的主窗口
-        guard let finderWindow = getFinderMainWindow(from: finderApp) else {
-            print("❌ 无法获取 Finder 主窗口")
-            return false
-        }
-        
-        // 获取文件列表
-        guard let fileList = getFileListFromWindow(finderWindow) else {
-            print("❌ 无法获取文件列表")
-            return false
-        }
-        
-        // 查找目标文件并设置选中状态
-        return setSelectionForTargetFile(in: fileList, clickedItem: clickedItem)
-    }
-    
-    /// 获取 Finder 应用
-    private func getFinderApplication() -> AXUIElement? {
-        let runningApps = NSWorkspace.shared.runningApplications
-        guard let finderApp = runningApps.first(where: { $0.bundleIdentifier == "com.apple.finder" }) else {
-        return nil
-    }
-    
-        return AXUIElementCreateApplication(finderApp.processIdentifier)
-    }
-    
-    /// 获取 Finder 主窗口
-    private func getFinderMainWindow(from finderApp: AXUIElement) -> AXUIElement? {
-        var windows: CFTypeRef?
-        let result = AXUIElementCopyAttributeValue(finderApp, kAXWindowsAttribute as CFString, &windows)
-        
-        guard result == .success, let windowsArray = windows as? [AXUIElement], !windowsArray.isEmpty else {
-            return nil
-        }
-        
-        // 返回第一个窗口（通常是主窗口）
-        return windowsArray.first
-    }
-    
-    /// 从窗口获取文件列表
-    private func getFileListFromWindow(_ window: AXUIElement) -> AXUIElement? {
-        // 查找文件列表元素
-        return findFileListElement(in: window)
-    }
-    
-    /// 查找文件列表元素
-    private func findFileListElement(in element: AXUIElement, depth: Int = 0) -> AXUIElement? {
-        // 限制递归深度
-        guard depth < 10 else { return nil }
-        
-        // 检查当前元素是否为文件列表
-        var role: CFTypeRef?
-        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
-        
-        if roleResult == .success, let roleString = role as? String {
-            if roleString == "AXList" || roleString == kAXListRole {
-                return element
-            }
-        }
-        
-        // 获取子元素
-        var children: CFTypeRef?
-        let childrenResult = AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &children)
-        
-        guard childrenResult == .success, let childrenArray = children as? [AXUIElement] else {
-            return nil
-        }
-        
-        // 递归查找子元素
-        for child in childrenArray {
-            if let fileList = findFileListElement(in: child, depth: depth + 1) {
-                return fileList
-            }
-        }
-        
-        return nil
-    }
-    
-    /// 为目标文件设置选中状态
-    private func setSelectionForTargetFile(in fileList: AXUIElement, clickedItem: (name: String?, path: String?, isFile: Bool)) -> Bool {
-        // 获取文件列表中的所有行
-        var children: CFTypeRef?
-        let childrenResult = AXUIElementCopyAttributeValue(fileList, kAXChildrenAttribute as CFString, &children)
-        
-        guard childrenResult == .success, let childrenArray = children as? [AXUIElement] else {
-            return false
-        }
-        
-        // 查找目标文件
-        for child in childrenArray {
-            if let fileName = getElementTitle(child) {
-                // 优先使用文件名匹配
-                if fileName == clickedItem.name {
-                    print("🔍 AXSwift 找到目标文件: \(fileName)")
-                    return setElementSelected(child, selected: true)
-                }
-                // 如果文件名不匹配，尝试使用路径的最后一部分
-                if let itemPath = clickedItem.path, !itemPath.isEmpty {
-                    let pathComponents = itemPath.components(separatedBy: "/")
-                    if let lastComponent = pathComponents.last, fileName == lastComponent {
-                        print("🔍 AXSwift 通过路径找到目标文件: \(fileName)")
-                        return setElementSelected(child, selected: true)
-                    }
-                }
-            }
-        }
-        
-        return false
-    }
-    
-    /// 获取元素标题
-    private func getElementTitle(_ element: AXUIElement) -> String? {
-        var title: CFTypeRef?
-        let titleResult = AXUIElementCopyAttributeValue(element, kAXTitleAttribute as CFString, &title)
-        
-        if titleResult == .success, let titleString = title as? String {
-            return titleString
-        }
-        
-        return nil
-    }
-    
-    /// 设置元素选中状态
-    private func setElementSelected(_ element: AXUIElement, selected: Bool) -> Bool {
-        let result = AXUIElementSetAttributeValue(element, kAXSelectedAttribute as CFString, selected as CFBoolean)
-        return result == .success
-    }
+    // AXSwift 无法可靠设置 Finder 选中状态，相关实现已移除，统一由 AppleScript 负责
     
     /// 通过 AppleScript 更新选中状态（备用方法）
     private func updateSelectionStateByAppleScript(clickedItem: (name: String?, path: String?, isFile: Bool), itemPath: String) {
