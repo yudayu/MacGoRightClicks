@@ -167,6 +167,9 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         print("🖱️ 事件时间戳: \(event.timestamp)")
         print("🖱️ 事件类型: \(event.type.rawValue)")
         
+        // 每次点击开始时清除缓存，因为可能点击不同位置
+        clearDetectionCache()
+        
         // 检查是否启用修饰键+右键
         guard useModifierKey else {
             print("⚠️ 修饰键功能未启用")
@@ -215,48 +218,49 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         print("🎯 处理选中状态并显示菜单 - 位置: \(location)")
         
         // 获取被点击的项目信息
-        guard let clickedItem = cloudStorageDetector.getClickedItemInfo(at: location) else {
-            print("ℹ️ 未点击到具体项目，直接显示菜单")
-            self.showCustomContextMenu(at: location)
-            return
+        let clickedItem = cloudStorageDetector.getClickedItemInfo(at: location)
+        
+        if let clickedItem = clickedItem {
+            print("🔍 被点击项目: \(clickedItem.name ?? "未知") - \(clickedItem.path ?? "无路径")")
+            
+            // 检查被点击项目是否已被选中
+            if cloudStorageDetector.isItemSelected(clickedItem) {
+                print("✅ 被点击项目已选中，直接显示菜单")
+                self.showCustomContextMenu(at: location, precomputedClickedItem: clickedItem)
+                return
+            }
+            
+            print("🔄 被点击项目未选中，更新选中状态")
+            
+            // 同步更新选中状态：取消所有选中，选中被点击项目
+            cloudStorageDetector.updateSelectionState(clickedItem: clickedItem)
+            
+            // 直接使用我们计算得到的新选中URL
+            guard let clickedPath = clickedItem.path else {
+                print("❌ 无法获取被点击项目路径")
+                self.showCustomContextMenu(at: location, precomputedClickedItem: clickedItem)
+                return
+            }
+            
+            let updatedSelectedPaths = [clickedPath]
+            print("📋 使用计算得到的新选中状态: \(updatedSelectedPaths)")
+            
+            // 立即显示菜单，使用我们计算得到的新选中状态和预获取的点击项目
+            self.showCustomContextMenu(at: location, precomputedSelectedPaths: updatedSelectedPaths, precomputedClickedItem: clickedItem)
+        } else {
+            print("ℹ️ 未点击到具体项目，显示空白区域菜单")
+            self.showCustomContextMenu(at: location, precomputedClickedItem: nil)
         }
-        
-        print("🔍 被点击项目: \(clickedItem.name ?? "未知") - \(clickedItem.path ?? "无路径")")
-        
-        // 检查被点击项目是否已被选中
-        if cloudStorageDetector.isItemSelected(clickedItem) {
-            print("✅ 被点击项目已选中，直接显示菜单")
-            self.showCustomContextMenu(at: location)
-            return
-        }
-        
-        print("🔄 被点击项目未选中，更新选中状态")
-        
-        // 同步更新选中状态：取消所有选中，选中被点击项目
-        cloudStorageDetector.updateSelectionState(clickedItem: clickedItem)
-        
-        // 直接使用我们计算得到的新选中URL
-        guard let clickedPath = clickedItem.path else {
-            print("❌ 无法获取被点击项目路径")
-            self.showCustomContextMenu(at: location)
-            return
-        }
-        
-        let updatedSelectedPaths = [clickedPath]
-        print("📋 使用计算得到的新选中状态: \(updatedSelectedPaths)")
-        
-        // 立即显示菜单，使用我们计算得到的新选中状态
-        self.showCustomContextMenu(at: location, precomputedSelectedPaths: updatedSelectedPaths)
     }
     
     /// 显示自定义上下文菜单
-    private func showCustomContextMenu(at location: CGPoint, precomputedSelectedPaths: [String]? = nil) {
+    private func showCustomContextMenu(at location: CGPoint, precomputedSelectedPaths: [String]? = nil, precomputedClickedItem: (name: String?, path: String?, isFile: Bool)? = nil) {
         print("🎯 显示自定义上下文菜单")
         print("   位置: \(location)")
         
         // 获取更新后的上下文信息（包含点击目标与选中项）
-        // 注意：这里使用更新后的选中状态
-        let gathered = cloudStorageDetector.gatherContext(at: location, precomputedSelectedPaths: precomputedSelectedPaths)
+        // 注意：这里使用更新后的选中状态和预获取的点击项目
+        let gathered = cloudStorageDetector.gatherContext(at: location, precomputedSelectedPaths: precomputedSelectedPaths, precomputedClickedItem: precomputedClickedItem)
         
         // 在构造菜单前输出关键信息
         let selectedCount = gathered.selectedURLs.count
@@ -479,6 +483,12 @@ class CloudStorageDetector {
     // AXSwift 遍历结果缓存
     private var axSwiftCache: [String: (appTitle: String?, isDock: Bool, isFinder: Bool)] = [:]
     
+    // 窗口检测缓存
+    private var windowDetectionCache: [String: (hasRealWindow: Bool, windowName: String?, windowOwner: String?)] = [:]
+    
+    // 点击项目信息缓存
+    private var clickedItemCache: [String: (name: String?, path: String?, isFile: Bool)?] = [:]
+    
     /// 检查 Finder 权限（带缓存）
     private func hasCachedFinderPermission() -> Bool {
         let key = "finder_permission"
@@ -564,6 +574,8 @@ class CloudStorageDetector {
         pathCache.removeAll()
         permissionCache.removeAll()
         axSwiftCache.removeAll()
+        windowDetectionCache.removeAll()
+        clickedItemCache.removeAll()
         print("🔄 清除所有缓存")
     }
     
@@ -591,6 +603,11 @@ class CloudStorageDetector {
             return false
         }
         
+        // 检查是否在 Finder 窗口中（优先检测，避免重复检测）
+        if isMouseInFinderWindow(at: location) {
+            return false
+        }
+        
         // 方法1：通过窗口编号检测
         let windowNumber = NSWindow.windowNumber(at: location, belowWindowWithWindowNumber: 0)
         
@@ -598,11 +615,6 @@ class CloudStorageDetector {
         if windowNumber == 0 {
             // 检查是否有真实的应用窗口在这个位置
             if hasRealApplicationWindowAt(location: location) {
-                return false
-            }
-            
-            // 检查是否在 Finder 窗口中
-            if isMouseInFinderWindow(at: location) {
                 return false
             }
             
@@ -657,19 +669,18 @@ class CloudStorageDetector {
     }
     
     /// 收集给菜单使用的上下文（点击的目标、选中的项目、菜单类型）
-    func gatherContext(at location: CGPoint, precomputedSelectedPaths: [String]? = nil) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
+    func gatherContext(at location: CGPoint, precomputedSelectedPaths: [String]? = nil, precomputedClickedItem: (name: String?, path: String?, isFile: Bool)? = nil) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
         var targetURL: URL? = nil
         var selectedURLs: [URL] = []
         var menuKind: FIMenuKind = .contextualMenuForItems
         
-        // 使用缓存的 AXSwift 信息判断是否在桌面
-        let axInfo = getAXSwiftInfo(at: location)
-        let isOnDesktop = !axInfo.isDock && !axInfo.isFinder
+        // 使用与主检测逻辑一致的桌面检测方法
+        let isOnDesktop = isMouseOnDesktop(at: location)
         print("🔍 桌面检测结果: \(isOnDesktop)")
         
         if isOnDesktop {
             print("📁 使用桌面上下文")
-            return gatherDesktopContext(at: location, precomputedSelectedPaths: precomputedSelectedPaths)
+            return gatherDesktopContext(at: location, precomputedSelectedPaths: precomputedSelectedPaths, precomputedClickedItem: precomputedClickedItem)
         } else {
             print("📁 使用 Finder 窗口上下文")
         }
@@ -678,8 +689,8 @@ class CloudStorageDetector {
         let selectedPaths = precomputedSelectedPaths ?? getCurrentSelectedItems()
         selectedURLs = selectedPaths.compactMap { URL(fileURLWithPath: $0) }
         
-        // 点击项信息
-        if let clicked = getClickedItemInfo(at: location) {
+        // 点击项信息（优先使用预计算的点击项目，避免重复检测）
+        if let clicked = precomputedClickedItem ?? getClickedItemInfo(at: location) {
             if let path = clicked.path {
                 let clickedURL = URL(fileURLWithPath: path)
                 if clicked.isFile {
@@ -706,26 +717,41 @@ class CloudStorageDetector {
     }
     
     /// 收集桌面上下文
-    private func gatherDesktopContext(at location: CGPoint, precomputedSelectedPaths: [String]? = nil) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
+    private func gatherDesktopContext(at location: CGPoint, precomputedSelectedPaths: [String]? = nil, precomputedClickedItem: (name: String?, path: String?, isFile: Bool)? = nil) -> (targetURL: URL?, selectedURLs: [URL], menuKind: FIMenuKind) {
         var targetURL: URL? = nil
         var selectedURLs: [URL] = []
         var menuKind: FIMenuKind = .contextualMenuForContainer
-        
-        // 获取桌面路径
-        if let desktopPath = getDesktopPath() {
-            targetURL = URL(fileURLWithPath: desktopPath)
-        }
         
         // 获取桌面选中的项目（优先使用预计算的选中状态）
         let selectedPaths = precomputedSelectedPaths ?? getCurrentSelectedItems()
         selectedURLs = selectedPaths.compactMap { URL(fileURLWithPath: $0) }
         
-        // 检查点击的桌面项目
-        if let clickedItem = getDesktopClickedItem(at: location) {
+        // 优先使用预计算的点击项目信息
+        if let clicked = precomputedClickedItem {
+            if let path = clicked.path {
+                let clickedURL = URL(fileURLWithPath: path)
+                if clicked.isFile {
+                    targetURL = clickedURL.deletingLastPathComponent()
+                } else {
+                    targetURL = clickedURL
+                }
+                print("🔍 使用预计算的桌面点击项目: \(clicked.name ?? "未知") - \(path)")
+            }
+        }
+        // 如果没有预计算的点击项目，尝试获取桌面点击项目
+        else if let clickedItem = getDesktopClickedItem(at: location) {
             if clickedItem.isFile {
                 targetURL = clickedItem.url.deletingLastPathComponent()
             } else {
                 targetURL = clickedItem.url
+            }
+            print("🔍 获取桌面点击项目: \(clickedItem.url.lastPathComponent) - \(clickedItem.url.path)")
+        }
+        // 如果都没有，使用桌面路径作为默认值
+        else {
+            if let desktopPath = getDesktopPath() {
+                targetURL = URL(fileURLWithPath: desktopPath)
+                print("🔍 使用桌面路径作为默认值: \(desktopPath)")
             }
         }
         
@@ -1082,10 +1108,22 @@ class CloudStorageDetector {
     
     /// 检查指定位置是否有真正的应用窗口（排除系统窗口）
     private func hasRealApplicationWindowAt(location: CGPoint) -> Bool {
+        let key = "\(location.x),\(location.y)"
+        
+        // 检查缓存
+        if let cached = windowDetectionCache[key] {
+            if cached.hasRealWindow {
+                print("🚀 使用缓存的窗口检测结果: \(cached.windowName ?? "未知") (\(cached.windowOwner ?? "未知"))")
+            }
+            return cached.hasRealWindow
+        }
+        
         // 获取所有窗口
         let windowList = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
         
         guard let windows = windowList as? [[String: Any]] else {
+            let emptyResult = (hasRealWindow: false, windowName: nil as String?, windowOwner: nil as String?)
+            windowDetectionCache[key] = emptyResult
             return false
         }
         
@@ -1108,11 +1146,18 @@ class CloudStorageDetector {
                     let windowName = window[kCGWindowName as String] as? String ?? "未知窗口"
                     let windowOwner = window[kCGWindowOwnerName as String] as? String ?? "未知应用"
                     print("✅ 找到覆盖鼠标位置的真实应用窗口: \(windowName) (\(windowOwner))")
+                    
+                    // 缓存结果
+                    let result = (hasRealWindow: true, windowName: windowName, windowOwner: windowOwner)
+                    windowDetectionCache[key] = result
                     return true
                 }
             }
         }
         
+        // 缓存结果
+        let result = (hasRealWindow: false, windowName: nil as String?, windowOwner: nil as String?)
+        windowDetectionCache[key] = result
         return false
     }
     
@@ -1243,9 +1288,9 @@ class CloudStorageDetector {
         
         // 排除系统窗口名称
         if systemWindowNames.contains(windowName) {
-            return false
-        }
-        
+        return false
+    }
+    
         // 排除全屏但无名称的窗口（可能是桌面背景）
         if windowName.isEmpty && windowOwner.isEmpty {
             return false
@@ -1292,22 +1337,56 @@ class CloudStorageDetector {
         return nil
     }
     
+    /// 解析完整文件名（通过文件名匹配）
+    private func resolveFullFilename(from incompletePath: String) -> String? {
+        let url = URL(fileURLWithPath: incompletePath)
+        let dir = url.deletingLastPathComponent()
+        let base = url.lastPathComponent
+        
+        // 枚举该目录下的所有文件名
+        guard let files = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else {
+            return nil
+        }
+        
+        // 找到与 base 名字匹配（忽略扩展名）的真实文件
+        if let match = files.first(where: {
+            URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent == base
+        }) {
+            return dir.appendingPathComponent(match).path
+        }
+        
+        return nil
+    }
+    
     /// 获取被点击的项目信息（统一接口）
     func getClickedItemInfo(at location: CGPoint) -> (name: String?, path: String?, isFile: Bool)? {
+        let key = "\(location.x),\(location.y)"
+        
+        // 检查缓存
+        if let cached = clickedItemCache[key] {
+            if let cachedItem = cached {
+                print("🚀 使用缓存的点击项目信息: \(cachedItem.name ?? "未知") - \(cachedItem.path ?? "无路径")")
+            } else {
+                print("🚀 使用缓存的点击项目信息: 无项目")
+            }
+            return cached
+        }
+        
+        print("🔍 获取点击项目信息 - 位置: \(location)")
+        
         // 使用缓存的 AXSwift 信息
         let axInfo = getAXSwiftInfo(at: location)
         
+        var result: (name: String?, path: String?, isFile: Bool)?
+        
         // 如果在 Finder 中，尝试获取项目信息
         if axInfo.isFinder {
-            if let axItem = getClickedItemByAXSwift(at: location) {
-                return axItem
-            }
+            result = getClickedItemByAXSwift(at: location)
         }
-        
         // 如果在桌面，尝试桌面方法
-        if !axInfo.isDock && !axInfo.isFinder {
+        else if !axInfo.isDock && !axInfo.isFinder {
             if let desktopItem = getDesktopClickedItem(at: location) {
-                return (
+                result = (
                     name: desktopItem.url.lastPathComponent,
                     path: desktopItem.url.path,
                     isFile: desktopItem.isFile
@@ -1315,7 +1394,16 @@ class CloudStorageDetector {
             }
         }
         
-        return nil
+        // 缓存结果
+        clickedItemCache[key] = result
+        
+        if let item = result {
+            print("✅ 获取到项目信息: \(item.name ?? "无名称") - \(item.path ?? "无路径")")
+        } else {
+            print("ℹ️ 未获取到项目信息")
+        }
+        
+        return result
     }
     
     /// 通过 AXSwift 获取被点击的项目信息
@@ -1339,11 +1427,36 @@ class CloudStorageDetector {
         var path: String?
         var isFile = false
         
-        // 获取元素名称
+        // 获取元素名称（尝试多种属性）
         var title: CFTypeRef?
         let titleResult = AXUIElementCopyAttributeValue(targetElement, kAXTitleAttribute as CFString, &title)
         if titleResult == .success, let titleString = title as? String {
             name = titleString
+            print("🔍 通过标题获取文件名: \(titleString)")
+        }
+        
+        // 尝试获取描述属性（可能包含完整文件名）
+        var description: CFTypeRef?
+        let descriptionResult = AXUIElementCopyAttributeValue(targetElement, kAXDescriptionAttribute as CFString, &description)
+        if descriptionResult == .success, let descriptionString = description as? String {
+            print("🔍 描述属性: \(descriptionString)")
+            // 如果描述包含文件扩展名，使用描述作为文件名
+            if descriptionString.contains(".") && !descriptionString.contains(" ") {
+                name = descriptionString
+                print("🔍 通过描述获取文件名: \(descriptionString)")
+            }
+        }
+        
+        // 尝试获取值属性
+        var value: CFTypeRef?
+        let valueResult = AXUIElementCopyAttributeValue(targetElement, kAXValueAttribute as CFString, &value)
+        if valueResult == .success, let valueString = value as? String {
+            print("🔍 值属性: \(valueString)")
+            // 如果值包含文件扩展名，使用值作为文件名
+            if valueString.contains(".") && !valueString.contains(" ") {
+                name = valueString
+                print("🔍 通过值获取文件名: \(valueString)")
+            }
         }
         
         // 获取元素路径
@@ -1359,14 +1472,26 @@ class CloudStorageDetector {
         if urlResult == .success, let urlString = url as? String {
             path = urlString
             print("🔍 获取到完整路径: \(urlString)")
-        } else {
+            } else {
             // 如果无法获取完整路径，尝试构建完整路径
             if let filename = path, !filename.isEmpty {
-                // 获取当前 Finder 窗口的路径
-                if let windowPath = getFinderWindowPathByAppleScript() {
-                    let fullPath = windowPath.hasSuffix("/") ? windowPath + filename : windowPath + "/" + filename
-                    path = fullPath
-                    print("🔍 构建完整路径: \(fullPath)")
+                // 使用更可靠的桌面检测方法，而不是依赖 AXSwift 缓存
+                let isOnDesktop = isMouseOnDesktop(at: location)
+                
+                if isOnDesktop {
+                    // 在桌面情况下，直接使用桌面路径
+                    if let desktopPath = getDesktopPath() {
+                        let fullPath = desktopPath.hasSuffix("/") ? desktopPath + filename : desktopPath + "/" + filename
+                        path = fullPath
+                        print("🔍 构建桌面完整路径: \(fullPath)")
+                    }
+                } else {
+                    // 在 Finder 窗口中，使用 Finder 窗口路径
+                    if let windowPath = getFinderWindowPathByAppleScript() {
+                        let fullPath = windowPath.hasSuffix("/") ? windowPath + filename : windowPath + "/" + filename
+                        path = fullPath
+                        print("🔍 构建 Finder 完整路径: \(fullPath)")
+                    }
                 }
             }
         }
@@ -1380,12 +1505,23 @@ class CloudStorageDetector {
             isFile = fileRoles.contains(roleString)
         }
         
+        // 如果路径存在但文件名不完整，尝试通过文件系统获取完整文件名
+        if let currentPath = path, !currentPath.isEmpty {
+            if let fullPath = resolveFullFilename(from: currentPath) {
+                let url = URL(fileURLWithPath: fullPath)
+                let fullFileName = url.lastPathComponent
+                name = fullFileName
+                path = fullPath
+                print("🔍 通过文件名匹配找到完整路径: \(fullPath)")
+            }
+        }
+        
         if name != nil || path != nil {
             print("✅ 获取到项目信息: \(name ?? "无名称") - \(path ?? "无路径")")
             return (name: name, path: path, isFile: isFile)
         }
         
-        return nil
+            return nil
     }
     
     /// 检查项目是否已被选中
@@ -1460,12 +1596,12 @@ class CloudStorageDetector {
                         itemPaths.append(itemString)
                     }
                 }
-                return itemPaths
+                    return itemPaths
             }
         }
         
-        return []
-    }
+                    return []
+                }
     
     /// 更新选中状态（使用 AXSwift）
     func updateSelectionState(clickedItem: (name: String?, path: String?, isFile: Bool)) {
@@ -1518,9 +1654,9 @@ class CloudStorageDetector {
     private func getFinderApplication() -> AXUIElement? {
         let runningApps = NSWorkspace.shared.runningApplications
         guard let finderApp = runningApps.first(where: { $0.bundleIdentifier == "com.apple.finder" }) else {
-            return nil
-        }
-        
+        return nil
+    }
+    
         return AXUIElementCreateApplication(finderApp.processIdentifier)
     }
     
@@ -1690,7 +1826,7 @@ class CloudStorageDetector {
             
             if error != nil {
                 print("❌ AppleScript 更新选中状态失败: \(error!)")
-            } else {
+                } else {
                 if let resultString = result.stringValue {
                     print("✅ AppleScript 选中状态更新结果: \(resultString)")
                 } else {
