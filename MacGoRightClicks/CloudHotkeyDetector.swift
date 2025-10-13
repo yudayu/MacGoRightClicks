@@ -8,6 +8,7 @@
 import Cocoa
 import FinderSync
 import AXSwift
+import ApplicationServices
 
 class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     static let shared = CloudHotkeyDetector()
@@ -214,6 +215,12 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         if flags.contains(requiredModifier) {
             print("✅ 修饰键匹配，开始检测位置")
             let mouseLocation = event.location
+
+            // 若鼠标在 Finder 窗口上，但 Finder 非前台，则先尝试将该窗口置前，便于后续 AppleScript/路径解析
+            if cloudStorageDetector.isMouseInFinderWindow(at: mouseLocation) {
+                let didBring = cloudStorageDetector.bringFinderWindowToFront(at: mouseLocation)
+                if didBring { Thread.sleep(forTimeInterval: 0.05) }
+            }
             
             // 使用缓存的检测结果
             let detectionResult = getCachedDetectionResult(at: mouseLocation)
@@ -761,7 +768,7 @@ class CloudStorageDetector {
             print("📁 使用 Finder 窗口上下文")
         }
         
-        // 选中项（优先使用预计算的选中状态）
+        // 选中项（优先使用预计算的选中状态；避免切换选中影响前窗）
         let selectedPaths = precomputedSelectedPaths ?? getCurrentSelectedItems()
         selectedURLs = selectedPaths.compactMap { URL(fileURLWithPath: $0) }
         
@@ -777,9 +784,24 @@ class CloudStorageDetector {
             }
         }
         
-        // 若没有点击项路径，则使用 Finder 前窗路径作为容器路径
-        if targetURL == nil, let windowPath = getFinderWindowPathByAppleScript() {
-            targetURL = URL(fileURLWithPath: windowPath)
+        // 若没有点击项路径，则优先使用“鼠标下 Finder 窗口”的路径：
+        if targetURL == nil {
+            if let win = getFinderWindowAt(location: location) {
+                // 尝试将该窗口置前（AXRaise/焦点），再用 AppleScript 获取前窗路径
+                _ = bringAXWindowToFront(win)
+                // 轻微延时，确保激活完成
+                Thread.sleep(forTimeInterval: 0.05)
+                if let frontPath = getFinderWindowPathByAppleScript() {
+                    targetURL = URL(fileURLWithPath: frontPath)
+                }
+            }
+            if targetURL == nil, let windowPath = getFinderWindowPathByMatchingBounds(at: location) {
+                // 通过窗口 bounds 在 AppleScript 中匹配对应窗口获取 target
+                targetURL = URL(fileURLWithPath: windowPath)
+            } else if targetURL == nil, let frontPath = getFinderWindowPathByAppleScript() {
+                // 兜底：使用前台 Finder 窗口路径
+                targetURL = URL(fileURLWithPath: frontPath)
+            }
         }
         
         // 判定菜单类型：无选中项视为空白区域；否则为文件/文件夹菜单
@@ -790,6 +812,69 @@ class CloudStorageDetector {
         }
         
         return (targetURL, selectedURLs, menuKind)
+    }
+
+    /// 通过窗口 bounds 在 AppleScript 中匹配鼠标下 Finder 窗口，获取其 target 路径
+    private func getFinderWindowPathByMatchingBounds(at location: CGPoint) -> String? {
+        guard let window = getFinderWindowAt(location: location) else { return nil }
+        // 获取 AX window 的位置与尺寸
+        var posValue: CFTypeRef?
+        var sizeValue: CFTypeRef?
+        let posOK = AXUIElementCopyAttributeValue(window, kAXPositionAttribute as CFString, &posValue) == .success
+        let sizeOK = AXUIElementCopyAttributeValue(window, kAXSizeAttribute as CFString, &sizeValue) == .success
+        guard posOK, sizeOK else { return nil }
+        let pos = posValue  as! AXValue
+        let size = sizeValue as! AXValue
+        var cgPoint = CGPoint.zero
+        var cgSize = CGSize.zero
+        guard AXValueGetType(pos) == .cgPoint, AXValueGetValue(pos, .cgPoint, &cgPoint),
+              AXValueGetType(size) == .cgSize, AXValueGetValue(size, .cgSize, &cgSize) else { return nil }
+
+        // 近似匹配容差（像素）
+        let tolPos: Int = 12
+        let tolSize: Int = 4
+        let L = Int(round(cgPoint.x))
+        let W = Int(round(cgSize.width))
+        let H = Int(round(cgSize.height))
+
+        let script = """
+        on absDiff(a, b)
+            set d to a - b
+            if d < 0 then set d to -d
+            return d
+        end absDiff
+
+        tell application "Finder"
+            set winCount to (count of windows)
+            repeat with i from 1 to winCount
+                try
+                    set b to bounds of window i -- {left, top, right, bottom}
+                    set L to item 1 of b
+                    set R to item 3 of b
+                    set T to item 2 of b
+                    set B to item 4 of b
+                    set W to (R - L)
+                    set H to (B - T)
+                    if (absDiff(W, \(W)) ≤ \(tolSize)) and (absDiff(H, \(H)) ≤ \(tolSize)) and (absDiff(L, \(L)) ≤ \(tolPos)) then
+                        set theTarget to (target of window i as alias)
+                        return POSIX path of theTarget
+                    end if
+                on error
+                    -- 忽略异常窗口
+                end try
+            end repeat
+            return ""
+        end tell
+        """
+
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            if error == nil, let path = result.stringValue, !path.isEmpty {
+                return path
+            }
+        }
+        return nil
     }
     
     /// 收集桌面上下文
@@ -843,24 +928,15 @@ class CloudStorageDetector {
     
     /// 检查窗口是否为云存储窗口
     private func isCloudStorageWindow(_ window: AXUIElement) -> Bool {
-        
-        // 方法1：通过 AppleScript 获取 Finder 窗口路径（最可靠的方法）
-        if let windowPath = getFinderWindowPathByAppleScript() {
-            if isCloudStoragePath(windowPath) {
-                return true
-        } else {
-                return false
-            }
-        }
-        
-        // 方法2：通过 AXDocument 属性获取窗口 URL（备用方法）
+        // 方法1（首选）：通过 AXDocument 属性获取该窗口文档 URL（针对鼠标下窗口）
         if let documentURL = getFinderWindowDocumentURL(window) {
+            print("☁️ Finder窗口AX文档URL: \(documentURL)")
             if isCloudStoragePath(documentURL) {
                 return true
             }
         }
-        
-        // 方法3：通过窗口标题检测
+
+        // 方法2（次选）：通过窗口标题检测关键字（启发式）
         var title: CFTypeRef?
         let titleResult = AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &title)
         
@@ -879,7 +955,14 @@ class CloudStorageDetector {
                     return true
                 }
             }
-        } else {
+        }
+        
+        // 方法3（兜底）：使用 AppleScript 前窗路径，仅用于积极判断为云存储（不应因非云存储而提前返回）
+        if let windowPath = getFinderWindowPathByAppleScript() {
+            print("☁️ AppleScript前窗路径: \(windowPath)")
+            if isCloudStoragePath(windowPath) {
+                return true
+            }
         }
         
         return false
@@ -924,6 +1007,22 @@ class CloudStorageDetector {
         // 向上查找 Finder 窗口
         return findFinderWindow(from: targetElement)
     }
+
+    /// 将鼠标下的 Finder 窗口置前（若存在）
+    func bringFinderWindowToFront(at location: CGPoint) -> Bool {
+        guard let win = getFinderWindowAt(location: location) else { return false }
+        // 抬起窗口
+        var actions: CFArray?
+        if AXUIElementCopyActionNames(win, &actions) == .success,
+           let actionNames = actions as? [String],
+           actionNames.contains(kAXRaiseAction as String) {
+            _ = AXUIElementPerformAction(win, kAXRaiseAction as CFString)
+        }
+        // 聚焦窗口
+        _ = AXUIElementSetAttributeValue(win, kAXMainAttribute as CFString, kCFBooleanTrue)
+        _ = AXUIElementSetAttributeValue(win, kAXFocusedAttribute as CFString, kCFBooleanTrue)
+        return true
+    }
     
     /// 从元素向上查找 Finder 窗口
     private func findFinderWindow(from element: AXUIElement) -> AXUIElement? {
@@ -967,9 +1066,22 @@ class CloudStorageDetector {
     
     /// 检查是否为 Finder 窗口
     private func isFinderWindow(_ window: AXUIElement) -> Bool {
-        // 方法1：通过当前活跃应用检测（最可靠）
-        if let frontmostApp = NSWorkspace.shared.frontmostApplication {
-            if frontmostApp.bundleIdentifier == "com.apple.finder" {
+        // 方法1：通过窗口所属应用的 PID 获取 bundleIdentifier（不要求活跃）
+        var appElement: AXUIElement = window
+        for _ in 0..<8 {
+            var role: CFTypeRef?
+            if AXUIElementCopyAttributeValue(appElement, kAXRoleAttribute as CFString, &role) == .success,
+               let roleString = role as? String, roleString == kAXApplicationRole {
+                break
+            }
+            var parent: CFTypeRef?
+            if AXUIElementCopyAttributeValue(appElement, kAXParentAttribute as CFString, &parent) != .success { break }
+            appElement = parent as! AXUIElement
+        }
+        var pid: pid_t = 0
+        AXUIElementGetPid(appElement, &pid)
+        if pid != 0, let runningApp = NSRunningApplication(processIdentifier: pid) {
+            if runningApp.bundleIdentifier == "com.apple.finder" {
                 return true
             }
         }
@@ -1866,6 +1978,23 @@ class CloudStorageDetector {
         } else {
             return nil
         }
+    }
+
+    /// 置前指定 AX 窗口（尽力而为）
+    private func bringAXWindowToFront(_ window: AXUIElement) -> Bool {
+        // 先尝试 AXRaise 动作
+        var actions: CFArray?
+        if AXUIElementCopyActionNames(window, &actions) == .success,
+           let actionNames = actions as? [String],
+           actionNames.contains(kAXRaiseAction as String) {
+            if AXUIElementPerformAction(window, kAXRaiseAction as CFString) == .success {
+                return true
+            }
+        }
+        // 再尝试设置主窗口/焦点窗口属性
+        _ = AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, kCFBooleanTrue)
+        _ = AXUIElementSetAttributeValue(window, kAXFocusedAttribute as CFString, kCFBooleanTrue)
+        return true
     }
     
     
