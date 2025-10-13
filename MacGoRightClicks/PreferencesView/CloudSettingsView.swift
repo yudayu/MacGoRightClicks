@@ -217,13 +217,14 @@ struct CloudSettingsView: View {
                 }
                 
                 // 第三项：触摸板三指轻拍
-                HStack {
-                    Toggle("触摸板上三指轻拍", isOn: $useThreeFingerTap)
-                        .toggleStyle(.checkbox)
-                        .onChange(of: useThreeFingerTap) { newValue in
-                            saveSettings()
-                        }
-                }
+                // 暂时屏蔽
+//                HStack {
+//                    Toggle("触摸板上三指轻拍", isOn: $useThreeFingerTap)
+//                        .toggleStyle(.checkbox)
+//                        .onChange(of: useThreeFingerTap) { newValue in
+//                            saveSettings()
+//                        }
+//                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 28)

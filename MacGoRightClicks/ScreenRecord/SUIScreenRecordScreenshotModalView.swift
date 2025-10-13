@@ -343,22 +343,19 @@ struct ScreenCaptureItemIcon: View {
             switch actionType {
             case .screenRecording:
                 // 录屏图标
-                Image(systemName: "video")
+                Image("screenRecord")
                     .resizable()
                     .frame(width: 24, height: 24)
-                    .foregroundColor(.green)
             case .screenshot:
                 // 截图图标
-                Image(systemName: "camera")
+                Image("screenshotIcon")
                     .resizable()
                     .frame(width: 24, height: 24)
-                    .foregroundColor(.blue)
             case .screenshotSaveAs:
                 // 截图保存到...图标
-                Image(systemName: "camera.badge.ellipsis")
+                Image("screenshotIcon")
                     .resizable()
                     .frame(width: 24, height: 24)
-                    .foregroundColor(.orange)
             }
         }
     }

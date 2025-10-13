@@ -802,7 +802,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             menuItem.tag = index
             
             if isIconEnable {
-                let iconName = item.actionType == .screenRecording ? "icon_screenrecording" : "icon_screenshot"
+                let iconName = item.actionType == .screenRecording ? "screenRecord" : "screenshotIcon"
                 if let image = NSImage(named: iconName) {
                     menuItem.image = image
                 }

@@ -29,7 +29,7 @@ struct SecondaryButtonStyle: ButtonStyle {
         HStack {
             configuration.label
                 .font(.system(size: 12))
-                .foregroundColor(.white)
+                .foregroundColor(.primary)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 6)

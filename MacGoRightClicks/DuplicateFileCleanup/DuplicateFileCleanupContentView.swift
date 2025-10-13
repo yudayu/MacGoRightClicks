@@ -26,6 +26,27 @@ struct DuplicateFileCleanupContentView: View {
             VisualEffectView(material: .titlebar, blendingMode: .behindWindow)
                 .ignoresSafeArea()
             
+            // macOS 红绿灯按钮 - 始终显示在左上角
+            VStack {
+                HStack {
+                    // 红色关闭按钮
+                    Button(action: {
+                        closeWindow()
+                    }) {
+                        Circle()
+                            .fill(Color.red)
+                            .frame(width: 12, height: 12)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    .padding(.top, 16)
+                    .padding(.leading, 16)
+                    
+                    Spacer()
+                }
+                Spacer()
+            }
+            .zIndex(1) // 确保红绿灯按钮在最上层
+            
             // 根据当前步骤显示不同的视图
             Group {
                 switch currentStep {

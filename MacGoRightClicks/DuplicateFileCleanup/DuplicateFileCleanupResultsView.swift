@@ -198,7 +198,8 @@ extension DuplicateFileCleanupResultsView {
             Spacer()
         }
         .padding(.vertical, 24)
-        .padding(.horizontal, 16)
+        .padding(.top, 20)
+        .padding(.bottom, 16)
     }
 
     private func sidebarItem(category: SidebarCategory, icon: String, title: String, value: String) -> some View {
