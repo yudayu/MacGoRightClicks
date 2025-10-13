@@ -454,17 +454,26 @@ class ActionManager {
         }
         
         // 删除文件
-        actionHandlers[.delete] = { [weak self] _, urls, _ in
+        actionHandlers[.delete] = { [weak self] _, urls, menuItem in
             guard let self = self, let firstURL = urls.first else { return }
             
-            // 根据下拉选项决定是否显示确认删除对话框
-            var deleteOption = 0
-            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-                deleteOption = sharedDefaults.integer(forKey: UserDefaultsKeys.deleteOption)
+            // 根据MenuItem的dropdownSelectedIndex决定是否显示确认删除对话框
+            // dropdownSelectedIndex: 0 = "需要再次确认", 1 = "不需要再次确认"
+            var needsConfirmation = true // 默认为需要确认
+            
+            if let menuItem = menuItem as? MenuItem {
+                // 从MenuItem获取设置
+                needsConfirmation = (menuItem.dropdownSelectedIndex ?? 0) == 0
+            } else {
+                // 如果没有MenuItem信息，从UserDefaults获取（向后兼容）
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    let deleteOption = sharedDefaults.integer(forKey: UserDefaultsKeys.deleteOption)
+                    needsConfirmation = (deleteOption == 0)
+                }
             }
             
-            if deleteOption == 0 {
-                // 在主App中删除文件
+            if needsConfirmation {
+                // 在主App中删除文件（会显示确认对话框）
                 SharedMenuBuilder.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
             } else {
                 // 获取父目录
@@ -1285,7 +1294,10 @@ class ActionManager {
         case .airdrop:
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .airDrop, urls: urls)
         case .delete:
-            SharedMenuBuilder.ensureMainAppRunning(withCommand: .confirmDelete, urls: urls)
+            // 使用actionHandlers来处理删除，这样可以正确检查MenuItem的dropdownSelectedIndex
+            if let handler = actionHandlers[.delete] {
+                handler(target, urls, menuItem)
+            }
         case .duplicateFileCleanup:
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .duplicateFileCleanup, urls: urls)
         case .duplicateFileCleanupAll:
