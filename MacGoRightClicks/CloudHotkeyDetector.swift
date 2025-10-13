@@ -143,8 +143,6 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     }
     
     private func handleEvent(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
-        print("🎯 事件回调触发 - 类型: \(type.rawValue), 位置: \(event.location)")
-        
         // 菜单可见时的特殊处理：
         // - 右键：关闭旧菜单并在短延时后按新事件流程重新弹出（阻断系统事件）
         // - 键盘/修饰键：交给可见性处理（如 ESC 关闭）
@@ -298,9 +296,9 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
             } else {
                 print("🔄 被点击项目不在之前选中列表中，只选中被点击项目")
                 updatedSelectedPaths = [clickedPath]
-                
-                // 更新选中状态：取消所有选中，选中被点击项目
-                cloudStorageDetector.updateSelectionState(clickedItem: clickedItem)
+                // 根据位置区分：桌面使用桌面选择脚本，Finder 窗口使用 Finder 选择脚本
+                let isOnDesktop = cloudStorageDetector.isMouseOnDesktop(at: location)
+                cloudStorageDetector.updateSelectionState(clickedItem: clickedItem, isOnDesktop: isOnDesktop)
             }
             
             print("📋 使用计算得到的新选中状态: \(updatedSelectedPaths)")
@@ -1799,8 +1797,8 @@ class CloudStorageDetector {
                     return []
                 }
     
-    /// 更新选中状态（使用 AXSwift）
-    func updateSelectionState(clickedItem: (name: String?, path: String?, isFile: Bool)) {
+    /// 更新选中状态（Finder/桌面分支）
+    func updateSelectionState(clickedItem: (name: String?, path: String?, isFile: Bool), isOnDesktop: Bool = false) {
         print("🔄 更新选中状态（AppleScript）")
         
         guard let itemPath = clickedItem.path else {
@@ -1808,8 +1806,12 @@ class CloudStorageDetector {
             return
         }
         
-        // 直接使用 AppleScript 进行选择，AXSwift 不再用于设置 selection
-        updateSelectionStateByAppleScript(clickedItem: clickedItem, itemPath: itemPath)
+        if isOnDesktop {
+            updateDesktopSelectionByAppleScript(itemPath: itemPath)
+        } else {
+            // Finder 窗口选择
+            updateSelectionStateByAppleScript(clickedItem: clickedItem, itemPath: itemPath)
+        }
     }
     
     // AXSwift 无法可靠设置 Finder 选中状态，相关实现已移除，统一由 AppleScript 负责
@@ -1882,6 +1884,34 @@ class CloudStorageDetector {
                 } else {
                     print("✅ AppleScript 选中状态更新成功")
                 }
+            }
+        }
+    }
+
+    /// 通过 AppleScript 更新桌面选中项（避免激活/打开 Finder 窗口）
+    private func updateDesktopSelectionByAppleScript(itemPath: String) {
+        print("🔍 AppleScript 更新桌面选中状态: \(itemPath)")
+        let script = """
+        with timeout of 1 seconds
+        tell application "Finder"
+            try
+                set targetAlias to POSIX file "\(itemPath)" as alias
+                -- 不使用 activate，避免打开新窗口
+                set selection to {targetAlias}
+                return "desktop select success"
+            on error errMsg
+                return "desktop select failed: " & errMsg
+            end try
+        end tell
+        end timeout
+        """
+        if let appleScript = NSAppleScript(source: script) {
+            var error: NSDictionary?
+            let result = appleScript.executeAndReturnError(&error)
+            if let error = error {
+                print("❌ 桌面选中更新失败: \(error)")
+            } else {
+                print("✅ 桌面选中更新结果: \(result.stringValue ?? "ok")")
             }
         }
     }

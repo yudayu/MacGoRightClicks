@@ -172,15 +172,23 @@ public class ScriptManager {
     
     /// 构建执行命令
     private func buildCommand(for item: ExecuteScriptItem, scriptPath: String, targetURL: URL, selectedURLs: [URL]) -> (String, [String]) {
+        var arguments = [scriptPath]
+        
+        // 如果脚本接受文件参数，则添加选中的文件路径作为参数
+        if item.acceptsFileParameter && !selectedURLs.isEmpty {
+            // 只传递第一个选中的文件路径作为参数
+            arguments.append(selectedURLs[0].path)
+        }
+        
         switch item.scriptType {
         case .shell:
-            return ("/bin/bash", [scriptPath])
+            return ("/bin/bash", arguments)
         case .python:
-            return ("/usr/bin/python3", [scriptPath])
+            return ("/usr/bin/python3", arguments)
         case .appleScript:
-            return ("/usr/bin/osascript", [scriptPath])
+            return ("/usr/bin/osascript", arguments)
         case .javascript:
-            return ("/usr/bin/node", [scriptPath])
+            return ("/usr/bin/node", arguments)
         }
     }
 }

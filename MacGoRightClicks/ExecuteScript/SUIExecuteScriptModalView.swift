@@ -108,7 +108,7 @@ struct SUIExecuteScriptModalView: View {
             if showAddScriptSheet {
                 AddScriptSheetView(
                     onCancel: { showAddScriptSheet = false },
-                    onConfirm: { name, fileURL in
+                    onConfirm: { name, fileURL, acceptsFileParameter in
                         let fileExtension = fileURL.pathExtension.lowercased()
                         let scriptType: ScriptType
                         switch fileExtension {
@@ -128,7 +128,8 @@ struct SUIExecuteScriptModalView: View {
                             scriptPath: fileURL.path,
                             scriptType: scriptType,
                             isEnabled: true,
-                            isShowInMainMenu: false
+                            isShowInMainMenu: false,
+                            acceptsFileParameter: acceptsFileParameter
                         )
                         executeScriptItems.append(newItem)
                         selectedItemId = newItem.id
@@ -211,7 +212,8 @@ struct SUIExecuteScriptModalView: View {
                     scriptPath: url.path,
                     scriptType: scriptType,
                     isEnabled: true,
-                    isShowInMainMenu: false
+                    isShowInMainMenu: false,
+                    acceptsFileParameter: false
                 )
                 
                 // 添加到列表
@@ -245,7 +247,46 @@ struct SUIExecuteScriptModalView: View {
     }
     
     private func resetToDefaults() {
-        executeScriptItems = ContexMenuItems.defaultExecuteScriptItems()
+        // 删除所有现有脚本文件
+        for item in executeScriptItems {
+            ScriptManager.shared.uninstallScript(item)
+        }
+        
+        // 清空所有现有脚本
+        executeScriptItems.removeAll()
+        
+        // 创建两个默认脚本
+        let disableScreensaverScript = ExecuteScriptItem(
+            name: "禁止屏幕保护程序",
+            scriptPath: "", // 空路径，将使用bundledScriptPath
+            scriptType: .shell,
+            isEnabled: true,
+            isShowInMainMenu: false,
+            acceptsFileParameter: false
+        )
+        
+        let restoreScreensaverScript = ExecuteScriptItem(
+            name: "恢复屏幕保护程序",
+            scriptPath: "", // 空路径，将使用bundledScriptPath
+            scriptType: .shell,
+            isEnabled: true,
+            isShowInMainMenu: false,
+            acceptsFileParameter: false
+        )
+        
+        // 添加默认脚本到列表
+        executeScriptItems.append(disableScreensaverScript)
+        executeScriptItems.append(restoreScreensaverScript)
+        
+        // 安装脚本到沙盒目录
+        do {
+            try ScriptManager.shared.installScript(disableScreensaverScript)
+            try ScriptManager.shared.installScript(restoreScreensaverScript)
+        } catch {
+            NSLog("❌ 默认脚本安装失败: \(error.localizedDescription)")
+        }
+        
+        // 保存更新后的脚本列表
         ContexMenuItems.saveExecuteScriptItems(executeScriptItems)
         selectedItemId = nil
     }
@@ -445,11 +486,12 @@ struct ExecuteScriptBottomControlArea: View {
 // MARK: - 新增：添加脚本弹窗
 struct AddScriptSheetView: View {
     let onCancel: () -> Void
-    let onConfirm: (String, URL) -> Void
+    let onConfirm: (String, URL, Bool) -> Void
     
     @State private var scriptName: String = ""
     @State private var selectedFileURL: URL?
     @State private var fileDisplayName: String = "请选择脚本文件"
+    @State private var acceptsFileParameter: Bool = false
     
     var body: some View {
         VStack(spacing: 0) {
@@ -496,20 +538,29 @@ struct AddScriptSheetView: View {
                 }
                 .frame(height: 42)
                 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("设置执行参数（可在执行时设置）")
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary)
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.primary.opacity(0.08))
-                        .frame(height: 160)
-                        .overlay(
-                            Text("输入执行参数")
-                                .font(.system(size: 12))
-                                .foregroundColor(.secondary)
-                                .padding(.leading, 8), alignment: .topLeading
-                        )
+                // 文件参数选项
+                HStack {
+                    Toggle("接收选中的文件作为参数", isOn: $acceptsFileParameter)
+                        .font(.system(size: 13))
+                        .toggleStyle(.checkbox)
                 }
+                .padding(.top, 4)
+                
+                // 这部分屏蔽掉 
+                // VStack(alignment: .leading, spacing: 6) {
+                //     Text("设置执行参数（可在执行时设置）")
+                //         .font(.system(size: 12))
+                //         .foregroundColor(.secondary)
+                //     RoundedRectangle(cornerRadius: 8)
+                //         .fill(Color.primary.opacity(0.08))
+                //         .frame(height: 160)
+                //         .overlay(
+                //             Text("输入执行参数")
+                //                 .font(.system(size: 12))
+                //                 .foregroundColor(.secondary)
+                //                 .padding(.leading, 8), alignment: .topLeading
+                //         )
+                // }
             }
             .padding(.horizontal, 16)
 //            .padding(.top, 12)
@@ -523,7 +574,7 @@ struct AddScriptSheetView: View {
                     .buttonStyle(SecondaryButtonStyle())
                 Button("确定") {
                     if let url = selectedFileURL {
-                        onConfirm(scriptName.isEmpty ? (url.deletingPathExtension().lastPathComponent) : scriptName, url)
+                        onConfirm(scriptName.isEmpty ? (url.deletingPathExtension().lastPathComponent) : scriptName, url, acceptsFileParameter)
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
@@ -532,7 +583,7 @@ struct AddScriptSheetView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 16)
         }
-        .frame(width: 350, height: 446)
+        .frame(width: 350, height: 300)
         .background(
             RoundedRectangle(cornerRadius: 12)
                 .fill(.regularMaterial)

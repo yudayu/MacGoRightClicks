@@ -179,6 +179,9 @@ class MainViewController: NSViewController {
             ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
             LaunchAtStartupManager.shared.setContexMenuEnable(true)
             
+            // 初始化默认脚本（如果不存在）
+            initializeDefaultScripts()
+            
             sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
             sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
             
@@ -205,6 +208,76 @@ class MainViewController: NSViewController {
                 updateSystemFolderMapping()
             }
         }
+    }
+    
+    // 初始化默认脚本
+    private func initializeDefaultScripts() {
+        logInfo("🚀 开始初始化默认脚本")
+        
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
+            logError("❌ 无法访问共享UserDefaults")
+            return
+        }
+        
+        // 检查是否已经有默认脚本存在
+        let existingScripts = ContexMenuItems.loadExecuteScriptItems()
+        let hasDefaultScripts = existingScripts.contains { script in
+            script.name == "禁止屏幕保护程序" || script.name == "恢复屏幕保护程序"
+        }
+        
+        if hasDefaultScripts {
+            logInfo("✅ 默认脚本已存在，跳过初始化")
+            return
+        }
+        
+        logInfo("📝 初始化默认脚本")
+        
+        // 启用执行脚本功能
+        sharedDefaults.set(true, forKey: "com.macgo.rightclicks.executeScriptsEnable")
+        logInfo("✅ 已启用执行脚本功能开关")
+        
+        // 创建默认的屏幕保护程序控制脚本
+        let disableScreensaverScript = ExecuteScriptItem(
+            name: "禁止屏幕保护程序",
+            scriptPath: "", // 空路径，将使用bundledScriptPath
+            scriptType: .shell,
+            isEnabled: true,
+            isShowInMainMenu: false,
+            acceptsFileParameter: false
+        )
+        
+        let restoreScreensaverScript = ExecuteScriptItem(
+            name: "恢复屏幕保护程序",
+            scriptPath: "", // 空路径，将使用bundledScriptPath
+            scriptType: .shell,
+            isEnabled: true,
+            isShowInMainMenu: false,
+            acceptsFileParameter: false
+        )
+        
+        logInfo("📦 创建屏幕保护程序控制脚本")
+        
+        // 将新脚本添加到现有脚本列表中
+        var allScripts = existingScripts
+        allScripts.append(disableScreensaverScript)
+        allScripts.append(restoreScreensaverScript)
+        
+        // 保存更新后的脚本列表
+        ContexMenuItems.saveExecuteScriptItems(allScripts)
+        logInfo("✅ 脚本配置已保存到UserDefaults")
+        
+        // 安装脚本到App Group目录
+        do {
+            try ScriptManager.shared.installScript(disableScreensaverScript)
+            logInfo("✅ 禁止屏幕保护程序脚本安装成功")
+            
+            try ScriptManager.shared.installScript(restoreScreensaverScript)
+            logInfo("✅ 恢复屏幕保护程序脚本安装成功")
+        } catch {
+            logError("❌ 屏幕保护程序控制脚本安装失败: \(error.localizedDescription)")
+        }
+        
+        logInfo("🎉 默认脚本初始化完成")
     }
     
     private func compareVersions(_ version1: String, _ version2: String) -> ComparisonResult {

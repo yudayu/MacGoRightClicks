@@ -355,6 +355,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         buildQuickAccessMenuIfNeeded(menu, showIcon: showIcon)
         buildScreenCaptureMenuIfNeeded(menu, showIcon: showIcon)
         buildDuplicateFileCleanupMenuIfNeeded(menu, showIcon: showIcon)
+        buildExecuteScriptMenuIfNeeded(menu, showIcon: showIcon)
         
         // 检查是否需要合并显示菜单项
         let shouldMergeMenuItems = checkMergeMenuItemsSetting()
@@ -379,6 +380,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         if items.count > 1 {
             // 多选菜单
             buildCopyAndMoveMenuIfNeeded(menu, showIcon: showIcon)
+            buildExecuteScriptMenuIfNeeded(menu, showIcon: showIcon)
             currentMenuItems = filterMenuItems(
                 isFile: true,
                 isFolder: true,
@@ -393,10 +395,10 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             if !URL.isVolumes {
                 buildCopyAndMoveMenuIfNeeded(menu, showIcon: showIcon)
                 buildCustomIconsMenuIfNeeded(menu, selectedURL: URL, showIcon: showIcon)
+                buildExecuteScriptMenuIfNeeded(menu, showIcon: showIcon)
                 
                 if URL.isDirectory {
                     buildOpenWithMenuIfNeeded(menu, selectedFolderURL: URL, showIcon: showIcon)
-                    buildExecuteScriptMenuIfNeeded(menu, selectedFolderURL: URL, showIcon: showIcon)
                 }
             }
             
@@ -627,8 +629,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         menu.addItem(menuItem)
     }
     
-    private func buildExecuteScriptMenuIfNeeded(_ menu: NSMenu, selectedFolderURL: URL, showIcon: Bool) {
-        guard selectedFolderURL.isDirectory, !selectedFolderURL.isVolumes else { return }
+    private func buildExecuteScriptMenuIfNeeded(_ menu: NSMenu, showIcon: Bool) {
         
         // 检查执行脚本功能是否启用
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
@@ -641,11 +642,26 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         let enabledScripts = allScripts.filter { $0.isEnabled }
         guard !enabledScripts.isEmpty else { return }
         
+        // 根据当前上下文过滤脚本
+        let hasSelectedFiles = currentContext?.selectedURLs?.isEmpty == false
+        let isEmptySpace = currentContext?.isEmptySpace == true
+        let availableScripts = enabledScripts.filter { script in
+            if script.acceptsFileParameter {
+                // 需要文件参数的脚本：只有在选中文件时才显示
+                return hasSelectedFiles
+            } else {
+                // 不需要文件参数的脚本：只在空白处点击时显示
+                return isEmptySpace
+            }
+        }
+        
+        guard !availableScripts.isEmpty else { return }
+        
         let title = LocalizationManager.shared.localizedString("执行脚本", comment: "Execute script submenu title")
         let menuItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         
-        for (index, script) in enabledScripts.enumerated() {
+        for (index, script) in availableScripts.enumerated() {
             let itemTitle = script.name
             let subItem = NSMenuItem(title: itemTitle, action: #selector(handleExecuteScriptAction(_:)), keyEquivalent: "")
             subItem.target = self

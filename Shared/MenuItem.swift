@@ -799,14 +799,16 @@ public struct ExecuteScriptItem: Codable, Equatable {
     let scriptPath: String  // 脚本文件路径
     let scriptType: ScriptType  // 脚本类型
     var isShowInMainMenu: Bool  // 是否在主菜单显示
+    var acceptsFileParameter: Bool  // 是否接收文件作为参数
     
-    public init(name: String, scriptPath: String, scriptType: ScriptType, isEnabled: Bool = true, isShowInMainMenu: Bool = false) {
+    public init(name: String, scriptPath: String, scriptType: ScriptType, isEnabled: Bool = true, isShowInMainMenu: Bool = false, acceptsFileParameter: Bool = false) {
         self.id = UUID()
         self.name = name
         self.scriptPath = scriptPath
         self.scriptType = scriptType
         self.isEnabled = isEnabled
         self.isShowInMainMenu = isShowInMainMenu
+        self.acceptsFileParameter = acceptsFileParameter
     }
     
     // 获取脚本在沙盒中的存储路径

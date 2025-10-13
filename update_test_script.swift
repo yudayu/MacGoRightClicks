@@ -14,7 +14,8 @@ if let sharedDefaults = UserDefaults(suiteName: appGroup) {
         scriptPath: "", // 空路径，将使用bundledScriptPath
         scriptType: .shell,
         isEnabled: true,
-        isShowInMainMenu: false
+        isShowInMainMenu: false,
+        acceptsFileParameter: false
     )
     
     let scripts = [testScript]
@@ -37,14 +38,16 @@ struct ExecuteScriptItem: Codable, Equatable {
     let scriptPath: String
     let scriptType: ScriptType
     var isShowInMainMenu: Bool
+    var acceptsFileParameter: Bool
     
-    init(name: String, scriptPath: String, scriptType: ScriptType, isEnabled: Bool = true, isShowInMainMenu: Bool = false) {
+    init(name: String, scriptPath: String, scriptType: ScriptType, isEnabled: Bool = true, isShowInMainMenu: Bool = false, acceptsFileParameter: Bool = false) {
         self.id = UUID()
         self.name = name
         self.scriptPath = scriptPath
         self.scriptType = scriptType
         self.isEnabled = isEnabled
         self.isShowInMainMenu = isShowInMainMenu
+        self.acceptsFileParameter = acceptsFileParameter
     }
 }
 
