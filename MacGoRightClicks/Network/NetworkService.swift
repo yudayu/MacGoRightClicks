@@ -16,7 +16,7 @@ class NetworkService {
     
     static let shared = NetworkService()
     #if DEBUG
-    private let baseURL = "https://open.macgo.cn" //"https://open.test.macgo.cn"
+    private let baseURL = "http://open.test.macgo.cn"
     #else
     private let baseURL = "https://open.macgo.cn"
     #endif

@@ -23,6 +23,19 @@
 	</array>
 	<key>NSAccessibilityUsageDescription</key>
 	<string>这个应用需要使用辅助功能来实现无障碍操作</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>open.test.macgo.cn</key>
+			<dict>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+				<key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
 	<key>NSNetworkUsageDescription</key>
 	<string>${PRODUCT_NAME} ${MARKETING_VERSION}</string>
 	<key>NSScreenCaptureUsageDescription</key>

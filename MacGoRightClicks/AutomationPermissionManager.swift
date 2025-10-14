@@ -32,16 +32,16 @@ public class AutomationPermissionManager {
     
     /// 检查对指定应用的自动化权限
     private func checkAutomationPermissionForBundleID(_ bundleID: String) -> Bool {
-        // 检测沙盒环境
-        let isSandboxed = ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil
-        
-        if isSandboxed {
-            // 沙盒环境：使用应用名称
-            return checkPermissionInSandbox(for: bundleID)
-        } else {
-            // 非沙盒环境：使用 bundle identifier
-            return checkPermissionStandard(for: bundleID)
-        }
+        #if APP_STORE
+        // App Store 版本（沙盒环境）：使用应用名称
+        return checkPermissionInSandbox(for: bundleID)
+        #elseif STANDALONE
+        // 独立版本（非沙盒环境）：使用 bundle identifier
+        return checkPermissionStandard(for: bundleID)
+        #else
+        // 默认环境：使用 bundle identifier
+        return checkPermissionStandard(for: bundleID)
+        #endif
     }
     
     /// 沙盒环境下的权限检查
@@ -178,16 +178,16 @@ public class AutomationPermissionManager {
     
     /// 执行权限请求脚本
     private func executePermissionRequestScript() {
-        // 检测沙盒环境
-        let isSandboxed = ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil
-        
-        if isSandboxed {
-            // 沙盒环境：使用更简单的脚本
-            executeSandboxPermissionScript()
-        } else {
-            // 非沙盒环境：使用标准脚本
-            executeStandardPermissionScript()
-        }
+        #if APP_STORE
+        // App Store 版本（沙盒环境）：使用更简单的脚本
+        executeSandboxPermissionScript()
+        #elseif STANDALONE
+        // 独立版本（非沙盒环境）：使用标准脚本
+        executeStandardPermissionScript()
+        #else
+        // 默认环境：使用标准脚本
+        executeStandardPermissionScript()
+        #endif
     }
     
     /// 沙盒环境下的权限请求脚本

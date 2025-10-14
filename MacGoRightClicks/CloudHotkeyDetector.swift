@@ -1499,27 +1499,15 @@ class CloudStorageDetector {
     private func getDesktopPath() -> String? {
         print("🔍 获取桌面路径开始")
         
-        // 方法1：通过 FileManager 获取桌面路径
-        if let desktopURL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first {
-            let path = desktopURL.path
-            print("✅ 通过 FileManager 获取桌面路径: \(path)")
-            return path
-        }
-        
-        print("⚠️ FileManager 方法失败，尝试用户主目录方法")
-        
-        // 方法2：通过用户主目录构建桌面路径
-        let homeDirectory = FileManager.default.homeDirectoryForCurrentUser
-        let desktopPath = homeDirectory.appendingPathComponent("Desktop").path
-        print("🔍 用户主目录: \(homeDirectory.path)")
-        print("🔍 构建的桌面路径: \(desktopPath)")
-        
-        if FileManager.default.fileExists(atPath: desktopPath) {
-            print("✅ 桌面路径存在: \(desktopPath)")
+        // 统一使用 getpwuid(getuid()) 获取真实用户目录
+        if let pw = getpwuid(getuid()) {
+            let homeDir = String(cString: pw.pointee.pw_dir)
+            let desktopPath = (homeDir as NSString).appendingPathComponent("Desktop")
+            print("✅ 通过 getpwuid 获取桌面路径: \(desktopPath)")
             return desktopPath
         }
         
-        print("❌ 桌面路径不存在: \(desktopPath)")
+        print("❌ 无法获取桌面路径")
         return nil
     }
     
@@ -1733,7 +1721,12 @@ class CloudStorageDetector {
     
     /// 获取当前选中的项目
     func getCurrentSelectedItems() -> [String] {
-        // 通过 AppleScript 获取选中的项目
+        #if APP_STORE
+        // 沙盒环境：尝试使用 AXSwift 获取选中的项目
+        print("🔍 沙盒环境：尝试使用 AXSwift 获取选中项目")
+        return getCurrentSelectedItemsByAXSwift()
+        #else
+        // 非沙盒环境：通过 AppleScript 获取选中的项目
         guard hasCachedFinderPermission() else {
             print("❌ 无自动化权限")
             return []
@@ -1774,8 +1767,8 @@ class CloudStorageDetector {
             var error: NSDictionary?
             let result = appleScript.executeAndReturnError(&error)
             
-            if error != nil {
-                print("❌ AppleScript 执行失败")
+            if let error = error {
+                print("❌ AppleScript 执行失败: \(error)")
                 return []
             }
             
@@ -1790,12 +1783,108 @@ class CloudStorageDetector {
                         itemPaths.append(itemString)
                     }
                 }
-                    return itemPaths
+                return itemPaths
             }
         }
         
-                    return []
+        return []
+        #endif
+    }
+    
+    /// 通过 AXSwift 获取当前选中的项目（沙盒环境）
+    private func getCurrentSelectedItemsByAXSwift() -> [String] {
+        print("🔍 使用 AXSwift 获取选中项目")
+        var selectedPaths: [String] = []
+
+        do {
+            // 1️⃣ 获取 Finder 应用
+            guard let finderApp = try Application.allForBundleID("com.apple.finder").first else {
+                print("❌ Finder 未运行")
+                return []
+            }
+            
+            // 2️⃣ 获取 Finder 的所有窗口
+            let windows = try finderApp.windows()
+            print("✅ 找到 \(windows?.count ?? 0) 个 Finder 窗口")
+            
+        } catch {
+            print("❌ AXSwift 错误: \(error)")
+        }
+        
+        return []
+
+            /*
+            // 3️⃣ 找出桌面窗口
+            guard let desktopWindow = windows?.first(where: {
+                guard let title = try? $0.attribute(.title) as? String else { return false }
+                return title.isEmpty || title.localizedCaseInsensitiveContains("Desktop")
+            }) else {
+                print("❌ 未找到桌面窗口")
+                return []
+            }
+
+            print("✅ 找到桌面窗口")
+
+            // 4️⃣ 在桌面窗口中查找内容区域
+            var container: UIElement? = nil
+            if let scrollArea = try? desktopWindow.element(role: .scrollArea) {
+                container = scrollArea
+            } else if let group = try? desktopWindow.element(role: .group) {
+                container = group
+            } else {
+                container = desktopWindow
+            }
+
+            guard let containerElement = container else {
+                print("❌ 桌面窗口中未找到内容区域")
+                return []
+            }
+
+            // 5️⃣ 查找文件图标列表（AXOutline 或 AXList）
+            var fileList: UIElement? = nil
+            if let outline = try? containerElement.element(role: .outline) {
+                fileList = outline
+            } else if let list = try? containerElement.element(role: .list) {
+                fileList = list
+            }
+
+            guard let fileListElement = fileList else {
+                print("❌ 未找到文件列表")
+                return []
+            }
+
+            print("✅ 找到文件列表")
+
+            // 6️⃣ 获取选中项
+            guard let selection = try fileListElement.attribute(.selectedChildren) as? [UIElement],
+                  !selection.isEmpty else {
+                print("❌ 桌面无选中项目")
+                return []
+            }
+
+            print("✅ 找到 \(selection.count) 个选中项目")
+
+            for item in selection {
+                if let url = try? item.attribute(.url) as? URL {
+                    selectedPaths.append(url.path)
+                    print("✅ 获取到选中项目路径: \(url.path)")
+                } else if let name = try? item.attribute(.title) as? String {
+                    // 拼路径
+                    let desktopDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop")
+                    let fullPath = desktopDir.appendingPathComponent(name).path
+                    selectedPaths.append(fullPath)
+                    print("✅ 获取到选中项目名称: \(name) -> \(fullPath)")
                 }
+            }
+
+        } catch {
+            print("❌ AXSwift 错误: \(error)")
+        }
+
+        print("🔍 AXSwift 获取到 \(selectedPaths.count) 个选中项目")
+        return selectedPaths
+             */
+    }
     
     /// 更新选中状态（Finder/桌面分支）
     func updateSelectionState(clickedItem: (name: String?, path: String?, isFile: Bool), isOnDesktop: Bool = false) {
@@ -1960,7 +2049,12 @@ class CloudStorageDetector {
     
     /// 通过 AppleScript 获取 Finder 窗口路径
     private func getFinderWindowPathByAppleScript() -> String? {
-        // 首先检查自动化权限
+        #if APP_STORE
+        // 沙盒环境：AppleScript 可能无法与 Finder 通信，返回 nil
+        print("🔍 沙盒环境：跳过 AppleScript 获取 Finder 窗口路径")
+        return nil
+        #else
+        // 非沙盒环境：通过 AppleScript 获取 Finder 窗口路径
         guard hasCachedFinderPermission() else {
             return nil
         }
@@ -1992,6 +2086,7 @@ class CloudStorageDetector {
         }
         
         return nil
+        #endif
     }
     
     
