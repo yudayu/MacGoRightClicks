@@ -21,9 +21,8 @@ struct SUIBackgroundContainer<Content: View>: View {
         ZStack(alignment: .topLeading) {
             // 统一的背景设置
             RoundedRectangle(cornerRadius: 20)
-                .fill(.clear)
+                .appFill()
                 .frame(width: 238, height: 604)
-                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .ignoresSafeArea()
             
             // 内容区域

@@ -16,9 +16,8 @@ struct SUITutorialView: View {
         ZStack {
             // 圆角矩形内容
             RoundedRectangle(cornerRadius: 20)
-                .fill(.clear)
+                .appFill()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .ignoresSafeArea()
             
             VStack(){
@@ -114,7 +113,7 @@ struct SupportView: View {
         .frame(width: 247, height: 230)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .appFill()
         )
         .overlay(
             RoundedRectangle(cornerRadius: 16)
@@ -165,7 +164,7 @@ struct TutorialView: View {
         .frame(width: 247, height: 230)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .appFill()
         )
         .overlay(
             RoundedRectangle(cornerRadius: 16)

@@ -107,7 +107,7 @@ struct SUIObjectMenuView: View {
                             title: "打开方式",
                             icon: Image("openWith"),
                             selectedIcon: Image("openWithSelected"),
-                            selectedBackgroundColor: Color(hex: "FFFFFF"),
+                            selectedBackgroundColor: Color(hex: "FFF3F7"),
                             isSelected: $openWithSelected
                         ) {
                             NotificationCenter.default.post(name: .openWithClicked, object: nil)
@@ -566,7 +566,7 @@ struct SUIMenuNavigationBar: View {
         HStack(spacing: 10) {
             // 返回按钮
             Circle()
-                .fill(.regularMaterial)
+                .fill(Color("BackBtnFrameColor"))
                 .overlay(
                     Circle()
                         .stroke(Color("InnerBorder"), lineWidth: 1.0)
@@ -633,7 +633,7 @@ struct SUIMenuNavigationBar: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: 23)
-                    .fill(.regularMaterial)
+                    .fill(Color("FrameBackColor"))
                     .overlay(
                         RoundedRectangle(cornerRadius: 23)
                             .stroke(Color("InnerBorder"), lineWidth: 1.0)

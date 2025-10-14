@@ -520,11 +520,7 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
     
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
         // 菜单项高亮时的处理
-        if item != nil {
-            print("📋 菜单项高亮")
-        }
     }
-    
     
     private func handleOtherMouseDown(event: CGEvent) -> Unmanaged<CGEvent>? {
         // 检查是否启用中键点击
@@ -662,19 +658,58 @@ class CloudStorageDetector {
     
     /// 检查鼠标是否在 Finder 窗口中（不区分是否为云存储）
     func isMouseInFinderWindow(at location: CGPoint) -> Bool {
-        guard let finderWindow = getFinderWindowAt(location: location) else {
-            return false
+        // 首选：通过 AX 定位窗口
+        if getFinderWindowAt(location: location) != nil {
+            print("[Detect] 通过 AX 命中 Finder 窗口")
+            return true
         }
-        return true
+        #if APP_STORE
+        // 兜底：在沙盒中，AX 有时拿不到鼠标下元素；用 CGWindow 列表判断顶层窗口是否 Finder
+        if isFinderWindowUnderMouseByCGWindow(at: location) {
+            print("[Detect] 通过 CGWindow 命中 Finder 顶层窗口")
+            return true
+        }
+        #endif
+        return false
     }
     
     /// 检查鼠标是否在云存储 Finder 中
     func isMouseInCloudStorageFinder(at location: CGPoint) -> Bool {
-        guard let finderWindow = getFinderWindowAt(location: location) else {
-            return false
+        if let finderWindow = getFinderWindowAt(location: location) {
+            let isCloud = isCloudStorageWindow(finderWindow)
+            #if APP_STORE
+            if !isCloud {
+                // AX 命中但无法通过窗口属性判断，继续用聚焦窗口 document 兜底
+                if let fallback = isCloudStorageFinderByFocusedAX() {
+                    print("[Detect] AX 窗口检查非云存储，聚焦窗口兜底=\(fallback)")
+                    return fallback
+                }
+                // 进一步兜底：使用 CGWindow 标题进行启发式判断
+                if let title = topFinderWindowTitleUnderMouse(at: location) {
+                    let isCloudByTitle = isCloudStorageTitleHeuristic(title)
+                    print("[Detect] 通过 CGWindow 标题启发式判断云存储=\(isCloudByTitle), 标题=\(title)")
+                    return isCloudByTitle
+                }
+            }
+            #endif
+            return isCloud
         }
-        
-        return isCloudStorageWindow(finderWindow)
+        #if APP_STORE
+        // 兜底：若 AX 未命中，但顶层窗口为 Finder，则尝试通过聚焦 Finder 窗口的 document 判断
+        if isFinderWindowUnderMouseByCGWindow(at: location) {
+            if let isCloud = isCloudStorageFinderByFocusedAX() {
+                print("[Detect] 通过聚焦 Finder 窗口 document 判断云存储: \(isCloud)")
+                return isCloud
+            }
+            // 进一步兜底：标题启发式
+            if let title = topFinderWindowTitleUnderMouse(at: location) {
+                let isCloudByTitle = isCloudStorageTitleHeuristic(title)
+                print("[Detect] 通过 CGWindow 标题启发式判断云存储(AX/AS失败)=\(isCloudByTitle), 标题=\(title)")
+                return isCloudByTitle
+            }
+        }
+        #endif
+        return false
     }
     
     /// 检查鼠标是否在桌面上
@@ -755,15 +790,14 @@ class CloudStorageDetector {
         var selectedURLs: [URL] = []
         var menuKind: FIMenuKind = .contextualMenuForItems
         
-        // 使用与主检测逻辑一致的桌面检测方法
-        let isOnDesktop = isMouseOnDesktop(at: location)
-        print("🔍 桌面检测结果: \(isOnDesktop)")
-        
-        if isOnDesktop {
-            print("📁 使用桌面上下文")
+        // 优先判断 Finder 窗口，其次才是桌面
+        if isMouseInFinderWindow(at: location) {
+            print("📁 使用 Finder 窗口上下文 (优先)")
+        } else if isMouseOnDesktop(at: location) {
+            print("📁 使用桌面上下文 (Finder 未命中)")
             return gatherDesktopContext(at: location, precomputedSelectedPaths: precomputedSelectedPaths, precomputedClickedItem: precomputedClickedItem)
         } else {
-            print("📁 使用 Finder 窗口上下文")
+            print("📁 使用 Finder 窗口上下文 (兜底)")
         }
         
         // 选中项（优先使用预计算的选中状态；避免切换选中影响前窗）
@@ -782,24 +816,39 @@ class CloudStorageDetector {
             }
         }
         
-        // 若没有点击项路径，则优先使用“鼠标下 Finder 窗口”的路径：
+        // 若没有点击项路径，则优先使用“鼠标下 Finder 窗口”的路径（APP_STORE 优先 AXDocument）
         if targetURL == nil {
             if let win = getFinderWindowAt(location: location) {
-                // 尝试将该窗口置前（AXRaise/焦点），再用 AppleScript 获取前窗路径
-                _ = bringAXWindowToFront(win)
-                // 轻微延时，确保激活完成
-                Thread.sleep(forTimeInterval: 0.05)
-                if let frontPath = getFinderWindowPathByAppleScript() {
-                    targetURL = URL(fileURLWithPath: frontPath)
+                // APP_STORE: 优先通过 AXDocument 获取
+                #if APP_STORE
+                if let doc: String = getFinderWindowDocumentURL(win) {
+                    targetURL = URL(fileURLWithPath: doc)
+                }
+                #endif
+                if targetURL == nil {
+                    // 置前窗口，尽力而为
+                    _ = bringAXWindowToFront(win)
+                    Thread.sleep(forTimeInterval: 0.05)
                 }
             }
+            #if APP_STORE
+            if targetURL == nil {
+                // 兜底：使用聚焦 Finder 窗口 document
+                if let app = Application.allForBundleID("com.apple.finder").first,
+                   let focused: UIElement = try? app.attribute(.focusedWindow),
+                   let doc: String = try? focused.attribute(.document) {
+                    let path = doc.hasPrefix("file://") ? (URL(string: doc)?.path ?? doc) : doc
+                    targetURL = URL(fileURLWithPath: path)
+                }
+            }
+            #endif
+            #if !APP_STORE
             if targetURL == nil, let windowPath = getFinderWindowPathByMatchingBounds(at: location) {
-                // 通过窗口 bounds 在 AppleScript 中匹配对应窗口获取 target
                 targetURL = URL(fileURLWithPath: windowPath)
             } else if targetURL == nil, let frontPath = getFinderWindowPathByAppleScript() {
-                // 兜底：使用前台 Finder 窗口路径
                 targetURL = URL(fileURLWithPath: frontPath)
             }
+            #endif
         }
         
         // 判定菜单类型：无选中项视为空白区域；否则为文件/文件夹菜单
@@ -1028,7 +1077,7 @@ class CloudStorageDetector {
         
         
         // 最多向上查找 10 层
-        for i in 0..<10 {
+        for _ in 0..<10 {
             
             // 获取元素类型
             var role: CFTypeRef?
@@ -1096,6 +1145,93 @@ class CloudStorageDetector {
         
         return false
     }
+
+    #if APP_STORE
+    /// 兜底：使用 CGWindow 列表判断鼠标下是否为 Finder 顶层窗口
+    private func isFinderWindowUnderMouseByCGWindow(at location: CGPoint) -> Bool {
+        guard let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else {
+            return false
+        }
+        for window in windowList {
+            guard let bounds = window[kCGWindowBounds as String] as? [String: Any],
+                  let x = bounds["X"] as? CGFloat,
+                  let y = bounds["Y"] as? CGFloat,
+                  let width = bounds["Width"] as? CGFloat,
+                  let height = bounds["Height"] as? CGFloat else { continue }
+            let frame = CGRect(x: x, y: y, width: width, height: height)
+            if !frame.contains(location) { continue }
+            let owner = window[kCGWindowOwnerName as String] as? String ?? ""
+            let layer = window[kCGWindowLayer as String] as? Int ?? 0
+            let alpha = window[kCGWindowAlpha as String] as? CGFloat ?? 1.0
+            if owner == "Finder" && layer == 0 && alpha > 0.01 {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// 兜底：通过聚焦 Finder 窗口的 document 路径判断是否为云存储
+    private func isCloudStorageFinderByFocusedAX() -> Bool? {
+        do {
+            guard let app = Application.allForBundleID("com.apple.finder").first else { return nil }
+            if let focusedWin: UIElement = try app.attribute(.focusedWindow) {
+                if let doc: String = try? focusedWin.attribute(.document) {
+                    let path = doc.hasPrefix("file://") ? (URL(string: doc)?.path ?? doc) : doc
+                    print("[Detect] 聚焦 Finder 窗口 document: \(path)")
+                    return isCloudStoragePath(path)
+                }
+            }
+        } catch {
+            print("[Detect] AX 读取聚焦 Finder 窗口失败: \(error)")
+        }
+        #if APP_STORE
+        // 兜底：尝试使用 AppleScript 获取前台 Finder 窗口路径（需要自动化权限）
+        if hasCachedFinderPermission(), let path = getFinderWindowPathByAppleScript() {
+            print("[Detect] 兜底 AppleScript 前窗路径: \(path)")
+            return isCloudStoragePath(path)
+        }
+        #endif
+        return nil
+    }
+
+    /// 获取鼠标下顶层 Finder 窗口的标题（CGWindow）
+    private func topFinderWindowTitleUnderMouse(at location: CGPoint) -> String? {
+        guard let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else {
+            return nil
+        }
+        for window in windowList {
+            guard let bounds = window[kCGWindowBounds as String] as? [String: Any],
+                  let x = bounds["X"] as? CGFloat,
+                  let y = bounds["Y"] as? CGFloat,
+                  let width = bounds["Width"] as? CGFloat,
+                  let height = bounds["Height"] as? CGFloat else { continue }
+            let frame = CGRect(x: x, y: y, width: width, height: height)
+            if !frame.contains(location) { continue }
+            let owner = window[kCGWindowOwnerName as String] as? String ?? ""
+            let layer = window[kCGWindowLayer as String] as? Int ?? 0
+            let alpha = window[kCGWindowAlpha as String] as? CGFloat ?? 1.0
+            if owner == "Finder" && layer == 0 && alpha > 0.01 {
+                let name = window[kCGWindowName as String] as? String
+                return name
+            }
+        }
+        return nil
+    }
+
+    /// 基于窗口标题的云存储启发式判断
+    private func isCloudStorageTitleHeuristic(_ title: String) -> Bool {
+        let identifiers = [
+            "iCloud", "iCloud Drive", "iCloud 云盘",
+            "OneDrive", "OneDrive -", // 组织/个人
+            "Google Drive", "Google Drive -",
+            "Dropbox", "Box"
+        ]
+        for key in identifiers {
+            if title.localizedCaseInsensitiveContains(key) { return true }
+        }
+        return false
+    }
+    #endif
     
     /// 获取窗口标题
     private func getWindowTitle(_ window: AXUIElement) -> String? {
@@ -1304,8 +1440,8 @@ class CloudStorageDetector {
             return cached.hasRealWindow
         }
         
-        // 获取所有窗口
-        let windowList = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
+        // 获取所有窗口（前到后顺序）
+        let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID)
         
         guard let windows = windowList as? [[String: Any]] else {
             let emptyResult = (hasRealWindow: false, windowName: nil as String?, windowOwner: nil as String?)
@@ -1313,8 +1449,8 @@ class CloudStorageDetector {
             return false
         }
         
-        // 只检查可能覆盖鼠标位置的窗口，减少遍历
-        for window in windows {
+        // 只检查可能覆盖鼠标位置的窗口，按系统返回的前后顺序遍历
+        for (idx, window) in windows.enumerated() {
             guard let bounds = window[kCGWindowBounds as String] as? [String: Any],
                   let x = bounds["X"] as? CGFloat,
                   let y = bounds["Y"] as? CGFloat,
@@ -1325,18 +1461,24 @@ class CloudStorageDetector {
             
             let windowFrame = CGRect(x: x, y: y, width: width, height: height)
             
-            // 只检查覆盖鼠标位置的窗口
+            // 只检查覆盖鼠标位置的窗口（前->后第一个命中作为候选）
             if windowFrame.contains(location) {
-                // 检查是否为真正的应用窗口
+                let windowName = window[kCGWindowName as String] as? String ?? ""
+                let windowOwner = window[kCGWindowOwnerName as String] as? String ?? ""
+                let layer = window[kCGWindowLayer as String] as? Int ?? 0
+                let alpha = window[kCGWindowAlpha as String] as? CGFloat ?? 1.0
+                print("🔎 覆盖位置的候选窗口[\(idx)]: name=\(windowName), owner=\(windowOwner), layer=\(layer), alpha=\(alpha)")
+
                 if isRealApplicationWindow(window: window) {
-                    let windowName = window[kCGWindowName as String] as? String ?? "未知窗口"
-                    let windowOwner = window[kCGWindowOwnerName as String] as? String ?? "未知应用"
-                    print("✅ 找到覆盖鼠标位置的真实应用窗口: \(windowName) (\(windowOwner))")
-                    
-                    // 缓存结果
-                    let result = (hasRealWindow: true, windowName: windowName, windowOwner: windowOwner)
+                    let visibleName = windowName.isEmpty ? "(无标题窗口)" : windowName
+                    let visibleOwner = windowOwner.isEmpty ? "(未知应用)" : windowOwner
+                    print("✅ 找到覆盖鼠标位置的真实应用窗口: \(visibleName) (\(visibleOwner))")
+                    let result = (hasRealWindow: true, windowName: visibleName, windowOwner: visibleOwner)
                     windowDetectionCache[key] = result
                     return true
+                } else {
+                    // 继续寻找下一层（例如系统 UI 或透明窗口）
+                    continue
                 }
             }
         }
@@ -1442,6 +1584,7 @@ class CloudStorageDetector {
         let windowName = window[kCGWindowName as String] as? String ?? ""
         let windowOwner = window[kCGWindowOwnerName as String] as? String ?? ""
         let windowLayer = window[kCGWindowLayer as String] as? Int ?? 0
+        let windowAlpha = window[kCGWindowAlpha as String] as? CGFloat ?? 1.0
         
         // 排除系统窗口
         let systemWindowOwners = [
@@ -1450,8 +1593,7 @@ class CloudStorageDetector {
             "SystemUIServer",
             "Control Center",
             "NotificationCenter",
-            "Spotlight",
-            "Finder"
+            "Spotlight"
         ]
         
         // 排除系统窗口名称
@@ -1462,8 +1604,11 @@ class CloudStorageDetector {
             "Desktop Picture"
         ]
         
-        // 排除低层级窗口（通常是系统UI）
+        // 排除低层级或完全透明窗口
         if windowLayer < 0 {
+            return false
+        }
+        if windowAlpha <= 0.01 {
             return false
         }
         
@@ -1790,100 +1935,141 @@ class CloudStorageDetector {
         return []
         #endif
     }
-    
-    /// 通过 AXSwift 获取当前选中的项目（沙盒环境）
-    private func getCurrentSelectedItemsByAXSwift() -> [String] {
-        print("🔍 使用 AXSwift 获取选中项目")
-        var selectedPaths: [String] = []
 
-        do {
-            // 1️⃣ 获取 Finder 应用
-            guard let finderApp = try Application.allForBundleID("com.apple.finder").first else {
-                print("❌ Finder 未运行")
-                return []
-            }
-            
-            // 2️⃣ 获取 Finder 的所有窗口
-            let windows = try finderApp.windows()
-            print("✅ 找到 \(windows?.count ?? 0) 个 Finder 窗口")
-            
-        } catch {
-            print("❌ AXSwift 错误: \(error)")
-        }
-        
-        return []
+    // MARK: - AX 辅助工具（仅 APP_STORE 使用）
 
-            /*
-            // 3️⃣ 找出桌面窗口
-            guard let desktopWindow = windows?.first(where: {
-                guard let title = try? $0.attribute(.title) as? String else { return false }
-                return title.isEmpty || title.localizedCaseInsensitiveContains("Desktop")
-            }) else {
-                print("❌ 未找到桌面窗口")
-                return []
-            }
+    /// 判断是否为桌面窗口标题（空/含 Desktop/桌面）
+    private func axIsDesktopWindowTitle(_ title: String?) -> Bool {
+        guard let t = title?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
+        return t.isEmpty || t.localizedCaseInsensitiveContains("Desktop") || t.contains("桌面")
+    }
 
-            print("✅ 找到桌面窗口")
+    /// 在容器中寻找文件列表（Outline/List），通过遍历子节点（BFS，限制深度）
+    private func axFindFileListElement(in container: UIElement) -> UIElement? {
+        struct QueueItem { let element: UIElement; let depth: Int }
+        var queue: [QueueItem] = [QueueItem(element: container, depth: 0)]
+        let maxDepth = 6
+        var index = 0
+        while index < queue.count {
+            let current = queue[index]
+            index += 1
+            if current.depth > maxDepth { continue }
 
-            // 4️⃣ 在桌面窗口中查找内容区域
-            var container: UIElement? = nil
-            if let scrollArea = try? desktopWindow.element(role: .scrollArea) {
-                container = scrollArea
-            } else if let group = try? desktopWindow.element(role: .group) {
-                container = group
-            } else {
-                container = desktopWindow
-            }
-
-            guard let containerElement = container else {
-                print("❌ 桌面窗口中未找到内容区域")
-                return []
-            }
-
-            // 5️⃣ 查找文件图标列表（AXOutline 或 AXList）
-            var fileList: UIElement? = nil
-            if let outline = try? containerElement.element(role: .outline) {
-                fileList = outline
-            } else if let list = try? containerElement.element(role: .list) {
-                fileList = list
-            }
-
-            guard let fileListElement = fileList else {
-                print("❌ 未找到文件列表")
-                return []
-            }
-
-            print("✅ 找到文件列表")
-
-            // 6️⃣ 获取选中项
-            guard let selection = try fileListElement.attribute(.selectedChildren) as? [UIElement],
-                  !selection.isEmpty else {
-                print("❌ 桌面无选中项目")
-                return []
-            }
-
-            print("✅ 找到 \(selection.count) 个选中项目")
-
-            for item in selection {
-                if let url = try? item.attribute(.url) as? URL {
-                    selectedPaths.append(url.path)
-                    print("✅ 获取到选中项目路径: \(url.path)")
-                } else if let name = try? item.attribute(.title) as? String {
-                    // 拼路径
-                    let desktopDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop")
-                    let fullPath = desktopDir.appendingPathComponent(name).path
-                    selectedPaths.append(fullPath)
-                    print("✅ 获取到选中项目名称: \(name) -> \(fullPath)")
+            if let role: Role = try? current.element.attribute(.role) {
+                if role == .outline || role == .list {
+                    print("[AXSelected] 找到文件列表 role=\(role)")
+                    return current.element
                 }
             }
 
+            if let children: [UIElement] = try? current.element.attribute(.children) {
+                for child in children {
+                    queue.append(QueueItem(element: child, depth: current.depth + 1))
+                }
+            }
+        }
+        print("[AXSelected] 未找到文件列表元素")
+        return nil
+    }
+
+    /// 获取窗口的基础路径（优先 .document，兼容 file://）
+    private func axGetBasePathForWindow(_ window: UIElement) -> String? {
+        if let docString: String = try? window.attribute(.document) {
+            if docString.hasPrefix("file://") { return URL(string: docString)?.path }
+            return docString
+        }
+        return nil
+    }
+
+    /// 通过 AXSwift 获取当前选中的项目（沙盒环境）
+    private func getCurrentSelectedItemsByAXSwift() -> [String] {
+        print("[AXSelected] 开始通过 AXSwift 获取选中项目（APP_STORE）")
+        var selectedPaths: [String] = []
+
+        do {
+            // Finder 应用
+            guard let finderApp = Application.allForBundleID("com.apple.finder").first else {
+                print("❌ Finder 未运行")
+                return []
+            }
+
+            // 聚焦窗口 + 所有窗口 作为候选
+            var candidateWindows: [UIElement] = []
+            let focused: UIElement? = try? finderApp.attribute(.focusedWindow)
+            print("[AXSelected] 是否有聚焦窗口: \(focused != nil)")
+            if let focused = focused { candidateWindows.append(focused) }
+            if let all = try finderApp.windows() { candidateWindows.append(contentsOf: all) }
+            print("[AXSelected] 候选 Finder 窗口数量: \(candidateWindows.count)")
+
+            // 遍历候选窗口，提取选中项
+            for window in candidateWindows {
+                let title: String? = try? window.attribute(.title)
+                let basePath = axGetBasePathForWindow(window)
+                print("[AXSelected] 窗口标题=\(title ?? "(无)") basePath=\(basePath ?? "nil")")
+
+                guard let fileList = axFindFileListElement(in: window) else {
+                    print("[AXSelected] 未找到文件列表，跳过该窗口")
+                    continue
+                }
+                guard let selection: [UIElement] = try fileList.attribute(.selectedChildren), !selection.isEmpty else {
+                    print("[AXSelected] 文件列表中无选中项，跳过该窗口")
+                    continue
+                }
+
+                print("[AXSelected] 命中选中项数量: \(selection.count)")
+
+                for item in selection {
+                    if let url: URL = try? item.attribute(.url) {
+                        selectedPaths.append(url.path)
+                        continue
+                    }
+                    let name: String? = try? item.attribute(.title)
+                    if let name = name, !name.isEmpty {
+                        if let base = basePath {
+                            let path = URL(fileURLWithPath: base).appendingPathComponent(name).path
+                            selectedPaths.append(path)
+                        } else if axIsDesktopWindowTitle(title), let desktop = getDesktopPath() {
+                            let path = URL(fileURLWithPath: desktop).appendingPathComponent(name).path
+                            selectedPaths.append(path)
+                        }
+                    }
+                }
+
+                if !selectedPaths.isEmpty { break }
+            }
+
+            // 兜底：直接从桌面窗口读取
+            if selectedPaths.isEmpty {
+                print("[AXSelected] 候选窗口未取到选中项，尝试桌面窗口兜底…")
+                if let all = try? finderApp.windows() {
+                    if let desktopWin = all.first(where: { axIsDesktopWindowTitle((try? $0.attribute(.title) as String?) ?? nil) }) {
+                        let basePath = axGetBasePathForWindow(desktopWin) ?? getDesktopPath()
+                        if let list = axFindFileListElement(in: desktopWin),
+                           let selection: [UIElement] = try? list.attribute(.selectedChildren),
+                           !selection.isEmpty {
+                            print("[AXSelected] 桌面窗口选中项数量: \(selection.count)")
+                            for item in selection {
+                                if let url: URL = try? item.attribute(.url) {
+                                    selectedPaths.append(url.path)
+                                } else if let name: String = (try? item.attribute(.title)) ?? nil, let base = basePath {
+                                    let path = URL(fileURLWithPath: base).appendingPathComponent(name).path
+                                    selectedPaths.append(path)
+                                }
+                            }
+                        } else {
+                            print("[AXSelected] 桌面窗口无选中项")
+                        }
+                    } else {
+                        print("[AXSelected] 未找到疑似桌面窗口")
+                    }
+                }
+            }
         } catch {
             print("❌ AXSwift 错误: \(error)")
         }
 
-        print("🔍 AXSwift 获取到 \(selectedPaths.count) 个选中项目")
+        print("[AXSelected] 完成，获取到选中项目数量: \(selectedPaths.count)")
         return selectedPaths
-             */
     }
     
     /// 更新选中状态（Finder/桌面分支）
@@ -2050,10 +2236,12 @@ class CloudStorageDetector {
     /// 通过 AppleScript 获取 Finder 窗口路径
     private func getFinderWindowPathByAppleScript() -> String? {
         #if APP_STORE
-        // 沙盒环境：AppleScript 可能无法与 Finder 通信，返回 nil
-        print("🔍 沙盒环境：跳过 AppleScript 获取 Finder 窗口路径")
-        return nil
-        #else
+        // 沙盒环境：若已授予自动化权限，则尝试 AppleScript
+        guard hasCachedFinderPermission() else {
+            print("🔍 沙盒环境：无自动化权限，跳过 AppleScript 获取 Finder 窗口路径")
+            return nil
+        }
+        #endif
         // 非沙盒环境：通过 AppleScript 获取 Finder 窗口路径
         guard hasCachedFinderPermission() else {
             return nil
@@ -2086,7 +2274,6 @@ class CloudStorageDetector {
         }
         
         return nil
-        #endif
     }
     
     

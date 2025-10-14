@@ -222,7 +222,7 @@ struct UpdateCheckingView: View {
         .frame(width: 400, height: 358)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .fill(Color("FrameBackColor"))
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }
@@ -291,7 +291,7 @@ struct UpdateAvailableView: View {
         .frame(width: 400, height: 358)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .fill(Color("FrameBackColor"))
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }
@@ -335,7 +335,7 @@ struct UpdateNotAvailableView: View {
         .frame(width: 400, height: 358)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .fill(Color("FrameBackColor"))
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }
@@ -394,7 +394,7 @@ struct UpdateErrorView: View {
         .frame(width: 400, height: 358)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .fill(Color("FrameBackColor"))
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }

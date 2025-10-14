@@ -28,8 +28,8 @@ struct SUIScreenRecordScreenshotModalView: View {
             
             // 菜单项列表（放在圆角矩形框中，带滚动）
             ZStack {
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(.regularMaterial)
+            RoundedRectangle(cornerRadius: 16)
+            .appFill()
                 
                 ScrollView {
                     VStack(spacing: 0) {

@@ -20,7 +20,5 @@
 	<array>
 		<string>com.apple.universalaccessAuthWarn</string>
 	</array>
-	<key>com.apple.security.temporary-exception.ax</key>
-	<true/>
 </dict>
 </plist>

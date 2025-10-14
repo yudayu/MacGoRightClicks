@@ -8,55 +8,140 @@
 import SwiftUI
 import AppKit
 
-// 检测滚动条显示模式的扩展
-extension View {
-    func dynamicTrailingPadding() -> some View {
-        self.modifier(DynamicTrailingPaddingModifier())
-    }
-}
-
-struct DynamicTrailingPaddingModifier: ViewModifier {
-    @State private var isAlwaysShowScrollers = false
-    @State private var scrollerWidth: CGFloat = 1
+// MARK: - OverlayScrollView 实现（强制使用 overlay 滚动条样式）
+struct OverlayScrollView<Content: View>: View {
+    let axes: Axis.Set
+    @ViewBuilder let content: () -> Content
     
-    func body(content: Content) -> some View {
-        content
-            .padding(.trailing, isAlwaysShowScrollers ? -1 : 16)
-            .onAppear {
-                checkScrollerStyle()
-            }
+    init(_ axes: Axis.Set = .vertical, @ViewBuilder content: @escaping () -> Content) {
+        self.axes = axes
+        self.content = content
     }
     
-    private func checkScrollerStyle() {
-        // 检查系统偏好设置中的滚动条显示模式
-        // 通过 UserDefaults 检查系统设置
-        let scrollerStyle = UserDefaults.standard.string(forKey: "AppleScrollerPagingBehavior")
+    var body: some View {
+        Representable(axes: axes, content: content)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+    
+    private struct Representable<Content: View>: NSViewRepresentable {
+        let axes: Axis.Set
+        @ViewBuilder let content: () -> Content
         
-        // 检查系统偏好设置中的滚动条显示设置
-        let showScrollBars = UserDefaults.standard.string(forKey: "AppleShowScrollBars")
+        func makeNSView(context: Context) -> NSScrollView {
+            let scrollView = NSScrollView()
+            scrollView.drawsBackground = false
+            // 强制 overlay 样式
+            scrollView.scrollerStyle = .overlay
+            scrollView.hasVerticalScroller = axes.contains(.vertical)
+            scrollView.hasHorizontalScroller = axes.contains(.horizontal)
+            scrollView.verticalScrollElasticity = .automatic
+            scrollView.horizontalScrollElasticity = .automatic
+            scrollView.translatesAutoresizingMaskIntoConstraints = false
+            
+            let hosting = NSHostingView(rootView: content())
+            hosting.translatesAutoresizingMaskIntoConstraints = false
+            hosting.wantsLayer = true
+            hosting.layer?.masksToBounds = false
+            
+            let doc = NSView()
+            doc.translatesAutoresizingMaskIntoConstraints = false
+            doc.addSubview(hosting)
+            
+            // 约束：内容撑满文档视图宽度，避免因滚动条占位导致外部视图被撑宽
+            NSLayoutConstraint.activate([
+                hosting.leadingAnchor.constraint(equalTo: doc.leadingAnchor),
+                hosting.trailingAnchor.constraint(equalTo: doc.trailingAnchor),
+                hosting.topAnchor.constraint(equalTo: doc.topAnchor),
+                hosting.bottomAnchor.constraint(equalTo: doc.bottomAnchor),
+                hosting.widthAnchor.constraint(equalTo: doc.widthAnchor)
+            ])
+            
+            scrollView.documentView = doc
+            return scrollView
+        }
         
-        // 如果系统设置为总是显示滚动条，则 isAlwaysShowScrollers 为 true
-        // "Always" 表示总是显示，"WhenScrolling" 表示滚动时显示，"Automatic" 表示自动
-        isAlwaysShowScrollers = (showScrollBars == "Always")
-        
-        // 也可以通过检查 NSScroller 的默认样式来判断
-        DispatchQueue.main.async {
-            // 如果无法从 UserDefaults 获取设置，则使用默认的 overlay 模式
-            if showScrollBars == nil {
-                self.isAlwaysShowScrollers = false
+        func updateNSView(_ nsView: NSScrollView, context: Context) {
+            nsView.hasVerticalScroller = axes.contains(.vertical)
+            nsView.hasHorizontalScroller = axes.contains(.horizontal)
+            nsView.scrollerStyle = .overlay
+            
+            if let doc = nsView.documentView, let hosting = doc.subviews.first as? NSHostingView<Content> {
+                hosting.rootView = content()
             }
         }
     }
 }
 
+// MARK: - 动态尾部填充（恢复“始终显示滚动条”时的旧处理，仅在 legacy 模式下生效）
+private struct DynamicTrailingPaddingModifier: ViewModifier {
+    @State private var trailingPadding: CGFloat = 16
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.trailing, trailingPadding)
+            .onAppear(perform: updatePadding)
+            .onReceive(NotificationCenter.default.publisher(for: NSScroller.preferredScrollerStyleDidChangeNotification)) { _ in
+                updatePadding()
+            }
+    }
+
+    private func updatePadding() {
+        // legacy（始终显示滚动条）时，使用轻微负值抵消外部撑宽；其余模式正常内边距
+        if NSScroller.preferredScrollerStyle == .legacy {
+            trailingPadding = -1
+        } else {
+            trailingPadding = 16
+        }
+    }
+}
+
+private extension View {
+    func dynamicTrailingPadding() -> some View { modifier(DynamicTrailingPaddingModifier()) }
+}
+
+// 为系统“总是显示滚动条/自动显示”模式保留滚动条占位，避免撑宽父视图
+private struct ReserveLegacyScrollerSpace: ViewModifier {
+    @State private var trailingReserve: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.trailing, trailingReserve)
+            .onAppear(perform: updateReserve)
+            .onReceive(NotificationCenter.default.publisher(for: NSScroller.preferredScrollerStyleDidChangeNotification)) { _ in
+                updateReserve()
+            }
+    }
+
+    private func updateReserve() {
+        let style = NSScroller.preferredScrollerStyle
+        if style == .legacy {
+            trailingReserve = NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
+        } else {
+            trailingReserve = 0
+        }
+    }
+}
+
+extension View {
+    func reserveLegacyScrollerSpace() -> some View {
+        modifier(ReserveLegacyScrollerSpace())
+    }
+}
+
 struct SUIPreferencesView: View {
+    @State private var lockedScrollWidth: CGFloat? = nil
+    
     var body: some View {
         ZStack {
-            // 圆角矩形内容
+            // 背景：支持毛玻璃开关（默认不透明 FrameBackColor）
             RoundedRectangle(cornerRadius: 20)
-                .fill(.clear)
+                .appFill()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
+                .background(
+                    Group {
+                        Color.clear
+                    }
+                )
                 .ignoresSafeArea()
             
             // 内容区域
@@ -71,7 +156,9 @@ struct SUIPreferencesView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
                 
-                // 可滚动内容区域
+                // 可滚动内容区域：
+                // - 自动/滚动时：按正常滚动行为
+                // - 始终显示：锁定滚动区域宽度，防止滚动条出现时改变外层布局
                 ScrollView {
                     VStack(spacing: 12) {
                         GeneralSettingsView()
@@ -79,13 +166,36 @@ struct SUIPreferencesView: View {
                         VersionInfoView()
                     }
                     .padding(.leading, 16)
-                    .dynamicTrailingPadding()
                     .padding(.top, 16)
+                    .dynamicTrailingPadding()
                 }
+                .frame(width: lockedScrollWidth, alignment: .topLeading)
+                .background(
+                    GeometryReader { proxy in
+                        // 仅在 legacy 模式且尚未锁定时记录一次初始宽度
+                        Color.clear
+                            .onAppear {
+                                if lockedScrollWidth == nil {
+                                    lockedScrollWidth = proxy.size.width
+                                }
+                            }
+                            .onChange(of: proxy.size.width) { newWidth in
+                                // 允许窗口尺寸变化引起的显著宽度变化；忽略滚动条导致的小幅变动
+                                if let current = lockedScrollWidth {
+                                    if abs(newWidth - current) > 20 { // 阈值：>20pt 视为外部布局变更
+                                        lockedScrollWidth = newWidth
+                                    }
+                                } else {
+                                    lockedScrollWidth = newWidth
+                                }
+                            }
+                    }
+                )
                 // .clipShape(RoundedRectangle(cornerRadius: 16))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        // 不再依赖系统滚动条样式，始终锁定滚动区域基线宽度，避免由于滚动条显示造成的宽度抖动
     }
     
 }

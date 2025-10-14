@@ -171,7 +171,7 @@ struct EnvironmentMenuCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .appFill()
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .fill(isHovered ? Color("InnerFrame") : Color.clear)
@@ -389,7 +389,7 @@ struct PreferenceCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .fill(Color("InnerFrame"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .fill(isHovered ? Color("InnerFrame") : Color.clear)
@@ -437,7 +437,7 @@ struct TutorialCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .fill(Color("InnerFrame"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .fill(isHovered ? Color("InnerFrame") : Color.clear)
@@ -485,7 +485,7 @@ struct SupportCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .fill(Color("InnerFrame"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .fill(isHovered ? Color("InnerFrame") : Color.clear)
@@ -533,7 +533,7 @@ struct MoreAppsCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .fill(Color("InnerFrame"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .fill(isHovered ? Color("InnerFrame") : Color.clear)
@@ -629,9 +629,9 @@ struct ObjectMenuCardView: View {
     let onTap: () -> Void
     
     var body: some View {
-        ZStack(alignment: .topLeading) {
+        ZStack {
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .fill(Color("ObjCardColor"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .fill(isHovered ? Color("InnerFrame") : Color.clear)
@@ -644,10 +644,31 @@ struct ObjectMenuCardView: View {
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 2)
                 )
-            Text("对象操作菜单")
-                .foregroundColor(.primary)
-                .padding(.top, 10)
-                .padding(.leading, 12)
+            
+            // 左上角文本
+            VStack {
+                HStack {
+                    Text("对象操作菜单")
+                        .foregroundColor(.black)
+                        .padding(.top, 10)
+                        .padding(.leading, 12)
+                    Spacer()
+                }
+                Spacer()
+            }
+            
+            // 左下角添加 draw 图片
+            VStack {
+                Spacer()
+                HStack {
+                    Image("draw")
+                        .resizable()
+                        .frame(width: 60, height: 60)
+                        .padding(.leading, 12)
+                        .padding(.bottom, 12)
+                    Spacer()
+                }
+            }
         }
         .frame(width: 218, height: 132)
         .overlay(alignment: .topTrailing) {

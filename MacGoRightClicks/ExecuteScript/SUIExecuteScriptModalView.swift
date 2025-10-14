@@ -28,7 +28,7 @@ struct SUIExecuteScriptModalView: View {
             // 脚本列表（放在圆角矩形框中，带滚动）
             ZStack {
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(.regularMaterial)
+                    .appFill()
                 
                 if executeScriptItems.isEmpty {
                     // 空状态显示

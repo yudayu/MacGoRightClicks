@@ -38,11 +38,10 @@ struct SUISecondaryPageContainer<Content: View>: View {
     
     var body: some View {
         ZStack {
-            // 圆角矩形内容
+            // 圆角矩形内容（支持统一不透明背景色）
             RoundedRectangle(cornerRadius: 20)
-                .fill(.clear)
+                .appFill()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .ignoresSafeArea()
             
             // 内容区域

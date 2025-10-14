@@ -7,6 +7,7 @@
 
 import Cocoa
 import OSLog
+import ApplicationServices
 
 /// 自动化权限管理器 - 负责请求和管理 AppleScript 自动化权限
 public class AutomationPermissionManager {
@@ -44,60 +45,56 @@ public class AutomationPermissionManager {
         #endif
     }
     
-    /// 沙盒环境下的权限检查
+    /// 沙盒环境下的权限检查（不触发弹窗）
     private func checkPermissionInSandbox(for bundleID: String) -> Bool {
-        logger.info("🔍 沙盒环境：权限检查...")
-        
-        // 在沙盒环境中，尝试使用 AppleScript 来检查权限
-        return testPermissionWithSimpleScript(for: bundleID)
+        logger.info("🔍 沙盒环境：权限检查(系统API)...")
+        return systemAutomationPermission(bundleID: bundleID, askIfNeeded: false)
     }
     
-    /// 使用简单脚本测试沙盒环境权限
-    private func testPermissionWithSimpleScript(for bundleID: String) -> Bool {
-        let appName = getAppNameFromBundleID(bundleID)
-        
-        // 使用最简单的 AppleScript 来测试权限
-        let simpleScript = """
-        tell application "\(appName)"
-            return name
-        end tell
-        """
-        
-        if let appleScript = NSAppleScript(source: simpleScript) {
-            var error: NSDictionary?
-            let result = appleScript.executeAndReturnError(&error)
-            
-            if let error = error {
-                if let errorNumber = error[NSAppleScript.errorNumber] as? Int {
-                    logger.warning("❌ 沙盒环境：权限检查失败，错误代码: \(errorNumber)")
-                    
-                    switch errorNumber {
-                    case -1743: // 用户取消
-                        logger.info("用户取消了权限请求")
-                        return false
-                    case -1744: // 权限被拒绝
-                        logger.info("权限被用户拒绝")
-                        return false
-                    case -1745: // 应用未运行
-                        logger.info("目标应用未运行")
-                        return false
-                    case -1746: // 权限不足
-                        logger.info("自动化权限不足")
-                        return false
-                    default:
-                        logger.info("其他错误: \(errorNumber)")
-                        return false
-                    }
-                } else {
-                    logger.warning("❌ 沙盒环境：权限检查失败: \(error)")
-                    return false
+    /// 使用系统 API(AEDeterminePermissionToAutomateTarget) 测试/请求权限
+    private func systemAutomationPermission(bundleID: String, askIfNeeded: Bool) -> Bool {
+        // 构建多种目标描述符，尽量避免 procNotFound(-600)
+        var targets: [NSAppleEventDescriptor] = []
+        // 1) 运行中进程 PID 描述符（若 Finder 正在运行）
+        if let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first {
+            let pidDesc = NSAppleEventDescriptor(processIdentifier: running.processIdentifier)
+            targets.append(pidDesc)
+            logger.info("🔎 权限检查目标: PID=\(running.processIdentifier)")
+        }
+        // 2) 应用 URL 描述符（通过 bundleID 解析 URL）
+        if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
+            let urlDesc = NSAppleEventDescriptor(applicationURL: appURL)
+            targets.append(urlDesc)
+            logger.info("🔎 权限检查目标: URL=\(appURL.path)")
+        }
+        // 3) Bundle ID 描述符（兜底）
+        let bundleDesc = NSAppleEventDescriptor(bundleIdentifier: bundleID)
+        targets.append(bundleDesc)
+        logger.info("🔎 权限检查目标: BundleID=\(bundleID)")
+
+        // 使用具体事件组合，避免 -50/-600
+        let eventPairs: [(AEEventClass, AEEventID, String)] = [
+            (AEEventClass(kCoreEventClass), AEEventID(kAEOpenApplication), "kAEOpenApplication"),
+            (AEEventClass(kCoreEventClass), AEEventID(kAEReopenApplication), "kAEReopenApplication"),
+            (AEEventClass(kCoreEventClass), AEEventID(kAEOpenDocuments), "kAEOpenDocuments")
+        ]
+
+        // 依次尝试目标与事件组合
+        for target in targets {
+            for (cls, eid, label) in eventPairs {
+                let status = AEDeterminePermissionToAutomateTarget(
+                    target.aeDesc,
+                    cls,
+                    eid,
+                    askIfNeeded
+                )
+                if status == noErr {
+                    logger.info("✅ 系统API：对 \(bundleID) 的自动化权限已授予 (ask=\(askIfNeeded), event=\(label))")
+                    return true
                 }
-            } else {
-                logger.info("✅ 沙盒环境：权限检查成功，权限已授予")
-                return true
+                logger.warning("❌ 系统API：权限检查失败 status=\(status) (ask=\(askIfNeeded), event=\(label))，继续尝试…")
             }
         }
-        
         return false
     }
     
@@ -190,56 +187,46 @@ public class AutomationPermissionManager {
         #endif
     }
     
-    /// 沙盒环境下的权限请求脚本
+    /// 沙盒环境下的权限请求（优先系统API，失败回退 AppleScript by bundle id）
     private func executeSandboxPermissionScript() {
-        logger.info("🔍 沙盒环境：尝试请求自动化权限...")
-        
-        // 在沙盒环境中，使用简单的 AppleScript 来触发权限请求
-        executeSimplePermissionScript()
+        logger.info("🔍 沙盒环境：尝试请求自动化权限(系统API)...")
+        let granted = systemAutomationPermission(bundleID: "com.apple.finder", askIfNeeded: true)
+        if granted {
+            return
+        }
+        logger.info("🔄 系统API触发失败，回退 AppleScript (by bundle id)")
+        executeSimplePermissionScriptByBundleID("com.apple.finder")
     }
     
-    /// 执行简单的权限请求脚本
-    private func executeSimplePermissionScript() {
-        let appName = getAppNameFromBundleID("com.apple.finder")
-        
+    /// 执行简单的权限请求脚本（通过 bundle identifier 指定应用，更稳妥）
+    private func executeSimplePermissionScriptByBundleID(_ bundleID: String) {
         let simpleScript = """
-        tell application "\(appName)"
+        tell application id "\(bundleID)"
+            activate
             return name
         end tell
         """
-        
         if let appleScript = NSAppleScript(source: simpleScript) {
             var error: NSDictionary?
             let result = appleScript.executeAndReturnError(&error)
-            
             if let error = error {
-                logger.info("❌ 沙盒权限请求脚本失败: \(error)")
-                // 如果失败，打开系统设置
+                logger.info("❌ AppleScript(by id) 触发失败: \(error)")
                 openAutomationSettings()
             } else {
-                logger.info("✅ 沙盒权限请求脚本成功: \(result.stringValue ?? "无结果")")
+                logger.info("✅ AppleScript(by id) 触发成功: \(result.stringValue ?? "无结果")")
             }
+        } else {
+            openAutomationSettings()
         }
     }
     
-    /// 非沙盒环境下的权限请求脚本
+    /// 非沙盒环境下的权限请求（系统API触发TCC弹窗）
     private func executeStandardPermissionScript() {
-        let script = """
-        tell application "Finder"
-            activate
-            return "Finder activated"
-        end tell
-        """
-        
-        if let appleScript = NSAppleScript(source: script) {
-            var error: NSDictionary?
-            let result = appleScript.executeAndReturnError(&error)
-            
-            if let error = error {
-                logger.info("❌ 标准权限请求脚本失败: \(error)")
-            } else {
-                logger.info("✅ 标准权限请求脚本成功: \(result.stringValue ?? "无结果")")
-            }
+        logger.info("🔍 非沙盒：尝试请求自动化权限(系统API)...")
+        let granted = systemAutomationPermission(bundleID: "com.apple.finder", askIfNeeded: true)
+        if !granted {
+            // 无法触发或被拒绝，则打开系统设置
+            openAutomationSettings()
         }
     }
     

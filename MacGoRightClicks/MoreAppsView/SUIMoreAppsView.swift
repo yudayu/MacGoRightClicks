@@ -18,9 +18,8 @@ struct SUIMoreAppsView: View {
         ZStack {
             // 圆角矩形内容
             RoundedRectangle(cornerRadius: 20)
-                .fill(.clear)
+                .appFill()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 20))
                 .ignoresSafeArea()
             
             VStack(){

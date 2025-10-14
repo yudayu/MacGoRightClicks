@@ -234,7 +234,7 @@ struct CloudSettingsView: View {
         .frame(width: 510, height: 190)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .fill(Color("FrameBackColor"))
         )
         .onAppear {
             loadCurrentSettings()
