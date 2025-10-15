@@ -34,7 +34,7 @@ struct SUICustomIconsModalView: View {
             // 图标列表（放在圆角矩形框中，带滚动）
             ZStack {
                 RoundedRectangle(cornerRadius: 16)
-                    .appFill()
+                    .fill(Color("InnerFrame"))
                 
                 if customIconItems.isEmpty {
                     // 空状态显示
@@ -64,18 +64,18 @@ struct SUICustomIconsModalView: View {
                                     }
                                 )
                                 
-                                if index < customIconItems.count - 1 {
-                                    Rectangle()
-                                        .fill(Color.primary.opacity(0.1))
-                                        .frame(height: 1)
-                                        .padding(.horizontal, 12)
-                                }
+                                Rectangle()
+                                    .fill(Color.primary.opacity(0.1))
+                                    .frame(height: 1)
+                                    .padding(.horizontal, 12)
+                                
                             }
                         }
                         .padding(.vertical, 8)
                     }
                     .padding(.horizontal, 0)
-                    .padding(.vertical, 8)
+                    .padding(.top, -8)
+
                 }
             }
             .padding(.horizontal, 16)

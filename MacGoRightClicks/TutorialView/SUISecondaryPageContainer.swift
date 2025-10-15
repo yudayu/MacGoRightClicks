@@ -82,26 +82,29 @@ struct SUISecondaryPageContainer<Content: View>: View {
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.leading)
                                 .lineLimit(nil)
+                                .padding(.top, 3)
                         }
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, -12)
+                    .padding(.top, -10)
                     
-                    // Icon positioned at top-right corner
-                    if let icon = icon {
-                        icon
-                            .foregroundColor(.primary)
-                            .padding(.top, -12)
-                            .padding(.trailing, 16)
-                    }
                 }
                 
                 // 内容区域（由content自己维护滚动）
                 content
                     .padding(.horizontal, 0)
-                    .padding(.top, 0)
+                    .padding(.top, 9)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .topTrailing) {
+                // Icon positioned at top-right corner
+                if let icon = icon {
+                    icon
+                        .frame(width: 96, height: 60)
+                        .padding(.top, -22)
+                        .padding(.trailing, 8)
+                }
+            }
         }
     }
 }

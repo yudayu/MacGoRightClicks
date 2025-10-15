@@ -171,15 +171,7 @@ struct EnvironmentMenuCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .appFill()
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
-                )
+                .fill(Color("InnerFrame"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 2)
@@ -392,14 +384,6 @@ struct PreferenceCardView: View {
                 .fill(Color("InnerFrame"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
                         .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
                 )
             Text("偏好设置")
@@ -438,14 +422,6 @@ struct TutorialCardView: View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color("InnerFrame"))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
-                )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(isHovered ? Color.hex("0AD265").opacity(0.16) : Color.clear, lineWidth: 1.0)
@@ -488,14 +464,6 @@ struct SupportCardView: View {
                 .fill(Color("InnerFrame"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
                         .stroke(isHovered ? Color.hex("0AD265").opacity(0.16) : Color.clear, lineWidth: 1.0)
                 )
             Text("好评支持")
@@ -534,14 +502,6 @@ struct MoreAppsCardView: View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color("InnerFrame"))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
-                )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
@@ -650,6 +610,7 @@ struct ObjectMenuCardView: View {
                 HStack {
                     Text("对象操作菜单")
                         .foregroundColor(.black)
+                        .font(.system(size: 16, weight: .semibold))
                         .padding(.top, 10)
                         .padding(.leading, 12)
                     Spacer()

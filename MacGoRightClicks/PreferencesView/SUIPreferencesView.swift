@@ -23,53 +23,88 @@ struct OverlayScrollView<Content: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
     
-    private struct Representable<Content: View>: NSViewRepresentable {
-        let axes: Axis.Set
-        @ViewBuilder let content: () -> Content
+     private struct Representable<Content: View>: NSViewRepresentable {
+         let axes: Axis.Set
+         @ViewBuilder let content: () -> Content
         
-        func makeNSView(context: Context) -> NSScrollView {
-            let scrollView = NSScrollView()
-            scrollView.drawsBackground = false
-            // 强制 overlay 样式
-            scrollView.scrollerStyle = .overlay
-            scrollView.hasVerticalScroller = axes.contains(.vertical)
-            scrollView.hasHorizontalScroller = axes.contains(.horizontal)
-            scrollView.verticalScrollElasticity = .automatic
-            scrollView.horizontalScrollElasticity = .automatic
-            scrollView.translatesAutoresizingMaskIntoConstraints = false
+         func makeNSView(context: Context) -> NSScrollView {
+             let scrollView = NSScrollView()
+             scrollView.drawsBackground = false
+             
+             // 强制 overlay 样式
+             scrollView.scrollerStyle = .overlay
+             scrollView.autohidesScrollers = true
+             scrollView.hasVerticalScroller = axes.contains(.vertical)
+             scrollView.hasHorizontalScroller = axes.contains(.horizontal)
+             scrollView.verticalScrollElasticity = .automatic
+             scrollView.horizontalScrollElasticity = .automatic
+             scrollView.translatesAutoresizingMaskIntoConstraints = false
+             
+             // 去掉滚动条背景
+             scrollView.backgroundColor = NSColor.clear
+             scrollView.borderType = .noBorder
             
-            let hosting = NSHostingView(rootView: content())
-            hosting.translatesAutoresizingMaskIntoConstraints = false
-            hosting.wantsLayer = true
-            hosting.layer?.masksToBounds = false
+             let hosting = NSHostingView(rootView: content())
+             hosting.translatesAutoresizingMaskIntoConstraints = false
+             hosting.wantsLayer = true
+             hosting.layer?.masksToBounds = false
             
-            let doc = NSView()
-            doc.translatesAutoresizingMaskIntoConstraints = false
-            doc.addSubview(hosting)
+             let doc = NSView()
+             doc.translatesAutoresizingMaskIntoConstraints = false
+             doc.addSubview(hosting)
             
-            // 约束：内容撑满文档视图宽度，避免因滚动条占位导致外部视图被撑宽
-            NSLayoutConstraint.activate([
-                hosting.leadingAnchor.constraint(equalTo: doc.leadingAnchor),
-                hosting.trailingAnchor.constraint(equalTo: doc.trailingAnchor),
-                hosting.topAnchor.constraint(equalTo: doc.topAnchor),
-                hosting.bottomAnchor.constraint(equalTo: doc.bottomAnchor),
-                hosting.widthAnchor.constraint(equalTo: doc.widthAnchor)
-            ])
+             // 约束：内容撑满文档视图宽度，避免因滚动条占位导致外部视图被撑宽
+             NSLayoutConstraint.activate([
+                 hosting.leadingAnchor.constraint(equalTo: doc.leadingAnchor),
+                 hosting.trailingAnchor.constraint(equalTo: doc.trailingAnchor),
+                 hosting.topAnchor.constraint(equalTo: doc.topAnchor),
+                 hosting.bottomAnchor.constraint(equalTo: doc.bottomAnchor),
+                 hosting.widthAnchor.constraint(equalTo: doc.widthAnchor)
+             ])
             
-            scrollView.documentView = doc
-            return scrollView
-        }
+             scrollView.documentView = doc
+             
+             // 确保滚动条样式在创建后立即设置
+             DispatchQueue.main.async {
+                 scrollView.scrollerStyle = .overlay
+                 scrollView.autohidesScrollers = true
+             }
+             
+             // 监听系统滚动条样式变化，强制保持 overlay 样式
+             NotificationCenter.default.addObserver(
+                 forName: NSScroller.preferredScrollerStyleDidChangeNotification,
+                 object: nil,
+                 queue: .main
+             ) { _ in
+                 scrollView.scrollerStyle = .overlay
+                 scrollView.autohidesScrollers = true
+             }
+             
+             return scrollView
+         }
         
-        func updateNSView(_ nsView: NSScrollView, context: Context) {
-            nsView.hasVerticalScroller = axes.contains(.vertical)
-            nsView.hasHorizontalScroller = axes.contains(.horizontal)
-            nsView.scrollerStyle = .overlay
+         func updateNSView(_ nsView: NSScrollView, context: Context) {
+             nsView.hasVerticalScroller = axes.contains(.vertical)
+             nsView.hasHorizontalScroller = axes.contains(.horizontal)
+             nsView.scrollerStyle = .overlay
+             nsView.autohidesScrollers = true
+             
+             // 保持滚动条背景透明
+             nsView.backgroundColor = NSColor.clear
+             nsView.borderType = .noBorder
+             nsView.drawsBackground = false
+             
+             // 强制保持 overlay 样式，防止系统设置覆盖
+             DispatchQueue.main.async {
+                 nsView.scrollerStyle = .overlay
+                 nsView.autohidesScrollers = true
+             }
             
-            if let doc = nsView.documentView, let hosting = doc.subviews.first as? NSHostingView<Content> {
-                hosting.rootView = content()
-            }
-        }
-    }
+             if let doc = nsView.documentView, let hosting = doc.subviews.first as? NSHostingView<Content> {
+                 hosting.rootView = content()
+             }
+         }
+     }
 }
 
 // MARK: - 动态尾部填充（恢复“始终显示滚动条”时的旧处理，仅在 legacy 模式下生效）
@@ -159,7 +194,7 @@ struct SUIPreferencesView: View {
                 // 可滚动内容区域：
                 // - 自动/滚动时：按正常滚动行为
                 // - 始终显示：锁定滚动区域宽度，防止滚动条出现时改变外层布局
-                ScrollView {
+                OverlayScrollView {
                     VStack(spacing: 12) {
                         GeneralSettingsView()
                         CloudSettingsView()

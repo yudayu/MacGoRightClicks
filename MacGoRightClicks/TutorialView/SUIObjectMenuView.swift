@@ -289,18 +289,19 @@ struct SUIEnvironmentMenuView: View {
                 Text("在桌面或文件夹空白处右键，即可唤出环境操作菜单，便捷进行常用管理与功能操作")
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .multilineTextAlignment(.leading)
                     .lineLimit(nil)
-                    .padding(.horizontal, 0)
-                    .padding(.top, 5)
+                    .padding(.leading, 0)
+                    .padding(.top, 1)
                 
-                                VStack(spacing: 6) {
+                VStack(spacing: 6) {
                     // 第一行：新建空白文件 和 重复文件清理
                     HStack(spacing: 6) {
                         EnvironmentMenuItemView(
-                            title: "新建空白文件", 
-                            icon: Image("newFile"), 
-                            selectedIcon: Image("newFileSelected"), 
+                            title: "新建空白文件",
+                            icon: Image("newFile"),
+                            selectedIcon: Image("newFileSelected"),
                             selectedBackgroundColor: Color(hex: "E5F7EE"),
                             isSelected: $newFileSelected
                         ) {
@@ -309,12 +310,12 @@ struct SUIEnvironmentMenuView: View {
                         }
                         
                         EnvironmentMenuItemView(
-                            title: "重复文件清理", 
+                            title: "重复文件清理",
                             icon: Image("cleanupNoise"),
                             selectedIcon: Image("cleanupSelected"),
                             selectedBackgroundColor: Color(hex: "E6F4FF"),
                             isSelected: $cleanupSelected
-                        ) { 
+                        ) {
                             // 如果正在过渡中，忽略点击
                             if isTransitioning {
                                 return
@@ -575,7 +576,7 @@ struct SUIMenuNavigationBar: View {
                 .overlay(
                     Image("back")
                         .resizable()
-                        .frame(width: 32, height: 32)
+                        .frame(width: 20, height: 20)
                 )
                 .onTapGesture {
                     onBackTap()

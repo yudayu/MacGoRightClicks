@@ -29,6 +29,7 @@ struct DuplicateFileCleanupResultsView: View {
     // 右侧预览（仅支持单选）
     @State private var previewURL: URL? = nil
     @State private var hasInitializedPreview: Bool = false
+    @State private var selectedFileURL: URL? = nil
 
     var body: some View {
         HStack(spacing: 0) {
@@ -100,6 +101,7 @@ struct DuplicateFileCleanupResultsView: View {
             // 当分类改变时，更新预览为第一个文件
             if let firstGroup = sortedGroups().first,
                let firstFile = firstGroup.files.first {
+                selectedFileURL = firstFile
                 previewURL = firstFile
             }
         }
@@ -126,6 +128,7 @@ struct DuplicateFileCleanupResultsView: View {
         // 自动选择第一个文件进行预览
         if let firstGroup = sortedGroups().first,
            let firstFile = firstGroup.files.first {
+            selectedFileURL = firstFile
             previewURL = firstFile
         }
         hasInitializedPreview = true
@@ -400,7 +403,8 @@ extension DuplicateFileCleanupResultsView {
         ZStack {
             RoundedRectangle(cornerRadius: 16)
                 .fill(.regularMaterial)
-            HStack(spacing: 0) {
+            
+            HSplitView {
                 // 左：列表
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -431,7 +435,11 @@ extension DuplicateFileCleanupResultsView {
                                             if isOn { checkedURLs.insert(url) } else { checkedURLs.remove(url) }
                                         }
                                     ),
-                                    onSelectPreview: { previewURL = url }
+                                    isSelected: selectedFileURL == url,
+                                    onSelectPreview: { 
+                                        selectedFileURL = url
+                                        previewURL = url 
+                                    }
                                 )
                                 Rectangle()
                                     .fill(Color(hex: "D9D9D914"))
@@ -443,13 +451,7 @@ extension DuplicateFileCleanupResultsView {
                     .padding(.vertical, 8)
                 }
                 .padding(.vertical, 8)
-                .frame(width: 360)
-
-                // 中间分割线
-                Rectangle()
-                    .fill(Color.primary.opacity(0.1))
-                    .frame(width: 1)
-                    .padding(.vertical, 16)
+                .frame(minWidth: 200, idealWidth: 360, maxWidth: 600)
 
                 // 右：预览
                 VStack(alignment: .leading, spacing: 12) {
@@ -495,7 +497,8 @@ extension DuplicateFileCleanupResultsView {
                                     .font(.system(size: 11))
                                     .foregroundColor(.primary)
                                     .textSelection(.enabled)
-                                    .lineLimit(3)
+                                    .lineLimit(5)
+                                    .truncationMode(.head)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             
@@ -519,10 +522,8 @@ extension DuplicateFileCleanupResultsView {
                         Spacer()
                     }
                 }
-                .frame(width: 290)
-//                .padding(.horizontal, 12)
+                .frame(minWidth: 200, idealWidth: 290, maxWidth: 500)
             }
-//            .padding(12)
         }
         .frame(height: 436)
     }
@@ -577,6 +578,7 @@ extension DuplicateFileCleanupResultsView {
     private struct FileRowView: View {
         let url: URL
         @Binding var isChecked: Bool
+        let isSelected: Bool
         let onSelectPreview: () -> Void
         @State private var sizeString: String = "-"
         
@@ -590,10 +592,11 @@ extension DuplicateFileCleanupResultsView {
                 Text(url.path)
                     .font(.system(size: 12))
                     .foregroundColor(.primary)
-                    .truncationMode(.middle)
+                    .truncationMode(.head)
                     .lineLimit(1)
-                    .frame(width: 212, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .onTapGesture { onSelectPreview() }
+                    .help(url.path)
                 
                 Spacer()
                 
@@ -604,6 +607,16 @@ extension DuplicateFileCleanupResultsView {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+            )
+            .contentShape(Rectangle())
+            .onTapGesture {
+                onSelectPreview()
+            }
             .onAppear(perform: loadSize)
         }
         

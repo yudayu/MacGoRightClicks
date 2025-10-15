@@ -42,18 +42,16 @@ struct SUIQuickMoveCopyModalView: View {
                                 }
                             )
                             
-                            if index < copyAndMoveItems.count - 1 {
-                                Rectangle()
-                                    .fill(Color.primary.opacity(0.1))
-                                    .frame(height: 1)
-                                    .padding(.horizontal, 12)
-                            }
+                            Rectangle()
+                                .fill(Color.primary.opacity(0.1))
+                                .frame(height: 1)
+                                .padding(.horizontal, 12)
                         }
                     }
                     .padding(.vertical, 8)
                 }
                 .padding(.horizontal, 0)
-                .padding(.vertical, 8)
+                .padding(.top, -8)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
