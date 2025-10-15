@@ -215,47 +215,47 @@ struct ModalView<Content: View>: View {
 }
 
 // MARK: - 对象菜单项视图
-struct ObjectMenuItemView: View {
-    let title: String
-    let action: () -> Void
-    
-    @State private var isHovered = false
-    
-    var body: some View {
-        Button(action: action) {
-            ZStack(alignment: .bottomLeading) {
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(.regularMaterial)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(isHovered ? Color("InnerFrame") : Color.clear)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(Color("InnerBorder"), lineWidth: 1.0)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
-                    )
-                    .frame(width: 106, height: 88)
-                
-                Text(title)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(.primary)
-                    .multilineTextAlignment(.leading)
-                    .padding(.leading, 8)
-                    .padding(.bottom, 8)
-            }
-        }
-        .buttonStyle(PlainButtonStyle())
-        .scaleEffect(isHovered ? 1.02 : 1.0)
-        .animation(.easeInOut(duration: 0.15), value: isHovered)
-        .onHover { hovering in
-            isHovered = hovering
-        }
-    }
-}
+//struct ObjectMenuItemView: View {
+//    let title: String
+//    let action: () -> Void
+//    
+//    @State private var isHovered = false
+//    
+//    var body: some View {
+//        Button(action: action) {
+//            ZStack(alignment: .bottomLeading) {
+//                RoundedRectangle(cornerRadius: 16)
+//                    .fill(.regularMaterial)
+//                    .overlay(
+//                        RoundedRectangle(cornerRadius: 16)
+//                            .fill(isHovered ? Color("InnerFrame") : Color.clear)
+//                    )
+//                    .overlay(
+//                        RoundedRectangle(cornerRadius: 16)
+//                            .stroke(Color("InnerBorder"), lineWidth: 1.0)
+//                    )
+//                    .overlay(
+//                        RoundedRectangle(cornerRadius: 16)
+//                            .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
+//                    )
+//                    .frame(width: 106, height: 88)
+//                
+//                Text(title)
+//                    .font(.system(size: 13, weight: .medium))
+//                    .foregroundColor(.primary)
+//                    .multilineTextAlignment(.leading)
+//                    .padding(.leading, 8)
+//                    .padding(.bottom, 8)
+//            }
+//        }
+//        .buttonStyle(PlainButtonStyle())
+//        .scaleEffect(isHovered ? 1.02 : 1.0)
+//        .animation(.easeInOut(duration: 0.15), value: isHovered)
+//        .onHover { hovering in
+//            isHovered = hovering
+//        }
+//    }
+//}
 
 
 

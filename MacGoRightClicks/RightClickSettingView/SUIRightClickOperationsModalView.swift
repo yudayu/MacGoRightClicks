@@ -33,7 +33,7 @@ struct SUIRightClickOperationsModalView: View {
                 // 菜单项列表（放在圆角矩形框中，带滚动）
                 ZStack {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(.regularMaterial)
+                        .fill(Color("InnerFrame"))
                     
                     ScrollView {
                         VStack(spacing: 0) {

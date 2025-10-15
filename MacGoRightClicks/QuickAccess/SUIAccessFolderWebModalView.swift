@@ -36,7 +36,7 @@ struct SUIAccessFolderWebModalView: View {
                 // 文件夹列表
                 ZStack {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(.regularMaterial)
+                        .fill(Color("InnerFrame"))
                     
                     if getFolderItems().isEmpty {
                         Text("暂无文件夹")
@@ -79,7 +79,7 @@ struct SUIAccessFolderWebModalView: View {
                 // 网页列表
                 ZStack {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(.regularMaterial)
+                        .fill(Color("InnerFrame"))
                     
                     if getWebItems().isEmpty {
                         Text("暂无网页")

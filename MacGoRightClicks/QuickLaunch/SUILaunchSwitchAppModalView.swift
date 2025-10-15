@@ -35,7 +35,7 @@ struct SUILaunchSwitchAppModalView: View {
                 // 应用列表（放在圆角矩形框中，带滚动）
                 ZStack {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(.regularMaterial)
+                        .fill(Color("InnerFrame"))
                     
                     if quickLaunchItems.isEmpty {
                         Text("暂无应用")

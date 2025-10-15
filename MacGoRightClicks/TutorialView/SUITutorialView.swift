@@ -83,6 +83,10 @@ struct SupportView: View {
     
     var body: some View {
         ZStack {
+            Image("support_img")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                    
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     Text("技术支持")
@@ -94,20 +98,6 @@ struct SupportView: View {
                 .padding(.horizontal, 16)
                 
                 Spacer()
-            }
-            
-            // 右下角图片
-            VStack {
-                Spacer()
-                HStack {
-                    Spacer()
-                    Image("support_img")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 147, height: 93)
-                        .padding(.trailing, 16)
-                        .padding(.bottom, 16)
-                }
             }
         }
         .frame(width: 247, height: 230)
@@ -134,6 +124,11 @@ struct TutorialView: View {
     
     var body: some View {
         ZStack {
+            Spacer()
+            Image("tutorial_img")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+            
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     Text("教程")
@@ -145,20 +140,6 @@ struct TutorialView: View {
                 .padding(.horizontal, 16)
                 
                 Spacer()
-            }
-            
-            // 右下角图片
-            VStack {
-                Spacer()
-                HStack {
-                    Spacer()
-                    Image("tutorial_img")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 149, height: 93)
-                        .padding(.trailing, 16)
-                        .padding(.bottom, 16)
-                }
             }
         }
         .frame(width: 247, height: 230)

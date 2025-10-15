@@ -485,23 +485,17 @@ class CustomContentView: NSView {
             }
         }
         
-        // 先切换到对象操作菜单主视图
-        NotificationCenter.default.post(name: .switchToObjectMenu, object: nil)
-        
-        // 延迟显示右键操作功能页面，确保主视图切换完成后再执行
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            // 显示右键操作功能页面
-            if let currentVC = self.currentViewController {
-                currentVC.view.removeFromSuperview()
-                currentVC.removeFromParent()
-                self.currentViewController = nil
-            }
-            
-            let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "rightClickOperations") {
-                SUIRightClickOperationsModalView()
-            })
-            self.showViewController(hostingController, width: 542)
+        // 显示右键操作功能页面（与其他按钮保持一致，直接显示）
+        if let currentVC = currentViewController {
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
         }
+        
+        let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "rightClickOperations") {
+            SUIRightClickOperationsModalView()
+        })
+        showViewController(hostingController, width: 542)
     }
     
     @objc private func handleQuickMoveCopyClicked() {

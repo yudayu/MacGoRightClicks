@@ -36,7 +36,7 @@ struct SUIOpenWithModalView: View {
                 // 应用列表（放在圆角矩形框中，带滚动）
                 ZStack {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(.regularMaterial)
+                        .fill(Color("InnerFrame"))
                     
                     ScrollView {
                         VStack(spacing: 0) {
@@ -99,7 +99,7 @@ struct SUIOpenWithModalView: View {
                         .padding(.horizontal, 28)
                         .background(
                             RoundedRectangle(cornerRadius: 12)
-                                .fill(.regularMaterial)
+                                .fill(Color("InnerFrame"))
                         )
                         .shadow(radius: 8)
                     }

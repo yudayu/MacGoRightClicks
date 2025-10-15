@@ -30,7 +30,7 @@ struct SUICreateBlankFileModalView: View {
             // 文件类型列表（放在圆角矩形框中，带滚动）
             ZStack {
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(.regularMaterial)
+                    .fill(Color("InnerFrame"))
                 
                 ScrollView {
                     VStack(spacing: 0) {

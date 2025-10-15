@@ -99,7 +99,7 @@ struct VersionInfoView: View {
         .frame(width: 510, height: 390)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .fill(Color("InnerFrame"))
         )
     }
 }

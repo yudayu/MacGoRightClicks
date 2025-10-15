@@ -157,14 +157,14 @@ struct CustomSwitchView: View {
     var body: some View {
         HStack(spacing: 0) {
             // Switch背景
-            RoundedRectangle(cornerRadius: 7.5)
+            RoundedRectangle(cornerRadius: 9)
                 .fill(backgroundColor)
-                .frame(width: 30, height: 15)
+                .frame(width: 36, height: 18)
                 .overlay(
                     // Switch滑块
                     Circle()
                         .fill(Color.white)
-                        .frame(width: 11, height: 11)
+                        .frame(width: 14, height: 14)
                         .shadow(color: .black.opacity(0.2), radius: 1, x: 0, y: 0.5)
                         .offset(x: sliderOffset)
                         .animation(.easeInOut(duration: 0.2), value: state)
@@ -173,9 +173,9 @@ struct CustomSwitchView: View {
                     // 混合状态指示器
                     Group {
                         if state == .mixed {
-                            RoundedRectangle(cornerRadius: 5.5)
+                            RoundedRectangle(cornerRadius: 9)
                                 .fill(Color.white.opacity(0.3))
-                                .frame(width: 26, height: 11)
+                                .frame(width: 36, height: 18)
                         }
                     }
                 )

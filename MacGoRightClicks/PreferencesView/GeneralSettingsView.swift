@@ -196,7 +196,7 @@ struct GeneralSettingsView: View {
         .frame(width: 510, height: 345)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .fill(Color("InnerFrame"))
         )
         .onAppear {
             loadCurrentSettings()
