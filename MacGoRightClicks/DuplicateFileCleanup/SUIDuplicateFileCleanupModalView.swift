@@ -13,6 +13,8 @@ struct SUIDuplicateFileCleanupModalView: View {
     @State private var removalMethod: DuplicateFileRemovalMethod = .moveToTrash
     @State private var targetFolder: String = "~/Desktop"
     @State private var showFolderPicker = false
+    @State private var showAuthorizationBanner = true
+    @State private var hasFullDiskAccessPermission = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -21,6 +23,17 @@ struct SUIDuplicateFileCleanupModalView: View {
         }
         
         let contentView = VStack(spacing: 0) {
+            // 授权提示横幅（只有在没有权限时才显示）
+            if showAuthorizationBanner && !hasFullDiskAccessPermission {
+                AuthorizationBanner(
+                    onRequestPermission: {
+                        requestFullDiskAccess()
+                    }
+                )
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+            }
+            
             // 表头
             FileTypeTableHeader()
                 .padding(.top, 16)
@@ -42,7 +55,7 @@ struct SUIDuplicateFileCleanupModalView: View {
             )
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
-            .frame(height: 222)
+            .frame(height: showAuthorizationBanner ? 216 : 216)
             .padding(.top, 8)
             
             // 扫描与移除设置（共用一个圆角容器）
@@ -66,9 +79,9 @@ struct SUIDuplicateFileCleanupModalView: View {
             )
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
-            .frame(height: 217)
-            .padding(.top, 18)
-            .padding(.bottom, 16)
+            .frame(height: showAuthorizationBanner ? 216 : 216)
+            .padding(.top, 16)
+//            .padding(.bottom, 16)
         }
         
         return SUISecondaryPageContainer(
@@ -81,14 +94,11 @@ struct SUIDuplicateFileCleanupModalView: View {
             contentView
             Spacer()
         }
-        .overlay(alignment: .top) {
-            // 授权提示横幅 - overlay 形式
-            AuthorizationBanner()
-                .padding(.horizontal, 16)
-                .padding(.top, 40)
-        }
         .onAppear {
             loadSettings()
+            // 主动请求权限，让系统将应用添加到待授权列表
+            requestFullDiskAccessPermission()
+            updatePermissionStatus()
         }
         .fileImporter(
             isPresented: $showFolderPicker,
@@ -160,44 +170,140 @@ struct SUIDuplicateFileCleanupModalView: View {
             sharedDefaults.synchronize()
         }
     }
+    
+    // MARK: - 权限管理
+    
+    private func openFullDiskAccessSettings() {
+        // 打开系统偏好设置中的隐私与安全性页面
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+    
+    // 检查是否已获得完全磁盘访问权限
+    private func hasFullDiskAccess() -> Bool {
+        // 尝试访问受保护的目录来检测权限
+        let protectedPaths = [
+            "/Library/Application Support",
+            "/System/Library",
+            "/usr/bin"
+        ]
+        
+        for path in protectedPaths {
+            let fileManager = FileManager.default
+            if !fileManager.isReadableFile(atPath: path) {
+                return false
+            }
+        }
+        return true
+    }
+    
+    // 请求完全磁盘访问权限
+    private func requestFullDiskAccess() {
+        // 首先主动请求权限，让系统将应用添加到待授权列表
+        requestFullDiskAccessPermission()
+        
+        // 显示权限请求对话框
+        let alert = NSAlert()
+        alert.messageText = "需要完全磁盘访问权限"
+        alert.informativeText = "为了扫描更多重复文件，需要授予应用完全磁盘访问权限。\n\n1. 点击\"打开系统偏好设置\"\n2. 在\"隐私与安全性\"中找到\"完全磁盘访问权限\"\n3. 找到本应用并开启权限开关"
+        alert.addButton(withTitle: "打开系统偏好设置")
+        alert.addButton(withTitle: "取消")
+        alert.alertStyle = .informational
+        
+        let response = alert.runModal()
+        if response == .alertFirstButtonReturn {
+            openFullDiskAccessSettings()
+            // 延迟检查权限状态
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                updatePermissionStatus()
+            }
+        }
+    }
+    
+    // 主动请求完全磁盘访问权限（让系统将应用添加到待授权列表）
+    private func requestFullDiskAccessPermission() {
+        // 尝试访问受保护的目录，这会触发系统权限请求
+        let protectedPaths = [
+            "/Library/Application Support",
+            "/System/Library",
+            "/usr/bin",
+            "/var/db",
+            "/private/var/db"
+        ]
+        
+        for path in protectedPaths {
+            let fileManager = FileManager.default
+            _ = try? fileManager.contentsOfDirectory(atPath: path)
+        }
+        
+        // 尝试访问用户目录下的受保护文件
+        let homeDirectory = FileManager.default.homeDirectoryForCurrentUser
+        let protectedUserPaths = [
+            homeDirectory.appendingPathComponent("Library/Application Support"),
+            homeDirectory.appendingPathComponent("Library/Preferences"),
+            homeDirectory.appendingPathComponent("Library/Caches")
+        ]
+        
+        for path in protectedUserPaths {
+            let fileManager = FileManager.default
+            _ = try? fileManager.contentsOfDirectory(atPath: path.path)
+        }
+        
+        // 尝试访问一些需要完全磁盘访问权限的系统文件
+        let systemPaths = [
+            "/System/Library/LaunchDaemons",
+            "/System/Library/LaunchAgents",
+            "/usr/local/bin",
+            "/opt"
+        ]
+        
+        for path in systemPaths {
+            let fileManager = FileManager.default
+            _ = try? fileManager.contentsOfDirectory(atPath: path)
+        }
+    }
+    
+    // 更新权限状态
+    private func updatePermissionStatus() {
+        hasFullDiskAccessPermission = hasFullDiskAccess()
+    }
 }
 
 // MARK: - 授权提示横幅
 struct AuthorizationBanner: View {
+    let onRequestPermission: (() -> Void)?
+    
+    init(onRequestPermission: (() -> Void)? = nil) {
+        self.onRequestPermission = onRequestPermission
+    }
+    
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: "info.circle")
+            Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 12))
-                .foregroundColor(.yellow)
+                .foregroundColor(.orange)
             
-            Text("请授权提供完全磁盘访问权限,以便我们能够帮助您扫描更多重复的文件")
-                .font(.system(size: 11))
+            Text("请授权提供完全磁盘访问权限，以便我们能够帮助您扫描更多重复的文件")
+                .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.leading)
             
-
+            Spacer()
             
             Button("去授权 >") {
-                // TODO: 实现授权跳转
-                openFullDiskAccessSettings()
+                onRequestPermission?()
             }
             .font(.system(size: 11))
             .foregroundColor(.accentColor)
             .buttonStyle(PlainButtonStyle())
-            Spacer()
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
         .background(
             RoundedRectangle(cornerRadius: 8)
-                .fill(Color.yellow.opacity(0.1))
+                .fill(Color.orange.opacity(0.1))
         )
-    }
-    
-    private func openFullDiskAccessSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
-            NSWorkspace.shared.open(url)
-        }
     }
 }
 
@@ -235,10 +341,10 @@ struct FileTypeSelectionList: View {
                             .padding(.horizontal, 12)
                     }
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, 0)
             }
             .padding(.horizontal, 0)
-            .padding(.top, -8)
+            .padding(.top, 0)
         }
         .padding(.top, 8)
     }
@@ -553,34 +659,29 @@ struct CombinedCleanupSettingsSection: View {
         VStack(spacing: 12) {
             // 顶部：最小文件大小设置（扁平结构）
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 20) {
-                    Image("forward")
-                        .resizable()
-                        .frame(width: 20, height: 20)
+                HStack() {
+//                    Image("forward")
+//                        .resizable()
+//                        .frame(width: 20, height: 20)
                     Text("设置扫描文件的最小值")
                         .font(.system(size: 14).weight(.semibold))
                         .foregroundColor(.primary)
                     Spacer()
                 }
                 HStack {
-                    Spacer()
                     DiscreteMinFileSizeSlider(
                         minFileSize: $minFileSize,
                         onSizeChange: onSizeChange
                     )
                     Spacer()
-                }
+                }.padding(.top, 30)
             }
             .padding(.horizontal, 16)
             .padding(.top, 20)
             
             // 底部：移除方式设置（无外层圆角，使用父容器）
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 20) {
-                   Image("modified")
-                        .resizable()
-                        .frame(width: 20, height: 20)
-                    
+                HStack() {
                     Text("移除方式")
                         .font(.system(size: 14).weight(.semibold))
                         .foregroundColor(.primary)
@@ -636,6 +737,7 @@ struct RemovalMethodOption: View {
     // 最近使用的文件夹（仅在 moveToFolder 时使用）
     @State private var recentFolders: [String] = []
     @State private var pickerSelection: Int = 0
+    @State private var showDeleteWarningPopover = false
     private let recentKey = "com.macgo.rightclicks.duplicateFileCleanupRecentFolders"
     
     var body: some View {
@@ -676,15 +778,22 @@ struct RemovalMethodOption: View {
             
             if method == .permanentlyDelete {
                 
-//                Spacer().frame(width: 4)
-                
-                Button(action: {}) {
+                Button(action: {
+                    showDeleteWarningPopover.toggle()
+                }) {
                     Image(systemName: "info.circle")
                         .font(.system(size: 13.5))
                         .foregroundColor(.secondary)
                 }
                 .buttonStyle(PlainButtonStyle())
-                .help("直接从电脑中删除,文件将不可恢复")
+                .popover(isPresented: $showDeleteWarningPopover) {
+                    Text("直接从电脑中删除，文件将不可恢复")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .padding(12)
+                        .frame(maxWidth: 200)
+                }
             }
         }
     }

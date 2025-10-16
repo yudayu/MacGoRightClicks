@@ -12,6 +12,7 @@ import QuickLookUI
 struct DuplicateFileCleanupResultsView: View {
     let duplicateFiles: [String: [URL]]
     let stats: DuplicateFileScanner.DuplicateScanStats
+    var precomputedGroups: [DuplicateResultsGroup] = []
     let onRescan: () -> Void
     let onCleanup: (Int) -> Void
     let onStartCleanup: ([URL]) -> Void
@@ -30,6 +31,12 @@ struct DuplicateFileCleanupResultsView: View {
     @State private var previewURL: URL? = nil
     @State private var hasInitializedPreview: Bool = false
     @State private var selectedFileURL: URL? = nil
+    // 缓存刷新触发器：当后台预取完成时递增以触发视图刷新
+    @State private var cacheRefreshToken: Int = 0
+    // 预计算的分组与排序结果，避免在主线程上实时大量计算
+    @State private var computedGroups: [FileGroup] = []
+    @State private var isComputingGroups: Bool = false
+    @State private var recomputeWork: DispatchWorkItem? = nil
 
     var body: some View {
         HStack(spacing: 0) {
@@ -92,18 +99,54 @@ struct DuplicateFileCleanupResultsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onAppear {
-            initializePreview()
+            // 延迟初始化，避免在视图构建时立即执行
+            DispatchQueue.main.async {
+                NSLog("[ResultsView] onAppear, duplicateFiles groups=\(duplicateFiles.count), urls=\(duplicateFiles.values.reduce(0){$0+$1.count})")
+                initializePreview()
+                // 不再同步计算，首帧渲染一个轻量占位，随后后台计算分组
+                if !precomputedGroups.isEmpty {
+                    // 利用扫描阶段的预计算，秒开首屏
+                    self.computedGroups = precomputedGroups.map { g in
+                        FileGroup(id: g.id, title: g.title, files: g.files, firstSize: g.firstSize, firstCreated: g.firstCreated)
+                    }
+                }
+                scheduleRecompute()
+            }
         }
         .onChange(of: selectionMode) { newMode in
-            applySelectionMode(newMode)
+            DispatchQueue.main.async {
+                applySelectionMode(newMode)
+            }
         }
         .onChange(of: selectedCategory) { _ in
-            // 当分类改变时，更新预览为第一个文件
-            if let firstGroup = sortedGroups().first,
-               let firstFile = firstGroup.files.first {
-                selectedFileURL = firstFile
-                previewURL = firstFile
-            }
+            NSLog("[ResultsView] selectedCategory changed -> recompute")
+            scheduleRecompute()
+        }
+        .onChange(of: sortKey) { _ in
+            NSLog("[ResultsView] sortKey changed -> recompute")
+            scheduleRecompute()
+        }
+        .onChange(of: sortAscending) { _ in
+            NSLog("[ResultsView] sortAscending changed -> recompute")
+            scheduleRecompute()
+        }
+        .onChange(of: cacheRefreshToken) { _ in
+            // 缓存就绪后重新排一次序，填充更真实的 size/日期
+            NSLog("[ResultsView] cacheRefreshToken tick -> recompute")
+            scheduleRecompute()
+        }
+        .onChange(of: computedGroups.count) { _ in
+            // 首次列表可用时，自动选择第一项，避免预览为空导致的初始布局异常
+            guard previewURL == nil,
+                  let first = computedGroups.first?.files.first else { return }
+            selectedFileURL = first
+            previewURL = first
+        }
+        .onChange(of: duplicateFiles) { _ in
+            // 扫描结果注入后，后台计算
+            NSLog("[ResultsView] duplicateFiles changed -> recompute")
+            computedGroups = []
+            scheduleRecompute()
         }
     }
 
@@ -124,13 +167,9 @@ struct DuplicateFileCleanupResultsView: View {
     
     private func initializePreview() {
         guard !hasInitializedPreview && !duplicateFiles.isEmpty else { return }
-        
-        // 自动选择第一个文件进行预览
-        if let firstGroup = sortedGroups().first,
-           let firstFile = firstGroup.files.first {
-            selectedFileURL = firstFile
-            previewURL = firstFile
-        }
+        // 为避免首屏卡顿，首次不自动加载 QuickLook 预览，待用户点击再加载
+        selectedFileURL = nil
+        previewURL = nil
         hasInitializedPreview = true
     }
     
@@ -148,32 +187,20 @@ struct DuplicateFileCleanupResultsView: View {
                 }
             }
         case .keepLatest:
-            // 保留最新：保留每组中创建时间最新的文件
-            for files in duplicateFiles.values {
-                if files.count > 1 {
-                    let sortedFiles = files.sorted { url1, url2 in
-                        let date1 = (try? FileManager.default.attributesOfItem(atPath: url1.path)[.creationDate] as? Date) ?? .distantPast
-                        let date2 = (try? FileManager.default.attributesOfItem(atPath: url2.path)[.creationDate] as? Date) ?? .distantPast
-                        return date1 > date2
-                    }
-                    for url in sortedFiles.dropFirst() {
-                        checkedURLs.insert(url)
-                    }
+            // 保留最新：保留每组中创建时间最新的文件（使用缓存）
+            for files in duplicateFiles.values where files.count > 1 {
+                let sortedFiles = files.sorted { url1, url2 in
+                    cachedCreationDate(url1) > cachedCreationDate(url2)
                 }
+                for url in sortedFiles.dropFirst() { checkedURLs.insert(url) }
             }
         case .keepOldest:
-            // 保留最旧：保留每组中创建时间最旧的文件
-            for files in duplicateFiles.values {
-                if files.count > 1 {
-                    let sortedFiles = files.sorted { url1, url2 in
-                        let date1 = (try? FileManager.default.attributesOfItem(atPath: url1.path)[.creationDate] as? Date) ?? .distantPast
-                        let date2 = (try? FileManager.default.attributesOfItem(atPath: url2.path)[.creationDate] as? Date) ?? .distantPast
-                        return date1 < date2
-                    }
-                    for url in sortedFiles.dropFirst() {
-                        checkedURLs.insert(url)
-                    }
+            // 保留最旧：保留每组中创建时间最旧的文件（使用缓存）
+            for files in duplicateFiles.values where files.count > 1 {
+                let sortedFiles = files.sorted { url1, url2 in
+                    cachedCreationDate(url1) < cachedCreationDate(url2)
                 }
+                for url in sortedFiles.dropFirst() { checkedURLs.insert(url) }
             }
         case .none:
             // 取消选择：清空所有选择
@@ -273,10 +300,8 @@ extension DuplicateFileCleanupResultsView {
         var total: Int64 = 0
         for files in duplicateFiles.values {
             if files.count <= 1 { continue }
-            // 排除一个保留项，其余计入体积
             for url in files.dropFirst() {
-                let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
-                total += size
+                total += cachedSize(url)
             }
         }
         return total
@@ -285,8 +310,7 @@ extension DuplicateFileCleanupResultsView {
     private func selectedFilesSize() -> Int64 {
         var total: Int64 = 0
         for url in checkedURLs {
-            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
-            total += size
+            total += cachedSize(url)
         }
         return total
     }
@@ -405,10 +429,10 @@ extension DuplicateFileCleanupResultsView {
                 .fill(.regularMaterial)
             
             HSplitView {
-                // 左：列表
+                // 左：列表（移除占位对布局的影响，避免首帧留白）
                 ScrollView {
                     LazyVStack(spacing: 0) {
-                        ForEach(sortedGroups(), id: \.id) { group in
+                        ForEach(groupsForDisplay(), id: \.id) { group in
                             // 组标题
                             HStack {
                                 Text(group.title)
@@ -425,7 +449,7 @@ extension DuplicateFileCleanupResultsView {
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
 
-                            // 组内文件项
+                            // 组内文件项（直接渲染，避免额外容器影响初始布局）
                             ForEach(group.files, id: \.self) { url in
                                 FileRowView(
                                     url: url,
@@ -436,21 +460,22 @@ extension DuplicateFileCleanupResultsView {
                                         }
                                     ),
                                     isSelected: selectedFileURL == url,
-                                    onSelectPreview: { 
+                                    onSelectPreview: {
                                         selectedFileURL = url
-                                        previewURL = url 
-                                    }
+                                        previewURL = url
+                                    },
+                                    sizeString: formatBytes(cachedSize(url))
                                 )
                                 Rectangle()
-                                    .fill(Color(hex: "D9D9D914"))
+                                    .fill(Color.primary.opacity(0.08))
                                     .frame(height: 1)
                                     .padding(.leading, 12)
                             }
                         }
                     }
-                    .padding(.vertical, 8)
                 }
-                .padding(.vertical, 8)
+                .transaction { t in t.disablesAnimations = true }
+                .padding(.vertical, 0)
                 .frame(minWidth: 200, idealWidth: 360, maxWidth: 600)
 
                 // 右：预览
@@ -520,6 +545,17 @@ extension DuplicateFileCleanupResultsView {
                         }
 
                         Spacer()
+                    } else {
+                        // 占位，避免右侧为空导致布局异常
+                        VStack {
+                            Text("未选择文件")
+                                .font(.system(size: 13))
+                                .foregroundColor(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Spacer()
+                        }
+                        .padding(12)
+                        .frame(height: 294)
                     }
                 }
                 .frame(minWidth: 200, idealWidth: 290, maxWidth: 500)
@@ -537,39 +573,111 @@ extension DuplicateFileCleanupResultsView {
     }
 
     private func sortedGroups() -> [FileGroup] {
+        let t0 = CFAbsoluteTimeGetCurrent()
         let filteredFiles = filterFilesByCategory(duplicateFiles)
-        let groups: [FileGroup] = filteredFiles.map { (hash, files) in
+        // 限流：只计算前 N 组以首帧展示，其余在后台完成
+        let limit = 500
+        var groups: [FileGroup] = []
+        groups.reserveCapacity(min(filteredFiles.count, limit))
+        for (idx, entry) in filteredFiles.enumerated() {
+            if idx >= limit { break }
+            let (hash, files) = entry
             let name = files.first?.lastPathComponent ?? "未命名"
             let first = files.first
-            let attrs = (try? first.flatMap { try FileManager.default.attributesOfItem(atPath: $0.path) }) ?? [:]
-            let size = (attrs[.size] as? NSNumber)?.int64Value ?? 0
-            let created = (attrs[.creationDate] as? Date) ?? .distantPast
-            return FileGroup(id: hash, title: name, files: sortFiles(files), firstSize: size, firstCreated: created)
+            let size = first.map { cachedSize($0) } ?? 0
+            let created = first.map { cachedCreationDate($0) } ?? .distantPast
+            groups.append(FileGroup(id: hash, title: name, files: sortFiles(files), firstSize: size, firstCreated: created))
         }
+        let ret: [FileGroup]
         switch sortKey {
         case .size:
-            return groups.sorted { sortAscending ? ($0.firstSize < $1.firstSize) : ($0.firstSize > $1.firstSize) }
+            ret = groups.sorted { sortAscending ? ($0.firstSize < $1.firstSize) : ($0.firstSize > $1.firstSize) }
         case .name:
-            return groups.sorted { sortAscending ? ($0.title.localizedCompare($1.title) == .orderedAscending) : ($0.title.localizedCompare($1.title) == .orderedDescending) }
+            ret = groups.sorted { sortAscending ? ($0.title.localizedCompare($1.title) == .orderedAscending) : ($0.title.localizedCompare($1.title) == .orderedDescending) }
         case .created:
-            return groups.sorted { sortAscending ? ($0.firstCreated < $1.firstCreated) : ($0.firstCreated > $1.firstCreated) }
+            ret = groups.sorted { sortAscending ? ($0.firstCreated < $1.firstCreated) : ($0.firstCreated > $1.firstCreated) }
         }
+        let t1 = CFAbsoluteTimeGetCurrent()
+        NSLog("[ResultsView] sortedGroups() -> \(ret.count) groups in \(String(format: "%.1fms", (t1-t0)*1000))")
+        return ret
+    }
+
+    // 后台重算分组与排序，完成后发布到主线程
+    private func recomputeGroupsAsync() {
+        if isComputingGroups { return }
+        isComputingGroups = true
+        let t0 = CFAbsoluteTimeGetCurrent()
+        NSLog("[ResultsView] recomputeGroupsAsync start…")
+        let currentFiles = duplicateFiles
+        let currentSortKey = sortKey
+        let currentAscending = sortAscending
+        let currentCategory = selectedCategory
+        DispatchQueue.global(qos: .userInitiated).async {
+            // 使用现有的逻辑在后台计算
+            let filtered = filterFilesByCategory(currentFiles, category: currentCategory)
+            let groups: [FileGroup] = filtered.map { (hash, files) in
+                let name = files.first?.lastPathComponent ?? "未命名"
+                let first = files.first
+                let size = first.map { FileAttributesCache.shared.size(for: $0) ?? 0 } ?? 0
+                let created = first.map { FileAttributesCache.shared.creationDate(for: $0) ?? .distantPast } ?? .distantPast
+                let sortedFiles: [URL]
+                switch currentSortKey {
+                case .size:
+                    sortedFiles = files.sorted { (lhs, rhs) in
+                        let l = FileAttributesCache.shared.size(for: lhs) ?? 0
+                        let r = FileAttributesCache.shared.size(for: rhs) ?? 0
+                        return currentAscending ? (l < r) : (l > r)
+                    }
+                case .name:
+                    sortedFiles = files.sorted { currentAscending ? ($0.lastPathComponent.localizedCompare($1.lastPathComponent) == .orderedAscending) : ($0.lastPathComponent.localizedCompare($1.lastPathComponent) == .orderedDescending) }
+                case .created:
+                    sortedFiles = files.sorted { (lhs, rhs) in
+                        let l = FileAttributesCache.shared.creationDate(for: lhs) ?? .distantPast
+                        let r = FileAttributesCache.shared.creationDate(for: rhs) ?? .distantPast
+                        return currentAscending ? (l < r) : (l > r)
+                    }
+                }
+                return FileGroup(id: hash, title: name, files: sortedFiles, firstSize: size, firstCreated: created)
+            }
+            let finalGroups: [FileGroup]
+            switch currentSortKey {
+            case .size:
+                finalGroups = groups.sorted { currentAscending ? ($0.firstSize < $1.firstSize) : ($0.firstSize > $1.firstSize) }
+            case .name:
+                finalGroups = groups.sorted { currentAscending ? ($0.title.localizedCompare($1.title) == .orderedAscending) : ($0.title.localizedCompare($1.title) == .orderedDescending) }
+            case .created:
+                finalGroups = groups.sorted { currentAscending ? ($0.firstCreated < $1.firstCreated) : ($0.firstCreated > $1.firstCreated) }
+            }
+            DispatchQueue.main.async {
+                self.computedGroups = finalGroups
+                self.isComputingGroups = false
+                let t1 = CFAbsoluteTimeGetCurrent()
+                NSLog("[ResultsView] recomputeGroupsAsync done -> \(finalGroups.count) groups in \(String(format: "%.1fms", (t1-t0)*1000))")
+            }
+        }
+    }
+
+    private func scheduleRecompute(delayMs: Int = 50) {
+        recomputeWork?.cancel()
+        let work = DispatchWorkItem { self.recomputeGroupsAsync() }
+        recomputeWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: work)
     }
 
     private func sortFiles(_ files: [URL]) -> [URL] {
         switch sortKey {
         case .size:
             return files.sorted { (lhs, rhs) in
-                let l = (try? FileManager.default.attributesOfItem(atPath: lhs.path)[.size] as? NSNumber)?.int64Value ?? 0
-                let r = (try? FileManager.default.attributesOfItem(atPath: rhs.path)[.size] as? NSNumber)?.int64Value ?? 0
+                let l = cachedSize(lhs)
+                let r = cachedSize(rhs)
                 return sortAscending ? (l < r) : (l > r)
             }
         case .name:
             return files.sorted { sortAscending ? ($0.lastPathComponent.localizedCompare($1.lastPathComponent) == .orderedAscending) : ($0.lastPathComponent.localizedCompare($1.lastPathComponent) == .orderedDescending) }
         case .created:
             return files.sorted { (lhs, rhs) in
-                let l = (try? FileManager.default.attributesOfItem(atPath: lhs.path)[.creationDate] as? Date) ?? .distantPast
-                let r = (try? FileManager.default.attributesOfItem(atPath: rhs.path)[.creationDate] as? Date) ?? .distantPast
+                let l = cachedCreationDate(lhs)
+                let r = cachedCreationDate(rhs)
                 return sortAscending ? (l < r) : (l > r)
             }
         }
@@ -580,8 +688,8 @@ extension DuplicateFileCleanupResultsView {
         @Binding var isChecked: Bool
         let isSelected: Bool
         let onSelectPreview: () -> Void
-        @State private var sizeString: String = "-"
-        
+        let sizeString: String
+
         var body: some View {
             HStack(spacing: 0) {
                 Toggle("", isOn: $isChecked)
@@ -606,33 +714,15 @@ extension DuplicateFileCleanupResultsView {
                     .frame(alignment: .trailing)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
             .background(
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(isSelected ? Color.accentColor.opacity(0.2) : Color.clear)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 6)
+                    .fill(isSelected ? Color.accentColor.opacity(0.12) : Color.clear)
             )
             .contentShape(Rectangle())
             .onTapGesture {
                 onSelectPreview()
             }
-            .onAppear(perform: loadSize)
-        }
-        
-        private func loadSize() {
-            if sizeString != "-" { return }
-            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
-            sizeString = formatBytesLocal(size)
-        }
-        
-        private func formatBytesLocal(_ bytes: Int64) -> String {
-            let kb = Double(bytes) / 1000.0
-            if kb < 1000 { return String(format: "%.1fKB", kb) }
-            let mb = kb / 1000.0
-            if mb < 1000 { return String(format: "%.1fMB", mb) }
-            let gb = mb / 1000.0
-            return String(format: "%.1fGB", gb)
         }
     }
 
@@ -661,6 +751,31 @@ extension DuplicateFileCleanupResultsView {
         let gb = mb / 1000.0
         return String(format: "%.1fGB", gb)
     }
+
+    // MARK: - Cache helpers
+    private func cachedSize(_ url: URL) -> Int64 {
+        if let s = FileAttributesCache.shared.size(for: url) { return s }
+        FileAttributesCache.shared.ensureAttributesAsync(for: url)
+        return 0
+    }
+
+    private func cachedCreationDate(_ url: URL) -> Date {
+        if let d = FileAttributesCache.shared.creationDate(for: url) { return d }
+        FileAttributesCache.shared.ensureAttributesAsync(for: url)
+        return .distantPast
+    }
+
+    private func prefetchAllAttributes() {
+        let all = duplicateFiles.values.flatMap { $0 }
+        NSLog("[ResultsView] prefetchAllAttributes urls=\(all.count)")
+        FileAttributesCache.shared.prefetch(urls: all) {
+            // 预热完成后触发一次刷新
+            cacheRefreshToken &+= 1
+            NSLog("[ResultsView] prefetchAllAttributes completed, token=\(cacheRefreshToken)")
+        }
+    }
+
+    private func groupsForDisplay() -> [FileGroup] { computedGroups }
 }
 
 // MARK: - File Preview View

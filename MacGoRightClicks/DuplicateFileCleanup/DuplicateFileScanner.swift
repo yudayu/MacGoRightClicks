@@ -146,6 +146,10 @@ class DuplicateFileScanner {
         // 仅取重复文件组
         let duplicates = fileHashes.filter { $0.value.count > 1 }
 
+        // 预热：在扫描完成阶段预热重复文件属性缓存，减少结果页等待
+        let allDupUrls = duplicates.values.flatMap { $0 }
+        FileAttributesCache.shared.prefetch(urls: allDupUrls)
+
         // 基于重复文件组计算分类统计与总计
         stats = DuplicateScanStats()
         for files in duplicates.values {

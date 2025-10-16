@@ -65,10 +65,10 @@ struct SUIAccessFolderWebModalView: View {
                                         .padding(.horizontal, 12)
                                 }
                             }
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 0)
                         }
                         .padding(.horizontal, 0)
-                        .padding(.top, -8)
+                        .padding(.top, 0)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -106,10 +106,10 @@ struct SUIAccessFolderWebModalView: View {
                                         .padding(.horizontal, 12)
                                 }
                             }
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 0)
                         }
                         .padding(.horizontal, 0)
-                        .padding(.top, -8)
+                        .padding(.top, 0)
                     }
                 }
                 .padding(.horizontal, 16)

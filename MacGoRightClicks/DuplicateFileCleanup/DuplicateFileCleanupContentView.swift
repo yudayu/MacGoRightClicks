@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AppKit
+import Foundation
 
 // MARK: - Main Content View
 
@@ -19,6 +20,7 @@ struct DuplicateFileCleanupContentView: View {
     @State private var scanStats: DuplicateFileScanner.DuplicateScanStats = .init()
     @State private var isScanning = false
     @State private var scanProgress: Double = 0.0
+    @State private var precomputedGroups: [DuplicateResultsGroup] = []
     
     var body: some View {
         ZStack {
@@ -65,6 +67,7 @@ struct DuplicateFileCleanupContentView: View {
                     DuplicateFileCleanupResultsView(
                         duplicateFiles: duplicateFiles,
                         stats: scanStats,
+                        precomputedGroups: precomputedGroups,
                         onRescan: {
                             withAnimation(.easeInOut(duration: 0.5)) {
                                 currentStep = .scanning
@@ -126,6 +129,50 @@ struct DuplicateFileCleanupContentView: View {
         
         DispatchQueue.global(qos: .userInitiated).async {
             let resultWithStats = DuplicateFileScanner.scanWithStats(in: urls, fileType: fileType)
+            // 扫描线程上直接做分组与初始排序的预计算（只做部分，避免阻塞 UI）
+            enum InitialSortKey { case size, name, created }
+            let initialSortKey: InitialSortKey = .size
+            let initialAscending = false
+            let filtered = resultWithStats.duplicates
+            var groups: [DuplicateResultsGroup] = []
+            groups.reserveCapacity(min(filtered.count, 1000))
+            for (hash, files) in filtered {
+                guard let first = files.first else { continue }
+                let name = first.lastPathComponent
+                let size = FileAttributesCache.shared.size(for: first) ?? 0
+                let created = FileAttributesCache.shared.creationDate(for: first) ?? .distantPast
+                // 按初始排序规则对组内排序
+                let sortedFiles: [URL]
+                switch initialSortKey {
+                case .size:
+                    sortedFiles = files.sorted { (lhs, rhs) in
+                        let l = FileAttributesCache.shared.size(for: lhs) ?? 0
+                        let r = FileAttributesCache.shared.size(for: rhs) ?? 0
+                        return initialAscending ? (l < r) : (l > r)
+                    }
+                case .name:
+                    sortedFiles = files.sorted { (lhs, rhs) in
+                        let cmp = lhs.lastPathComponent.localizedCompare(rhs.lastPathComponent)
+                        return initialAscending ? (cmp == .orderedAscending) : (cmp == .orderedDescending)
+                    }
+                case .created:
+                    sortedFiles = files.sorted { (lhs, rhs) in
+                        let l = FileAttributesCache.shared.creationDate(for: lhs) ?? .distantPast
+                        let r = FileAttributesCache.shared.creationDate(for: rhs) ?? .distantPast
+                        return initialAscending ? (l < r) : (l > r)
+                    }
+                }
+                groups.append(DuplicateResultsGroup(id: hash, title: name, files: sortedFiles, firstSize: size, firstCreated: created))
+                if groups.count >= 1000 { break }
+            }
+            // 顶层排序
+            groups.sort { (g1, g2) in
+                switch initialSortKey {
+                case .size: return initialAscending ? (g1.firstSize < g2.firstSize) : (g1.firstSize > g2.firstSize)
+                case .name: return initialAscending ? (g1.title.localizedCompare(g2.title) == .orderedAscending) : (g1.title.localizedCompare(g2.title) == .orderedDescending)
+                case .created: return initialAscending ? (g1.firstCreated < g2.firstCreated) : (g1.firstCreated > g2.firstCreated)
+                }
+            }
             
             DispatchQueue.main.async {
                 isScanning = false
@@ -136,6 +183,7 @@ struct DuplicateFileCleanupContentView: View {
                     withAnimation(.easeInOut(duration: 0.5)) {
                         duplicateFiles = resultWithStats.duplicates
                         scanStats = resultWithStats.stats
+                        precomputedGroups = groups
                         // 即使没有重复文件，也进入结果页，在右侧显示空态
                         currentStep = .results
                     }
