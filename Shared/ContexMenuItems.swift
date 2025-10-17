@@ -618,17 +618,17 @@ class ContexMenuItems {
                 comment: "Send shortcut to desktop menu item"
             ),
             
-            MenuItem(
-                icon: NSImage(named: "icon_modifyopeningmethod")!,
-                title: "打开方式",
-                isEnabled: true,
-                actionType: .openWith,
-                selectedOption: nil,
-                type: .regular,
-                dropdownOptions: nil,
-                displayConditions: [.and([.file, .single])],
-                comment: "Open with menu item"
-            ),
+//            MenuItem(
+//                icon: NSImage(named: "icon_modifyopeningmethod")!,
+//                title: "打开方式",
+//                isEnabled: true,
+//                actionType: .openWith,
+//                selectedOption: nil,
+//                type: .regular,
+//                dropdownOptions: nil,
+//                displayConditions: [.and([.file, .single])],
+//                comment: "Open with menu item"
+//            ),
             
             MenuItem(
                 icon: NSImage(named: "rightclicksettings_icon_fileinformation")!,

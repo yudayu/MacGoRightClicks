@@ -394,12 +394,12 @@ struct ScreenCaptureBottomControlArea: View {
                 Button("重置") {
                     onReset()
                 }
-                .buttonStyle(ScreenCaptureButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
                 
                 Button("删除") {
                     onDelete()
                 }
-                .buttonStyle(ScreenCaptureButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
             }
         }
         .padding(.horizontal, 16)
@@ -409,23 +409,23 @@ struct ScreenCaptureBottomControlArea: View {
 }
 
 // MARK: - 按钮样式
-struct ScreenCaptureButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack {
-            configuration.label
-                .font(.system(size: 12))
-                .foregroundColor(.white)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 4)
-                .fill(Color.gray.opacity(0.3))
-        )
-        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
-    }
-}
+//struct ScreenCaptureButtonStyle: ButtonStyle {
+//    func makeBody(configuration: Configuration) -> some View {
+//        HStack {
+//            configuration.label
+//                .font(.system(size: 12))
+//                .foregroundColor(.white)
+//        }
+//        .padding(.horizontal, 16)
+//        .padding(.vertical, 6)
+//        .background(
+//            RoundedRectangle(cornerRadius: 4)
+//                .fill(Color.gray.opacity(0.3))
+//        )
+//        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+//        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
+//    }
+//}
 
 #Preview {
     SUIScreenRecordScreenshotModalView()

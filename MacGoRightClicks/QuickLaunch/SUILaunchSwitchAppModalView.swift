@@ -371,12 +371,12 @@ struct LaunchSwitchAppBottomControlArea: View {
                 Button("重置") {
                     onReset()
                 }
-                .buttonStyle(LaunchSwitchAppButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
                 
                 Button("删除") {
                     onDelete()
                 }
-                .buttonStyle(LaunchSwitchAppButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
             }
         }
         .padding(.horizontal, 16)
@@ -386,23 +386,23 @@ struct LaunchSwitchAppBottomControlArea: View {
 }
 
 // MARK: - 按钮样式
-struct LaunchSwitchAppButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack {
-            configuration.label
-                .font(.system(size: 12))
-                .foregroundColor(.white)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 4)
-                .fill(Color.gray.opacity(0.3))
-        )
-        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
-    }
-}
+//struct LaunchSwitchAppButtonStyle: ButtonStyle {
+//    func makeBody(configuration: Configuration) -> some View {
+//        HStack {
+//            configuration.label
+//                .font(.system(size: 12))
+//                .foregroundColor(.white)
+//        }
+//        .padding(.horizontal, 16)
+//        .padding(.vertical, 6)
+//        .background(
+//            RoundedRectangle(cornerRadius: 4)
+//                .fill(Color.gray.opacity(0.3))
+//        )
+//        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+//        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
+//    }
+//}
 
 #Preview {
     SUILaunchSwitchAppModalView()

@@ -408,11 +408,6 @@ struct QuickMoveCopyBottomControlArea: View {
         HStack {
             // 左侧：显示图标checkbox + 添加文件夹按钮
             HStack(spacing: 16) {
-                // 显示图标checkbox
-                Toggle("显示图标", isOn: $showIcons)
-                    .toggleStyle(.checkbox)
-                    .font(.system(size: 12))
-                
                 // 添加文件夹按钮
                 Button(action: onAddFolder) {
                     HStack(spacing: 4) {
@@ -423,6 +418,11 @@ struct QuickMoveCopyBottomControlArea: View {
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
+                
+                // 显示图标checkbox
+                Toggle("显示图标", isOn: $showIcons)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 12))
             }
             
             Spacer()
@@ -432,12 +432,12 @@ struct QuickMoveCopyBottomControlArea: View {
                 Button("重置") {
                     onReset()
                 }
-                .buttonStyle(QuickMoveCopyButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
                 
                 Button("删除") {
                     onDelete()
                 }
-                .buttonStyle(QuickMoveCopyButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
             }
         }
         .padding(.horizontal, 16)
@@ -447,23 +447,23 @@ struct QuickMoveCopyBottomControlArea: View {
 }
 
 // MARK: - 按钮样式
-struct QuickMoveCopyButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack {
-            configuration.label
-                .font(.system(size: 12))
-                .foregroundColor(.white)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 4)
-                .fill(Color.gray.opacity(0.3))
-        )
-        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
-    }
-}
+//struct QuickMoveCopyButtonStyle: ButtonStyle {
+//    func makeBody(configuration: Configuration) -> some View {
+//        HStack {
+//            configuration.label
+//                .font(.system(size: 12))
+//                .foregroundColor(.white)
+//        }
+//        .padding(.horizontal, 16)
+//        .padding(.vertical, 6)
+//        .background(
+//            RoundedRectangle(cornerRadius: 4)
+//                .fill(Color.gray.opacity(0.3))
+//        )
+//        .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+//        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
+//    }
+//}
 
 #Preview {
     SUIQuickMoveCopyModalView()

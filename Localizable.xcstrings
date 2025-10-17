@@ -8935,9 +8935,6 @@
         }
       }
     },
-    "屏幕录制权限" : {
-
-    },
     "已到期 请重新订购" : {
       "comment" : "Expired subscription button",
       "extractionState" : "stale",

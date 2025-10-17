@@ -179,10 +179,10 @@ struct GeneralSettingsView: View {
                                 }
                                 .buttonStyle(PermissionButtonStyle())
                                 
-                                Button("屏幕录制权限") {
-                                    openScreenRecordingSettings()
-                                }
-                                .buttonStyle(PermissionButtonStyle())
+//                                Button("屏幕录制权限") {
+//                                    openScreenRecordingSettings()
+//                                }
+//                                .buttonStyle(PermissionButtonStyle())
                             }
                         }
                     }
