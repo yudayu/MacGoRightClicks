@@ -13,6 +13,7 @@ struct SUIExecuteScriptModalView: View {
     @State private var selectedItemId: UUID?
     @State private var showAddScriptSheet = false
     @State private var showDeleteConfirmation = false
+    @State private var draggingItem: ExecuteScriptItem?
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -47,20 +48,47 @@ struct SUIExecuteScriptModalView: View {
                 } else {
                     ScrollView {
                         VStack(spacing: 0) {
-                            ForEach(Array(executeScriptItems.enumerated()), id: \.offset) { index, item in
+                            ForEach(executeScriptItems, id: \.id) { item in
                                 ExecuteScriptItemRow(
-                                    item: $executeScriptItems[index],
+                                    item: Binding(
+                                        get: { item },
+                                        set: { newValue in
+                                            if let index = executeScriptItems.firstIndex(where: { $0.id == item.id }) {
+                                                executeScriptItems[index] = newValue
+                                            }
+                                        }
+                                    ),
                                     isSelected: selectedItemId == item.id,
                                     onSelect: { selectedItemId = item.id },
                                     onNameEdit: { newName in
-                                        executeScriptItems[index].name = newName
-                                        ContexMenuItems.saveExecuteScriptItems(executeScriptItems)
+                                        if let index = executeScriptItems.firstIndex(where: { $0.id == item.id }) {
+                                            executeScriptItems[index].name = newName
+                                            ContexMenuItems.saveExecuteScriptItems(executeScriptItems)
+                                        }
                                     },
                                     onShowInMainMenuToggle: { newValue in
-                                        executeScriptItems[index].isShowInMainMenu = newValue
-                                        ContexMenuItems.saveExecuteScriptItems(executeScriptItems)
+                                        if let index = executeScriptItems.firstIndex(where: { $0.id == item.id }) {
+                                            executeScriptItems[index].isShowInMainMenu = newValue
+                                            ContexMenuItems.saveExecuteScriptItems(executeScriptItems)
+                                        }
                                     }
                                 )
+                                .onDrag {
+                                    draggingItem = item
+                                    return NSItemProvider(object: item.id.uuidString as NSString)
+                                }
+                                .onDrop(of: [.text], delegate: ExecuteScriptDropDelegate(
+                                    item: item,
+                                    items: $executeScriptItems,
+                                    draggingItem: $draggingItem
+                                ))
+                                .onHover { isHovering in
+                                    if isHovering {
+                                        NSCursor.closedHand.push()
+                                    } else {
+                                        NSCursor.pop()
+                                    }
+                                }
                                 
                                 Rectangle()
                                     .fill(Color.primary.opacity(0.1))
@@ -322,6 +350,7 @@ struct SUIExecuteScriptModalView: View {
             return .mixed
         }
     }
+    
 }
 
 // MARK: - 表头
@@ -604,6 +633,43 @@ struct AddScriptSheetView: View {
                 scriptName = url.deletingPathExtension().lastPathComponent
             }
         }
+    }
+}
+
+// MARK: - 拖拽代理
+struct ExecuteScriptDropDelegate: DropDelegate {
+    let item: ExecuteScriptItem
+    @Binding var items: [ExecuteScriptItem]
+    @Binding var draggingItem: ExecuteScriptItem?
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingItem = draggingItem,
+              draggingItem.id != item.id,
+              let from = items.firstIndex(where: { $0.id == draggingItem.id }),
+              let to = items.firstIndex(where: { $0.id == item.id }) else { return }
+
+        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
+        
+        withAnimation(.easeInOut(duration: 0.25)) {
+            let itemToMove = items.remove(at: from)
+            let newIndex = to > from ? to - 1 : to
+            items.insert(itemToMove, at: newIndex)
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+    
+    func dropExited(info: DropInfo) {
+        // 拖拽离开时的处理，这里可以添加一些清理逻辑
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        print("✅ 拖拽完成，保存数据")
+        draggingItem = nil
+        ContexMenuItems.saveExecuteScriptItems(items)
+        return true
     }
 }
 
