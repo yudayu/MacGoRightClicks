@@ -16,6 +16,8 @@ struct SUIAccessFolderWebModalView: View {
     @State private var showAddWebDialog = false
     @State private var showAddFolderDialog = false
     @State private var showDeleteConfirmation = false
+    @State private var draggingItem: QuickAccessItem?
+    @State private var isDragging = false
     
     var body: some View {
         SUISecondaryPageContainer(
@@ -46,18 +48,46 @@ struct SUIAccessFolderWebModalView: View {
                     } else {
                         ScrollView {
                             VStack(spacing: 0) {
-                                ForEach(Array(getFolderItems().enumerated()), id: \.offset) { index, item in
+                                ForEach(getFolderItems(), id: \.path) { item in
                                     let globalIndex = getGlobalIndex(for: item)
                                     AccessFolderWebItemRow(
-                                        item: $quickAccessItems[globalIndex],
+                                        item: Binding(
+                                            get: { item },
+                                            set: { newValue in
+                                                if let index = quickAccessItems.firstIndex(where: { $0.path == item.path && $0.type == item.type }) {
+                                                    quickAccessItems[index] = newValue
+                                                }
+                                            }
+                                        ),
                                         isSelected: selectedRowIndex == globalIndex,
+                                        isDragging: isDragging && draggingItem?.path == item.path && draggingItem?.type == item.type,
                                         onToggle: { enabled in
-                                            quickAccessItems[globalIndex].isEnabled = enabled
+                                            if let index = quickAccessItems.firstIndex(where: { $0.path == item.path && $0.type == item.type }) {
+                                                quickAccessItems[index].isEnabled = enabled
+                                            }
                                         },
                                         onSelect: {
                                             selectedRowIndex = globalIndex
                                         }
                                     )
+                                    .onDrag {
+                                        draggingItem = item
+                                        isDragging = true
+                                        return NSItemProvider(object: "\(item.path)_\(item.type.rawValue)" as NSString)
+                                    }
+                                    .onDrop(of: [.text], delegate: QuickAccessDropDelegate(
+                                        item: item,
+                                        items: $quickAccessItems,
+                                        draggingItem: $draggingItem,
+                                        isDragging: $isDragging
+                                    ))
+                                    .onHover { isHovering in
+                                        if isHovering {
+                                            NSCursor.closedHand.push()
+                                        } else {
+                                            NSCursor.pop()
+                                        }
+                                    }
                                     
                                     Rectangle()
                                         .fill(Color.primary.opacity(0.1))
@@ -87,18 +117,46 @@ struct SUIAccessFolderWebModalView: View {
                     } else {
                         ScrollView {
                             VStack(spacing: 0) {
-                                ForEach(Array(getWebItems().enumerated()), id: \.offset) { index, item in
+                                ForEach(getWebItems(), id: \.path) { item in
                                     let globalIndex = getGlobalIndex(for: item)
                                     AccessFolderWebItemRow(
-                                        item: $quickAccessItems[globalIndex],
+                                        item: Binding(
+                                            get: { item },
+                                            set: { newValue in
+                                                if let index = quickAccessItems.firstIndex(where: { $0.path == item.path && $0.type == item.type }) {
+                                                    quickAccessItems[index] = newValue
+                                                }
+                                            }
+                                        ),
                                         isSelected: selectedRowIndex == globalIndex,
+                                        isDragging: isDragging && draggingItem?.path == item.path && draggingItem?.type == item.type,
                                         onToggle: { enabled in
-                                            quickAccessItems[globalIndex].isEnabled = enabled
+                                            if let index = quickAccessItems.firstIndex(where: { $0.path == item.path && $0.type == item.type }) {
+                                                quickAccessItems[index].isEnabled = enabled
+                                            }
                                         },
                                         onSelect: {
                                             selectedRowIndex = globalIndex
                                         }
                                     )
+                                    .onDrag {
+                                        draggingItem = item
+                                        isDragging = true
+                                        return NSItemProvider(object: "\(item.path)_\(item.type.rawValue)" as NSString)
+                                    }
+                                    .onDrop(of: [.text], delegate: QuickAccessDropDelegate(
+                                        item: item,
+                                        items: $quickAccessItems,
+                                        draggingItem: $draggingItem,
+                                        isDragging: $isDragging
+                                    ))
+                                    .onHover { isHovering in
+                                        if isHovering {
+                                            NSCursor.closedHand.push()
+                                        } else {
+                                            NSCursor.pop()
+                                        }
+                                    }
                                     
                                     Rectangle()
                                         .fill(Color.primary.opacity(0.1))
@@ -360,6 +418,7 @@ struct AccessFolderWebTableHeader: View {
 struct AccessFolderWebItemRow: View {
     @Binding var item: QuickAccessItem
     let isSelected: Bool
+    let isDragging: Bool
     let onToggle: (Bool) -> Void
     let onSelect: () -> Void
     
@@ -401,6 +460,7 @@ struct AccessFolderWebItemRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
         )
+        .opacity(isDragging ? 0.0 : 1.0)
         .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
@@ -559,6 +619,45 @@ struct AccessFolderWebBottomControlArea: View {
 //        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
 //    }
 //}
+
+// MARK: - 拖拽代理
+struct QuickAccessDropDelegate: DropDelegate {
+    let item: QuickAccessItem
+    @Binding var items: [QuickAccessItem]
+    @Binding var draggingItem: QuickAccessItem?
+    @Binding var isDragging: Bool
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingItem = draggingItem,
+              !(draggingItem.path == item.path && draggingItem.type == item.type),
+              let from = items.firstIndex(where: { $0.path == draggingItem.path && $0.type == draggingItem.type }),
+              let to = items.firstIndex(where: { $0.path == item.path && $0.type == item.type }) else { return }
+
+        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
+        
+        withAnimation(.easeInOut(duration: 0.25)) {
+            let itemToMove = items.remove(at: from)
+            let newIndex = to > from ? to - 1 : to
+            items.insert(itemToMove, at: newIndex)
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+    
+    func dropExited(info: DropInfo) {
+        // 拖拽离开时的处理，这里可以添加一些清理逻辑
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        print("✅ 拖拽完成，保存数据")
+        draggingItem = nil
+        isDragging = false
+        ContexMenuItems.saveQuickAccessItems(items)
+        return true
+    }
+}
 
 #Preview {
     SUIAccessFolderWebModalView()

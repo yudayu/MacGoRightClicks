@@ -15,6 +15,8 @@ struct SUIDuplicateFileCleanupModalView: View {
     @State private var showFolderPicker = false
     @State private var showAuthorizationBanner = true
     @State private var hasFullDiskAccessPermission = false
+    @State private var draggingItem: DuplicateFileCleanupItem?
+    @State private var isDragging = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -51,7 +53,9 @@ struct SUIDuplicateFileCleanupModalView: View {
                         name: .duplicateFileCleanupItemsUpdated,
                         object: nil
                     )
-                }
+                },
+                draggingItem: $draggingItem,
+                isDragging: $isDragging
             )
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
@@ -311,6 +315,8 @@ struct AuthorizationBanner: View {
 struct FileTypeSelectionList: View {
     @Binding var items: [DuplicateFileCleanupItem]
     let onItemChange: (Int, DuplicateFileCleanupItem) -> Void
+    @Binding var draggingItem: DuplicateFileCleanupItem?
+    @Binding var isDragging: Bool
     
     var body: some View {
         // 项目列表（放在圆角矩形框中，带滚动）
@@ -320,20 +326,51 @@ struct FileTypeSelectionList: View {
             
             ScrollView {
                 VStack(spacing: 0) {
-                    ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                    ForEach(items, id: \.id) { item in
                         FileTypeItemRow(
-                            item: $items[index],
+                            item: Binding(
+                                get: { item },
+                                set: { newValue in
+                                    if let index = items.firstIndex(where: { $0.id == item.id }) {
+                                        items[index] = newValue
+                                    }
+                                }
+                            ),
+                            isDragging: isDragging && draggingItem?.id == item.id,
                             onToggle: { enabled in
-                                var newItem = items[index]
-                                newItem.isEnabled = enabled
-                                onItemChange(index, newItem)
+                                if let index = items.firstIndex(where: { $0.id == item.id }) {
+                                    var newItem = items[index]
+                                    newItem.isEnabled = enabled
+                                    onItemChange(index, newItem)
+                                }
                             },
                             onMainMenuToggle: { showInMainMenu in
-                                var newItem = items[index]
-                                newItem.showInMainMenu = showInMainMenu
-                                onItemChange(index, newItem)
+                                if let index = items.firstIndex(where: { $0.id == item.id }) {
+                                    var newItem = items[index]
+                                    newItem.showInMainMenu = showInMainMenu
+                                    onItemChange(index, newItem)
+                                }
                             }
                         )
+                        .onDrag {
+                            draggingItem = item
+                            isDragging = true
+                            return NSItemProvider(object: item.id.uuidString as NSString)
+                        }
+                        .onDrop(of: [.text], delegate: DuplicateFileCleanupDropDelegate(
+                            item: item,
+                            items: $items,
+                            draggingItem: $draggingItem,
+                            isDragging: $isDragging,
+                            onItemChange: onItemChange
+                        ))
+                        .onHover { isHovering in
+                            if isHovering {
+                                NSCursor.closedHand.push()
+                            } else {
+                                NSCursor.pop()
+                            }
+                        }
                         
                         Rectangle()
                             .fill(Color.primary.opacity(0.1))
@@ -390,6 +427,7 @@ struct FileTypeTableHeader: View {
 // MARK: - 文件类型项目行
 struct FileTypeItemRow: View {
     @Binding var item: DuplicateFileCleanupItem
+    let isDragging: Bool
     let onToggle: (Bool) -> Void
     let onMainMenuToggle: (Bool) -> Void
     
@@ -429,6 +467,7 @@ struct FileTypeItemRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+        .opacity(isDragging ? 0.0 : 1.0)
         .background(Color.clear)
     }
 }
@@ -866,6 +905,46 @@ struct DownTriangle: Shape {
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
         path.closeSubpath()
         return path
+    }
+}
+
+// MARK: - 拖拽代理
+struct DuplicateFileCleanupDropDelegate: DropDelegate {
+    let item: DuplicateFileCleanupItem
+    @Binding var items: [DuplicateFileCleanupItem]
+    @Binding var draggingItem: DuplicateFileCleanupItem?
+    @Binding var isDragging: Bool
+    let onItemChange: (Int, DuplicateFileCleanupItem) -> Void
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingItem = draggingItem,
+              draggingItem.id != item.id,
+              let from = items.firstIndex(where: { $0.id == draggingItem.id }),
+              let to = items.firstIndex(where: { $0.id == item.id }) else { return }
+
+        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
+        
+        withAnimation(.easeInOut(duration: 0.25)) {
+            let itemToMove = items.remove(at: from)
+            let newIndex = to > from ? to - 1 : to
+            items.insert(itemToMove, at: newIndex)
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+    
+    func dropExited(info: DropInfo) {
+        // 拖拽离开时的处理，这里可以添加一些清理逻辑
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        print("✅ 拖拽完成，保存数据")
+        draggingItem = nil
+        isDragging = false
+        ContexMenuItems.saveDuplicateFileCleanupItems(items)
+        return true
     }
 }
 

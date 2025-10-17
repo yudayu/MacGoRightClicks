@@ -14,6 +14,8 @@ struct SUIQuickMoveCopyModalView: View {
     @State private var showAddMoveCopyDialog = false
     @State private var selectedRowIndex: Int? = nil
     @State private var showDeleteConfirmation = false
+    @State private var draggingItem: CopyAndMoveItem?
+    @State private var isDragging = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -33,14 +35,42 @@ struct SUIQuickMoveCopyModalView: View {
                 
                 ScrollView {
                     VStack(spacing: 0) {
-                        ForEach(Array(copyAndMoveItems.enumerated()), id: \.offset) { index, item in
+                        ForEach(copyAndMoveItems, id: \.path) { item in
                             QuickMoveCopyItemRow(
-                                item: $copyAndMoveItems[index],
-                                isSelected: selectedRowIndex == index,
+                                item: Binding(
+                                    get: { item },
+                                    set: { newValue in
+                                        if let index = copyAndMoveItems.firstIndex(where: { $0.path == item.path }) {
+                                            copyAndMoveItems[index] = newValue
+                                        }
+                                    }
+                                ),
+                                isSelected: selectedRowIndex == copyAndMoveItems.firstIndex(where: { $0.path == item.path }),
+                                isDragging: isDragging && draggingItem?.path == item.path,
                                 onSelect: {
-                                    selectedRowIndex = index
+                                    if let index = copyAndMoveItems.firstIndex(where: { $0.path == item.path }) {
+                                        selectedRowIndex = index
+                                    }
                                 }
                             )
+                            .onDrag {
+                                draggingItem = item
+                                isDragging = true
+                                return NSItemProvider(object: item.path as NSString)
+                            }
+                            .onDrop(of: [.text], delegate: CopyAndMoveDropDelegate(
+                                item: item,
+                                items: $copyAndMoveItems,
+                                draggingItem: $draggingItem,
+                                isDragging: $isDragging
+                            ))
+                            .onHover { isHovering in
+                                if isHovering {
+                                    NSCursor.closedHand.push()
+                                } else {
+                                    NSCursor.pop()
+                                }
+                            }
                             
                             Rectangle()
                                 .fill(Color.primary.opacity(0.1))
@@ -302,6 +332,7 @@ struct QuickMoveCopyTableHeader: View {
 struct QuickMoveCopyItemRow: View {
     @Binding var item: CopyAndMoveItem
     let isSelected: Bool
+    let isDragging: Bool
     let onSelect: () -> Void
     
     var body: some View {
@@ -343,6 +374,7 @@ struct QuickMoveCopyItemRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
         )
+        .opacity(isDragging ? 0.0 : 1.0)
         .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
@@ -464,6 +496,45 @@ struct QuickMoveCopyBottomControlArea: View {
 //        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
 //    }
 //}
+
+// MARK: - 拖拽代理
+struct CopyAndMoveDropDelegate: DropDelegate {
+    let item: CopyAndMoveItem
+    @Binding var items: [CopyAndMoveItem]
+    @Binding var draggingItem: CopyAndMoveItem?
+    @Binding var isDragging: Bool
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingItem = draggingItem,
+              draggingItem.path != item.path,
+              let from = items.firstIndex(where: { $0.path == draggingItem.path }),
+              let to = items.firstIndex(where: { $0.path == item.path }) else { return }
+
+        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
+        
+        withAnimation(.easeInOut(duration: 0.25)) {
+            let itemToMove = items.remove(at: from)
+            let newIndex = to > from ? to - 1 : to
+            items.insert(itemToMove, at: newIndex)
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+    
+    func dropExited(info: DropInfo) {
+        // 拖拽离开时的处理，这里可以添加一些清理逻辑
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        print("✅ 拖拽完成，保存数据")
+        draggingItem = nil
+        isDragging = false
+        ContexMenuItems.saveCopyAndMoveItems(items)
+        return true
+    }
+}
 
 #Preview {
     SUIQuickMoveCopyModalView()

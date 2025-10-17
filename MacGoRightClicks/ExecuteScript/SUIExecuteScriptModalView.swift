@@ -14,6 +14,7 @@ struct SUIExecuteScriptModalView: View {
     @State private var showAddScriptSheet = false
     @State private var showDeleteConfirmation = false
     @State private var draggingItem: ExecuteScriptItem?
+    @State private var isDragging = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -59,6 +60,7 @@ struct SUIExecuteScriptModalView: View {
                                         }
                                     ),
                                     isSelected: selectedItemId == item.id,
+                                    isDragging: isDragging && draggingItem?.id == item.id,
                                     onSelect: { selectedItemId = item.id },
                                     onNameEdit: { newName in
                                         if let index = executeScriptItems.firstIndex(where: { $0.id == item.id }) {
@@ -75,12 +77,14 @@ struct SUIExecuteScriptModalView: View {
                                 )
                                 .onDrag {
                                     draggingItem = item
+                                    isDragging = true
                                     return NSItemProvider(object: item.id.uuidString as NSString)
                                 }
                                 .onDrop(of: [.text], delegate: ExecuteScriptDropDelegate(
                                     item: item,
                                     items: $executeScriptItems,
-                                    draggingItem: $draggingItem
+                                    draggingItem: $draggingItem,
+                                    isDragging: $isDragging
                                 ))
                                 .onHover { isHovering in
                                     if isHovering {
@@ -394,6 +398,7 @@ struct ExecuteScriptTableHeader: View {
 struct ExecuteScriptItemRow: View {
     @Binding var item: ExecuteScriptItem
     let isSelected: Bool
+    let isDragging: Bool
     let onSelect: () -> Void
     let onNameEdit: (String) -> Void
     let onShowInMainMenuToggle: (Bool) -> Void
@@ -463,6 +468,7 @@ struct ExecuteScriptItemRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
         )
+        .opacity(isDragging ? 0.0 : 1.0)
         .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
@@ -641,6 +647,7 @@ struct ExecuteScriptDropDelegate: DropDelegate {
     let item: ExecuteScriptItem
     @Binding var items: [ExecuteScriptItem]
     @Binding var draggingItem: ExecuteScriptItem?
+    @Binding var isDragging: Bool
 
     func dropEntered(info: DropInfo) {
         guard let draggingItem = draggingItem,
@@ -668,6 +675,7 @@ struct ExecuteScriptDropDelegate: DropDelegate {
     func performDrop(info: DropInfo) -> Bool {
         print("✅ 拖拽完成，保存数据")
         draggingItem = nil
+        isDragging = false
         ContexMenuItems.saveExecuteScriptItems(items)
         return true
     }

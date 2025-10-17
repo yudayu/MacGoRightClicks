@@ -250,6 +250,7 @@ public protocol MenuItemProtocol {
 
 // 修改 MenuItem 结构体，添加 Codable 支持
 public struct MenuItem: Codable, MenuItemProtocol {
+    public let id: UUID
     let icon: String
     let title: String
     var isEnabled: Bool
@@ -264,6 +265,7 @@ public struct MenuItem: Codable, MenuItemProtocol {
     public let tag: Int
     
     init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSelectedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>, subMenuItems: [SubMenuItem]? = nil, comment: String = "") {
+        self.id = UUID()
         self.icon = icon.name() ?? ""
         self.title = title
         self.isEnabled = isEnabled
@@ -471,6 +473,7 @@ public enum NewFileType: Int, Codable {
 }
 
 public struct NewFileItem : Codable, Equatable {
+    public let id: UUID
     var isEnabled: Bool
     var showInMainMenu: Bool
     let icon: String
@@ -479,6 +482,7 @@ public struct NewFileItem : Codable, Equatable {
     let templatePath: String?
 
     init(fileType: NewFileType, title: String = "", templatePath: String? = nil) {
+        self.id = UUID()
         self.fileType = fileType
         self.isEnabled = true
         self.showInMainMenu = false
@@ -660,6 +664,7 @@ class AppHelper {
 
 // 重复文件清理项目
 public struct DuplicateFileCleanupItem: Codable, Equatable {
+    public let id: UUID
     let icon: String
     let title: String
     var isEnabled: Bool
@@ -669,6 +674,7 @@ public struct DuplicateFileCleanupItem: Codable, Equatable {
     let tag: Int
     
     public init(icon: String, title: String, isEnabled: Bool, showInMainMenu: Bool, actionType: DuplicateFileCleanupActionType, comment: String = "", tag: Int = 0) {
+        self.id = UUID()
         self.icon = icon
         self.title = title
         self.isEnabled = isEnabled

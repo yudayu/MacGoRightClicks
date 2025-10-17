@@ -15,6 +15,8 @@ struct SUICreateBlankFileModalView: View {
     @State private var selectedRowIndex: Int? = nil
     @State private var showAddTemplateDialog = false
     @State private var showDeleteConfirmation = false
+    @State private var draggingItem: NewFileItem?
+    @State private var isDragging = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -34,20 +36,52 @@ struct SUICreateBlankFileModalView: View {
                 
                 ScrollView {
                     VStack(spacing: 0) {
-                        ForEach(Array(newFileItems.enumerated()), id: \.offset) { index, item in
+                        ForEach(newFileItems, id: \.id) { item in
                             CreateBlankFileItemRow(
-                                item: $newFileItems[index],
-                                isSelected: selectedRowIndex == index,
+                                item: Binding(
+                                    get: { item },
+                                    set: { newValue in
+                                        if let index = newFileItems.firstIndex(where: { $0.id == item.id }) {
+                                            newFileItems[index] = newValue
+                                        }
+                                    }
+                                ),
+                                isSelected: selectedRowIndex == newFileItems.firstIndex(where: { $0.id == item.id }),
+                                isDragging: isDragging && draggingItem?.id == item.id,
                                 onToggle: { enabled in
-                                    newFileItems[index].isEnabled = enabled
+                                    if let index = newFileItems.firstIndex(where: { $0.id == item.id }) {
+                                        newFileItems[index].isEnabled = enabled
+                                    }
                                 },
                                 onMainMenuToggle: { enabled in
-                                    newFileItems[index].showInMainMenu = enabled
+                                    if let index = newFileItems.firstIndex(where: { $0.id == item.id }) {
+                                        newFileItems[index].showInMainMenu = enabled
+                                    }
                                 },
                                 onSelect: {
-                                    selectedRowIndex = index
+                                    if let index = newFileItems.firstIndex(where: { $0.id == item.id }) {
+                                        selectedRowIndex = index
+                                    }
                                 }
                             )
+                            .onDrag {
+                                draggingItem = item
+                                isDragging = true
+                                return NSItemProvider(object: item.id.uuidString as NSString)
+                            }
+                            .onDrop(of: [.text], delegate: CreateBlankFileDropDelegate(
+                                item: item,
+                                items: $newFileItems,
+                                draggingItem: $draggingItem,
+                                isDragging: $isDragging
+                            ))
+                            .onHover { isHovering in
+                                if isHovering {
+                                    NSCursor.closedHand.push()
+                                } else {
+                                    NSCursor.pop()
+                                }
+                            }
                             
                             Rectangle()
                                 .fill(Color.primary.opacity(0.1))
@@ -304,6 +338,7 @@ struct CreateBlankFileTableHeader: View {
 struct CreateBlankFileItemRow: View {
     @Binding var item: NewFileItem
     let isSelected: Bool
+    let isDragging: Bool
     let onToggle: (Bool) -> Void
     let onMainMenuToggle: (Bool) -> Void
     let onSelect: () -> Void
@@ -358,6 +393,7 @@ struct CreateBlankFileItemRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
         )
+        .opacity(isDragging ? 0.0 : 1.0)
         .contentShape(Rectangle()) // 添加这行，让整个区域都可以点击
         .onTapGesture {
             onSelect()
@@ -498,6 +534,45 @@ struct CreateBlankFileBottomControlArea: View {
 //        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
 //    }
 //}
+
+// MARK: - 拖拽代理
+struct CreateBlankFileDropDelegate: DropDelegate {
+    let item: NewFileItem
+    @Binding var items: [NewFileItem]
+    @Binding var draggingItem: NewFileItem?
+    @Binding var isDragging: Bool
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingItem = draggingItem,
+              draggingItem.id != item.id,
+              let from = items.firstIndex(where: { $0.id == draggingItem.id }),
+              let to = items.firstIndex(where: { $0.id == item.id }) else { return }
+
+        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
+        
+        withAnimation(.easeInOut(duration: 0.25)) {
+            let itemToMove = items.remove(at: from)
+            let newIndex = to > from ? to - 1 : to
+            items.insert(itemToMove, at: newIndex)
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+    
+    func dropExited(info: DropInfo) {
+        // 拖拽离开时的处理，这里可以添加一些清理逻辑
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        print("✅ 拖拽完成，保存数据")
+        draggingItem = nil
+        isDragging = false
+        ContexMenuItems.saveNewFileItems(items)
+        return true
+    }
+}
 
 #Preview {
     SUICreateBlankFileModalView()

@@ -15,6 +15,8 @@ struct SUIOpenWithModalView: View {
     @State private var isScanning = false
     @State private var scanStartAt: Date? = nil
     @State private var showDeleteConfirmation = false
+    @State private var draggingItem: OpenWithItem?
+    @State private var isDragging = false
     
     let onBackTap: () -> Void
     
@@ -40,20 +42,50 @@ struct SUIOpenWithModalView: View {
                     
                     ScrollView {
                         VStack(spacing: 0) {
-                            ForEach(Array(openWithItems.enumerated()), id: \.offset) { index, item in
+                            ForEach(openWithItems, id: \.id) { item in
                                 OpenWithItemRow(
-                                    item: $openWithItems[index],
+                                    item: Binding(
+                                        get: { item },
+                                        set: { newValue in
+                                            if let index = openWithItems.firstIndex(where: { $0.id == item.id }) {
+                                                openWithItems[index] = newValue
+                                            }
+                                        }
+                                    ),
                                     isSelected: selectedItemId == item.id,
+                                    isDragging: isDragging && draggingItem?.id == item.id,
                                     onSelect: { selectedItemId = item.id },
                                     onToggle: { isEnabled in
-                                        openWithItems[index].isEnabled = isEnabled
-                                        saveOpenWithItems()
+                                        if let index = openWithItems.firstIndex(where: { $0.id == item.id }) {
+                                            openWithItems[index].isEnabled = isEnabled
+                                            saveOpenWithItems()
+                                        }
                                     },
                                     onDelete: {
-                                        openWithItems.remove(at: index)
-                                        saveOpenWithItems()
+                                        if let index = openWithItems.firstIndex(where: { $0.id == item.id }) {
+                                            openWithItems.remove(at: index)
+                                            saveOpenWithItems()
+                                        }
                                     }
                                 )
+                                .onDrag {
+                                    draggingItem = item
+                                    isDragging = true
+                                    return NSItemProvider(object: item.id.uuidString as NSString)
+                                }
+                                .onDrop(of: [.text], delegate: OpenWithDropDelegate(
+                                    item: item,
+                                    items: $openWithItems,
+                                    draggingItem: $draggingItem,
+                                    isDragging: $isDragging
+                                ))
+                                .onHover { isHovering in
+                                    if isHovering {
+                                        NSCursor.closedHand.push()
+                                    } else {
+                                        NSCursor.pop()
+                                    }
+                                }
                                 
                                 Rectangle()
                                     .fill(Color.primary.opacity(0.1))
@@ -252,6 +284,7 @@ struct OpenWithTableHeader: View {
 struct OpenWithItemRow: View {
     @Binding var item: OpenWithItem
     let isSelected: Bool
+    let isDragging: Bool
     let onSelect: () -> Void
     let onToggle: (Bool) -> Void
     let onDelete: () -> Void
@@ -285,6 +318,7 @@ struct OpenWithItemRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
         )
+        .opacity(isDragging ? 0.0 : 1.0)
         .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
@@ -369,6 +403,45 @@ struct OpenWithBottomControlArea: View {
 //        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
 //    }
 //}
+
+// MARK: - 拖拽代理
+struct OpenWithDropDelegate: DropDelegate {
+    let item: OpenWithItem
+    @Binding var items: [OpenWithItem]
+    @Binding var draggingItem: OpenWithItem?
+    @Binding var isDragging: Bool
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingItem = draggingItem,
+              draggingItem.id != item.id,
+              let from = items.firstIndex(where: { $0.id == draggingItem.id }),
+              let to = items.firstIndex(where: { $0.id == item.id }) else { return }
+
+        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
+        
+        withAnimation(.easeInOut(duration: 0.25)) {
+            let itemToMove = items.remove(at: from)
+            let newIndex = to > from ? to - 1 : to
+            items.insert(itemToMove, at: newIndex)
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+    
+    func dropExited(info: DropInfo) {
+        // 拖拽离开时的处理，这里可以添加一些清理逻辑
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        print("✅ 拖拽完成，保存数据")
+        draggingItem = nil
+        isDragging = false
+        ContexMenuItems.saveOpenWithItems(items)
+        return true
+    }
+}
 
 #Preview {
     SUIOpenWithModalView(onBackTap: {})

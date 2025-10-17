@@ -15,6 +15,8 @@ struct SUILaunchSwitchAppModalView: View {
     @State private var quickLaunchItems: [QuickLaunchItem] = []
     @State private var selectedRowIndex: Int? = nil
     @State private var showDeleteConfirmation = false
+    @State private var draggingItem: QuickLaunchItem?
+    @State private var isDragging = false
     
     var body: some View {
         SUISecondaryPageContainer(
@@ -45,20 +47,52 @@ struct SUILaunchSwitchAppModalView: View {
                     } else {
                         ScrollView {
                             VStack(spacing: 0) {
-                                ForEach(Array(quickLaunchItems.enumerated()), id: \.element.path) { index, item in
+                                ForEach(quickLaunchItems, id: \.path) { item in
                                     LaunchSwitchAppItemRow(
-                                        item: $quickLaunchItems[index],
-                                        isSelected: selectedRowIndex == index,
+                                        item: Binding(
+                                            get: { item },
+                                            set: { newValue in
+                                                if let index = quickLaunchItems.firstIndex(where: { $0.path == item.path }) {
+                                                    quickLaunchItems[index] = newValue
+                                                }
+                                            }
+                                        ),
+                                        isSelected: selectedRowIndex == quickLaunchItems.firstIndex(where: { $0.path == item.path }),
+                                        isDragging: isDragging && draggingItem?.path == item.path,
                                         onToggle: { enabled in
-                                            quickLaunchItems[index].isEnabled = enabled
+                                            if let index = quickLaunchItems.firstIndex(where: { $0.path == item.path }) {
+                                                quickLaunchItems[index].isEnabled = enabled
+                                            }
                                         },
                                         onMainMenuToggle: { enabled in
-                                            quickLaunchItems[index].isShowInMainMenu = enabled
+                                            if let index = quickLaunchItems.firstIndex(where: { $0.path == item.path }) {
+                                                quickLaunchItems[index].isShowInMainMenu = enabled
+                                            }
                                         },
                                         onSelect: {
-                                            selectedRowIndex = index
+                                            if let index = quickLaunchItems.firstIndex(where: { $0.path == item.path }) {
+                                                selectedRowIndex = index
+                                            }
                                         }
                                     )
+                                    .onDrag {
+                                        draggingItem = item
+                                        isDragging = true
+                                        return NSItemProvider(object: item.path as NSString)
+                                    }
+                                    .onDrop(of: [.text], delegate: QuickLaunchDropDelegate(
+                                        item: item,
+                                        items: $quickLaunchItems,
+                                        draggingItem: $draggingItem,
+                                        isDragging: $isDragging
+                                    ))
+                                    .onHover { isHovering in
+                                        if isHovering {
+                                            NSCursor.closedHand.push()
+                                        } else {
+                                            NSCursor.pop()
+                                        }
+                                    }
                                     
                                     // 分割线
                                     Rectangle()
@@ -266,6 +300,7 @@ struct LaunchSwitchAppTableHeader: View {
 struct LaunchSwitchAppItemRow: View {
     @Binding var item: QuickLaunchItem
     let isSelected: Bool
+    let isDragging: Bool
     let onToggle: (Bool) -> Void
     let onMainMenuToggle: (Bool) -> Void
     let onSelect: () -> Void
@@ -314,6 +349,7 @@ struct LaunchSwitchAppItemRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
         )
+        .opacity(isDragging ? 0.0 : 1.0)
         .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
@@ -403,6 +439,45 @@ struct LaunchSwitchAppBottomControlArea: View {
 //        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
 //    }
 //}
+
+// MARK: - 拖拽代理
+struct QuickLaunchDropDelegate: DropDelegate {
+    let item: QuickLaunchItem
+    @Binding var items: [QuickLaunchItem]
+    @Binding var draggingItem: QuickLaunchItem?
+    @Binding var isDragging: Bool
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingItem = draggingItem,
+              draggingItem.path != item.path,
+              let from = items.firstIndex(where: { $0.path == draggingItem.path }),
+              let to = items.firstIndex(where: { $0.path == item.path }) else { return }
+
+        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
+        
+        withAnimation(.easeInOut(duration: 0.25)) {
+            let itemToMove = items.remove(at: from)
+            let newIndex = to > from ? to - 1 : to
+            items.insert(itemToMove, at: newIndex)
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+    
+    func dropExited(info: DropInfo) {
+        // 拖拽离开时的处理，这里可以添加一些清理逻辑
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        print("✅ 拖拽完成，保存数据")
+        draggingItem = nil
+        isDragging = false
+        ContexMenuItems.saveQuickLaunchItems(items)
+        return true
+    }
+}
 
 #Preview {
     SUILaunchSwitchAppModalView()

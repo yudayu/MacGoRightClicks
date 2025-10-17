@@ -14,6 +14,8 @@ struct SUIRightClickOperationsModalView: View {
     @State private var menuItems: [MenuItem] = []
     @State private var showDeleteConfirmation = false
     @State private var selectedRowIndex: Int? = nil
+    @State private var draggingItem: MenuItem?
+    @State private var isDragging = false
     
     var body: some View {
         SUISecondaryPageContainer(
@@ -37,23 +39,55 @@ struct SUIRightClickOperationsModalView: View {
                     
                     ScrollView {
                         VStack(spacing: 0) {
-                            ForEach(Array(menuItems.enumerated()), id: \.offset) { index, item in
+                            ForEach(menuItems, id: \.id) { item in
                                 MenuItemRow(
-                                    item: $menuItems[index],
-                                    isSelected: selectedRowIndex == index,
+                                    item: Binding(
+                                        get: { item },
+                                        set: { newValue in
+                                            if let index = menuItems.firstIndex(where: { $0.id == item.id }) {
+                                                menuItems[index] = newValue
+                                            }
+                                        }
+                                    ),
+                                    isSelected: selectedRowIndex == menuItems.firstIndex(where: { $0.id == item.id }),
+                                    isDragging: isDragging && draggingItem?.id == item.id,
                                     onToggle: { enabled in
-                                        menuItems[index].isEnabled = enabled
-                                        ContexMenuItems.saveMenuItems(menuItems)
+                                        if let index = menuItems.firstIndex(where: { $0.id == item.id }) {
+                                            menuItems[index].isEnabled = enabled
+                                            ContexMenuItems.saveMenuItems(menuItems)
+                                        }
                                     },
                                     onDropdownChange: { selectedIndex in
-                                        menuItems[index].dropdownSelectedIndex = selectedIndex
-                                        ContexMenuItems.saveMenuItems(menuItems)
-                                        saveDropdownSettings(for: item, selectedIndex: selectedIndex)
+                                        if let index = menuItems.firstIndex(where: { $0.id == item.id }) {
+                                            menuItems[index].dropdownSelectedIndex = selectedIndex
+                                            ContexMenuItems.saveMenuItems(menuItems)
+                                            saveDropdownSettings(for: item, selectedIndex: selectedIndex)
+                                        }
                                     },
                                     onSelect: {
-                                        selectedRowIndex = index
+                                        if let index = menuItems.firstIndex(where: { $0.id == item.id }) {
+                                            selectedRowIndex = index
+                                        }
                                     }
                                 )
+                                .onDrag {
+                                    draggingItem = item
+                                    isDragging = true
+                                    return NSItemProvider(object: item.id.uuidString as NSString)
+                                }
+                                .onDrop(of: [.text], delegate: RightClickOperationsDropDelegate(
+                                    item: item,
+                                    items: $menuItems,
+                                    draggingItem: $draggingItem,
+                                    isDragging: $isDragging
+                                ))
+                                .onHover { isHovering in
+                                    if isHovering {
+                                        NSCursor.closedHand.push()
+                                    } else {
+                                        NSCursor.pop()
+                                    }
+                                }
                                 
                                 Rectangle()
                                     .fill(Color.primary.opacity(0.1))
@@ -233,6 +267,7 @@ struct TableHeader: View {
 struct MenuItemRow: View {
     @Binding var item: MenuItem
     let isSelected: Bool
+    let isDragging: Bool
     let onToggle: (Bool) -> Void
     let onDropdownChange: (Int) -> Void
     let onSelect: () -> Void
@@ -273,6 +308,7 @@ struct MenuItemRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
         )
+        .opacity(isDragging ? 0.0 : 1.0)
         .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
@@ -416,6 +452,45 @@ struct BottomControlArea: View {
 //        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
 //    }
 //}
+
+// MARK: - 拖拽代理
+struct RightClickOperationsDropDelegate: DropDelegate {
+    let item: MenuItem
+    @Binding var items: [MenuItem]
+    @Binding var draggingItem: MenuItem?
+    @Binding var isDragging: Bool
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingItem = draggingItem,
+              draggingItem.id != item.id,
+              let from = items.firstIndex(where: { $0.id == draggingItem.id }),
+              let to = items.firstIndex(where: { $0.id == item.id }) else { return }
+
+        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
+        
+        withAnimation(.easeInOut(duration: 0.25)) {
+            let itemToMove = items.remove(at: from)
+            let newIndex = to > from ? to - 1 : to
+            items.insert(itemToMove, at: newIndex)
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+    
+    func dropExited(info: DropInfo) {
+        // 拖拽离开时的处理，这里可以添加一些清理逻辑
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        print("✅ 拖拽完成，保存数据")
+        draggingItem = nil
+        isDragging = false
+        ContexMenuItems.saveMenuItems(items)
+        return true
+    }
+}
 
 #Preview {
     SUIRightClickOperationsModalView()

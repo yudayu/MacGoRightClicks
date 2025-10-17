@@ -14,6 +14,8 @@ struct SUIScreenRecordScreenshotModalView: View {
     @State private var selectedRowIndex: Int? = nil
     @State private var showingLocationDialog = false
     @State private var showDeleteConfirmation = false
+    @State private var draggingItem: ScreenCaptureItem?
+    @State private var isDragging = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -33,17 +35,47 @@ struct SUIScreenRecordScreenshotModalView: View {
                 
                 ScrollView {
                     VStack(spacing: 0) {
-                        ForEach(Array(screenCaptureItems.enumerated()), id: \.offset) { index, item in
+                        ForEach(screenCaptureItems, id: \.title) { item in
                             ScreenCaptureItemRow(
-                                item: $screenCaptureItems[index],
-                                isSelected: selectedRowIndex == index,
+                                item: Binding(
+                                    get: { item },
+                                    set: { newValue in
+                                        if let index = screenCaptureItems.firstIndex(where: { $0.title == item.title }) {
+                                            screenCaptureItems[index] = newValue
+                                        }
+                                    }
+                                ),
+                                isSelected: selectedRowIndex == screenCaptureItems.firstIndex(where: { $0.title == item.title }),
+                                isDragging: isDragging && draggingItem?.title == item.title,
                                 onToggle: { enabled in
-                                    screenCaptureItems[index].isEnabled = enabled
+                                    if let index = screenCaptureItems.firstIndex(where: { $0.title == item.title }) {
+                                        screenCaptureItems[index].isEnabled = enabled
+                                    }
                                 },
                                 onSelect: {
-                                    selectedRowIndex = index
+                                    if let index = screenCaptureItems.firstIndex(where: { $0.title == item.title }) {
+                                        selectedRowIndex = index
+                                    }
                                 }
                             )
+                            .onDrag {
+                                draggingItem = item
+                                isDragging = true
+                                return NSItemProvider(object: item.title as NSString)
+                            }
+                            .onDrop(of: [.text], delegate: ScreenCaptureDropDelegate(
+                                item: item,
+                                items: $screenCaptureItems,
+                                draggingItem: $draggingItem,
+                                isDragging: $isDragging
+                            ))
+                            .onHover { isHovering in
+                                if isHovering {
+                                    NSCursor.closedHand.push()
+                                } else {
+                                    NSCursor.pop()
+                                }
+                            }
                             
                             Rectangle()
                                 .fill(Color.primary.opacity(0.1))
@@ -270,6 +302,7 @@ struct ScreenCaptureTableHeader: View {
 struct ScreenCaptureItemRow: View {
     @Binding var item: ScreenCaptureItem
     let isSelected: Bool
+    let isDragging: Bool
     let onToggle: (Bool) -> Void
     let onSelect: () -> Void
     
@@ -311,6 +344,7 @@ struct ScreenCaptureItemRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
         )
+        .opacity(isDragging ? 0.0 : 1.0)
         .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
@@ -426,6 +460,45 @@ struct ScreenCaptureBottomControlArea: View {
 //        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
 //    }
 //}
+
+// MARK: - 拖拽代理
+struct ScreenCaptureDropDelegate: DropDelegate {
+    let item: ScreenCaptureItem
+    @Binding var items: [ScreenCaptureItem]
+    @Binding var draggingItem: ScreenCaptureItem?
+    @Binding var isDragging: Bool
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingItem = draggingItem,
+              draggingItem.title != item.title,
+              let from = items.firstIndex(where: { $0.title == draggingItem.title }),
+              let to = items.firstIndex(where: { $0.title == item.title }) else { return }
+
+        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
+        
+        withAnimation(.easeInOut(duration: 0.25)) {
+            let itemToMove = items.remove(at: from)
+            let newIndex = to > from ? to - 1 : to
+            items.insert(itemToMove, at: newIndex)
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+    
+    func dropExited(info: DropInfo) {
+        // 拖拽离开时的处理，这里可以添加一些清理逻辑
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        print("✅ 拖拽完成，保存数据")
+        draggingItem = nil
+        isDragging = false
+        ContexMenuItems.saveScreenCaptureItems(items)
+        return true
+    }
+}
 
 #Preview {
     SUIScreenRecordScreenshotModalView()

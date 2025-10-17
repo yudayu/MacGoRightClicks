@@ -14,6 +14,8 @@ struct SUICustomIconsModalView: View {
     @State private var selectedItemId: UUID?
     @State private var showAddIconSheet = false
     @State private var showDeleteConfirmation = false
+    @State private var draggingItem: CustomIconItem?
+    @State private var isDragging = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -53,16 +55,44 @@ struct SUICustomIconsModalView: View {
                 } else {
                     ScrollView {
                         VStack(spacing: 0) {
-                            ForEach(Array(customIconItems.enumerated()), id: \.offset) { index, item in
+                            ForEach(customIconItems, id: \.id) { item in
                                 CustomIconsItemRow(
-                                    item: $customIconItems[index],
+                                    item: Binding(
+                                        get: { item },
+                                        set: { newValue in
+                                            if let index = customIconItems.firstIndex(where: { $0.id == item.id }) {
+                                                customIconItems[index] = newValue
+                                            }
+                                        }
+                                    ),
                                     isSelected: selectedItemId == item.id,
+                                    isDragging: isDragging && draggingItem?.id == item.id,
                                     onSelect: { selectedItemId = item.id },
                                     onNameEdit: { newName in
-                                        customIconItems[index].name = newName
-                                        ContexMenuItems.saveCustomIconItems(customIconItems)
+                                        if let index = customIconItems.firstIndex(where: { $0.id == item.id }) {
+                                            customIconItems[index].name = newName
+                                            ContexMenuItems.saveCustomIconItems(customIconItems)
+                                        }
                                     }
                                 )
+                                .onDrag {
+                                    draggingItem = item
+                                    isDragging = true
+                                    return NSItemProvider(object: item.id.uuidString as NSString)
+                                }
+                                .onDrop(of: [.text], delegate: CustomIconsDropDelegate(
+                                    item: item,
+                                    items: $customIconItems,
+                                    draggingItem: $draggingItem,
+                                    isDragging: $isDragging
+                                ))
+                                .onHover { isHovering in
+                                    if isHovering {
+                                        NSCursor.closedHand.push()
+                                    } else {
+                                        NSCursor.pop()
+                                    }
+                                }
                                 
                                 Rectangle()
                                     .fill(Color.primary.opacity(0.1))
@@ -1170,6 +1200,7 @@ struct CustomIconsTableHeader: View {
 struct CustomIconsItemRow: View {
     @Binding var item: CustomIconItem
     let isSelected: Bool
+    let isDragging: Bool
     let onSelect: () -> Void
     let onNameEdit: (String) -> Void
     
@@ -1231,6 +1262,7 @@ struct CustomIconsItemRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
         )
+        .opacity(isDragging ? 0.0 : 1.0)
         .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
@@ -1322,6 +1354,45 @@ struct CustomIconsBottomControlArea: View {
 //        .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
 //    }
 //}
+
+// MARK: - 拖拽代理
+struct CustomIconsDropDelegate: DropDelegate {
+    let item: CustomIconItem
+    @Binding var items: [CustomIconItem]
+    @Binding var draggingItem: CustomIconItem?
+    @Binding var isDragging: Bool
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingItem = draggingItem,
+              draggingItem.id != item.id,
+              let from = items.firstIndex(where: { $0.id == draggingItem.id }),
+              let to = items.firstIndex(where: { $0.id == item.id }) else { return }
+
+        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
+        
+        withAnimation(.easeInOut(duration: 0.25)) {
+            let itemToMove = items.remove(at: from)
+            let newIndex = to > from ? to - 1 : to
+            items.insert(itemToMove, at: newIndex)
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+    
+    func dropExited(info: DropInfo) {
+        // 拖拽离开时的处理，这里可以添加一些清理逻辑
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        print("✅ 拖拽完成，保存数据")
+        draggingItem = nil
+        isDragging = false
+        ContexMenuItems.saveCustomIconItems(items)
+        return true
+    }
+}
 
 #Preview {
     SUICustomIconsModalView()
