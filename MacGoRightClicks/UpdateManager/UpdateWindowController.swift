@@ -446,7 +446,7 @@ struct UpdateDownloadingView: View {
         .frame(width: 400, height: 358)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .appFill()
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }
@@ -503,7 +503,7 @@ struct UpdateReadyToInstallView: View {
         .frame(width: 400, height: 358)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .appFill()
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }

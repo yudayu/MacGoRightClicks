@@ -594,14 +594,6 @@ struct ObjectMenuCardView: View {
                 .fill(Color("ObjCardColor"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(isHovered ? Color("InnerFrame") : Color.clear)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
                         .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 2)
                 )
             

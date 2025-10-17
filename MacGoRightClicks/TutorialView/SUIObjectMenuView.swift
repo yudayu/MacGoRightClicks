@@ -44,11 +44,18 @@ struct SUIObjectMenuView: View {
     @State private var quickMoveCopySelected = false
     @State private var customIconsSelected = false
     @State private var openWithSelected = false
+    @State private var isTransitioning = false
     
     var body: some View {
         SUIMenuContainerView(onBackTap: onBackTap, 
                            currentViewType: .objectMenu, 
-                           onEditTap: onEditTap) {
+                           onEditTap: {
+                               // 先处理二级页面隐藏和窗口大小调整
+                               NotificationCenter.default.post(name: .mainViewChanged, object: nil)
+                               
+                               // 然后调用原始的 onEditTap
+                               onEditTap()
+                           }) {
             // 这里将添加对象操作菜单的具体内容
             VStack {
                 Text("对象操作菜单")
@@ -275,7 +282,13 @@ struct SUIEnvironmentMenuView: View {
     var body: some View {
         SUIMenuContainerView(onBackTap: onBackTap, 
                            currentViewType: .environmentMenu, 
-                           onEditTap: onEditTap) {
+                           onEditTap: {
+                               // 先处理二级页面隐藏和窗口大小调整
+                               NotificationCenter.default.post(name: .mainViewChanged, object: nil)
+                               
+                               // 然后调用原始的 onEditTap
+                               onEditTap()
+                           }) {
             // 这里将添加环境操作菜单的具体内容
             VStack {
                 Text("环境操作菜单")

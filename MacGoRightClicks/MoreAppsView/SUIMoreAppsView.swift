@@ -192,14 +192,10 @@ struct AppCardView: View {
         .frame(height: 94)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .fill(Color("InnerFrame"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .fill(isHovered ? Color("InnerFrame") : Color.clear)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color("InnerBorder"), lineWidth: 1.0)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)

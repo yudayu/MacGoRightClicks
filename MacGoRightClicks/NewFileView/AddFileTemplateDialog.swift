@@ -92,7 +92,7 @@ struct AddFileTemplateDialog: View {
         .frame(width: 350, height: 260)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .appFill()
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }

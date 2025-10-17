@@ -112,7 +112,7 @@ struct TrialReminderView: View {
             .frame(width: 590, height: 290)
             .background(
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(.regularMaterial)
+                    .appFill()
                     .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
             )
             .overlay(

@@ -56,7 +56,7 @@ struct DeleteConfirmationDialog: View {
         .frame(width: 270, height: 112)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .appFill()
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12)

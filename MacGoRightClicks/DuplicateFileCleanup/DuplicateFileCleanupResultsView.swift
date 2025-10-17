@@ -101,16 +101,16 @@ struct DuplicateFileCleanupResultsView: View {
         .onAppear {
             // 延迟初始化，避免在视图构建时立即执行
             DispatchQueue.main.async {
-                NSLog("[ResultsView] onAppear, duplicateFiles groups=\(duplicateFiles.count), urls=\(duplicateFiles.values.reduce(0){$0+$1.count})")
                 initializePreview()
-                // 不再同步计算，首帧渲染一个轻量占位，随后后台计算分组
+                // 首屏使用扫描阶段的预计算
                 if !precomputedGroups.isEmpty {
-                    // 利用扫描阶段的预计算，秒开首屏
                     self.computedGroups = precomputedGroups.map { g in
                         FileGroup(id: g.id, title: g.title, files: g.files, firstSize: g.firstSize, firstCreated: g.firstCreated)
                     }
                 }
                 scheduleRecompute()
+                // 初始化时应用自动选择模式
+                applySelectionMode(.auto)
             }
         }
         .onChange(of: selectionMode) { newMode in
@@ -119,20 +119,16 @@ struct DuplicateFileCleanupResultsView: View {
             }
         }
         .onChange(of: selectedCategory) { _ in
-            NSLog("[ResultsView] selectedCategory changed -> recompute")
             scheduleRecompute()
         }
         .onChange(of: sortKey) { _ in
-            NSLog("[ResultsView] sortKey changed -> recompute")
             scheduleRecompute()
         }
         .onChange(of: sortAscending) { _ in
-            NSLog("[ResultsView] sortAscending changed -> recompute")
             scheduleRecompute()
         }
         .onChange(of: cacheRefreshToken) { _ in
             // 缓存就绪后重新排一次序，填充更真实的 size/日期
-            NSLog("[ResultsView] cacheRefreshToken tick -> recompute")
             scheduleRecompute()
         }
         .onChange(of: computedGroups.count) { _ in
@@ -144,7 +140,6 @@ struct DuplicateFileCleanupResultsView: View {
         }
         .onChange(of: duplicateFiles) { _ in
             // 扫描结果注入后，后台计算
-            NSLog("[ResultsView] duplicateFiles changed -> recompute")
             computedGroups = []
             scheduleRecompute()
         }
@@ -426,7 +421,7 @@ extension DuplicateFileCleanupResultsView {
     private var listWithPreview: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 16)
-                .fill(.regularMaterial)
+                .appFill()
             
             HSplitView {
                 // 左：列表（移除占位对布局的影响，避免首帧留白）
@@ -573,7 +568,6 @@ extension DuplicateFileCleanupResultsView {
     }
 
     private func sortedGroups() -> [FileGroup] {
-        let t0 = CFAbsoluteTimeGetCurrent()
         let filteredFiles = filterFilesByCategory(duplicateFiles)
         // 限流：只计算前 N 组以首帧展示，其余在后台完成
         let limit = 500
@@ -597,8 +591,6 @@ extension DuplicateFileCleanupResultsView {
         case .created:
             ret = groups.sorted { sortAscending ? ($0.firstCreated < $1.firstCreated) : ($0.firstCreated > $1.firstCreated) }
         }
-        let t1 = CFAbsoluteTimeGetCurrent()
-        NSLog("[ResultsView] sortedGroups() -> \(ret.count) groups in \(String(format: "%.1fms", (t1-t0)*1000))")
         return ret
     }
 
@@ -607,7 +599,6 @@ extension DuplicateFileCleanupResultsView {
         if isComputingGroups { return }
         isComputingGroups = true
         let t0 = CFAbsoluteTimeGetCurrent()
-        NSLog("[ResultsView] recomputeGroupsAsync start…")
         let currentFiles = duplicateFiles
         let currentSortKey = sortKey
         let currentAscending = sortAscending
@@ -651,8 +642,6 @@ extension DuplicateFileCleanupResultsView {
             DispatchQueue.main.async {
                 self.computedGroups = finalGroups
                 self.isComputingGroups = false
-                let t1 = CFAbsoluteTimeGetCurrent()
-                NSLog("[ResultsView] recomputeGroupsAsync done -> \(finalGroups.count) groups in \(String(format: "%.1fms", (t1-t0)*1000))")
             }
         }
     }
@@ -767,11 +756,9 @@ extension DuplicateFileCleanupResultsView {
 
     private func prefetchAllAttributes() {
         let all = duplicateFiles.values.flatMap { $0 }
-        NSLog("[ResultsView] prefetchAllAttributes urls=\(all.count)")
         FileAttributesCache.shared.prefetch(urls: all) {
             // 预热完成后触发一次刷新
             cacheRefreshToken &+= 1
-            NSLog("[ResultsView] prefetchAllAttributes completed, token=\(cacheRefreshToken)")
         }
     }
 

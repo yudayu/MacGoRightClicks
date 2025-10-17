@@ -36,6 +36,10 @@ struct SUITutorialView: View {
                             .resizable()
                             .frame(width: 108, height: 108)
                             .cornerRadius(8)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color("InnerBorder"), lineWidth: 1)
+                            )
                         
                         Text("抖音官方号")
                             .font(.system(size: 13, weight: .semibold))
@@ -53,6 +57,10 @@ struct SUITutorialView: View {
                             .resizable()
                             .frame(width: 108, height: 108)
                             .cornerRadius(8)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color("InnerBorder"), lineWidth: 1)
+                            )
                         
                         Text("BiliBili官方账号")
                             .font(.system(size: 13, weight: .semibold))

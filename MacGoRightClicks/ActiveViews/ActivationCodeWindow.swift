@@ -181,7 +181,7 @@ struct ActivationInputView: View {
         .frame(width: 400, height: 432)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .appFill()
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }
@@ -239,7 +239,7 @@ struct ActivationCancelConfirmView: View {
         .frame(width: 400, height: 432)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .appFill()
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }
@@ -286,7 +286,7 @@ struct ActivationFailedView: View {
         .frame(width: 400, height: 432)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .appFill()
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }
@@ -521,7 +521,7 @@ struct ActivationLifetimeSuccessView: View {
         .frame(width: 400, height: 432)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .appFill()
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }
@@ -603,7 +603,7 @@ struct ActivationSuccessView: View {
         .frame(width: 400, height: 432)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(.regularMaterial)
+                .appFill()
                 .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
         )
     }
