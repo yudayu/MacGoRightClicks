@@ -33,6 +33,7 @@ struct SUILaunchSwitchAppModalView: View {
                 // 表头
                 LaunchSwitchAppTableHeader()
                     .padding(.top, 16)
+                    .padding(.bottom, 8)
                 
                 // 应用列表（放在圆角矩形框中，带滚动）
                 ZStack {

@@ -110,7 +110,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // STANDALONE版本直接检查激活状态
         ActivationManager.shared.checkActivation()
         // 触发主应用加入 FDA 候选列表（静默触碰受保护路径）
-        triggerFullDiskAccessCandidateForMainApp()
+        FDAHelper.triggerCandidate()
 #endif
     }
 
@@ -766,43 +766,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.setActivationPolicy(.accessory)
     }
     
-    // MARK: - FDA 候选触发（主 App）
-#if STANDALONE
-    private func triggerFullDiskAccessCandidateForMainApp() {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-        let candidatePaths: [String] = [
-            "\(home)/Library/Messages/chat.db",
-            "\(home)/Library/Messages",
-            "\(home)/Library/Mail",
-            "\(home)/Library/Calendars",
-            "\(home)/Library/Containers/com.apple.mail",
-            "/Library/Application Support/com.apple.TCC/TCC.db",
-            "/private/var/db",
-            "/System/Volumes/Data/private/var/db"
-        ]
-
-        for path in candidatePaths {
-            attemptRead(forPath: path)
-        }
-    }
-
-    private func attemptRead(forPath path: String) {
-        let fm = FileManager.default
-        var isDirectory: ObjCBool = false
-        if fm.fileExists(atPath: path, isDirectory: &isDirectory) {
-            if isDirectory.boolValue {
-                _ = try? fm.contentsOfDirectory(atPath: path)
-            } else {
-                _ = try? fm.attributesOfItem(atPath: path)
-                _ = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe)
-            }
-        } else {
-            // 若文件不存在，尝试读取其父目录以触发权限
-            let parent = (path as NSString).deletingLastPathComponent
-            _ = try? fm.contentsOfDirectory(atPath: parent)
-        }
-    }
-#endif
+    // MARK: - FDA 候选触发逻辑已抽取到 FDAHelper
 
     // MARK: - SMJobBless Helper 安装
 #if STANDALONE

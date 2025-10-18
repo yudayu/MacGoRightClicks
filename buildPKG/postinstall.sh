@@ -81,20 +81,7 @@ log "清理旧版本..."
 rm -rf "/Applications/MacGo右键.app" 2>/dev/null || true
 rm -rf "/Applications/MacGoRightClicks.app" 2>/dev/null || true
 
-# 添加应用到 Full Disk Access 列表
-log "添加应用到 Full Disk Access 列表..."
-if [ -f "$APP_PATH/Contents/MacOS/RightFlow" ]; then
-    # 使用 tccutil 添加应用到 Full Disk Access 列表
-    # 这会自动将应用添加到系统偏好设置中，用户只需要打开开关
-    tccutil reset SystemPolicyAllFiles "$BUNDLE_ID" 2>/dev/null || true
-    log "已将 $BUNDLE_ID 添加到 Full Disk Access 权限列表"
-    
-    # 尝试触发权限请求（但不强制）
-    nohup "$APP_PATH/Contents/MacOS/RightFlow" --request-permissions > /dev/null 2>&1 &
-    sleep 2
-    pkill -f "RightFlow" 2>/dev/null || true
-    log "已触发权限请求"
-fi
+# 已移除: 不再尝试通过 tccutil 处理 Full Disk Access 列表
 
 # 刷新系统缓存
 log "刷新系统缓存..."
@@ -138,37 +125,12 @@ elif [ -f "$SCRIPT_DIR/add_to_permissions.sh" ]; then
     "$SCRIPT_DIR/add_to_permissions.sh"
     log "权限添加脚本已执行"
 else
-    warn "找不到权限脚本，将使用基本权限触发"
+    log "找不到权限脚本，将跳过 tccutil 相关操作"
     
-    # 基本权限触发
-    tccutil reset Accessibility "$BUNDLE_ID" 2>/dev/null || true
-    tccutil reset ScreenCapture "$BUNDLE_ID" 2>/dev/null || true
-    tccutil reset AppleEvents "$BUNDLE_ID" 2>/dev/null || true
-    tccutil reset SystemPolicyAllFiles "$BUNDLE_ID" 2>/dev/null || true
-    
-    # 启动应用以触发权限请求
+    # 启动应用以触发权限请求（如需）
     open -a "$APP_PATH" 2>/dev/null || true
     sleep 3
     pkill -f "RightFlow" 2>/dev/null || true
-    
-    # 显示基本权限说明
-    osascript << 'EOF'
-display dialog "RightFlow 权限设置
-
-应用已尝试触发权限请求，请按照以下步骤完成权限设置：
-1. 打开 系统偏好设置 > 安全性与隐私 > 隐私
-2. 在左侧选择相应的权限类别
-3. 找到 RightFlow 应用
-4. 勾选应用以授予权限
-
-需要设置的权限：
-• 辅助功能权限
-• 屏幕录制权限  
-• 自动化权限
-• Full Disk Access 权限
-
-设置完成后，RightFlow 将可以正常工作。" buttons {"我知道了"} default button 1 with title "RightFlow 权限设置"
-EOF
 fi
 
 log "RightFlow 安装完成！"

@@ -184,88 +184,19 @@ struct SUIDuplicateFileCleanupModalView: View {
         }
     }
     
-    // 检查是否已获得完全磁盘访问权限
+    // 检查是否已获得完全磁盘访问权限（调用公共 Helper）
     private func hasFullDiskAccess() -> Bool {
-        // 尝试访问受保护的目录来检测权限
-        let protectedPaths = [
-            "/Library/Application Support",
-            "/System/Library",
-            "/usr/bin"
-        ]
-        
-        for path in protectedPaths {
-            let fileManager = FileManager.default
-            if !fileManager.isReadableFile(atPath: path) {
-                return false
-            }
-        }
-        return true
+        return FDAHelper.hasFullDiskAccess()
     }
     
     // 请求完全磁盘访问权限
     private func requestFullDiskAccess() {
-        // 首先主动请求权限，让系统将应用添加到待授权列表
-        requestFullDiskAccessPermission()
-        
-        // 显示权限请求对话框
-        let alert = NSAlert()
-        alert.messageText = "需要完全磁盘访问权限"
-        alert.informativeText = "为了扫描更多重复文件，需要授予应用完全磁盘访问权限。\n\n1. 点击\"打开系统偏好设置\"\n2. 在\"隐私与安全性\"中找到\"完全磁盘访问权限\"\n3. 找到本应用并开启权限开关"
-        alert.addButton(withTitle: "打开系统偏好设置")
-        alert.addButton(withTitle: "取消")
-        alert.alertStyle = .informational
-        
-        let response = alert.runModal()
-        if response == .alertFirstButtonReturn {
-            openFullDiskAccessSettings()
-            // 延迟检查权限状态
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                updatePermissionStatus()
-            }
-        }
+        openFullDiskAccessSettings()
     }
     
-    // 主动请求完全磁盘访问权限（让系统将应用添加到待授权列表）
+    // 主动触发 FDA 候选（调用公共 Helper）
     private func requestFullDiskAccessPermission() {
-        // 尝试访问受保护的目录，这会触发系统权限请求
-        let protectedPaths = [
-            "/Library/Application Support",
-            "/System/Library",
-            "/usr/bin",
-            "/var/db",
-            "/private/var/db"
-        ]
-        
-        for path in protectedPaths {
-            let fileManager = FileManager.default
-            _ = try? fileManager.contentsOfDirectory(atPath: path)
-        }
-        
-        // 尝试访问用户目录下的受保护文件
-        let homeDirectory = FileManager.default.homeDirectoryForCurrentUser
-        let protectedUserPaths = [
-            homeDirectory.appendingPathComponent("Library/Application Support"),
-            homeDirectory.appendingPathComponent("Library/Preferences"),
-            homeDirectory.appendingPathComponent("Library/Caches")
-        ]
-        
-        for path in protectedUserPaths {
-            let fileManager = FileManager.default
-            _ = try? fileManager.contentsOfDirectory(atPath: path.path)
-        }
-        
-        // 尝试访问一些需要完全磁盘访问权限的系统文件
-        let systemPaths = [
-            "/System/Library/LaunchDaemons",
-            "/System/Library/LaunchAgents",
-            "/usr/local/bin",
-            "/opt"
-        ]
-        
-        for path in systemPaths {
-            let fileManager = FileManager.default
-            _ = try? fileManager.contentsOfDirectory(atPath: path)
-        }
+        FDAHelper.triggerCandidate()
     }
     
     // 更新权限状态
