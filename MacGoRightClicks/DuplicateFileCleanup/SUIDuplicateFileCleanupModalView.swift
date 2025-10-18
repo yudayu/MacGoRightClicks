@@ -60,7 +60,7 @@ struct SUIDuplicateFileCleanupModalView: View {
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
             .frame(height: showAuthorizationBanner ? 216 : 216)
-            .padding(.top, 8)
+            .padding(.top, 0)
             
             // 扫描与移除设置（共用一个圆角容器）
             CombinedCleanupSettingsSection(

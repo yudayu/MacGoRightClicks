@@ -33,7 +33,6 @@ struct SUILaunchSwitchAppModalView: View {
                 // 表头
                 LaunchSwitchAppTableHeader()
                     .padding(.top, 16)
-                    .padding(.bottom, 8)
                 
                 // 应用列表（放在圆角矩形框中，带滚动）
                 ZStack {
@@ -290,7 +289,7 @@ struct LaunchSwitchAppTableHeader: View {
             Text("在主菜单显示")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
-                .frame(width: 100, alignment: .leading)
+                .frame(width: 120, alignment: .leading)
         }
         .padding(.horizontal, 32)
         .padding(.vertical, 0)

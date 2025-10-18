@@ -84,7 +84,7 @@ struct SUIQuickMoveCopyModalView: View {
                 .padding(.top, 0)
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 0)
+            .padding(.vertical, 8)
                
             // 底部控制区域
             QuickMoveCopyBottomControlArea(

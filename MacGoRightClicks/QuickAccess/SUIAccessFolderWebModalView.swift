@@ -30,7 +30,7 @@ struct SUIAccessFolderWebModalView: View {
                 toggleAllItems(newState)
             }
         ) {
-            VStack(spacing: 16) {
+            VStack(spacing: 8) {
                 // 表头
                 AccessFolderWebTableHeader()
                     .padding(.top, 16)
@@ -171,7 +171,7 @@ struct SUIAccessFolderWebModalView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-//                .padding(.vertical, 8)
+                .padding(.top, 8)
                 
                 // 底部控制区域
                 AccessFolderWebBottomControlArea(
