@@ -1,0 +1,294 @@
+#!/bin/bash
+
+# RightFlow PKG 构建脚本
+# 用于创建 macOS 安装包
+
+set -e
+
+# 配置变量
+PROJECT_NAME="RightFlow"
+BUNDLE_ID="com.MacGo.RightClicks"
+VERSION="2.0.0"
+BUILD_NUMBER="20251010"
+DEVELOPMENT_TEAM="32PM2B225A"
+
+# 路径配置
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+BUILD_DIR="$PROJECT_ROOT/build"
+PKG_DIR="$BUILD_DIR/pkg"
+APP_DIR="$BUILD_DIR/app"
+DIST_DIR="$PROJECT_ROOT/dist"
+
+# 颜色输出
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# 日志函数
+log() {
+    echo -e "${GREEN}[$(date '+%Y-%m-%d %H:%M:%S')]${NC} $1"
+}
+
+warn() {
+    echo -e "${YELLOW}[WARNING]${NC} $1"
+}
+
+error() {
+    echo -e "${RED}[ERROR]${NC} $1"
+    exit 1
+}
+
+# 检查依赖
+check_dependencies() {
+    log "检查构建依赖..."
+    
+    # 检查 Xcode 命令行工具
+    if ! command -v xcodebuild &> /dev/null; then
+        error "未找到 xcodebuild，请安装 Xcode 命令行工具"
+    fi
+    
+    # 检查 pkgbuild
+    if ! command -v pkgbuild &> /dev/null; then
+        error "未找到 pkgbuild 命令"
+    fi
+    
+    # 检查 productbuild
+    if ! command -v productbuild &> /dev/null; then
+        error "未找到 productbuild 命令"
+    fi
+    
+    log "依赖检查通过"
+}
+
+# 清理构建目录
+clean_build() {
+    log "清理构建目录..."
+    rm -rf "$BUILD_DIR"
+    mkdir -p "$BUILD_DIR" "$PKG_DIR" "$APP_DIR" "$DIST_DIR"
+}
+
+# 复制外部提供的应用
+copy_external_app() {
+    log "开始复制外部提供的应用..."
+    
+    # 检查外部应用路径
+    EXTERNAL_APP_PATH="$SCRIPT_DIR/RightFlow.app"
+    
+    if [ ! -d "$EXTERNAL_APP_PATH" ]; then
+        error "找不到外部应用: $EXTERNAL_APP_PATH"
+        error "请将编译好的 RightFlow.app 放在 buildPKG 目录下"
+        error "或者修改 EXTERNAL_APP_PATH 变量指向正确的应用路径"
+    fi
+    
+    log "找到外部应用: $EXTERNAL_APP_PATH"
+    
+    # 验证应用结构
+    if [ ! -f "$EXTERNAL_APP_PATH/Contents/MacOS/RightFlow" ]; then
+        error "应用结构不正确，缺少可执行文件"
+    fi
+    
+    # 检查应用架构
+    log "检查应用架构..."
+    APP_ARCH=$(lipo -info "$EXTERNAL_APP_PATH/Contents/MacOS/RightFlow" 2>/dev/null || echo "unknown")
+    log "应用架构: $APP_ARCH"
+    
+    # 复制应用到目标目录
+    log "复制应用到目标目录..."
+    cp -R "$EXTERNAL_APP_PATH" "$APP_DIR/"
+    
+    log "外部应用复制完成: $APP_DIR/RightFlow.app"
+}
+
+# 创建安装脚本
+create_install_scripts() {
+    log "准备安装脚本..."
+    
+    # 复制安装脚本
+    cp "$SCRIPT_DIR/preinstall.sh" "$PKG_DIR/"
+    cp "$SCRIPT_DIR/postinstall.sh" "$PKG_DIR/"
+    
+    # 复制权限脚本
+    cp "$SCRIPT_DIR/simple_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+    cp "$SCRIPT_DIR/force_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+    cp "$SCRIPT_DIR/trigger_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+    cp "$SCRIPT_DIR/add_to_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+    cp "$SCRIPT_DIR/request_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+    
+    # 设置脚本权限
+    chmod +x "$PKG_DIR/preinstall.sh"
+    chmod +x "$PKG_DIR/postinstall.sh"
+    chmod +x "$PKG_DIR/simple_permissions.sh" 2>/dev/null || true
+    chmod +x "$PKG_DIR/force_permissions.sh" 2>/dev/null || true
+    chmod +x "$PKG_DIR/trigger_permissions.sh" 2>/dev/null || true
+    chmod +x "$PKG_DIR/add_to_permissions.sh" 2>/dev/null || true
+    chmod +x "$PKG_DIR/request_permissions.sh" 2>/dev/null || true
+    
+    log "安装脚本准备完成"
+}
+
+# 创建组件包
+create_component_package() {
+    log "创建组件包..."
+    
+    # 创建组件包
+    pkgbuild --root "$APP_DIR" \
+             --scripts "$PKG_DIR" \
+             --identifier "$BUNDLE_ID" \
+             --version "$VERSION" \
+             --install-location "/Applications" \
+             "$PKG_DIR/RightFlow.pkg" \
+             || error "组件包创建失败"
+    
+    log "组件包创建完成: $PKG_DIR/RightFlow.pkg"
+}
+
+# 创建分发包
+create_distribution_package() {
+    log "创建分发包..."
+    
+    # 创建分发 XML
+    cat > "$PKG_DIR/Distribution.xml" << EOF
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="1">
+    <title>RightFlow $VERSION</title>
+    <organization>com.MacGo</organization>
+    <domains enable_localSystem="true"/>
+    <options customize="never" require-scripts="true"/>
+    <choices-outline>
+        <line choice="default">
+            <line choice="$BUNDLE_ID"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="$BUNDLE_ID" visible="false">
+        <pkg-ref id="$BUNDLE_ID"/>
+    </choice>
+    <pkg-ref id="$BUNDLE_ID" version="$VERSION" onConclusion="none">RightFlow.pkg</pkg-ref>
+</installer-gui-script>
+EOF
+    
+    # 创建最终的分发包
+    productbuild --distribution "$PKG_DIR/Distribution.xml" \
+                 --package-path "$PKG_DIR" \
+                 --resources "$PROJECT_ROOT" \
+                 "$DIST_DIR/RightFlow-$VERSION.pkg" \
+                 || error "分发包创建失败"
+    
+    log "分发包创建完成: $DIST_DIR/RightFlow-$VERSION.pkg"
+}
+
+# 验证包
+verify_package() {
+    log "验证安装包..."
+    
+    PKG_FILE="$DIST_DIR/RightFlow-$VERSION.pkg"
+    
+    if [ ! -f "$PKG_FILE" ]; then
+        error "找不到生成的安装包: $PKG_FILE"
+    fi
+    
+    # 检查包大小
+    PKG_SIZE=$(du -h "$PKG_FILE" | cut -f1)
+    log "安装包大小: $PKG_SIZE"
+    
+    # 验证包结构
+    pkgutil --check-signature "$PKG_FILE" || warn "包未签名或签名验证失败"
+    
+    log "安装包验证完成"
+}
+
+# 创建安装说明
+create_readme() {
+    log "创建安装说明..."
+    
+    cat > "$DIST_DIR/README.md" << EOF
+# RightFlow $VERSION 安装说明
+
+## 系统要求
+- macOS 12.4 或更高版本
+- 支持 Apple Silicon (M1/M2) 和 Intel 处理器
+
+## 安装步骤
+
+1. 双击 \`RightFlow-$VERSION.pkg\` 开始安装
+2. 按照安装向导完成安装
+3. 安装完成后，启动 RightFlow 应用
+4. 授予以下权限：
+   - 辅助功能权限
+   - 屏幕录制权限
+   - 自动化权限
+
+## 权限设置
+
+### 辅助功能权限
+1. 打开 系统偏好设置 > 安全性与隐私 > 隐私 > 辅助功能
+2. 点击锁图标并输入密码
+3. 勾选 RightFlow 应用
+
+### 屏幕录制权限
+1. 打开 系统偏好设置 > 安全性与隐私 > 隐私 > 屏幕录制
+2. 点击锁图标并输入密码
+3. 勾选 RightFlow 应用
+
+### 自动化权限
+1. 打开 系统偏好设置 > 安全性与隐私 > 隐私 > 自动化
+2. 点击锁图标并输入密码
+3. 勾选 RightFlow 应用
+
+## 卸载
+
+要卸载 RightFlow，请执行以下步骤：
+
+1. 退出 RightFlow 应用
+2. 删除 \`/Applications/RightFlow.app\`
+3. 删除用户数据（可选）：
+   - \`~/Library/Application Support/com.MacGo.RightClicks\`
+   - \`~/Library/Preferences/com.MacGo.RightClicks.plist\`
+
+## 技术支持
+
+如有问题，请联系技术支持。
+
+---
+构建时间: $(date)
+版本: $VERSION
+构建号: $BUILD_NUMBER
+EOF
+    
+    log "安装说明创建完成: $DIST_DIR/README.md"
+}
+
+# 主函数
+main() {
+    log "开始构建 RightFlow PKG 安装包..."
+    log "项目路径: $PROJECT_ROOT"
+    log "构建目录: $BUILD_DIR"
+    log "分发目录: $DIST_DIR"
+    
+    check_dependencies
+    clean_build
+    copy_external_app
+    create_install_scripts
+    create_component_package
+    create_distribution_package
+    verify_package
+    create_readme
+    
+    log "构建完成！"
+    log "安装包位置: $DIST_DIR/RightFlow-$VERSION.pkg"
+    log "安装说明: $DIST_DIR/README.md"
+    
+    # 显示包信息
+    echo ""
+    echo -e "${BLUE}=== 构建结果 ===${NC}"
+    echo -e "安装包: ${GREEN}$DIST_DIR/RightFlow-$VERSION.pkg${NC}"
+    echo -e "大小: ${GREEN}$(du -h "$DIST_DIR/RightFlow-$VERSION.pkg" | cut -f1)${NC}"
+    echo -e "说明文档: ${GREEN}$DIST_DIR/README.md${NC}"
+    echo ""
+}
+
+# 执行主函数
+main "$@"

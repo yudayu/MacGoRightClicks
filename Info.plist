@@ -40,5 +40,10 @@
 	<string>${PRODUCT_NAME} ${MARKETING_VERSION}</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>${PRODUCT_NAME} ${MARKETING_VERSION}</string>
+    <key>SMPrivilegedExecutables</key>
+    <dict>
+        <key>com.MacGo.RightClicks.Helper</key>
+        <string>anchor apple generic and identifier "com.MacGo.RightClicks.Helper" and certificate leaf[subject.OU] = "32PM2B225A"</string>
+    </dict>
 </dict>
 </plist>

@@ -9,6 +9,9 @@ import Cocoa
 import Foundation
 import StoreKit
 import FinderSync
+import ServiceManagement
+import Security
+import Darwin
 
 @main
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
@@ -33,6 +36,26 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var unresponsiveAlertWorkItem: DispatchWorkItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {        
+        // 安装器场景：用于 PKG postinstall 静默安装 Helper（以 root 运行时）
+        if CommandLine.arguments.contains("--install-helper") {
+#if STANDALONE
+            do {
+                let isRoot = geteuid() == 0
+                if isRoot {
+                    _ = try installPrivilegedHelper()
+                    exit(0)
+                } else {
+                    // 非 root 环境不执行静默安装
+                    exit(2)
+                }
+            } catch {
+                fputs("SMJobBless 静默安装失败: \(error)\n", stderr)
+                exit(1)
+            }
+#else
+            exit(0)
+#endif
+        }
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
         
@@ -86,6 +109,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 #if STANDALONE
         // STANDALONE版本直接检查激活状态
         ActivationManager.shared.checkActivation()
+        // 触发主应用加入 FDA 候选列表（静默触碰受保护路径）
+        triggerFullDiskAccessCandidateForMainApp()
 #endif
     }
 
@@ -741,6 +766,74 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.setActivationPolicy(.accessory)
     }
     
+    // MARK: - FDA 候选触发（主 App）
+#if STANDALONE
+    private func triggerFullDiskAccessCandidateForMainApp() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let candidatePaths: [String] = [
+            "\(home)/Library/Messages/chat.db",
+            "\(home)/Library/Messages",
+            "\(home)/Library/Mail",
+            "\(home)/Library/Calendars",
+            "\(home)/Library/Containers/com.apple.mail",
+            "/Library/Application Support/com.apple.TCC/TCC.db",
+            "/private/var/db",
+            "/System/Volumes/Data/private/var/db"
+        ]
+
+        for path in candidatePaths {
+            attemptRead(forPath: path)
+        }
+    }
+
+    private func attemptRead(forPath path: String) {
+        let fm = FileManager.default
+        var isDirectory: ObjCBool = false
+        if fm.fileExists(atPath: path, isDirectory: &isDirectory) {
+            if isDirectory.boolValue {
+                _ = try? fm.contentsOfDirectory(atPath: path)
+            } else {
+                _ = try? fm.attributesOfItem(atPath: path)
+                _ = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe)
+            }
+        } else {
+            // 若文件不存在，尝试读取其父目录以触发权限
+            let parent = (path as NSString).deletingLastPathComponent
+            _ = try? fm.contentsOfDirectory(atPath: parent)
+        }
+    }
+#endif
+
+    // MARK: - SMJobBless Helper 安装
+#if STANDALONE
+    private func isHelperInstalled() -> Bool {
+        let label = "com.MacGo.RightClicks.Helper"
+        let helperPath = "/Library/PrivilegedHelperTools/\(label)"
+        return FileManager.default.fileExists(atPath: helperPath)
+    }
+
+    @discardableResult
+    private func installPrivilegedHelper() throws -> Bool {
+        var authorizationRef: AuthorizationRef?
+        let flags: AuthorizationFlags = [.interactionAllowed, .extendRights, .preAuthorize]
+        let status = AuthorizationCreate(nil, nil, flags, &authorizationRef)
+        guard status == errAuthorizationSuccess, let authRef = authorizationRef else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+        }
+
+        var cfError: Unmanaged<CFError>?
+        let label = "com.MacGo.RightClicks.Helper" as CFString
+        let ok = SMJobBless(kSMDomainSystemLaunchd, label, authRef, &cfError)
+        if !ok {
+            if let error = cfError?.takeRetainedValue() {
+                throw error
+            }
+            throw NSError(domain: "SMJobBless", code: -1)
+        }
+        return ok
+    }
+#endif
+
     func requestFullDiskAccess() {
         // 尝试访问TCC数据库，这会触发系统将应用添加到Full Disk Access列表
         let tccPath = "/Library/Application Support/com.apple.TCC/TCC.db"

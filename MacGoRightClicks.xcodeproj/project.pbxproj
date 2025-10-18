@@ -74,6 +74,9 @@
 /* Begin PBXFileReference section */
 		6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		69080BA72D86920800244A6D /* LocalizationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationManager.swift; sourceTree = "<group>"; };
+		69117A732EA3B07F00405D40 /* HelperInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperInstaller.swift; sourceTree = "<group>"; };
+		69117A782EA3B0CC00405D40 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		69117A792EA3B0CC00405D40 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		69269A2F2D733F5000CC9912 /* TrialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialManager.swift; sourceTree = "<group>"; };
 		692E9C9E2E7BB07A007F0AF4 /* LogManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogManager.swift; sourceTree = "<group>"; };
@@ -210,9 +213,19 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		69117A7A2EA3B0CC00405D40 /* PrivilegedHelper */ = {
+			isa = PBXGroup;
+			children = (
+				69117A782EA3B0CC00405D40 /* Info.plist */,
+				69117A792EA3B0CC00405D40 /* main.swift */,
+			);
+			path = PrivilegedHelper;
+			sourceTree = "<group>";
+		};
 		6914A9212D66AD5F00A4A8BA /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				69117A732EA3B07F00405D40 /* HelperInstaller.swift */,
 				692E9C9E2E7BB07A007F0AF4 /* LogManager.swift */,
 				695BBDAA2E7B949600AC56B3 /* ScriptOutputManager.swift */,
 				695BBDA72E7B948900AC56B3 /* ScriptManager.swift */,
@@ -232,6 +245,7 @@
 			isa = PBXGroup;
 			children = (
 				69E1F8DC2D9AB53E0031D829 /* Info.plist */,
+				69117A7A2EA3B0CC00405D40 /* PrivilegedHelper */,
 				698B778C2D5F24A200298FA7 /* MacGoRightClicks */,
 				6901D0DE2D7EA02500FFF392 /* Localizable.xcstrings */,
 				69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */,
@@ -310,7 +324,7 @@
 				KnownAssetTags = (
 					New,
 				);
-				LastSwiftUpdateCheck = 1620;
+				LastSwiftUpdateCheck = 1640;
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
 					6950E43C2D98168700CE8758 = {
@@ -488,7 +502,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251010;
+				CURRENT_PROJECT_VERSION = 20251018;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -513,7 +527,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 2.0.8;
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -939,7 +953,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251010;
+				CURRENT_PROJECT_VERSION = 20251018;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -959,7 +973,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 2.0.8;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1042,7 +1056,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251010;
+				CURRENT_PROJECT_VERSION = 20251018;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1062,7 +1076,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 2.0.8;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1151,7 +1165,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251010;
+				CURRENT_PROJECT_VERSION = 20251018;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -1175,7 +1189,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 2.0.8;
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";

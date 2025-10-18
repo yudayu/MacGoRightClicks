@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>RightFlowHelper</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.MacGo.RightClicks.Helper</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>Label</key>
+	<string>com.MacGo.RightClicks.Helper</string>
+	<key>MachServices</key>
+	<dict>
+		<key>com.MacGo.RightClicks.Helper</key>
+		<true/>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<false/>
+	<key>SMAuthorizedClients</key>
+	<array>
+		<string>anchor apple generic and identifier "com.MacGo.RightClicks" and certificate leaf[subject.OU] = "32PM2B225A"</string>
+	</array>
+</dict>
+</plist>
