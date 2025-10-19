@@ -155,6 +155,24 @@ struct SwiftUIMainView: View {
                 isTransitioning = false
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .switchToEnvironmentMenu)) { _ in
+            // 切换到环境操作菜单
+            guard !isTransitioning else { return }
+            isTransitioning = true
+            
+            // 先处理二级页面隐藏和窗口大小调整
+            NotificationCenter.default.post(name: .mainViewChanged, object: nil)
+            
+            // 立即开始主视图动画
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8, blendDuration: 0)) {
+                currentView = .environmentMenu
+            }
+            
+            // 动画完成后重置过渡状态
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                isTransitioning = false
+            }
+        }
     }
 }
 
@@ -177,8 +195,13 @@ struct EnvironmentMenuCardView: View {
                         .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 2)
                 )
             
-            // 跌落碰撞动画元素
-            ForEach(fallingElements) { element in
+            // 跌落碰撞动画元素 - 确保"执行脚本"在最上层
+            ForEach(fallingElements.sorted { element1, element2 in
+                // "执行脚本" (id: 4) 总是最后渲染，确保在最上层
+                if element1.id == 4 { return false }
+                if element2.id == 4 { return true }
+                return element1.id < element2.id
+            }) { element in
                 FallingElementView(element: element)
             }
             
@@ -190,6 +213,24 @@ struct EnvironmentMenuCardView: View {
                 .foregroundColor(.primary)
                 .padding(.top, 10)
                 .padding(.leading, 12)
+            
+            // 底部 Banner
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    RoundedRectangle(cornerRadius: 17)
+                        .fill(.ultraThinMaterial)
+                        .frame(width: 210, height: 34)
+                        .overlay(
+                            Text("新增功能 - 执行脚本，快去体验吧!")
+                                .font(.system(size: 11))
+                                .foregroundColor(.secondary)
+                        )
+                    Spacer()
+                }
+                .padding(.bottom, 8)
+            }
         }
         .frame(width: 218, height: 200)
         .clipped() // 限制内容在边界内
@@ -213,6 +254,10 @@ struct EnvironmentMenuCardView: View {
         }
         .onAppear {
             setupFallingElements()
+            // 程序启动时自动显示动画
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                startFallingAnimation()
+            }
         }
     }
     
@@ -286,17 +331,17 @@ struct EnvironmentMenuCardView: View {
             fallingElements[i].rotation = Double.random(in: -30...30)
         }
         
-        // 开始跌落动画 - 真实重力加速度
-        withAnimation(.easeIn(duration: 0.4)) {
+        // 开始跌落动画 - 快速重力加速度
+        withAnimation(.spring(response: 0.2, dampingFraction: 0.7, blendDuration: 0)) {
             for i in fallingElements.indices {
                 fallingElements[i].currentY = 80 // 跌落到底部，确保在卡片内
                 // 保持初始旋转角度不变
             }
         }
         
-        // 第一次弹跳 - 快速弹跳
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            withAnimation(.spring(response: 0.15, dampingFraction: 0.5, blendDuration: 0)) {
+        // 第一次弹跳 - 强弹簧效果
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            withAnimation(.spring(response: 0.12, dampingFraction: 0.4, blendDuration: 0)) {
                 for i in fallingElements.indices {
                     let bounceHeight = 100 + Double(i % 3) * 6 // 弹跳高度在卡片内
                     fallingElements[i].currentY = bounceHeight
@@ -306,9 +351,9 @@ struct EnvironmentMenuCardView: View {
             }
         }
         
-        // 第二次弹跳 - 更快的弹跳
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            withAnimation(.spring(response: 0.1, dampingFraction: 0.6, blendDuration: 0)) {
+        // 第二次弹跳 - 更强的弹簧效果
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            withAnimation(.spring(response: 0.08, dampingFraction: 0.5, blendDuration: 0)) {
                 for i in fallingElements.indices {
                     let bounceHeight = 105 + Double(i % 2) * 4 // 更小的弹跳差异
                     fallingElements[i].currentY = bounceHeight
@@ -318,9 +363,9 @@ struct EnvironmentMenuCardView: View {
             }
         }
         
-        // 最终稳定 - 快速归位
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            withAnimation(.easeOut(duration: 0.2)) {
+        // 最终稳定 - 弹簧归位
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
+            withAnimation(.spring(response: 0.15, dampingFraction: 0.8, blendDuration: 0)) {
                 for i in fallingElements.indices {
                     let finalY = 110 + Double(i % 3) * 12 // 最终两列布局，确保在卡片内
                     fallingElements[i].currentY = finalY
@@ -330,7 +375,7 @@ struct EnvironmentMenuCardView: View {
         }
         
         // 重置动画状态
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
             animationStarted = false
         }
     }
@@ -362,14 +407,42 @@ struct FallingElementView: View {
             icon: Image(element.icon),
             selectedIcon: Image(element.selectedIcon),
             selectedBackgroundColor: element.selectedBackgroundColor,
-            isSelected: .constant(false)
+            isSelected: .constant(true)
         ) {
-            // 空操作，仅用于动画展示
+            // 根据卡片类型发送相应的通知
+            handleCardClick(for: element)
         }
         .frame(width: 106, height: 88)
+        .scaleEffect(1.5)
         .position(x: element.x, y: element.currentY)
         .rotationEffect(.degrees(element.rotation))
         .animation(.easeIn(duration: 0.4).delay(element.delay), value: element.currentY)
+    }
+    
+    // 处理卡片点击事件
+    private func handleCardClick(for element: FallingElement) {
+        // 先发送切换到环境操作菜单的通知
+        NotificationCenter.default.post(name: .switchToEnvironmentMenu, object: nil)
+        
+        // 延迟发送二级页面跳转通知，确保一级页面切换完成
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            switch element.title {
+            case "新建文件":
+                NotificationCenter.default.post(name: .createBlankFileClicked, object: nil)
+            case "文件清理":
+                NotificationCenter.default.post(name: .duplicateFileCleanupClicked, object: nil)
+            case "启动应用":
+                NotificationCenter.default.post(name: .launchSwitchAppClicked, object: nil)
+            case "执行脚本":
+                NotificationCenter.default.post(name: .executeScriptClicked, object: nil)
+            case "快速访问":
+                NotificationCenter.default.post(name: .accessFolderWebClicked, object: nil)
+            case "截屏录屏":
+                NotificationCenter.default.post(name: .screenRecordScreenshotClicked, object: nil)
+            default:
+                break
+            }
+        }
     }
 }
 

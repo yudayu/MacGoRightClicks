@@ -69,4 +69,7 @@ extension Notification.Name {
     
     // 切换主视图到对象操作菜单
     static let switchToObjectMenu = Notification.Name("switchToObjectMenu")
+    
+    // 切换主视图到环境操作菜单
+    static let switchToEnvironmentMenu = Notification.Name("switchToEnvironmentMenu")
 }

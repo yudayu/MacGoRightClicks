@@ -16,6 +16,20 @@ struct TrialReminderView: View {
     let onActivate: () -> Void
     let onPurchase: () -> Void
     
+    // 计算试用期是否已过
+    private var isTrialExpired: Bool {
+        return remainingTime <= 0
+    }
+    
+    // 判断是否为App Store版本
+    private var isAppStoreVersion: Bool {
+#if APP_STORE
+        return true
+#else
+        return false
+#endif
+    }
+    
     var body: some View {
         VStack(spacing: 0) {
                 
@@ -64,29 +78,45 @@ struct TrialReminderView: View {
                 
                 // 底部按钮区域
                 HStack() {
-                    // 继续按钮
-                    Button(action: onContinue) {
-                        Text("继续")
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.primary)
-                            .frame(width: 124, height: 32)
-                            .background(Color.secondary.opacity(0.2))
-                            .cornerRadius(8)
+                    // 继续/关闭按钮 - 根据试用期状态显示不同按钮
+                    if !isTrialExpired {
+                        Button(action: onContinue) {
+                            Text("继续")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(.primary)
+                                .frame(width: 124, height: 32)
+                                .background(Color.secondary.opacity(0.2))
+                                .cornerRadius(8)
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    } else {
+                        Button(action: {
+                            NSApplication.shared.terminate(nil)
+                        }) {
+                            Text("关闭")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(.primary)
+                                .frame(width: 124, height: 32)
+                                .background(Color.secondary.opacity(0.2))
+                                .cornerRadius(8)
+                        }
+                        .buttonStyle(PlainButtonStyle())
                     }
-                    .buttonStyle(PlainButtonStyle())
 
                     Spacer()
                     
-                    // 激活软件按钮（主要按钮）
-                    Button(action: onActivate) {
-                        Text("激活软件")
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.white)
-                            .frame(width: 124, height: 32)
-                            .background(Color.accentColor)
-                            .cornerRadius(8)
+                    // 激活软件按钮（主要按钮）- 只在非App Store版本显示
+                    if !isAppStoreVersion {
+                        Button(action: onActivate) {
+                            Text("激活软件")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(.white)
+                                .frame(width: 124, height: 32)
+                                .background(Color.accentColor)
+                                .cornerRadius(8)
+                        }
+                        .buttonStyle(PlainButtonStyle())
                     }
-                    .buttonStyle(PlainButtonStyle())
                     
                     // 前往购买按钮
                     Button(action: onPurchase) {
@@ -118,7 +148,11 @@ struct TrialReminderView: View {
             .overlay(
                 // 关闭按钮 - 使用overlay定位在右上角
                 Button(action: {
-                    onContinue()
+                    if isTrialExpired {
+                        NSApplication.shared.terminate(nil)
+                    } else {
+                        onContinue()
+                    }
                 }) {
                     Image(systemName: "xmark.circle")
                         .font(.system(size: 20))

@@ -81,7 +81,6 @@
 		69117A792EA3B0CC00405D40 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		69117A7C2EA3BF7A00405D40 /* FDAHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FDAHelper.swift; sourceTree = "<group>"; };
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
-		69269A2F2D733F5000CC9912 /* TrialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialManager.swift; sourceTree = "<group>"; };
 		692E9C9E2E7BB07A007F0AF4 /* LogManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogManager.swift; sourceTree = "<group>"; };
 		6950E43D2D98168700CE8758 /* FinderSyncExt.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinderSyncExt.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		695269852E78FB5F00284C20 /* libswiftQuickLookUI.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libswiftQuickLookUI.tbd; path = usr/lib/swift/libswiftQuickLookUI.tbd; sourceTree = SDKROOT; };
@@ -237,7 +236,6 @@
 				69C76E652E896DFC007B2ADD /* SharedMenuBuilder.swift */,
 				6955EE502D93D8AC002BE465 /* FinderSyncAuthorization.swift */,
 				69080BA72D86920800244A6D /* LocalizationManager.swift */,
-				69269A2F2D733F5000CC9912 /* TrialManager.swift */,
 				6914A9222D66ADAF00A4A8BA /* MenuItem.swift */,
 				696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */,
 				69820E262D7C7131006E9ED9 /* ActivationManager.swift */,

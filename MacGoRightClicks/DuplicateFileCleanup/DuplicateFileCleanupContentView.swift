@@ -24,8 +24,8 @@ struct DuplicateFileCleanupContentView: View {
     
     var body: some View {
         ZStack {
-            // 毛玻璃背景
-            VisualEffectView(material: .titlebar, blendingMode: .behindWindow)
+            // AppFill 背景
+            Color("AppFill")
                 .ignoresSafeArea()
             
             // macOS 红绿灯按钮 - 始终显示在左上角
@@ -184,8 +184,8 @@ struct DuplicateFileCleanupContentView: View {
                         duplicateFiles = resultWithStats.duplicates
                         scanStats = resultWithStats.stats
                         precomputedGroups = groups
-                        // 即使没有重复文件，也进入结果页，在右侧显示空态
-                        currentStep = .results
+                        // 根据是否有重复文件决定显示哪个视图
+                        currentStep = resultWithStats.duplicates.isEmpty ? .noDuplicates : .results
                     }
                 }
             }
@@ -373,30 +373,33 @@ struct NoDuplicatesView: View {
     let onRescan: () -> Void
     
     var body: some View {
-        VStack(spacing: 30) {
+        VStack(spacing: 0) {
             // 图标
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 60))
-                .foregroundColor(.green)
-                .padding(.top, 100)
+            Image("NoDuplicateFile")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 124, height: 124)
+                .padding(.top, 118)
             
             // 标题
             Text("未发现重复文件")
                 .font(.system(size: 24, weight: .semibold))
                 .foregroundColor(.primary)
+                .padding(.top, 30)
             
             Text("在指定位置未找到重复的文件")
                 .font(.system(size: 14))
                 .foregroundColor(.secondary)
+                .padding(.top, 12)
             
             Spacer()
             
-            // 重新扫描按钮
-            Button("重新扫描") {
+            // 关闭页面按钮
+            Button("关闭页面") {
                 onRescan()
             }
             .buttonStyle(PrimaryButtonStyle())
-            .padding(.bottom, 40)
+            .padding(.bottom, 64)
         }
     }
 }

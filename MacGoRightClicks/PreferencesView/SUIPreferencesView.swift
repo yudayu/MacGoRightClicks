@@ -70,6 +70,23 @@ struct OverlayScrollView<Content: View>: View {
                  scrollView.autohidesScrollers = true
              }
              
+             // 延迟设置滚动位置，确保内容完全加载后再滚动到顶部
+             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                 scrollView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+                 scrollView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+             }
+             
+             // 多次尝试滚动到顶部，确保生效
+             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                 scrollView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+                 scrollView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+             }
+             
+             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                 scrollView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+                 scrollView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+             }
+             
              // 监听系统滚动条样式变化，强制保持 overlay 样式
              NotificationCenter.default.addObserver(
                  forName: NSScroller.preferredScrollerStyleDidChangeNotification,
@@ -98,6 +115,23 @@ struct OverlayScrollView<Content: View>: View {
              DispatchQueue.main.async {
                  nsView.scrollerStyle = .overlay
                  nsView.autohidesScrollers = true
+             }
+             
+             // 延迟设置滚动位置，确保内容完全加载后再滚动到顶部
+             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                 nsView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+                 nsView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+             }
+             
+             // 多次尝试滚动到顶部，确保生效
+             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                 nsView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+                 nsView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+             }
+             
+             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                 nsView.contentView.scroll(to: NSPoint(x: 0, y: 0))
+                 nsView.contentView.scroll(to: NSPoint(x: 0, y: 0))
              }
             
              if let doc = nsView.documentView, let hosting = doc.subviews.first as? NSHostingView<Content> {
@@ -194,15 +228,28 @@ struct SUIPreferencesView: View {
                 // 可滚动内容区域：
                 // - 自动/滚动时：按正常滚动行为
                 // - 始终显示：锁定滚动区域宽度，防止滚动条出现时改变外层布局
-                OverlayScrollView {
-                    VStack(spacing: 12) {
-                        GeneralSettingsView()
-                        CloudSettingsView()
-                        VersionInfoView()
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(spacing: 12) {
+                            GeneralSettingsView()
+                                .id("general")
+                            CloudSettingsView()
+                                .id("cloud")
+                            VersionInfoView()
+                                .id("version")
+                        }
+                        .padding(.leading, 16)
+                        .padding(.top, 16)
+                        .dynamicTrailingPadding()
                     }
-                    .padding(.leading, 16)
-                    .padding(.top, 16)
-                    .dynamicTrailingPadding()
+                    .onAppear {
+                        // 使用 ScrollViewReader 强制滚动到顶部
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                proxy.scrollTo("general", anchor: .top)
+                            }
+                        }
+                    }
                 }
                 .frame(width: lockedScrollWidth, alignment: .topLeading)
                 .background(
