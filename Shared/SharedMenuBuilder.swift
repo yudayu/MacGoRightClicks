@@ -919,6 +919,13 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleQuickLaunchAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [])
+            return
+        }
+        
         let index = sender.tag
         guard index >= 0 && index < quickLaunchItems.count else { return }
         let item = quickLaunchItems[index]
@@ -926,6 +933,13 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleQuickAccessAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [])
+            return
+        }
+        
         let index = sender.tag
         guard index >= 0 && index < quickAccessItems.count else { return }
         let item = quickAccessItems[index]
@@ -933,6 +947,14 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleCopyToAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            let urls = currentContext?.selectedURLs ?? []
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: urls)
+            return
+        }
+        
         let index = sender.tag
         guard index >= 0 && index < copyAndMoveItems.count else { return }
         let item = copyAndMoveItems[index]
@@ -941,6 +963,14 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleMoveToAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            let urls = currentContext?.selectedURLs ?? []
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: urls)
+            return
+        }
+        
         let index = sender.tag
         guard index >= 0 && index < copyAndMoveItems.count else { return }
         let item = copyAndMoveItems[index]
@@ -949,6 +979,14 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleNewFileAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            let targetURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [targetURL])
+            return
+        }
+        
         let fileType = NewFileType(rawValue: sender.tag)
         guard let fileType = fileType else { return }
         
@@ -960,6 +998,18 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleScreenCaptureAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            let targetURL = currentContext?.targetURL
+            if let targetURL = targetURL {
+                SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [targetURL])
+            } else {
+                SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [])
+            }
+            return
+        }
+        
         let index = sender.tag
         guard index >= 0 && index < screenCaptureItems.count else { return }
         let item = screenCaptureItems[index]
@@ -968,6 +1018,15 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleDuplicateFileCleanupAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            guard let targetURL = currentContext?.targetURL else { return }
+            let urls = [targetURL]
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: urls)
+            return
+        }
+        
         let index = sender.tag
         guard index >= 0 && index < duplicateFileCleanupItems.count else { return }
         guard let targetURL = currentContext?.targetURL else { return }
@@ -978,6 +1037,14 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleCustomIconAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [folderURL])
+            return
+        }
+        
         let index = sender.tag
         guard index >= 0 && index < customIconItems.count else { return }
         let item = customIconItems[index]
@@ -986,11 +1053,27 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleResetIconAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [folderURL])
+            return
+        }
+        
         // 恢复原图标动作 - 这里需要实现具体逻辑
         print("恢复原图标")
     }
     
     @objc public func handleOpenWithAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [folderURL])
+            return
+        }
+        
         let index = sender.tag
         guard index >= 0 && index < currentOpenWithMenuItems.count else { return }
         let item = currentOpenWithMenuItems[index]
@@ -999,6 +1082,15 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleExecuteScriptAction(_ sender: NSMenuItem) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            let targetURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            let urls = currentContext?.selectedURLs ?? []
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [targetURL] + urls)
+            return
+        }
+        
         let scriptIndex = sender.tag
         let targetURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         let urls = currentContext?.selectedURLs ?? []
@@ -1197,6 +1289,13 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     // MARK: - MenuActionHandler 协议实现
     
     public func handleMenuAction(actionType: MenuItemActionType, target: URL, urls: [URL], menuItem: MenuItemProtocol?) {
+        // 检查应用是否可用（试用期/购买状态检查）
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: urls)
+            return
+        }
+        
         // 统一通过 ActionManager 处理，ActionManager 内部会根据环境选择处理方式
         ActionManager.shared.handle(actionType: actionType, target: target, urls: urls, menuItem: menuItem)
     }

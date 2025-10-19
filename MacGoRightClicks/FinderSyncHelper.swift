@@ -579,7 +579,7 @@ class FinderSyncHelper {
     }
     
     static func showTrialExpiredPanel() {
-        TrialExpiredPanel.show()
+        TrialReminderPanel.show {}
     }
     
     // MARK: - 重复文件清理相关方法
