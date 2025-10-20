@@ -195,13 +195,8 @@ struct EnvironmentMenuCardView: View {
                         .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 2)
                 )
             
-            // 跌落碰撞动画元素 - 确保"执行脚本"在最上层
-            ForEach(fallingElements.sorted { element1, element2 in
-                // "执行脚本" (id: 4) 总是最后渲染，确保在最上层
-                if element1.id == 4 { return false }
-                if element2.id == 4 { return true }
-                return element1.id < element2.id
-            }) { element in
+            // 跌落碰撞动画元素
+            ForEach(fallingElements) { element in
                 FallingElementView(element: element)
             }
             
@@ -233,7 +228,7 @@ struct EnvironmentMenuCardView: View {
             }
         }
         .frame(width: 218, height: 200)
-        .clipped() // 限制内容在边界内
+        .clipShape(RoundedRectangle(cornerRadius: 16)) // 使用圆角矩形裁剪
         .overlay(alignment: .topTrailing) {
             Image("enter")
                 .resizable()
@@ -243,12 +238,12 @@ struct EnvironmentMenuCardView: View {
         }
         .scaleEffect(isHovered ? 1.02 : 1.0)
         .animation(.easeInOut(duration: 0.2), value: isHovered)
-        .onHover { hovering in
-            isHovered = hovering
-            if hovering && !animationStarted {
-                startFallingAnimation()
-            }
-        }
+//        .onHover { hovering in
+//            isHovered = hovering
+//            if hovering && !animationStarted {
+//                startFallingAnimation()
+//            }
+//        }
         .onTapGesture {
             onTap()
         }
@@ -263,60 +258,60 @@ struct EnvironmentMenuCardView: View {
     
     private func setupFallingElements() {
         fallingElements = [
-            FallingElement(
-                id: 1, 
-                x: 30, 
-                delay: 0.0,
-                title: "新建文件",
-                icon: "newFile",
-                selectedIcon: "newFileSelected",
-                selectedBackgroundColor: Color(hex: "E5F7EE")
-            ),
-            FallingElement(
-                id: 2, 
-                x: 140, 
-                delay: 0.2,
-                title: "文件清理",
-                icon: "cleanupNoise",
-                selectedIcon: "cleanupSelected",
-                selectedBackgroundColor: Color(hex: "E6F4FF")
-            ),
-            FallingElement(
+             FallingElement(
                 id: 3, 
-                x: 30, 
+                x: 50, 
                 delay: 0.4,
                 title: "启动应用",
-                icon: "switchApps",
+                icon: "FallingSwitchApps",
                 selectedIcon: "switchAppsSelected",
                 selectedBackgroundColor: Color(hex: "FFF3F7")
             ),
             FallingElement(
-                id: 4, 
-                x: 140, 
-                delay: 0.6,
-                title: "执行脚本",
-                icon: "script",
-                selectedIcon: "scriptSelected",
-                selectedBackgroundColor: Color(hex: "F0FEFE")
-            ),
-            FallingElement(
                 id: 5, 
-                x: 30, 
+                x: 120, 
                 delay: 0.8,
                 title: "快速访问",
-                icon: "quickAccess",
+                icon: "FallingQuickAccess",
                 selectedIcon: "quickAccessSelected",
                 selectedBackgroundColor: Color(hex: "F3F2EF")
             ),
             FallingElement(
                 id: 6, 
-                x: 140, 
+                x: 30, 
                 delay: 1.0,
                 title: "截屏录屏",
-                icon: "screenshot",
+                icon: "FallingScreenshot",
                 selectedIcon: "screenshotSelected",
                 selectedBackgroundColor: Color(hex: "E5F7EE")
-            )
+            ),
+            FallingElement(
+                id: 4, 
+                x: 130, 
+                delay: 0.6,
+                title: "执行脚本",
+                icon: "FallingScript",
+                selectedIcon: "scriptSelected",
+                selectedBackgroundColor: Color(hex: "F0FEFE")
+            ),
+            FallingElement(
+                id: 2, 
+                x: 30, 
+                delay: 0.2,
+                title: "文件清理",
+                icon: "FallingCleanupNoise",
+                selectedIcon: "cleanupSelected",
+                selectedBackgroundColor: Color(hex: "E6F4FF")
+            ),
+            FallingElement(
+                id: 1, 
+                x: 140, 
+                delay: 0.0,
+                title: "新建文件",
+                icon: "FallingNewFile",
+                selectedIcon: "newFileSelected",
+                selectedBackgroundColor: Color(hex: "E5F7EE")
+            ),
         ]
     }
     
@@ -397,26 +392,48 @@ struct FallingElement: Identifiable {
     let selectedBackgroundColor: Color
 }
 
-// 跌落元素视图
+// 跌落元素视图 - 专门设计的动画卡片
 struct FallingElementView: View {
     let element: FallingElement
     
     var body: some View {
-        EnvironmentMenuItemView(
-            title: element.title,
-            icon: Image(element.icon),
-            selectedIcon: Image(element.selectedIcon),
-            selectedBackgroundColor: element.selectedBackgroundColor,
-            isSelected: .constant(true)
-        ) {
-            // 根据卡片类型发送相应的通知
-            handleCardClick(for: element)
+        ZStack {
+            // 背景
+            RoundedRectangle(cornerRadius: 12)
+                .fill(element.selectedBackgroundColor)
+                .frame(width: 172, height: 140)
+            
+            VStack(alignment: .leading, spacing: 0) {
+                // 图标 - 等比例放大，上边距12
+                HStack { 
+                    Image(element.selectedIcon)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 60) // 设置宽度60，高度等比例放大
+                    .padding(.top, 12)
+
+                    Spacer()
+                }
+
+                Spacer()
+                
+                // 文字 - 14号 semibold，下边距12
+                Text(element.title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.black)
+                    .multilineTextAlignment(.leading)
+                    .padding(.bottom, 36)
+            }
+            .padding(.leading, 12) // 左边距12
         }
-        .frame(width: 106, height: 88)
-        .scaleEffect(1.5)
+        .frame(width: 172, height: 140)
         .position(x: element.x, y: element.currentY)
         .rotationEffect(.degrees(element.rotation))
         .animation(.easeIn(duration: 0.4).delay(element.delay), value: element.currentY)
+        .onTapGesture {
+            // 根据卡片类型发送相应的通知
+            handleCardClick(for: element)
+        }
     }
     
     // 处理卡片点击事件
@@ -450,14 +467,18 @@ struct FallingElementView: View {
 
 struct PreferenceCardView: View {
     @State private var isHovered = false
+    let isSelected: Bool
+    let onTap: () -> Void
     
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color("InnerFrame"))
+                .fill(isSelected ? Color("CardSelected") : (isHovered ? Color("hover") : Color("CardBackColor")))
+                .animation(.easeInOut(duration: 0.15), value: isHovered)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
+                        .stroke(isHovered ? Color(.separatorColor) : Color(.separatorColor), lineWidth: 1.0)
+                        .animation(.easeInOut(duration: 0.15), value: isHovered)
                 )
             Text("偏好设置")
                 .font(
@@ -482,22 +503,23 @@ struct PreferenceCardView: View {
             isHovered = hovering
         }
         .onTapGesture {
-            // 发送通知触发偏好设置页面显示/隐藏
-            NotificationCenter.default.post(name: .preferencesClicked, object: nil)
+            onTap()
         }
     }
 }
 
 struct TutorialCardView: View {
     @State private var isHovered = false
+    let isSelected: Bool
+    let onTap: () -> Void
     
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color("InnerFrame"))
+                .fill(isSelected ? Color("CardSelected") : (isHovered ? Color("hover") : Color("CardBackColor")))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(isHovered ? Color.hex("0AD265").opacity(0.16) : Color.clear, lineWidth: 1.0)
+                        .stroke(isHovered ? Color(.separatorColor) : Color(.separatorColor), lineWidth: 1.0)
                 )
             Text("使用教程")
                 .font(
@@ -522,8 +544,7 @@ struct TutorialCardView: View {
             isHovered = hovering
         }
         .onTapGesture {
-            // 发送通知触发使用教程页面显示/隐藏
-            NotificationCenter.default.post(name: .tutorialClicked, object: nil)
+            onTap()
         }
     }
 }
@@ -531,15 +552,23 @@ struct TutorialCardView: View {
 struct SupportCardView: View {
     @State private var isHovered = false
     
+    private var cardTitle: String {
+        #if STANDALONE
+        return "反馈/建议"
+        #else
+        return "好评支持"
+        #endif
+    }
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color("InnerFrame"))
+                .fill(isHovered ? Color("hover") : Color("CardBackColor"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(isHovered ? Color.hex("0AD265").opacity(0.16) : Color.clear, lineWidth: 1.0)
+                        .stroke(isHovered ? Color(.separatorColor) : Color(.separatorColor), lineWidth: 1.0)
                 )
-            Text("好评支持")
+            Text(cardTitle)
                 .font(
                     Font.system(size: 13)
                         .weight(.semibold)
@@ -562,22 +591,31 @@ struct SupportCardView: View {
             isHovered = hovering
         }
         .onTapGesture {
-            // 发送通知触发好评支持页面显示/隐藏
+            #if STANDALONE
+            // 独立版本：打开反馈/建议链接
+            if let url = URL(string: "https://macgopro.com/help") {
+                NSWorkspace.shared.open(url)
+            }
+            #else
+            // App Store版本：发送通知触发好评支持页面显示/隐藏
             NotificationCenter.default.post(name: .contactUsClicked, object: nil)
+            #endif
         }
     }
 }
 
 struct MoreAppsCardView: View {
     @State private var isHovered = false
+    let isSelected: Bool
+    let onTap: () -> Void
     
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color("InnerFrame"))
+                .fill(isSelected ? Color("CardSelected") : (isHovered ? Color("hover") : Color("CardBackColor")))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(isHovered ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
+                        .stroke(isHovered ? Color(.separatorColor) : Color(.separatorColor), lineWidth: 1.0)
                 )
             Text("更多Apps")
                 .font(
@@ -602,8 +640,7 @@ struct MoreAppsCardView: View {
             isHovered = hovering
         }
         .onTapGesture {
-            // 发送通知触发更多Apps页面显示/隐藏
-            NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
+            onTap()
         }
     }
 }
@@ -626,6 +663,8 @@ struct MainContentView: View {
     let onObjectMenuTap: () -> Void
     let onEnvironmentMenuTap: () -> Void
     
+    @State private var selectedCard: String? = nil // 当前选中的卡片，nil表示没有选中
+    
     var body: some View {
         VStack(alignment:.leading, spacing: 6){
             HStack(spacing: 4) {
@@ -643,16 +682,50 @@ struct MainContentView: View {
             ObjectMenuCardView(onTap: onObjectMenuTap)
             
             HStack(spacing: 6){
-                PreferenceCardView()
-                TutorialCardView()
+                PreferenceCardView(isSelected: selectedCard == "preferences", onTap: {
+                    if selectedCard == "preferences" {
+                        selectedCard = nil
+                        // 隐藏偏好设置页面
+                        NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                    } else {
+                        selectedCard = "preferences"
+                        // 显示偏好设置页面
+                        NotificationCenter.default.post(name: .preferencesClicked, object: nil)
+                    }
+                })
+                TutorialCardView(isSelected: selectedCard == "tutorial", onTap: {
+                    if selectedCard == "tutorial" {
+                        selectedCard = nil
+                        // 隐藏使用教程页面
+                        NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                    } else {
+                        selectedCard = "tutorial"
+                        // 显示使用教程页面
+                        NotificationCenter.default.post(name: .tutorialClicked, object: nil)
+                    }
+                })
             }
             
             HStack(spacing: 6){
                 SupportCardView()
-                MoreAppsCardView()
+                MoreAppsCardView(isSelected: selectedCard == "moreApps", onTap: {
+                    if selectedCard == "moreApps" {
+                        selectedCard = nil
+                        // 隐藏更多Apps页面
+                        NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                    } else {
+                        selectedCard = "moreApps"
+                        // 显示更多Apps页面
+                        NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
+                    }
+                })
             }
             
-        }.padding(.leading, 10)
+        }
+        .padding(.leading, 10)
+        .onReceive(NotificationCenter.default.publisher(for: .hideSecondaryView)) { _ in
+            selectedCard = nil
+        }
     }
 }
 

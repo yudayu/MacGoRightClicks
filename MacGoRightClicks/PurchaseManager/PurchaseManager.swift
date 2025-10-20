@@ -13,10 +13,12 @@ public enum PurchaseStatus {
 @MainActor // 将整个类标记为 MainActor
 class PurchaseManager {
     static let shared = PurchaseManager()
+    static let purchaseStatusDidChange = Notification.Name("PurchaseStatusDidChange")
     
     private var isInitialized = false
     private var lastValidationTime: Date?
     private let validationInterval: TimeInterval = 3600 // 1小时验证一次
+    private var lastBroadcastStatus: PurchaseStatus?
     
     private init() {}
     
@@ -35,6 +37,17 @@ class PurchaseManager {
         #endif
         
         isInitialized = true
+
+        // 监听底层权益变动，统一重算并广播
+        NotificationCenter.default.addObserver(forName: IAPManager.iapStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.recomputeAndBroadcastIfNeeded()
+        }
+        NotificationCenter.default.addObserver(forName: ActivationManager.activationStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.recomputeAndBroadcastIfNeeded()
+        }
+
+        // 初始化时也计算一次并广播
+        recomputeAndBroadcastIfNeeded(force: true)
     }
     
     /// 获取当前用户的购买状态
@@ -99,26 +112,23 @@ class PurchaseManager {
     
     /// 同步获取当前用户的购买状态（不进行远程验证）
     var currentStatus: PurchaseStatus {
+        // 统一读取“权益事实”并进行一次性计算，无副作用
+        let status = computeStatus()
+        return status
+    }
+
+    private func computeStatus() -> PurchaseStatus {
         var purchaseStatus: PurchaseStatus
         #if APP_STORE
-        // 先从IAP获取状态
-        let status = IAPManager.shared.subscriptionStatus
-        switch status {
+        let iap = IAPManager.shared.subscriptionStatus
+        switch iap {
         case .never:
-            // 对于从未购买的用户，检查ActivationManager是否有服务器分配的试用期
             let activationState = ActivationManager.shared.currentState
             if activationState == .trial {
-                purchaseStatus = .never // 有效试用期
+                purchaseStatus = .never
             } else if activationState == .trialExpired || activationState == .subscriptionExpired {
-                purchaseStatus = .expiredTrial // 过期试用期
-            }
-            //这是在独立版本中的激活状态，APP_STORE 版本不接受
-//            else if activationState == .activeLifetime {
-//                purchaseStatus = .lifetime // 服务器激活的终身版
-//            } else if activationState == .activeSubscription {
-//                purchaseStatus = .activeSubscription // 服务器激活的订阅
-//            }
-            else {
+                purchaseStatus = .expiredTrial
+            } else {
                 purchaseStatus = .never
             }
         case .expiredTrial:
@@ -133,8 +143,8 @@ class PurchaseManager {
             purchaseStatus = .expiredSubscription
         }
         #else
-        let currentState = ActivationManager.shared.currentState
-        switch currentState {
+        let activation = ActivationManager.shared.currentState
+        switch activation {
         case .trial:
             purchaseStatus = .never
         case .trialExpired:
@@ -147,14 +157,10 @@ class PurchaseManager {
             purchaseStatus = .expiredSubscription
         }
         #endif
-        
+
 #if DEBUG
-        purchaseStatus = .lifetime
+        if let override = PurchaseManager.debugOverrideStatus { return override }
 #endif
-        
-        let canUse = purchaseStatus == .lifetime || purchaseStatus == .activeSubscription  || purchaseStatus == .activeOneYear || purchaseStatus == .never
-        LaunchAtStartupManager.shared.setAppEnable(canUse)
-        
         return purchaseStatus
     }
     
@@ -166,9 +172,7 @@ class PurchaseManager {
     
     var canUseApp: Bool {
         let status = currentStatus
-        let canUse = status == .lifetime || status == .activeSubscription || status == .activeOneYear || status == .never
-        LaunchAtStartupManager.shared.setAppEnable(canUse)
-        return canUse
+        return status == .lifetime || status == .activeSubscription || status == .activeOneYear || status == .never
     }
     
     /// 非主线程使用的检查方法
@@ -176,4 +180,23 @@ class PurchaseManager {
         let status = await getCurrentStatus()
         return status == .lifetime || status == .activeSubscription || status == .activeOneYear
     }
+
+    // MARK: - 内部：状态重算与广播
+    private func recomputeAndBroadcastIfNeeded(force: Bool = false) {
+        let status = computeStatus()
+        if force || lastBroadcastStatus != status {
+            lastBroadcastStatus = status
+            // 集中副作用：根据状态开关启动项
+            let canUse = (status == .lifetime || status == .activeSubscription || status == .activeOneYear || status == .never)
+            LaunchAtStartupManager.shared.setAppEnable(canUse)
+
+            NotificationCenter.default.post(name: PurchaseManager.purchaseStatusDidChange, object: self, userInfo: ["status": status])
+        }
+    }
 } 
+
+#if DEBUG
+extension PurchaseManager {
+    static var debugOverrideStatus: PurchaseStatus?
+}
+#endif

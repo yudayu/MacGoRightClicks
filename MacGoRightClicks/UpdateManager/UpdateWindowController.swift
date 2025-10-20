@@ -43,7 +43,7 @@ class UpdateWindowController: NSWindowController, NSWindowDelegate {
         // 设置标题栏透明
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        window.standardWindowButton(.closeButton)?.isHidden = false  // 显示关闭按钮
+        window.standardWindowButton(.closeButton)?.isHidden = true  // 显示关闭按钮
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
         
@@ -162,8 +162,8 @@ struct UpdateDialogView: View {
                 onClose()
             }) {
                 Image(systemName: "xmark.circle")
-                    .font(.system(size: 20))
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(Color(.separatorColor))
             }
             .buttonStyle(PlainButtonStyle())
             .padding(.top, 10)

@@ -25,7 +25,8 @@ struct DuplicateFileCleanupContentView: View {
     var body: some View {
         ZStack {
             // AppFill 背景
-            Color("AppFill")
+            RoundedRectangle(cornerRadius: 20)
+                .appFill()
                 .ignoresSafeArea()
             
             // macOS 红绿灯按钮 - 始终显示在左上角

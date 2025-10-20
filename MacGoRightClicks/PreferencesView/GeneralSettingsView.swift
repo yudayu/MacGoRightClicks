@@ -17,6 +17,7 @@ struct GeneralSettingsView: View {
     @State private var selectedLanguage = 0
     @State private var autoCheckUpdate = false
     @State private var activationWindowController: ActivationCodeWindowController?
+    @State private var purchaseStatus: PurchaseStatus = PurchaseManager.shared.currentStatus
     
     // 语言映射
     private let languageMapping: [(code: String, name: String)] = [
@@ -139,17 +140,32 @@ struct GeneralSettingsView: View {
                             .foregroundColor(.secondary)
                         
                         Spacer()
-                        
-                        HStack(spacing: 8) {
-                            Button("购买激活码") {
-                                openPurchaseView()
+
+                        Group {
+                            if isPremium(purchaseStatus) {
+                                Text(statusText(for: purchaseStatus))
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.secondary)
+                            } else {
+#if APP_STORE
+                                Button("购买专业版") {
+                                    openPurchaseView()
+                                }
+                                .buttonStyle(SecondaryButtonStyle())
+#else
+                                HStack(spacing: 8) {
+                                    Button("购买激活码") {
+                                        openPurchaseView()
+                                    }
+                                    .buttonStyle(SecondaryButtonStyle())
+                                    
+                                    Button("输入激活码") {
+                                        openActivationView()
+                                    }
+                                    .buttonStyle(SecondaryButtonStyle())
+                                }
+#endif
                             }
-                            .buttonStyle(SecondaryButtonStyle())
-                            
-                            Button("输入激活码") {
-                                openActivationView()
-                            }
-                            .buttonStyle(SecondaryButtonStyle())
                         }
                     }
                 }
@@ -200,6 +216,10 @@ struct GeneralSettingsView: View {
         )
         .onAppear {
             loadCurrentSettings()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: PurchaseManager.purchaseStatusDidChange)) { notif in
+            let status = (notif.userInfo?["status"] as? PurchaseStatus) ?? PurchaseManager.shared.currentStatus
+            self.purchaseStatus = status
         }
     }
     
@@ -360,6 +380,30 @@ struct GeneralSettingsView: View {
     private func openScreenRecordingSettings() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
             NSWorkspace.shared.open(url)
+        }
+    }
+}
+
+// MARK: - 状态展示
+extension GeneralSettingsView {
+    private func isPremium(_ status: PurchaseStatus) -> Bool {
+        status == .lifetime || status == .activeSubscription || status == .activeOneYear
+    }
+    
+    private func statusText(for status: PurchaseStatus) -> String {
+        switch status {
+        case .lifetime:
+            return "已购买：终身会员"
+        case .activeSubscription:
+            return "订阅有效"
+        case .activeOneYear:
+            return "会员有效（1年）"
+        case .expiredSubscription:
+            return "订阅已过期"
+        case .expiredTrial:
+            return "试用已过期"
+        case .never:
+            return "试用期内"
         }
     }
 }

@@ -76,6 +76,8 @@ public enum IAPSubscriptionStatus {
 @MainActor
 final class IAPManager: NSObject {
     static let shared = IAPManager()
+    // 统一对外的 IAP 内部状态变更通知（供上层汇总器监听）
+    static let iapStateDidChangeNotification = Notification.Name("IAPStateDidChange")
     
     private var products: [SKProduct] = []
     private var purchaseHandler: ((IAPPurchaseResult) -> Void)?
@@ -254,6 +256,7 @@ final class IAPManager: NSObject {
     
     private func savePurchasedProducts() {
         UserDefaults.standard.set(Array(purchasedProducts), forKey: "IAPPurchasedProducts")
+        notifyStateChanged()
     }
     
     private func handlePurchaseResult(_ result: IAPPurchaseResult) {
@@ -392,6 +395,7 @@ final class IAPManager: NSObject {
         }
         
         savePurchasedProducts()
+        notifyStateChanged()
     }
     
     // 添加订阅过期时间属性
@@ -403,6 +407,12 @@ final class IAPManager: NSObject {
             UserDefaults.standard.set(newValue, forKey: "subscription_expiration_date")
             UserDefaults.standard.synchronize()
         }
+    }
+
+    // 对外只读访问当前的订阅与一年期到期时间（供 Provider 使用）
+    public var currentSubscriptionExpirationDate: Date? { subscriptionExpirationDate }
+    public func getOneYearExpirationDate() -> Date? {
+        return UserDefaults.standard.object(forKey: oneYearExpirationKey) as? Date
     }
     
     /// 检查订阅状态
@@ -437,18 +447,11 @@ final class IAPManager: NSObject {
         else if UserDefaults.standard.bool(forKey: "HasExpiredSubscription") {
             newState = .expiredSubscription
         }
-        
-        if newState == .never && ActivationManager.shared.isInTrialPeriod == false {
-            newState = .expiredTrial
-        }
-    
+
+        // IAPManager 不再涉及试用期与跨组件通知，仅跟踪自身状态
         if _currentState != newState {
             _currentState = newState
-            NotificationCenter.default.post(
-                name: ActivationManager.activationStateDidChangeNotification,
-                object: self,
-                userInfo: ["state": newState]
-            )
+            notifyStateChanged()
         }
         
         return newState
@@ -516,6 +519,7 @@ final class IAPManager: NSObject {
                 }
                 queue.finishTransaction(transaction)
                 handlePurchaseResult(.success)
+                notifyStateChanged()
                 
             case .failed:
                 queue.finishTransaction(transaction)
@@ -523,6 +527,7 @@ final class IAPManager: NSObject {
                 
             case .restored:
                 handleRestoredTransaction(transaction)
+                notifyStateChanged()
                 
             case .deferred:
                 handlePurchaseResult(.deferred)
@@ -558,6 +563,16 @@ final class IAPManager: NSObject {
         }
         
         savePurchasedProducts()
+        notifyStateChanged()
+    }
+}
+
+private extension IAPManager {
+    func notifyStateChanged() {
+        NotificationCenter.default.post(
+            name: IAPManager.iapStateDidChangeNotification,
+            object: self
+        )
     }
 }
 

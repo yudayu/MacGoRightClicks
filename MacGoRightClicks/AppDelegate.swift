@@ -67,6 +67,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 //        defaults.removePersistentDomain(forName: appDomain)
 //        defaults.synchronize()
         
+        // 初始化购买状态管理（集中监听与广播）
+        Task { await PurchaseManager.shared.initialize() }
+
         // 无论是App Store版本还是Standalone版本，都通过接口检查激活和试用状态
         // 对于App Store版本，将同时检查IAP状态和服务器试用状态
 #if APP_STORE
@@ -109,6 +112,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 #if STANDALONE
         // STANDALONE版本直接检查激活状态
         ActivationManager.shared.checkActivation()
+        // 状态监听与广播已集中在 PurchaseManager.initialize() 内部
         // 触发主应用加入 FDA 候选列表（静默触碰受保护路径）
         FDAHelper.triggerCandidate()
 #endif

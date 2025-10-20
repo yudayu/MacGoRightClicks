@@ -8275,9 +8275,6 @@
     "大小:" : {
 
     },
-    "好评支持" : {
-
-    },
     "如果需要更换设备请点击上方更换设备按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定" : {
       "comment" : "Device change tip",
       "localizations" : {
@@ -16345,7 +16342,14 @@
       }
     },
     "新增功能 - 执行脚本，快去体验吧!" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try the new Script Execution feature!"
+          }
+        }
+      }
     },
     "新建后自动打开文件" : {
 
@@ -18140,6 +18144,9 @@
           }
         }
       }
+    },
+    "服务条款" : {
+
     },
     "未发现重复文件" : {
 

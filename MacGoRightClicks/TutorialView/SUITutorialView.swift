@@ -99,7 +99,7 @@ struct SupportView: View {
                 HStack {
                     Text("技术支持")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(.primary)
+                        .foregroundColor(.black)
                     Spacer()
                 }
                 .padding(.top, 16)
@@ -123,6 +123,12 @@ struct SupportView: View {
         .onHover { hovering in
             isHovered = hovering
         }
+        .onTapGesture {
+            // 打开技术支持链接
+            if let url = URL(string: "https://macgopro.com/help") {
+                NSWorkspace.shared.open(url)
+            }
+        }
     }
 }
 
@@ -141,7 +147,7 @@ struct TutorialView: View {
                 HStack {
                     Text("教程")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.primary)
+                    .foregroundColor(.black)
                     Spacer()
                 }
                 .padding(.top, 16)

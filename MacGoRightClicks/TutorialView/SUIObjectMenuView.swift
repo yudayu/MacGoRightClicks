@@ -473,7 +473,7 @@ struct EnvironmentMenuItemView: View {
     private var backgroundRectangle: some View {
         RoundedRectangle(cornerRadius: 16)
             .fill(backgroundFill)
-            .overlay(overlayFrame)
+            .animation(.easeInOut(duration: 0.15), value: isHovered)
             .overlay(overlayStroke)
             .frame(width: 106, height: 88)
     }
@@ -482,18 +482,13 @@ struct EnvironmentMenuItemView: View {
         if isSelected {
             return AnyShapeStyle(selectedBackgroundColor ?? Color("AccentColor"))
         } else {
-            return AnyShapeStyle(.regularMaterial)
+            return AnyShapeStyle(isHovered ? Color("hover") : Color("CardBackColor"))
         }
-    }
-    
-    private var overlayFrame: some View {
-        RoundedRectangle(cornerRadius: 16)
-            .fill(isHovered && !isSelected ? Color("InnerFrame") : Color.clear)
     }
     
     private var overlayStroke: some View {
         RoundedRectangle(cornerRadius: 16)
-            .stroke(isHovered && !isSelected ? Color("AccentColor").opacity(0.16) : Color.clear, lineWidth: 1.0)
+            .stroke(isHovered ? Color(.separatorColor) : Color(.separatorColor), lineWidth: 1.0)
     }
     
     private var iconOverlay: some View {

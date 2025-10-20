@@ -78,17 +78,17 @@ struct VersionInfoView: View {
                         }
                     }
                     .buttonStyle(PlainButtonStyle())
-                    .font(.system(size: 13))
-                    .foregroundColor(.primary)
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
                     .offset(x: -100)
-                    Button("隐私策略") {
+                    Button("服务条款") {
                         if let url = URL(string: "http://www.macgo.cn/contact") {
                             NSWorkspace.shared.open(url)
                         }
                     }
                     .buttonStyle(PlainButtonStyle())
-                    .font(.system(size: 13))
-                    .foregroundColor(.primary)
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
                     .offset(x: -100)
                 }
                 Spacer()

@@ -189,9 +189,17 @@ class ActivationManager {
         } else {
             deleteData(key: expirationDateKey)
         }
-        
-        // 发送通知
-//        NotificationCenter.default.post(name: activationStatusDidChangeNotification, object: nil)
+
+        // 计算最新状态并按需通知（供上层统一状态机监听）
+        let newState = calculateCurrentState()
+        if _currentState != newState {
+            _currentState = newState
+            NotificationCenter.default.post(
+                name: ActivationManager.activationStateDidChangeNotification,
+                object: self,
+                userInfo: ["state": newState]
+            )
+        }
     }
     
     func clearActivation() {
@@ -200,12 +208,16 @@ class ActivationManager {
         deleteData(key: expirationDateKey)
         deleteData(key: licenseTypeKey)
         
-        // 发送通知
-        NotificationCenter.default.post(
-            name: ActivationManager.activationStateDidChangeNotification,
-            object: self,
-            userInfo: ["state": currentState]
-        )
+        // 重新计算状态并通知
+        let newState = calculateCurrentState()
+        if _currentState != newState {
+            _currentState = newState
+            NotificationCenter.default.post(
+                name: ActivationManager.activationStateDidChangeNotification,
+                object: self,
+                userInfo: ["state": newState]
+            )
+        }
     }
     
     func checkActivation() {
@@ -230,6 +242,20 @@ class ActivationManager {
         }
         
         return (code: code, email: email, expirationDate: getExpirationDate())
+    }
+
+    // MARK: - 对外提供的权益信息（供统一状态管理使用）
+    /// 是否拥有终身权益（独立版有效，App Store 版本恒为 false）
+    public func hasLifetimeEntitlement() -> Bool {
+        if let type = getLicenseType() {
+            return type == .lifetime
+        }
+        return false
+    }
+
+    /// 订阅到期时间（独立版由服务器分配）
+    public func getSubscriptionExpirationDate() -> Date? {
+        return getExpirationDate()
     }
     
     // MARK: - 试用期管理

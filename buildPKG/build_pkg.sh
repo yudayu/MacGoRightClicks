@@ -8,9 +8,15 @@ set -e
 # 配置变量
 PROJECT_NAME="RightFlow"
 BUNDLE_ID="com.MacGo.RightClicks"
-VERSION="2.0.0"
-BUILD_NUMBER="20251010"
 DEVELOPMENT_TEAM="32PM2B225A"
+
+# 版本信息将从应用中动态读取
+VERSION=""
+BUILD_NUMBER=""
+
+# 签名配置
+SIGNING_IDENTITY=""  # 留空则自动检测，或手动指定证书名称
+SIGN_PACKAGE=true     # 设置为 false 可禁用签名
 
 # 路径配置
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -39,6 +45,98 @@ warn() {
 error() {
     echo -e "${RED}[ERROR]${NC} $1"
     exit 1
+}
+
+# 从应用中读取版本信息
+read_version_info() {
+    log "从应用中读取版本信息..."
+    
+    # 检查外部应用路径
+    EXTERNAL_APP_PATH="$SCRIPT_DIR/RightFlow.app"
+    
+    if [ ! -d "$EXTERNAL_APP_PATH" ]; then
+        error "找不到外部应用: $EXTERNAL_APP_PATH"
+        error "请将编译好的 RightFlow.app 放在 buildPKG 目录下"
+    fi
+    
+    # 读取 Info.plist 中的版本信息
+    INFO_PLIST="$EXTERNAL_APP_PATH/Contents/Info.plist"
+    
+    if [ ! -f "$INFO_PLIST" ]; then
+        error "找不到应用的 Info.plist 文件: $INFO_PLIST"
+    fi
+    
+    # 读取版本号
+    VERSION=$(plutil -extract CFBundleShortVersionString raw "$INFO_PLIST" 2>/dev/null || echo "1.0.0")
+    BUILD_NUMBER=$(plutil -extract CFBundleVersion raw "$INFO_PLIST" 2>/dev/null || echo "1")
+    
+    # 验证版本信息
+    if [ -z "$VERSION" ] || [ "$VERSION" = "null" ]; then
+        warn "无法读取版本号，使用默认值: 1.0.0"
+        VERSION="1.0.0"
+    fi
+    
+    if [ -z "$BUILD_NUMBER" ] || [ "$BUILD_NUMBER" = "null" ]; then
+        warn "无法读取构建号，使用默认值: 1"
+        BUILD_NUMBER="1"
+    fi
+    
+    log "应用版本信息:"
+    log "  版本号: $VERSION"
+    log "  构建号: $BUILD_NUMBER"
+    log "  包标识: $BUNDLE_ID"
+}
+
+# 检测可用的签名证书
+detect_signing_identity() {
+    if [ "$SIGN_PACKAGE" = false ]; then
+        log "跳过签名（已禁用）"
+        return
+    fi
+    
+    # 如果已经手动指定了证书，验证其可用性
+    if [ -n "$SIGNING_IDENTITY" ]; then
+        log "使用手动指定的证书: $SIGNING_IDENTITY"
+        
+        # 验证证书是否存在
+        if security find-identity -v -p codesigning | grep -q "\"$SIGNING_IDENTITY\""; then
+            log "✅ 证书验证成功"
+        else
+            warn "❌ 指定的证书不存在或不可用: $SIGNING_IDENTITY"
+            SIGNING_IDENTITY=""
+        fi
+    fi
+    
+    # 如果没有指定证书或证书不可用，自动检测
+    if [ -z "$SIGNING_IDENTITY" ]; then
+        log "自动检测可用的签名证书..."
+        
+        # 获取所有可用的开发者证书
+        local certificates=$(security find-identity -v -p codesigning | grep "Apple Development")
+        
+        if [ -z "$certificates" ]; then
+            warn "未找到可用的开发者证书，将创建未签名的安装包"
+            SIGN_PACKAGE=false
+            return
+        fi
+        
+        # 显示可用的证书
+        log "找到以下可用证书:"
+        echo "$certificates" | while IFS= read -r line; do
+            local cert_name=$(echo "$line" | sed 's/.*"\(.*\)".*/\1/')
+            log "  - $cert_name"
+        done
+        
+        # 优先选择包含 "MacGo" 或 "RightFlow" 的证书，否则选择第一个
+        SIGNING_IDENTITY=$(echo "$certificates" | grep -i "macgo\|rightflow" | head -1 | sed 's/.*"\(.*\)".*/\1/')
+        
+        if [ -z "$SIGNING_IDENTITY" ]; then
+            # 如果没有找到相关的证书，选择第一个
+            SIGNING_IDENTITY=$(echo "$certificates" | head -1 | sed 's/.*"\(.*\)".*/\1/')
+        fi
+        
+        log "自动选择签名证书: $SIGNING_IDENTITY"
+    fi
 }
 
 # 检查依赖
@@ -133,14 +231,19 @@ create_install_scripts() {
 create_component_package() {
     log "创建组件包..."
     
-    # 创建组件包
-    pkgbuild --root "$APP_DIR" \
-             --scripts "$PKG_DIR" \
-             --identifier "$BUNDLE_ID" \
-             --version "$VERSION" \
-             --install-location "/Applications" \
-             "$PKG_DIR/RightFlow.pkg" \
-             || error "组件包创建失败"
+    # 构建 pkgbuild 命令
+    PKGBUILD_CMD="pkgbuild --root \"$APP_DIR\" --scripts \"$PKG_DIR\" --identifier \"$BUNDLE_ID\" --version \"$VERSION\" --install-location \"/Applications\""
+    
+    # 如果启用签名，添加签名参数
+    if [ "$SIGN_PACKAGE" = true ] && [ -n "$SIGNING_IDENTITY" ]; then
+        PKGBUILD_CMD="$PKGBUILD_CMD --sign \"$SIGNING_IDENTITY\""
+        log "使用证书签名: $SIGNING_IDENTITY"
+    else
+        log "创建未签名的组件包"
+    fi
+    
+    # 执行命令
+    eval "$PKGBUILD_CMD \"$PKG_DIR/RightFlow.pkg\"" || error "组件包创建失败"
     
     log "组件包创建完成: $PKG_DIR/RightFlow.pkg"
 }
@@ -170,12 +273,19 @@ create_distribution_package() {
 </installer-gui-script>
 EOF
     
-    # 创建最终的分发包
-    productbuild --distribution "$PKG_DIR/Distribution.xml" \
-                 --package-path "$PKG_DIR" \
-                 --resources "$PROJECT_ROOT" \
-                 "$DIST_DIR/RightFlow-$VERSION.pkg" \
-                 || error "分发包创建失败"
+    # 构建 productbuild 命令
+    PRODUCTBUILD_CMD="productbuild --distribution \"$PKG_DIR/Distribution.xml\" --package-path \"$PKG_DIR\" --resources \"$PROJECT_ROOT\""
+    
+    # 如果启用签名，添加签名参数
+    if [ "$SIGN_PACKAGE" = true ] && [ -n "$SIGNING_IDENTITY" ]; then
+        PRODUCTBUILD_CMD="$PRODUCTBUILD_CMD --sign \"$SIGNING_IDENTITY\""
+        log "使用证书签名分发包: $SIGNING_IDENTITY"
+    else
+        log "创建未签名的分发包"
+    fi
+    
+    # 执行命令
+    eval "$PRODUCTBUILD_CMD \"$DIST_DIR/RightFlow-$VERSION.pkg\"" || error "分发包创建失败"
     
     log "分发包创建完成: $DIST_DIR/RightFlow-$VERSION.pkg"
 }
@@ -194,8 +304,17 @@ verify_package() {
     PKG_SIZE=$(du -h "$PKG_FILE" | cut -f1)
     log "安装包大小: $PKG_SIZE"
     
-    # 验证包结构
-    pkgutil --check-signature "$PKG_FILE" || warn "包未签名或签名验证失败"
+    # 验证包签名
+    if [ "$SIGN_PACKAGE" = true ] && [ -n "$SIGNING_IDENTITY" ]; then
+        log "验证包签名..."
+        if pkgutil --check-signature "$PKG_FILE" >/dev/null 2>&1; then
+            log "✅ 包签名验证成功"
+        else
+            warn "❌ 包签名验证失败"
+        fi
+    else
+        log "ℹ️  包未签名（这是正常的，如果未启用签名）"
+    fi
     
     log "安装包验证完成"
 }
@@ -267,6 +386,12 @@ main() {
     log "项目路径: $PROJECT_ROOT"
     log "构建目录: $BUILD_DIR"
     log "分发目录: $DIST_DIR"
+    
+    # 首先读取版本信息
+    read_version_info
+    
+    # 检测签名证书
+    detect_signing_identity
     
     check_dependencies
     clean_build
