@@ -89,7 +89,7 @@ struct GeneralSettingsView: View {
                 // 语言设置
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("语言:")
+                        Text("语言")
                             .font(.system(size: 13))
                             .foregroundColor(.secondary)
                         
@@ -118,7 +118,7 @@ struct GeneralSettingsView: View {
                 // 更新设置
                 VStack(alignment: .center, spacing: 8) {
                     HStack {
-                        Text("更新:")
+                        Text("更新")
                             .font(.system(size: 13))
                             .foregroundColor(.secondary)
                         
@@ -135,7 +135,7 @@ struct GeneralSettingsView: View {
                 // 软件激活
                 VStack(alignment: .center, spacing: 8) {
                     HStack {
-                        Text("激活软件:")
+                        Text("激活软件")
                             .font(.system(size: 13))
                             .foregroundColor(.secondary)
                         
@@ -178,7 +178,7 @@ struct GeneralSettingsView: View {
                     
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("需要开启的权限:")
+                            Text("需要开启的权限")
                                 .font(.system(size: 13))
                                 .foregroundColor(.secondary)
                             

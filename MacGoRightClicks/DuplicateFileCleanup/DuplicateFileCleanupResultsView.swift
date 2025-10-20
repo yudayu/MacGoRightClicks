@@ -524,7 +524,7 @@ extension DuplicateFileCleanupResultsView {
                             
                             // 在访达中查看
                             HStack(alignment: .top) {
-                                Text("在访达中查看:")
+                                Text("在访达中查看")
                                     .font(.system(size: 11))
                                     .foregroundColor(.secondary)
                                     .frame(width: 80, alignment: .trailing)

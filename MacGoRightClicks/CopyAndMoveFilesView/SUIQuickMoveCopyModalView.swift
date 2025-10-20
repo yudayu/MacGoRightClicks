@@ -97,8 +97,8 @@ struct SUIQuickMoveCopyModalView: View {
         }
         
         return SUISecondaryPageContainer(
-            title: "快速移动/复制",
-            description: "便捷移动和复制文件，无需多窗口操作，支持自定义常用位置",
+            title: NSLocalizedString("快速移动/复制", comment: "Quick Move/Copy"),
+            description: NSLocalizedString("便捷移动和复制文件，无需多窗口操作，支持自定义常用位置", comment: "Convenient move/copy files; no multiple windows; customizable common locations"),
             icon: Image("moveCopy"),
             threeStateToggleState: threeStateToggleState,
             onThreeStateToggle: onThreeStateToggle
@@ -125,7 +125,7 @@ struct SUIQuickMoveCopyModalView: View {
                 
                 if showDeleteConfirmation {
                     DeleteConfirmationDialog(
-                        title: "删除移动项?",
+                        title: NSLocalizedString("删除移动项?", comment: "Delete move item?"),
                         onCancel: { showDeleteConfirmation = false },
                         onConfirm: {
                             showDeleteConfirmation = false

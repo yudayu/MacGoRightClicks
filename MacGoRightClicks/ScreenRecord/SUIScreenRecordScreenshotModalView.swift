@@ -102,8 +102,8 @@ struct SUIScreenRecordScreenshotModalView: View {
         }
         
         return SUISecondaryPageContainer(
-            title: "录屏/截屏",
-            description: "提供便捷截图录屏，支持自定义区域和设置，快速捕捉屏幕内容",
+            title: NSLocalizedString("录屏/截屏", comment: "Screen Record / Screenshot"),
+            description: NSLocalizedString("提供便捷截图录屏，支持自定义区域和设置，快速捕捉屏幕内容", comment: "Convenient screenshot/record; customizable; capture quickly"),
             icon: Image("ScreenShotImg"),
             threeStateToggleState: threeStateToggleState,
             onThreeStateToggle: onThreeStateToggle
@@ -121,7 +121,7 @@ struct SUIScreenRecordScreenshotModalView: View {
                 
                 if showDeleteConfirmation {
                     DeleteConfirmationDialog(
-                        title: "删除录屏项?",
+                        title: NSLocalizedString("删除录屏项?", comment: "Delete screen record item?"),
                         onCancel: { showDeleteConfirmation = false },
                         onConfirm: {
                             showDeleteConfirmation = false

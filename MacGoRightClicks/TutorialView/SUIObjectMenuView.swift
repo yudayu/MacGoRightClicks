@@ -78,7 +78,7 @@ struct SUIObjectMenuView: View {
                     // 第一行：右键操作功能 和 快速移动/复制
                     HStack(spacing: 6) {
                         EnvironmentMenuItemView(
-                            title: "右键操作功能",
+                            title: NSLocalizedString("右键操作功能", comment: "Right Click Operations"),
                             icon: Image("rightMenu"),
                             selectedIcon: Image("rightMenuSelected"),
                             selectedBackgroundColor: Color(hex: "E5F7EE"),
@@ -88,7 +88,7 @@ struct SUIObjectMenuView: View {
                         }
                         
                         EnvironmentMenuItemView(
-                            title: "快速移动/复制",
+                            title: NSLocalizedString("快速移动/复制", comment: "Quick Move/Copy"),
                             icon: Image("quickMove"),
                             selectedIcon: Image("quickMoveSelected"),
                             selectedBackgroundColor: Color(hex: "E6F4FF"),
@@ -101,7 +101,7 @@ struct SUIObjectMenuView: View {
                     // 第二行：自定义图标
                     HStack(spacing: 6) {
                         EnvironmentMenuItemView(
-                            title: "自定义图标",
+                            title: NSLocalizedString("自定义图标", comment: "Custom Icons"),
                             icon: Image("customIcons"),
                             selectedIcon: Image("customIconsSelected"),
                             selectedBackgroundColor: Color(hex: "F0FEFE"),
@@ -111,7 +111,7 @@ struct SUIObjectMenuView: View {
                         }
                         
                         EnvironmentMenuItemView(
-                            title: "打开方式",
+                            title: NSLocalizedString("打开方式", comment: "Open With"),
                             icon: Image("openWith"),
                             selectedIcon: Image("openWithSelected"),
                             selectedBackgroundColor: Color(hex: "FFF3F7"),
@@ -312,7 +312,7 @@ struct SUIEnvironmentMenuView: View {
                     // 第一行：新建空白文件 和 重复文件清理
                     HStack(spacing: 6) {
                         EnvironmentMenuItemView(
-                            title: "新建空白文件",
+                            title: NSLocalizedString("新建空白文件", comment: "Create Blank File"),
                             icon: Image("newFile"),
                             selectedIcon: Image("newFileSelected"),
                             selectedBackgroundColor: Color(hex: "E5F7EE"),
@@ -323,7 +323,7 @@ struct SUIEnvironmentMenuView: View {
                         }
                         
                         EnvironmentMenuItemView(
-                            title: "重复文件清理",
+                            title: NSLocalizedString("重复文件清理", comment: "Duplicate File Cleanup"),
                             icon: Image("cleanupNoise"),
                             selectedIcon: Image("cleanupSelected"),
                             selectedBackgroundColor: Color(hex: "E6F4FF"),
@@ -341,7 +341,7 @@ struct SUIEnvironmentMenuView: View {
                     // 第二行：启动/切换应用 和 执行脚本
                     HStack(spacing: 6) {
                         EnvironmentMenuItemView(
-                            title: "启动/切换应用", 
+                            title: NSLocalizedString("启动/切换应用", comment: "Launch/Switch App"), 
                             icon: Image("switchApps"),
                             selectedIcon: Image("switchAppsSelected"),
                             selectedBackgroundColor: Color(hex: "FFF3F7"),
@@ -352,7 +352,7 @@ struct SUIEnvironmentMenuView: View {
                         }
                         
                         EnvironmentMenuItemView(
-                            title: "执行脚本", 
+                            title: NSLocalizedString("执行脚本", comment: "Execute Script"), 
                             icon: Image("script"),
                             selectedIcon: Image("scriptSelected"),
                             selectedBackgroundColor: Color(hex: "F0FEFE"),
@@ -366,7 +366,7 @@ struct SUIEnvironmentMenuView: View {
                     // 第三行：访问文件夹/网页 和 录屏/截屏
                     HStack(spacing: 6) {
                         EnvironmentMenuItemView(
-                            title: "访问文件夹/网页", 
+                            title: NSLocalizedString("访问文件夹/网页", comment: "Access Folder/Web"), 
                             icon: Image("quickAccess"),
                             selectedIcon: Image("quickAccessSelected"),
                             selectedBackgroundColor: Color(hex: "F3F2EF"),
@@ -377,7 +377,7 @@ struct SUIEnvironmentMenuView: View {
                         }
                         
                         EnvironmentMenuItemView(
-                            title: "录屏/截屏", 
+                            title: NSLocalizedString("录屏/截屏", comment: "Screen Record/Screenshot"), 
                             icon: Image("screenshot"),
                             selectedIcon: Image("screenshotSelected"),
                             selectedBackgroundColor: Color(hex: "E5F7EE"),

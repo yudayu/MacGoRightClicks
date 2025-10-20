@@ -21,8 +21,8 @@ struct SUIAccessFolderWebModalView: View {
     
     var body: some View {
         SUISecondaryPageContainer(
-            title: "访问文件夹/网页",
-            description: "快速访问常用文件夹和网址，支持自定义配置，提升访问效率",
+            title: NSLocalizedString("访问文件夹/网页", comment: "Access Folders / Web"),
+            description: NSLocalizedString("快速访问常用文件夹和网址，支持自定义配置，提升访问效率", comment: "Quickly access folders and URLs; customizable; improve efficiency"),
             icon: Image("quickAccessLink"),
             toggleBinding: $isEnabled,
             threeStateToggleState: calculateThreeStateToggleState(),

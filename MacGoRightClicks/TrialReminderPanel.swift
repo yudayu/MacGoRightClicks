@@ -202,14 +202,17 @@ struct TrialReminderView: View {
     
     private func formatRemainingTime(_ timeInterval: TimeInterval) -> String {
         if timeInterval <= 0 {
-            return "试用期已过"
+            return NSLocalizedString("试用期已过", comment: "Trial expired")
         }
         
         let days = Int(timeInterval / (24 * 60 * 60))
         let hours = Int((timeInterval.truncatingRemainder(dividingBy: 24 * 60 * 60)) / (60 * 60))
         let minutes = Int((timeInterval.truncatingRemainder(dividingBy: 60 * 60)) / 60)
         
-        return "\(days)天 : \(hours)小时 : \(minutes)分"
+        return String(
+            format: NSLocalizedString("%ld天 : %ld小时 : %ld分", comment: "remaining time: days, hours, minutes"),
+            days, hours, minutes
+        )
     }
 }
 

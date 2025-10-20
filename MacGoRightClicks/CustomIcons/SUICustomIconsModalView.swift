@@ -121,8 +121,8 @@ struct SUICustomIconsModalView: View {
         }
         
         return SUISecondaryPageContainer(
-            title: "自定义图标",
-            description: "为文件和文件夹设置自定义图标,提升视觉识别与分类效率,支持图库或自定义图片",
+            title: NSLocalizedString("自定义图标", comment: "Custom Icons"),
+            description: NSLocalizedString("为文件和文件夹设置自定义图标,提升视觉识别与分类效率,支持图库或自定义图片", comment: "Set custom icons for files and folders; improve visual recognition and classification; support library or custom images"),
             icon: Image("customIcon_big"),
             threeStateToggleState: threeStateToggleState,
             onThreeStateToggle: onThreeStateToggle
@@ -164,7 +164,7 @@ struct SUICustomIconsModalView: View {
             
             if showDeleteConfirmation {
                 DeleteConfirmationDialog(
-                    title: "删除图标?",
+                    title: NSLocalizedString("删除图标?", comment: "Delete icon?"),
                     onCancel: { showDeleteConfirmation = false },
                     onConfirm: {
                         showDeleteConfirmation = false

@@ -7,6 +7,17 @@
     "%" : {
 
     },
+    "%ld天 : %ld小时 : %ld分" : {
+      "comment" : "remaining time: days, hours, minutes",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$ld天 : %2$ld小时 : %3$ld分"
+          }
+        }
+      }
+    },
     "%lld" : {
 
     },
@@ -2848,7 +2859,14 @@
       }
     },
     "为Mac系统提供可灵活定制的右键菜单，扩展文件、文件夹等对象的实用操作功能" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customizable right-click menu with extended actions for files and folders."
+          }
+        }
+      }
     },
     "为了使用MacGO右键菜单功能，您需要在系统设置中激活扩展。点击\"激活扩展\"按钮前往设置。" : {
       "comment" : "Activate extension message",
@@ -3061,6 +3079,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要更好地使用右鍵功能，需要授予以下權限"
+          }
+        }
+      }
+    },
+    "为文件和文件夹设置自定义图标,提升视觉识别与分类效率,支持图库或自定义图片" : {
+      "comment" : "Set custom icons for files and folders; improve visual recognition and classification; support library or custom images",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set custom icons for files and folders to improve visual recognition and organization, with support for gallery or custom images."
           }
         }
       }
@@ -3602,6 +3631,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用此應用程式開啟所有此類型的文稿"
+          }
+        }
+      }
+    },
+    "便捷移动和复制文件，无需多窗口操作，支持自定义常用位置" : {
+      "comment" : "Convenient move/copy files; no multiple windows; customizable common locations",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quickly move or copy files without juggling multiple windows, with support for custom favorite locations."
           }
         }
       }
@@ -4700,6 +4740,15 @@
         }
       }
     },
+    "删除图标?" : {
+      "comment" : "Delete icon?"
+    },
+    "删除录屏项?" : {
+      "comment" : "Delete screen record item?"
+    },
+    "删除移动项?" : {
+      "comment" : "Delete move item?"
+    },
     "到期时间" : {
 
     },
@@ -5029,7 +5078,7 @@
       }
     },
     "前往购买激活码" : {
-      "comment" : "Purchase activation code button title",
+      "comment" : "Go to buy activation code\nPurchase activation code button title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5901,6 +5950,17 @@
     "去设置" : {
 
     },
+    "反馈/建议" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback"
+          }
+        }
+      }
+    },
     "发现RightFlow新版本" : {
       "comment" : "New version found title"
     },
@@ -6551,6 +6611,17 @@
         }
       }
     },
+    "可扫描并清理操作位置的重复文件,通过删除重复文件,释放更多空间" : {
+      "comment" : "Scan and clean duplicate files in target location to free space",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scans and cleans duplicate files in your working locations, freeing up more space by removing duplicates."
+          }
+        }
+      }
+    },
     "右键功能" : {
       "comment" : "Main menu button - Right-click functions",
       "extractionState" : "stale",
@@ -6766,6 +6837,20 @@
         }
       }
     },
+    "右键快速启动常用应用，自定义列表，高效便捷" : {
+      "comment" : "Quickly launch/switch apps from context menu; customizable list"
+    },
+    "右键操作功能" : {
+      "comment" : "Right Click Operations\nRight-click operations",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Actions "
+          }
+        }
+      }
+    },
     "右键菜单设置" : {
       "comment" : "Right-click menu settings menu item",
       "localizations" : {
@@ -6869,6 +6954,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右鍵選單設定"
+          }
+        }
+      }
+    },
+    "右键选中对象,菜单随类型动态变化,支持个性化定制各类选项" : {
+      "comment" : "Context menu varies by type; customizable options",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click an item to see a context menu that adapts to the item type and supports personalized options."
           }
         }
       }
@@ -7091,7 +7187,14 @@
       }
     },
     "名称 (双击名称进行编辑)" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
     },
     "后缀" : {
 
@@ -7281,8 +7384,29 @@
         }
       }
     },
+    "启动/切换应用" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launch / Switch App"
+          }
+        }
+      }
+    },
+    "启动应用" : {
+      "comment" : "Launch App"
+    },
     "启用" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable"
+          }
+        }
+      }
     },
     "启用右键菜单" : {
       "comment" : "Enable right-click menu",
@@ -7608,7 +7732,14 @@
       }
     },
     "图标" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon"
+          }
+        }
+      }
     },
     "图标大小" : {
 
@@ -7722,7 +7853,14 @@
       }
     },
     "在iCloud、One Drive文件夹中使用右键菜单" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable RightFlow in iCloud and OneDrive folders"
+          }
+        }
+      }
     },
     "在iCloud、One Drive文件夹中显示菜单" : {
       "comment" : "Cloud storage menu display",
@@ -8049,9 +8187,16 @@
 
     },
     "在桌面或文件夹空白处右键，即可唤出环境操作菜单，便捷进行常用管理与功能操作" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click on empty space to quickly access common tools and actions."
+          }
+        }
+      }
     },
-    "在访达中查看:" : {
+    "在访达中查看" : {
 
     },
     "复制" : {
@@ -8274,6 +8419,17 @@
     },
     "大小:" : {
 
+    },
+    "好评支持" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate & Support"
+          }
+        }
+      }
     },
     "如果需要更换设备请点击上方更换设备按钮解绑当前设备，\n并在在新的设备上输入激活码进行激活绑定" : {
       "comment" : "Device change tip",
@@ -8603,7 +8759,14 @@
       }
     },
     "完全磁盘访问权限" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Disk Access"
+          }
+        }
+      }
     },
     "官网用户支持：" : {
       "comment" : "Official website user support:",
@@ -8713,10 +8876,24 @@
       }
     },
     "对象操作菜单" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item Action Menu"
+          }
+        }
+      }
     },
     "尺寸" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
     },
     "屏幕录制已启动" : {
       "comment" : "Screen recording started",
@@ -9901,7 +10078,14 @@
       }
     },
     "常规设置" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General Settings"
+          }
+        }
+      }
     },
     "年度订阅" : {
       "comment" : "IAP product name",
@@ -10118,7 +10302,14 @@
       }
     },
     "开启" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable"
+          }
+        }
+      }
     },
     "开启/关闭" : {
       "comment" : "Toggle switch label",
@@ -10437,6 +10628,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "強大易用的Mac軟體，裝機必備"
+          }
+        }
+      }
+    },
+    "录屏/截屏" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Capture"
           }
         }
       }
@@ -11086,6 +11288,17 @@
         }
       }
     },
+    "快速移动/复制" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Move / Copy"
+          }
+        }
+      }
+    },
     "快速移动/复制设置" : {
       "comment" : "Copy and move files settings button title",
       "localizations" : {
@@ -11194,8 +11407,7 @@
       }
     },
     "快速访问" : {
-      "comment" : "Quick access feature",
-      "extractionState" : "stale",
+      "comment" : "Quick Access",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11297,6 +11509,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速存取"
+          }
+        }
+      }
+    },
+    "快速访问常用文件夹和网址，支持自定义配置，提升访问效率" : {
+      "comment" : "Quickly access folders and URLs; customizable; improve efficiency",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quickly access frequently used folders and websites, with support for custom configurations to improve efficiency."
           }
         }
       }
@@ -12128,7 +12351,14 @@
       }
     },
     "您的使用时长还剩:" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time left in your trial"
+          }
+        }
+      }
     },
     "您的使用权限已到期\n请输入激活码再次激活软件" : {
       "comment" : "License expired, please enter activation code again",
@@ -13300,118 +13530,25 @@
       }
     },
     "感谢您下载并使用RightFlow" : {
-
-    },
-    "成为 pro 用户可使用全部功能" : {
-      "comment" : "Become a pro user to use all features",
-      "extractionState" : "stale",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ترقية إلى Pro للوصول لكل الميزات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf Pro upgraden für alle Funktionen"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upgrade to Pro for full features"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actualiza a Pro para funciones completas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passez à Pro pour toutes les fonctionnalités"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सभी सुविधाओं के लिए Pro अपग्रेड करें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upgrade ke Pro untuk fitur lengkap"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passa a Pro per tutte le funzioni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "全機能利用にはPro版へアップグレード"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전체 기능 사용을 위해 Pro로 업그레이드"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upgrade naar Pro voor alle functies"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atualize para Pro para recursos completos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перейти на Pro для всех функций"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "முழு அம்சங்களுக்கு Pro ஆக மேம்படுத்து"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm özellikler için Pro'ya yükselt"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "升级Pro版使用完整功能"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "升級Pro版使用完整功能"
+            "value" : "Thank you for downloading and using RightFlow!"
           }
         }
       }
     },
     "成为Pro用户可使用全部功能" : {
-
+      "comment" : "Become a pro user to use all features",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upgrade to Pro to unlock all features."
+          }
+        }
+      }
     },
     "成功" : {
       "comment" : "Success",
@@ -13951,6 +14088,9 @@
         }
       }
     },
+    "截屏录屏" : {
+      "comment" : "Screenshot & Screen Record"
+    },
     "打开" : {
       "comment" : "Open button title",
       "localizations" : {
@@ -14167,8 +14307,7 @@
       }
     },
     "打开方式" : {
-      "comment" : "Open with",
-      "extractionState" : "stale",
+      "comment" : "Open With",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14377,6 +14516,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟系統偏好設定"
+          }
+        }
+      }
+    },
+    "执行脚本" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run Script"
           }
         }
       }
@@ -14812,7 +14962,14 @@
       }
     },
     "按住修饰键" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold modifier key"
+          }
+        }
+      }
     },
     "授予选择的文件写入权限" : {
       "comment" : "GGrant write access",
@@ -15351,7 +15508,14 @@
       }
     },
     "授权自动化" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Automation Access"
+          }
+        }
+      }
     },
     "授权自动化权限" : {
       "comment" : "Grant automation permissions",
@@ -15568,10 +15732,24 @@
       }
     },
     "授权辅助功能" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grant Accessibility Permission"
+          }
+        }
+      }
     },
     "授权邮箱" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        }
+      }
     },
     "授权邮箱:" : {
       "comment" : "License email label",
@@ -15793,6 +15971,17 @@
     "接收选中的文件作为参数" : {
 
     },
+    "提供便捷截图录屏，支持自定义区域和设置，快速捕捉屏幕内容" : {
+      "comment" : "Convenient screenshot/record; customizable; capture quickly",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quickly take screenshots or record your screen, with support for custom areas and settings."
+          }
+        }
+      }
+    },
     "提示" : {
       "comment" : "Notice",
       "localizations" : {
@@ -16007,8 +16196,19 @@
         }
       }
     },
-    "支持：" : {
+    "支持" : {
 
+    },
+    "支持在任意位置新建多种文件，自由添加文件类型" : {
+      "comment" : "Create many file types anywhere; freely add templates",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create various types of files anywhere, with the freedom to add custom file types."
+          }
+        }
+      }
     },
     "教程" : {
       "comment" : "Video tutorial label",
@@ -16341,7 +16541,11 @@
         }
       }
     },
+    "文件清理" : {
+      "comment" : "File Cleanup"
+    },
     "新增功能 - 执行脚本，快去体验吧!" : {
+      "comment" : "New Feature - Execute Script, come and experience it!",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16355,8 +16559,7 @@
 
     },
     "新建文件" : {
-      "comment" : "Create new file",
-      "extractionState" : "stale",
+      "comment" : "New File",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16672,6 +16875,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建文檔"
+          }
+        }
+      }
+    },
+    "新建空白文件" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Blank File "
           }
         }
       }
@@ -17815,7 +18029,14 @@
 
     },
     "更多Apps" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Apps"
+          }
+        }
+      }
     },
     "更多免费Apps" : {
       "comment" : "Main menu button - More free apps",
@@ -17928,8 +18149,15 @@
     "更多推荐Apps" : {
 
     },
-    "更新:" : {
-
+    "更新" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        }
+      }
     },
     "更新已下载，准备安装" : {
       "comment" : "Update ready to install status",
@@ -19565,8 +19793,15 @@
     "此功能需要自动化权限才能执行 AppleScript。请在系统偏好设置中允许此应用控制其他应用。" : {
 
     },
-    "没有激活码?请点击下方链接前往购买" : {
-
+    "没有激活码? 请点击下方链接前往购买" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No license? Click the link below to purchase"
+          }
+        }
+      }
     },
     "没有激活码？请点击下方链接前往购买" : {
       "comment" : "No activation code hint",
@@ -20458,7 +20693,14 @@
       }
     },
     "激活码" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activation Code"
+          }
+        }
+      }
     },
     "激活码:" : {
       "comment" : "Activation code label",
@@ -20673,9 +20915,6 @@
           }
         }
       }
-    },
-    "激活软件:" : {
-
     },
     "点击下方添加图标按钮开始添加" : {
 
@@ -21550,10 +21789,25 @@
       }
     },
     "版本信息" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About this App"
+          }
+        }
+      }
     },
     "环境操作菜单" : {
-
+      "comment" : "Environment Operation Menu",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context Action Menu"
+          }
+        }
+      }
     },
     "现在重启" : {
       "comment" : "Restart now",
@@ -23653,6 +23907,17 @@
         }
       }
     },
+    "管理右键菜单中的打开方式选项，可以添加、删除和配置应用程序" : {
+      "comment" : "Manage 'Open With' entries in context menu; add/remove/configure apps",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage the “Open With” options in the right-click menu, allowing you to add, remove, and configure applications."
+          }
+        }
+      }
+    },
     "类型" : {
 
     },
@@ -24406,7 +24671,14 @@
       }
     },
     "自动化已授权" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automation Access Enabled"
+          }
+        }
+      }
     },
     "自动同步到快速移动/复制" : {
 
@@ -24631,6 +24903,17 @@
     },
     "自动选择" : {
 
+    },
+    "自定义图标" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customize Icon"
+          }
+        }
+      }
     },
     "要启用完整功能，请在系统设置中启用 Finder 扩展" : {
       "comment" : "Instruction for enabling Finder extension in system settings",
@@ -25425,7 +25708,25 @@
 
     },
     "访达扩展" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder Extension"
+          }
+        }
+      }
+    },
+    "访问文件夹/网页" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Access"
+          }
+        }
+      }
     },
     "试用时长还剩 (remainingDays) 天" : {
       "comment" : "Trial time remaining: (remainingDays) days",
@@ -25855,6 +26156,17 @@
         }
       }
     },
+    "试用期已过" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trial expired"
+          }
+        }
+      }
+    },
     "语言" : {
       "comment" : "Language",
       "localizations" : {
@@ -25961,9 +26273,6 @@
           }
         }
       }
-    },
-    "语言:" : {
-
     },
     "语言设置已更改，请重启应用以使更改生效。" : {
       "comment" : "语言设置变更提示",
@@ -26635,7 +26944,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PEnter License Key"
+            "value" : "Enter License Key"
           }
         },
         "es" : {
@@ -27480,7 +27789,14 @@
       }
     },
     "购买激活码" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy Activation Code"
+          }
+        }
+      }
     },
     "资讯通知" : {
       "comment" : "Information Notification",
@@ -27590,10 +27906,24 @@
       }
     },
     "路径" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path"
+          }
+        }
+      }
     },
     "路径:" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path"
+          }
+        }
+      }
     },
     "跳过该版本" : {
       "comment" : "Skip this version button"
@@ -28461,7 +28791,14 @@
       }
     },
     "辅助功能已授权" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility Permission Granted"
+          }
+        }
+      }
     },
     "辅助应用可智能检测匹配设置好的应用自动切换输入法，提高打字效率，优化用户体验，适合多语言用户使用，操作简便。" : {
       "comment" : "The assistant app can intelligently detect and match the set applications to automatically switch input methods, improve typing efficiency, optimize user experience, suitable for multilingual users, and is easy to operate.",
@@ -28572,7 +28909,14 @@
       }
     },
     "输入激活码" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate App"
+          }
+        }
+      }
     },
     "过期不自动续费" : {
       "comment" : "Subscription will not auto-renew",
@@ -29215,7 +29559,14 @@
 
     },
     "选择你想要的语言" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your preferred language"
+          }
+        }
+      }
     },
     "选择文件夹" : {
       "comment" : "Choose folder button title",
@@ -29326,6 +29677,17 @@
     },
     "选项" : {
 
+    },
+    "通过右键菜单快速执行自定义脚本，支持Shell、Python、AppleScript等多种脚本类型" : {
+      "comment" : "Execute custom scripts via context menu; supports Shell, Python, AppleScript, etc.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quickly run custom scripts from the right-click menu, supporting Shell, Python, AppleScript, and other script types."
+          }
+        }
+      }
     },
     "通过窗口新建文件" : {
       "comment" : "Create new file via window",
@@ -29537,6 +29899,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "郵箱："
+          }
+        }
+      }
+    },
+    "重复文件清理" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate File Cleaner"
           }
         }
       }
@@ -30299,7 +30672,7 @@
         }
       }
     },
-    "隐私：" : {
+    "隐私" : {
 
     },
     "隐私政策" : {
@@ -31272,8 +31645,15 @@
         }
       }
     },
-    "需要开启的权限:" : {
-
+    "需要开启的权限" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required Permissions"
+          }
+        }
+      }
     },
     "需要确认" : {
       "comment" : "操作确认提示",
@@ -31383,7 +31763,14 @@
       }
     },
     "需要自动化权限" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Automation Access"
+          }
+        }
+      }
     },
     "需要获取网络信息用于软件激活" : {
       "comment" : "Requires network information for software activation",
@@ -31601,10 +31988,24 @@
       }
     },
     "鼠标中键点击" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Middle-click with the mouse"
+          }
+        }
+      }
     },
     "鼠标右键点击" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click with the mouse"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

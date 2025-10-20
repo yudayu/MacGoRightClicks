@@ -22,8 +22,8 @@ struct SUIOpenWithModalView: View {
     
     var body: some View {
         SUISecondaryPageContainer(
-            title: "打开方式",
-            description: "管理右键菜单中的打开方式选项，可以添加、删除和配置应用程序",
+            title: NSLocalizedString("打开方式", comment: "Open With"),
+            description: NSLocalizedString("管理右键菜单中的打开方式选项，可以添加、删除和配置应用程序", comment: "Manage 'Open With' entries in context menu; add/remove/configure apps"),
             icon: Image("openWithRight"),
             threeStateToggleState: calculateThreeStateToggleState(),
             onThreeStateToggle: { newState in

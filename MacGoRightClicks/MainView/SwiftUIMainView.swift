@@ -200,7 +200,7 @@ struct EnvironmentMenuCardView: View {
                 FallingElementView(element: element)
             }
             
-            Text("环境操作菜单")
+            Text(NSLocalizedString("环境操作菜单", comment: "Environment Operation Menu"))
                 .font(
                     Font.system(size: 16)
                         .weight(.semibold)
@@ -218,10 +218,14 @@ struct EnvironmentMenuCardView: View {
                         .fill(.ultraThinMaterial)
                         .frame(width: 210, height: 34)
                         .overlay(
-                            Text("新增功能 - 执行脚本，快去体验吧!")
+                            Text(NSLocalizedString("新增功能 - 执行脚本，快去体验吧!", comment: "New Feature - Execute Script, come and experience it!"))
                                 .font(.system(size: 11))
                                 .foregroundColor(.secondary)
                         )
+                        .onTapGesture {
+                            // 点击 banner 跳转到脚本执行页面
+                            handleBannerClick()
+                        }
                     Spacer()
                 }
                 .padding(.bottom, 8)
@@ -256,61 +260,60 @@ struct EnvironmentMenuCardView: View {
         }
     }
     
+    // 处理 banner 点击事件
+    private func handleBannerClick() {
+        // 先发送切换到环境操作菜单的通知
+        NotificationCenter.default.post(name: .switchToEnvironmentMenu, object: nil)
+        
+        // 延迟发送脚本执行页面跳转通知，确保一级页面切换完成
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            NotificationCenter.default.post(name: .executeScriptClicked, object: nil)
+        }
+    }
+    
     private func setupFallingElements() {
         fallingElements = [
              FallingElement(
                 id: 3, 
                 x: 50, 
                 delay: 0.4,
-                title: "启动应用",
-                icon: "FallingSwitchApps",
-                selectedIcon: "switchAppsSelected",
-                selectedBackgroundColor: Color(hex: "FFF3F7")
+                title: NSLocalizedString("启动应用", comment: "Launch App"),
+                icon: "FallingSwitchApps"
             ),
             FallingElement(
                 id: 5, 
                 x: 120, 
                 delay: 0.8,
-                title: "快速访问",
-                icon: "FallingQuickAccess",
-                selectedIcon: "quickAccessSelected",
-                selectedBackgroundColor: Color(hex: "F3F2EF")
+                title: NSLocalizedString("快速访问", comment: "Quick Access"),
+                icon: "FallingQuickAccess"
             ),
             FallingElement(
                 id: 6, 
                 x: 30, 
                 delay: 1.0,
-                title: "截屏录屏",
-                icon: "FallingScreenshot",
-                selectedIcon: "screenshotSelected",
-                selectedBackgroundColor: Color(hex: "E5F7EE")
+                title: NSLocalizedString("截屏录屏", comment: "Screenshot & Screen Record"),
+                icon: "FallingScreenshot"
             ),
             FallingElement(
                 id: 4, 
                 x: 130, 
                 delay: 0.6,
-                title: "执行脚本",
-                icon: "FallingScript",
-                selectedIcon: "scriptSelected",
-                selectedBackgroundColor: Color(hex: "F0FEFE")
+                title: NSLocalizedString("执行脚本", comment: "Execute Script"),
+                icon: "FallingScript"
             ),
             FallingElement(
                 id: 2, 
                 x: 30, 
                 delay: 0.2,
-                title: "文件清理",
-                icon: "FallingCleanupNoise",
-                selectedIcon: "cleanupSelected",
-                selectedBackgroundColor: Color(hex: "E6F4FF")
+                title: NSLocalizedString("文件清理", comment: "File Cleanup"),
+                icon: "FallingCleanupNoise"
             ),
             FallingElement(
                 id: 1, 
                 x: 140, 
                 delay: 0.0,
-                title: "新建文件",
-                icon: "FallingNewFile",
-                selectedIcon: "newFileSelected",
-                selectedBackgroundColor: Color(hex: "E5F7EE")
+                title: NSLocalizedString("新建文件", comment: "New File"),
+                icon: "FallingNewFile"
             ),
         ]
     }
@@ -388,8 +391,6 @@ struct FallingElement: Identifiable {
     // 环境菜单项数据
     let title: String
     let icon: String
-    let selectedIcon: String
-    let selectedBackgroundColor: Color
 }
 
 // 跌落元素视图 - 专门设计的动画卡片
@@ -398,33 +399,28 @@ struct FallingElementView: View {
     
     var body: some View {
         ZStack {
-            // 背景
-            RoundedRectangle(cornerRadius: 12)
-                .fill(element.selectedBackgroundColor)
+            // 使用 icon 作为背景
+            Image(element.icon)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
                 .frame(width: 172, height: 140)
+                .clipped()
+                .cornerRadius(16)
             
-            VStack(alignment: .leading, spacing: 0) {
-                // 图标 - 等比例放大，上边距12
-                HStack { 
-                    Image(element.selectedIcon)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 60) // 设置宽度60，高度等比例放大
-                    .padding(.top, 12)
-
+            // 文字叠加在背景之上
+            VStack {
+                HStack {
+                    Text(element.title)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.black)
+                        .multilineTextAlignment(.leading)
+                        .padding(.top, 78) // 上边距78
+                        .padding(.leading, 10) // 左边距10
                     Spacer()
                 }
-
                 Spacer()
-                
-                // 文字 - 14号 semibold，下边距12
-                Text(element.title)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.black)
-                    .multilineTextAlignment(.leading)
-                    .padding(.bottom, 36)
             }
-            .padding(.leading, 12) // 左边距12
+                
         }
         .frame(width: 172, height: 140)
         .position(x: element.x, y: element.currentY)
@@ -554,9 +550,9 @@ struct SupportCardView: View {
     
     private var cardTitle: String {
         #if STANDALONE
-        return "反馈/建议"
+        return NSLocalizedString("反馈/建议", comment: "Feedback/Suggestions")
         #else
-        return "好评支持"
+        return NSLocalizedString("好评支持", comment: "Rate Us / Support")
         #endif
     }
     

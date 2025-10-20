@@ -150,7 +150,7 @@ struct ActivationInputView: View {
             // 购买链接信息
             VStack(alignment: .leading, spacing: 4) {
                 HStack() {
-                    Text("没有激活码?请点击下方链接前往购买")
+                    Text("没有激活码? 请点击下方链接前往购买")
                         .font(.system(size: 12))
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.leading)
@@ -164,7 +164,7 @@ struct ActivationInputView: View {
                             NSWorkspace.shared.open(url)
                         }
                     }) {
-                        Text(AttributedString("前往购买激活码", attributes: AttributeContainer([
+                        Text(AttributedString(NSLocalizedString("前往购买激活码", comment: "Go to buy activation code"), attributes: AttributeContainer([
                             .font: NSFont.systemFont(ofSize: 14),
                             .foregroundColor: NSColor.controlTextColor,
                             .underlineStyle: NSUnderlineStyle.single.rawValue,

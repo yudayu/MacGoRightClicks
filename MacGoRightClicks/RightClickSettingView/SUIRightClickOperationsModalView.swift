@@ -19,8 +19,8 @@ struct SUIRightClickOperationsModalView: View {
     
     var body: some View {
         SUISecondaryPageContainer(
-            title: "右键操作功能",
-            description: "右键选中对象,菜单随类型动态变化,支持个性化定制各类选项",
+            title: NSLocalizedString("右键操作功能", comment: "Right-click operations"),
+            description: NSLocalizedString("右键选中对象,菜单随类型动态变化,支持个性化定制各类选项", comment: "Context menu varies by type; customizable options"),
             icon: Image("rightClickSetting"),
             threeStateToggleState: calculateThreeStateToggleState(),
             onThreeStateToggle: { newState in

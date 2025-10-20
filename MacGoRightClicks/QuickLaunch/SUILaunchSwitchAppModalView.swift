@@ -20,8 +20,8 @@ struct SUILaunchSwitchAppModalView: View {
     
     var body: some View {
         SUISecondaryPageContainer(
-            title: "启动/切换应用",
-            description: "右键快速启动常用应用，自定义列表，高效便捷",
+            title: NSLocalizedString("启动/切换应用", comment: "Launch / Switch Apps"),
+            description: NSLocalizedString("右键快速启动常用应用，自定义列表，高效便捷", comment: "Quickly launch/switch apps from context menu; customizable list"),
             icon: Image("launchApp"),
             toggleBinding: $isEnabled,
             threeStateToggleState: calculateThreeStateToggleState(),

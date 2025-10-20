@@ -89,8 +89,8 @@ struct SUIDuplicateFileCleanupModalView: View {
         }
         
         return SUISecondaryPageContainer(
-            title: "重复文件清理",
-            description: "可扫描并清理操作位置的重复文件,通过删除重复文件,释放更多空间",
+            title: NSLocalizedString("重复文件清理", comment: "Duplicate File Cleanup"),
+            description: NSLocalizedString("可扫描并清理操作位置的重复文件,通过删除重复文件,释放更多空间", comment: "Scan and clean duplicate files in target location to free space"),
             icon: Image("cleanupRight"),
             threeStateToggleState: threeStateToggleState,
             onThreeStateToggle: onThreeStateToggle

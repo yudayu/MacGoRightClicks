@@ -119,8 +119,8 @@ struct SUIExecuteScriptModalView: View {
         }
         
         return SUISecondaryPageContainer(
-            title: "执行脚本",
-            description: "通过右键菜单快速执行自定义脚本，支持Shell、Python、AppleScript等多种脚本类型",
+            title: NSLocalizedString("执行脚本", comment: "Execute Script"),
+            description: NSLocalizedString("通过右键菜单快速执行自定义脚本，支持Shell、Python、AppleScript等多种脚本类型", comment: "Execute custom scripts via context menu; supports Shell, Python, AppleScript, etc."),
             icon: Image("executeScript"),
             threeStateToggleState: threeStateToggleState,
             onThreeStateToggle: onThreeStateToggle

@@ -48,7 +48,7 @@ struct VersionInfoView: View {
                 .padding(.bottom, 8)
             
             HStack(spacing: 8) {
-                Text("支持：")
+                Text("支持")
                     .font(.system(size: 13))
                     .foregroundColor(.secondary)
                 Spacer()
@@ -67,7 +67,7 @@ struct VersionInfoView: View {
             .padding(.bottom, 8)
             
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("隐私：")
+                Text("隐私")
                     .font(.system(size: 13))
                     .foregroundColor(.secondary)
                 Spacer()
