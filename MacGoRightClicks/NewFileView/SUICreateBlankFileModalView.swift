@@ -312,7 +312,7 @@ struct CreateBlankFileTableHeader: View {
                 .frame(width: 60, alignment: .leading)
             
             // 名称列 - 文字左对齐
-            Text("名称")
+            Text("菜单名称")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -324,7 +324,7 @@ struct CreateBlankFileTableHeader: View {
                 .frame(width: 80, alignment: .leading)
             
             // 主菜单显示列 - 文字左对齐
-            Text("主菜单显示")
+            Text("在主菜单显示")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(width: 100, alignment: .leading)

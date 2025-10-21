@@ -3094,9 +3094,6 @@
         }
       }
     },
-    "主菜单显示" : {
-
-    },
     "主题颜色" : {
 
     },
@@ -5507,6 +5504,9 @@
         }
       }
     },
+    "剪贴板" : {
+      "comment" : "Clipboard"
+    },
     "功能强大，操作简便。可高清录制屏幕内容，满足多种录屏需求，是Mac 用户的得力助手。" : {
       "comment" : "Powerful and easy to operate. It can record screen content in high definition, meet various screen recording needs, and is a powerful assistant for Mac users.",
       "extractionState" : "stale",
@@ -5945,7 +5945,14 @@
       }
     },
     "去授权 >" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grant >"
+          }
+        }
+      }
     },
     "去设置" : {
 
@@ -5962,7 +5969,15 @@
       }
     },
     "发现RightFlow新版本" : {
-      "comment" : "New version found title"
+      "comment" : "New version found title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Version Available"
+          }
+        }
+      }
     },
     "发现新版本: %@" : {
       "comment" : "New version found status",
@@ -6838,7 +6853,15 @@
       }
     },
     "右键快速启动常用应用，自定义列表，高效便捷" : {
-      "comment" : "Quickly launch/switch apps from context menu; customizable list"
+      "comment" : "Quickly launch/switch apps from context menu; customizable list",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quickly launch or switch apps from a customizable list for fast, efficient access."
+          }
+        }
+      }
     },
     "右键操作功能" : {
       "comment" : "Right Click Operations\nRight-click operations",
@@ -6970,7 +6993,14 @@
       }
     },
     "合并显示菜单项" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combine Menu Items"
+          }
+        }
+      }
     },
     "同意" : {
       "comment" : "Accept button title",
@@ -7191,13 +7221,20 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name"
+            "value" : "Menu Title"
           }
         }
       }
     },
     "后缀" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension"
+          }
+        }
+      }
     },
     "否" : {
       "comment" : "No",
@@ -8542,7 +8579,14 @@
 
     },
     "存储位置" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Location"
+          }
+        }
+      }
     },
     "安装" : {
       "comment" : "Install button",
@@ -10966,8 +11010,7 @@
       }
     },
     "彻底删除" : {
-      "comment" : "Permanently delete",
-      "extractionState" : "stale",
+      "comment" : "Permanently Delete",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10984,7 +11027,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permanently delete"
+            "value" : "Permanently Delete"
           }
         },
         "es" : {
@@ -13658,7 +13701,14 @@
       }
     },
     "截图保存位置" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Add Save Location"
+          }
+        }
+      }
     },
     "截图保存到剪贴板" : {
       "comment" : "Screenshot to clipboard menu item",
@@ -13980,6 +14030,9 @@
           }
         }
       }
+    },
+    "截图并保存到 %@" : {
+      "comment" : "Screenshot and save to %@"
     },
     "截屏存储设置" : {
       "comment" : "Screenshot storage settings label",
@@ -16556,7 +16609,14 @@
       }
     },
     "新建后自动打开文件" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open automatically after creation"
+          }
+        }
+      }
     },
     "新建文件" : {
       "comment" : "New File",
@@ -18147,7 +18207,14 @@
       }
     },
     "更多推荐Apps" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Recommended Apps"
+          }
+        }
+      }
     },
     "更新" : {
       "localizations" : {
@@ -18806,6 +18873,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "權限"
+          }
+        }
+      }
+    },
+    "查找所有重复文件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find All Duplicate Files"
+          }
+        }
+      }
+    },
+    "查找重复图片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Duplicate Images"
+          }
+        }
+      }
+    },
+    "查找重复存档" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Duplicate Archives"
+          }
+        }
+      }
+    },
+    "查找重复文稿" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Duplicate Documents"
+          }
+        }
+      }
+    },
+    "查找重复视频" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Duplicate Videos"
           }
         }
       }
@@ -20022,10 +20139,24 @@
 
     },
     "添加常用应用" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add App"
+          }
+        }
+      }
     },
     "添加应用" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add App"
+          }
+        }
+      }
     },
     "添加应用程序" : {
       "comment" : "Add application button title",
@@ -20138,7 +20269,14 @@
 
     },
     "添加文件夹" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Add Folder"
+          }
+        }
+      }
     },
     "添加文件模板" : {
 
@@ -20465,7 +20603,14 @@
       }
     },
     "添加网页" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Add Website"
+          }
+        }
+      }
     },
     "添加脚本" : {
 
@@ -20582,7 +20727,14 @@
       }
     },
     "激活失败" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activation Failed"
+          }
+        }
+      }
     },
     "激活扩展" : {
       "comment" : "Activate extension button",
@@ -21793,7 +21945,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About this App"
+            "value" : "About This App"
           }
         }
       }
@@ -22238,7 +22390,7 @@
       }
     },
     "直接从电脑中删除，文件将不可恢复" : {
-
+      "comment" : "Files will be permanently deleted and cannot be recovered."
     },
     "确定" : {
       "comment" : "Confirm button\nConfirm button title\nOK\nOK button\nOK button title",
@@ -23090,6 +23242,28 @@
         }
       }
     },
+    "移到废纸篓" : {
+      "comment" : "Move to Trash",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        }
+      }
+    },
+    "移到文件夹" : {
+      "comment" : "Move to Folder",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Folder"
+          }
+        }
+      }
+    },
     "移动文件到..." : {
       "comment" : "Move files to destination",
       "extractionState" : "stale",
@@ -23306,7 +23480,14 @@
       }
     },
     "移除方式" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removal Method"
+          }
+        }
+      }
     },
     "稍后再说" : {
       "comment" : "Later button",
@@ -23739,7 +23920,15 @@
       }
     },
     "立即更新" : {
-      "comment" : "Update now button"
+      "comment" : "Update now button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Now"
+          }
+        }
+      }
     },
     "立即设置" : {
       "comment" : "Set up now button",
@@ -24915,6 +25104,26 @@
         }
       }
     },
+    "菜单名称" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Title"
+          }
+        }
+      }
+    },
+    "菜单名称 (双击名称进行编辑)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Title"
+          }
+        }
+      }
+    },
     "要启用完整功能，请在系统设置中启用 Finder 扩展" : {
       "comment" : "Instruction for enabling Finder extension in system settings",
       "localizations" : {
@@ -25596,6 +25805,16 @@
         }
       }
     },
+    "设置最小扫描文件大小" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum File Size to Scan"
+          }
+        }
+      }
+    },
     "设置截屏存储路径" : {
       "comment" : "Storage directory settings",
       "extractionState" : "stale",
@@ -25703,9 +25922,6 @@
           }
         }
       }
-    },
-    "设置扫描文件的最小值" : {
-
     },
     "访达扩展" : {
       "localizations" : {
@@ -26810,7 +27026,14 @@
       }
     },
     "请授权提供完全磁盘访问权限，以便我们能够帮助您扫描更多重复的文件" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grant Full Disk Access to allow the app to scan all locations for duplicate files."
+          }
+        }
+      }
     },
     "请点击\"授权\"以允许 MacGO 访问整个文件系统。" : {
       "comment" : "Root directory tip information"
@@ -26924,7 +27147,14 @@
       }
     },
     "请输入名称" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter Title"
+          }
+        }
+      }
     },
     "请输入激活码" : {
       "comment" : "Enter activation code placeholder",
@@ -27141,7 +27371,14 @@
       }
     },
     "请输入脚本名称" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter Scrip Title"
+          }
+        }
+      }
     },
     "请输入链接" : {
 
@@ -27926,7 +28163,15 @@
       }
     },
     "跳过该版本" : {
-      "comment" : "Skip this version button"
+      "comment" : "Skip this version button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip This Version"
+          }
+        }
+      }
     },
     "转为heic格式图片" : {
       "comment" : "Convert to heic",
@@ -29555,7 +29800,7 @@
         }
       }
     },
-    "选择..." : {
+    "选择…" : {
 
     },
     "选择你想要的语言" : {
@@ -29567,6 +29812,9 @@
           }
         }
       }
+    },
+    "选择保存位置" : {
+      "comment" : "Select save location"
     },
     "选择文件夹" : {
       "comment" : "Choose folder button title",

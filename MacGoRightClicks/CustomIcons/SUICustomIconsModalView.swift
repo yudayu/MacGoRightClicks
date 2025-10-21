@@ -1186,7 +1186,7 @@ struct CustomIconsTableHeader: View {
                 .frame(width: 80, alignment: .leading)
             
             // 名称列 - 文字左对齐
-            Text("名称 (双击名称进行编辑)")
+            Text("菜单名称 (双击名称进行编辑)")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -14,10 +14,6 @@ DEVELOPMENT_TEAM="32PM2B225A"
 VERSION=""
 BUILD_NUMBER=""
 
-# 签名配置
-SIGNING_IDENTITY=""  # 留空则自动检测，或手动指定证书名称
-SIGN_PACKAGE=true     # 设置为 false 可禁用签名
-
 # 路径配置
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
@@ -85,58 +81,6 @@ read_version_info() {
     log "  版本号: $VERSION"
     log "  构建号: $BUILD_NUMBER"
     log "  包标识: $BUNDLE_ID"
-}
-
-# 检测可用的签名证书
-detect_signing_identity() {
-    if [ "$SIGN_PACKAGE" = false ]; then
-        log "跳过签名（已禁用）"
-        return
-    fi
-    
-    # 如果已经手动指定了证书，验证其可用性
-    if [ -n "$SIGNING_IDENTITY" ]; then
-        log "使用手动指定的证书: $SIGNING_IDENTITY"
-        
-        # 验证证书是否存在
-        if security find-identity -v -p codesigning | grep -q "\"$SIGNING_IDENTITY\""; then
-            log "✅ 证书验证成功"
-        else
-            warn "❌ 指定的证书不存在或不可用: $SIGNING_IDENTITY"
-            SIGNING_IDENTITY=""
-        fi
-    fi
-    
-    # 如果没有指定证书或证书不可用，自动检测
-    if [ -z "$SIGNING_IDENTITY" ]; then
-        log "自动检测可用的签名证书..."
-        
-        # 获取所有可用的开发者证书
-        local certificates=$(security find-identity -v -p codesigning | grep "Apple Development")
-        
-        if [ -z "$certificates" ]; then
-            warn "未找到可用的开发者证书，将创建未签名的安装包"
-            SIGN_PACKAGE=false
-            return
-        fi
-        
-        # 显示可用的证书
-        log "找到以下可用证书:"
-        echo "$certificates" | while IFS= read -r line; do
-            local cert_name=$(echo "$line" | sed 's/.*"\(.*\)".*/\1/')
-            log "  - $cert_name"
-        done
-        
-        # 优先选择包含 "MacGo" 或 "RightFlow" 的证书，否则选择第一个
-        SIGNING_IDENTITY=$(echo "$certificates" | grep -i "macgo\|rightflow" | head -1 | sed 's/.*"\(.*\)".*/\1/')
-        
-        if [ -z "$SIGNING_IDENTITY" ]; then
-            # 如果没有找到相关的证书，选择第一个
-            SIGNING_IDENTITY=$(echo "$certificates" | head -1 | sed 's/.*"\(.*\)".*/\1/')
-        fi
-        
-        log "自动选择签名证书: $SIGNING_IDENTITY"
-    fi
 }
 
 # 检查依赖
@@ -231,19 +175,14 @@ create_install_scripts() {
 create_component_package() {
     log "创建组件包..."
     
-    # 构建 pkgbuild 命令
-    PKGBUILD_CMD="pkgbuild --root \"$APP_DIR\" --scripts \"$PKG_DIR\" --identifier \"$BUNDLE_ID\" --version \"$VERSION\" --install-location \"/Applications\""
-    
-    # 如果启用签名，添加签名参数
-    if [ "$SIGN_PACKAGE" = true ] && [ -n "$SIGNING_IDENTITY" ]; then
-        PKGBUILD_CMD="$PKGBUILD_CMD --sign \"$SIGNING_IDENTITY\""
-        log "使用证书签名: $SIGNING_IDENTITY"
-    else
-        log "创建未签名的组件包"
-    fi
-    
-    # 执行命令
-    eval "$PKGBUILD_CMD \"$PKG_DIR/RightFlow.pkg\"" || error "组件包创建失败"
+    # 创建组件包
+    pkgbuild --root "$APP_DIR" \
+             --scripts "$PKG_DIR" \
+             --identifier "$BUNDLE_ID" \
+             --version "$VERSION" \
+             --install-location "/Applications" \
+             "$PKG_DIR/RightFlow.pkg" \
+             || error "组件包创建失败"
     
     log "组件包创建完成: $PKG_DIR/RightFlow.pkg"
 }
@@ -273,19 +212,12 @@ create_distribution_package() {
 </installer-gui-script>
 EOF
     
-    # 构建 productbuild 命令
-    PRODUCTBUILD_CMD="productbuild --distribution \"$PKG_DIR/Distribution.xml\" --package-path \"$PKG_DIR\" --resources \"$PROJECT_ROOT\""
-    
-    # 如果启用签名，添加签名参数
-    if [ "$SIGN_PACKAGE" = true ] && [ -n "$SIGNING_IDENTITY" ]; then
-        PRODUCTBUILD_CMD="$PRODUCTBUILD_CMD --sign \"$SIGNING_IDENTITY\""
-        log "使用证书签名分发包: $SIGNING_IDENTITY"
-    else
-        log "创建未签名的分发包"
-    fi
-    
-    # 执行命令
-    eval "$PRODUCTBUILD_CMD \"$DIST_DIR/RightFlow-$VERSION.pkg\"" || error "分发包创建失败"
+    # 创建最终的分发包
+    productbuild --distribution "$PKG_DIR/Distribution.xml" \
+                 --package-path "$PKG_DIR" \
+                 --resources "$PROJECT_ROOT" \
+                 "$DIST_DIR/RightFlow-$VERSION.pkg" \
+                 || error "分发包创建失败"
     
     log "分发包创建完成: $DIST_DIR/RightFlow-$VERSION.pkg"
 }
@@ -304,17 +236,8 @@ verify_package() {
     PKG_SIZE=$(du -h "$PKG_FILE" | cut -f1)
     log "安装包大小: $PKG_SIZE"
     
-    # 验证包签名
-    if [ "$SIGN_PACKAGE" = true ] && [ -n "$SIGNING_IDENTITY" ]; then
-        log "验证包签名..."
-        if pkgutil --check-signature "$PKG_FILE" >/dev/null 2>&1; then
-            log "✅ 包签名验证成功"
-        else
-            warn "❌ 包签名验证失败"
-        fi
-    else
-        log "ℹ️  包未签名（这是正常的，如果未启用签名）"
-    fi
+    # 验证包结构
+    pkgutil --check-signature "$PKG_FILE" || warn "包未签名或签名验证失败"
     
     log "安装包验证完成"
 }
@@ -389,9 +312,6 @@ main() {
     
     # 首先读取版本信息
     read_version_info
-    
-    # 检测签名证书
-    detect_signing_identity
     
     check_dependencies
     clean_build

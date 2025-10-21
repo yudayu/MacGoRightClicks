@@ -398,7 +398,7 @@ struct AccessFolderWebTableHeader: View {
                 .frame(width: 60, alignment: .leading)
             
             // 名称列
-            Text("名称")
+            Text("菜单名称")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)

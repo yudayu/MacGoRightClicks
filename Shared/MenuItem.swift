@@ -703,11 +703,11 @@ public enum DuplicateFileRemovalMethod: Int, CaseIterable, Codable {
     var displayName: String {
         switch self {
         case .moveToTrash:
-            return "移到废纸篓"
+            return NSLocalizedString("移到废纸篓", comment: "Move to Trash")
         case .moveToFolder:
-            return "移到文件夹"
+            return NSLocalizedString("移到文件夹", comment: "Move to Folder")
         case .permanentlyDelete:
-            return "彻底删除"
+            return NSLocalizedString("彻底删除", comment: "Permanently Delete")
         }
     }
 }

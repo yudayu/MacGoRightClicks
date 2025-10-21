@@ -2,7 +2,7 @@ import Cocoa
 
 class WebLinkInputViewController: NSViewController {
     private let urlLabel = NSTextField(labelWithString: "链接地址")
-    private let nameLabel = NSTextField(labelWithString: "名称")
+    private let nameLabel = NSTextField(labelWithString: "菜单名称")
     
     private let urlField = NSTextField()
     private let nameField = NSTextField()

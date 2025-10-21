@@ -206,7 +206,7 @@ struct SUIScreenRecordScreenshotModalView: View {
     private func addScreenshotLocation(path: String) {
         // 创建新的截图保存位置菜单项
         let newItem = ScreenCaptureItem(
-            title: "截图并保存到 \(URL(fileURLWithPath: path).lastPathComponent)",
+            title: NSLocalizedString("截图并保存到 %@", comment: "Screenshot and save to %@"),
             actionType: .screenshot,
             storagePath: path
         )
@@ -282,7 +282,7 @@ struct ScreenCaptureTableHeader: View {
                 .frame(width: 60, alignment: .leading)
             
             // 名称列 - 文字左对齐
-            Text("名称")
+            Text("菜单名称")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -357,11 +357,11 @@ struct ScreenCaptureItemRow: View {
             return "" // 录屏无存储路径
         case .screenshot:
             if item.storagePath.isEmpty {
-                return "剪贴板" // 默认到剪贴板
+                return NSLocalizedString("剪贴板", comment: "Clipboard") // 默认到剪贴板
             }
             return item.storagePath
         case .screenshotSaveAs:
-            return "选择保存位置" // 截图并保存到...
+            return NSLocalizedString("选择保存位置", comment: "Select save location") // 截图并保存到...
         }
     }
 }

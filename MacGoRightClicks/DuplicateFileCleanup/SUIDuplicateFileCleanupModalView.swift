@@ -339,7 +339,7 @@ struct FileTypeTableHeader: View {
                 .frame(width: 60, alignment: .leading)
             
             // 名称列 - 文字左对齐
-            Text("名称")
+            Text("菜单名称")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -641,7 +641,7 @@ struct CombinedCleanupSettingsSection: View {
 //                    Image("forward")
 //                        .resizable()
 //                        .frame(width: 20, height: 20)
-                    Text("设置扫描文件的最小值")
+                    Text("设置最小扫描文件大小")
                         .font(.system(size: 14).weight(.semibold))
                         .foregroundColor(.primary)
                     Spacer()
@@ -737,7 +737,7 @@ struct RemovalMethodOption: View {
             
             if method == .moveToFolder {
                 // Picker：第一项为“选择...”，随后为最近使用的 3 个路径
-                let options = [NSLocalizedString("选择...", comment: "")] + recentFolders
+                let options = [NSLocalizedString("选择…", comment: "")] + recentFolders
                 Picker("", selection: Binding(get: {
                     indexForCurrentTarget(in: options)
                 }, set: { newIndex in
