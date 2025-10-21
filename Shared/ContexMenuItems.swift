@@ -1162,7 +1162,7 @@ class ContexMenuItems {
         return [
             DuplicateFileCleanupItem(
                 icon: "menuDuplicateAllfiles",
-                title: NSLocalizedString("查找所有重复文件", comment: ""),
+                title: LocalizationManager.shared.localizedString("查找所有重复文件", comment: ""),
                 isEnabled: true,
                 showInMainMenu: false,
                 actionType: .allFiles,
@@ -1170,7 +1170,7 @@ class ContexMenuItems {
             ),
             DuplicateFileCleanupItem(
                 icon: "menuDuplicatePhotos",
-                title: NSLocalizedString("查找重复图片", comment: ""),
+                title: LocalizationManager.shared.localizedString("查找重复图片", comment: ""),
                 isEnabled: true,
                 showInMainMenu: false,
                 actionType: .images,
@@ -1178,7 +1178,7 @@ class ContexMenuItems {
             ),
             DuplicateFileCleanupItem(
                 icon: "menuDuplicateMedias",
-                title: NSLocalizedString("查找重复视频", comment: ""),
+                title: LocalizationManager.shared.localizedString("查找重复视频", comment: ""),
                 isEnabled: true,
                 showInMainMenu: false,
                 actionType: .videos,
@@ -1186,7 +1186,7 @@ class ContexMenuItems {
             ),
             DuplicateFileCleanupItem(
                 icon: "menuDuplicateDocuments",
-                title: NSLocalizedString("查找重复文稿", comment: ""),
+                title: LocalizationManager.shared.localizedString("查找重复文稿", comment: ""),
                 isEnabled: true,
                 showInMainMenu: false,
                 actionType: .documents,
@@ -1194,7 +1194,7 @@ class ContexMenuItems {
             ),
             DuplicateFileCleanupItem(
                 icon: "menuDuplicateArchives",
-                title: NSLocalizedString("查找重复存档", comment: ""),
+                title: LocalizationManager.shared.localizedString("查找重复存档", comment: ""),
                 isEnabled: true,
                 showInMainMenu: false,
                 actionType: .archives,

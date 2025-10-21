@@ -18,7 +18,7 @@ struct AddFileTemplateDialog: View {
     var body: some View {
         VStack(spacing: 0) {
             // 标题
-            Text("添加文件模板")
+            Text("添加文件模版")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(.primary)
             
@@ -30,7 +30,7 @@ struct AddFileTemplateDialog: View {
                 HStack {
                     // 路径显示框
                     HStack {
-                        Text(selectedTemplatePath.isEmpty ? "请选择文件模板" : selectedTemplatePath)
+                        Text(selectedTemplatePath.isEmpty ?  NSLocalizedString("请选择文件模版", comment: "Choose Tamplate") : selectedTemplatePath)
                             .font(.system(size: 13))
                             .foregroundColor(selectedTemplatePath.isEmpty ? .secondary : .primary)
                             .lineLimit(1)

@@ -31,7 +31,7 @@ struct AddMoveCopyDialog: View {
                 HStack {
                     // 路径显示框
                     HStack {
-                        Text(selectedPath.isEmpty ? "请选择文件夹位置" : selectedPath)
+                        Text(selectedPath.isEmpty ? NSLocalizedString("请选择文件夹位置", comment: "") : selectedPath)
                             .font(.system(size: 13))
                             .foregroundColor(selectedPath.isEmpty ? .secondary : .primary)
                             .lineLimit(1)

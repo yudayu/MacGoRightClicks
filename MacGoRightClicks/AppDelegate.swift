@@ -59,6 +59,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
         
+        // 初始化 LocalizationManager（必须在其他组件之前初始化）
+        _ = LocalizationManager.shared
+        
         // 初始化云存储热键检测器
         CloudHotkeyDetector.shared.startMonitoring()
         
@@ -185,43 +188,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     
     
     @objc private func openContexMenuSetting() {
-        // 先判断主窗口是否已经显示
-        if mainWindow.isVisible {
-            // 主窗口已显示，直接显示右键操作功能页面
-            if let customContentView = AppDelegate.getCustomContentView() {
-                customContentView.showRightClickOperationsView()
-            }
-        } else {
-            // 主窗口未显示，先显示主窗口再显示右键操作功能页面
-            showMainWindowWithDockIcon()
-            
-            // 延迟显示右键操作功能页面，确保主窗口完全显示后再执行
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                if let customContentView = AppDelegate.getCustomContentView() {
-                    customContentView.showRightClickOperationsView()
-                }
-            }
-        }
     }
     
     @objc private func openPreferences() {
-        // 先判断主窗口是否已经显示
-        if mainWindow.isVisible {
-            // 主窗口已显示，直接显示设置页面
-            if let customContentView = AppDelegate.getCustomContentView() {
-                customContentView.showPreferencesView()
-            }
-        } else {
-            // 主窗口未显示，先显示主窗口再显示设置页面
-            showMainWindowWithDockIcon()
-            
-            // 延迟显示设置页面，确保主窗口完全显示后再执行
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                if let customContentView = AppDelegate.getCustomContentView() {
-                    customContentView.showPreferencesView()
-                }
-            }
-        }
     }
     
     // 添加属性来保持窗口控制器的引用

@@ -193,7 +193,7 @@ struct UpdateCheckingView: View {
                 .padding(.top, 20)
             
             // 状态标签
-            Text("正在检查更新...")
+            Text("正在检查更新…")
                 .font(.system(size: 14, weight: .regular))
                 .foregroundColor(.secondary)
                 .padding(.top, 8)
@@ -419,7 +419,7 @@ struct UpdateDownloadingView: View {
             
             // 下载进度
             let percentage = Int(progress * 100)
-            Text("正在下载更新... \(percentage)%")
+            Text("正在下载更新… \(percentage)%")
                 .font(.system(size: 14, weight: .regular))
                 .foregroundColor(.secondary)
                 .padding(.top, 8)

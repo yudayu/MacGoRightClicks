@@ -216,6 +216,8 @@ struct GeneralSettingsView: View {
         )
         .onAppear {
             loadCurrentSettings()
+            // 测试 LocalizationManager 是否正常工作
+            testLocalizationManager()
         }
         .onReceive(NotificationCenter.default.publisher(for: PurchaseManager.purchaseStatusDidChange)) { notif in
             let status = (notif.userInfo?["status"] as? PurchaseStatus) ?? PurchaseManager.shared.currentStatus
@@ -238,56 +240,79 @@ struct GeneralSettingsView: View {
         // 加载自动更新设置
         autoCheckUpdate = UserDefaults.standard.bool(forKey: "autoUpdate")
         
-        // 加载语言设置
+        // 加载语言设置 - 从 App Group 中读取保存的语言设置
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
            let userLanguage = sharedDefaults.string(forKey: "selectedLanguage") {
+            // 查找对应的语言索引
             if let index = languageMapping.firstIndex(where: { $0.code == userLanguage }) {
                 selectedLanguage = index + 1
+                NSLog("GeneralSettingsView: 加载保存的语言设置: \(userLanguage)")
             } else {
+                // 如果找不到对应的语言，使用系统默认
                 selectedLanguage = 0
+                NSLog("GeneralSettingsView: 未找到语言 \(userLanguage) 的映射，使用系统默认")
             }
         } else {
+            // 使用系统默认语言
             selectedLanguage = 0
+            NSLog("GeneralSettingsView: 没有保存的语言设置，使用系统默认")
         }
     }
     
     private func handleLanguageChange(_ newValue: Int) {
         if newValue == 0 {
             // 选择了"操作系统设置"选项
+            NSLog("GeneralSettingsView: 用户选择使用系统默认语言")
+            
+            // 使用 LocalizationManager 设置系统默认语言
+            LocalizationManager.shared.setLanguage("")
+            
+            // 清理 UserDefaults 中的语言设置
             UserDefaults.standard.removeObject(forKey: "AppleLanguages")
             UserDefaults.standard.synchronize()
             
+            // 保存语言设置到 App Group
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 sharedDefaults.removeObject(forKey: "selectedLanguage")
                 sharedDefaults.synchronize()
-                
-                DistributedNotificationCenter.default().postNotificationName(
-                    .languageChanged,
-                    object: nil,
-                    userInfo: nil,
-                    deliverImmediately: true
-                )
             }
+            
+            // 发送语言切换通知
+            DistributedNotificationCenter.default().postNotificationName(
+                .languageChanged,
+                object: nil,
+                userInfo: nil,
+                deliverImmediately: true
+            )
+            
         } else {
             // 选择了特定语言
             let adjustedIndex = newValue - 1
             let selectedLanguage = languageMapping[adjustedIndex]
             
+            NSLog("GeneralSettingsView: 用户选择语言: \(selectedLanguage.name) (\(selectedLanguage.code))")
+            
+            // 使用 LocalizationManager 设置指定语言
+            LocalizationManager.shared.setLanguage(selectedLanguage.code)
+            
+            // 设置 UserDefaults 中的语言设置（用于系统级语言切换）
             let languageSettings = [selectedLanguage.code]
             UserDefaults.standard.set(languageSettings, forKey: "AppleLanguages")
             UserDefaults.standard.synchronize()
             
+            // 保存语言设置到 App Group
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 sharedDefaults.set(selectedLanguage.code, forKey: "selectedLanguage")
                 sharedDefaults.synchronize()
-                
-                DistributedNotificationCenter.default().postNotificationName(
-                    .languageChanged,
-                    object: nil,
-                    userInfo: nil,
-                    deliverImmediately: true
-                )
             }
+            
+            // 发送语言切换通知
+            DistributedNotificationCenter.default().postNotificationName(
+                .languageChanged,
+                object: nil,
+                userInfo: nil,
+                deliverImmediately: true
+            )
         }
     }
     
@@ -382,6 +407,30 @@ struct GeneralSettingsView: View {
             NSWorkspace.shared.open(url)
         }
     }
+    
+    // MARK: - 测试 LocalizationManager 功能
+    
+    private func testLocalizationManager() {
+        NSLog("=== LocalizationManager 功能测试 ===")
+        
+        // 测试本地化字符串
+        let testKey = "查找所有重复文件"
+        let localizedString = LocalizationManager.shared.localizedString(testKey, comment: "")
+        NSLog("测试本地化字符串 '\(testKey)': '\(localizedString)'")
+        
+        // 测试设置语言
+        LocalizationManager.shared.setLanguage("en")
+        let englishString = LocalizationManager.shared.localizedString(testKey, comment: "")
+        NSLog("英文版本: '\(englishString)'")
+        
+        // 恢复中文
+        LocalizationManager.shared.setLanguage("zh-Hans")
+        let chineseString = LocalizationManager.shared.localizedString(testKey, comment: "")
+        NSLog("中文版本: '\(chineseString)'")
+        
+        NSLog("=== LocalizationManager 功能测试完成 ===")
+    }
+    
 }
 
 // MARK: - 状态展示

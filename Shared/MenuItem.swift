@@ -267,7 +267,7 @@ public struct MenuItem: Codable, MenuItemProtocol {
     init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSelectedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>, subMenuItems: [SubMenuItem]? = nil, comment: String = "") {
         self.id = UUID()
         self.icon = icon.name() ?? ""
-        self.title = title
+        self.title = NSLocalizedString(title, comment: "")
         self.isEnabled = isEnabled
         self.selectedOption = selectedOption
         self.type = type

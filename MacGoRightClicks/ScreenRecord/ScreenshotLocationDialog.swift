@@ -85,7 +85,7 @@ struct ScreenshotLocationDialog: View {
     private func selectFolder() {
         let openPanel = NSOpenPanel()
         openPanel.title = "选择截图保存位置"
-        openPanel.message = "请选择截图保存的文件夹"
+        openPanel.message = NSLocalizedString("请选择截图保存的文件夹", comment: "")
         openPanel.canChooseFiles = false
         openPanel.canChooseDirectories = true
         openPanel.canCreateDirectories = true

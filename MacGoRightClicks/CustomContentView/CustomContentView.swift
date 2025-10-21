@@ -280,12 +280,12 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleRightClickSettingClicked() {
-        if currentViewController is RightClickSettingViewController {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let viewController = RightClickSettingViewController()
-            showViewController(viewController, width: 140)
-        }
+//        if currentViewController is RightClickSettingViewController {
+//            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+//        } else {
+//            let viewController = RightClickSettingViewController()
+//            showViewController(viewController, width: 140)
+//        }
     }
     
     @objc func handlePreferencesClicked() {
@@ -436,21 +436,21 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleActiveAppClicked() {
-#if APP_STORE
-        if currentViewController is IAPViewController {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let viewController = IAPViewController()
-            showViewController(viewController, width: 558)
-        }
-#else
-        if currentViewController is ActiveAppViewController {
-            showViewController(NSViewController(), width: 0) // 隐藏当前视图
-        } else {
-            let viewController = ActiveAppViewController()
-            showViewController(viewController, width: 558)
-        }
-#endif
+//#if APP_STORE
+//        if currentViewController is IAPViewController {
+//            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+//        } else {
+//            let viewController = IAPViewController()
+//            showViewController(viewController, width: 558)
+//        }
+//#else
+//        if currentViewController is ActiveAppViewController {
+//            showViewController(NSViewController(), width: 0) // 隐藏当前视图
+//        } else {
+//            let viewController = ActiveAppViewController()
+//            showViewController(viewController, width: 558)
+//        }
+//#endif
     }
     
     // MARK: - 对象菜单功能处理方法

@@ -982,15 +982,15 @@ private func generateSystemEmojiList() -> [String] {
 private func generateEmojiCategories() -> [(title: String, emojis: [String])] {
     struct Cat { let title: String; let ranges: [ClosedRange<Int>] }
     let cats: [Cat] = [
-        Cat(title: "人物", ranges: [0x1F466...0x1F469, 0x1F9D0...0x1F9FF, 0x1F574...0x1F575, 0x1F476...0x1F478]),
-        Cat(title: "动物与自然", ranges: [0x1F400...0x1F43E, 0x1F981...0x1F984, 0x1F98A...0x1F9A5, 0x1F331...0x1F33F, 0x1F340...0x1F34A, 0x1F30D...0x1F32D]),
-        Cat(title: "食品与饮料", ranges: [0x1F34E...0x1F37F, 0x1F950...0x1F96F, 0x1F9C0...0x1F9CB]),
-        Cat(title: "旅行与地点", ranges: [0x1F680...0x1F6FF, 0x1F3D4...0x1F3FF, 0x1F5FA...0x1F5FF]),
-        Cat(title: "活动", ranges: [0x1F3A0...0x1F3FA, 0x26BD...0x26BE, 0x1F6F7...0x1F6FC]),
-        Cat(title: "物品", ranges: [0x1F4A0...0x1F4FF, 0x1F9F0...0x1F9FF, 0x1F6E0...0x1F6E5, 0x231A...0x231B]),
-        Cat(title: "符号", ranges: [0x2600...0x26FF, 0x2700...0x27BF, 0x2190...0x21FF, 0x25A0...0x25FF]),
-        Cat(title: "旗帜", ranges: [0x1F1E6...0x1F1FF])
-    ]
+        Cat(title: NSLocalizedString("人物", comment: ""), ranges: [0x1F466...0x1F469, 0x1F9D0...0x1F9FF, 0x1F574...0x1F575, 0x1F476...0x1F478]),
+        Cat(title: NSLocalizedString("动物与自然", comment: ""), ranges: [0x1F400...0x1F43E, 0x1F981...0x1F984, 0x1F98A...0x1F9A5, 0x1F331...0x1F33F, 0x1F340...0x1F34A, 0x1F30D...0x1F32D]),
+        Cat(title: NSLocalizedString("食品与饮料", comment: ""), ranges: [0x1F34E...0x1F37F, 0x1F950...0x1F96F, 0x1F9C0...0x1F9CB]),
+        Cat(title: NSLocalizedString("旅行与地点", comment: ""), ranges: [0x1F680...0x1F6FF, 0x1F3D4...0x1F3FF, 0x1F5FA...0x1F5FF]),
+        Cat(title: NSLocalizedString("活动", comment: ""), ranges: [0x1F3A0...0x1F3FA, 0x26BD...0x26BE, 0x1F6F7...0x1F6FC]),
+        Cat(title: NSLocalizedString("物品", comment: ""), ranges: [0x1F4A0...0x1F4FF, 0x1F9F0...0x1F9FF, 0x1F6E0...0x1F6E5, 0x231A...0x231B]),
+        Cat(title: NSLocalizedString("符号", comment: ""), ranges: [0x2600...0x26FF, 0x2700...0x27BF, 0x2190...0x21FF, 0x25A0...0x25FF]),
+        Cat(title: NSLocalizedString("旗帜", comment: ""), ranges: [0x1F1E6...0x1F1FF])
+    ]//"人物" "动物与自然" "食品与饮料" "旅行与地点" "活动" "物品" "符号" "旗帜"
 
     func emojis(in ranges: [ClosedRange<Int>]) -> [String] {
         var list: [String] = []
@@ -1013,7 +1013,7 @@ private func generateEmojiCategories() -> [(title: String, emojis: [String])] {
 // 生成 SF Symbols 简单分类（示例：几类常用符号）。可根据需要扩展或从外部配置。
 private func generateSFSymbolCategories() -> [(title: String, symbols: [String])] {
     return [
-        (title: "人物", symbols: [
+        (title: NSLocalizedString("人物", comment: ""), symbols: [
             // 人物与群体
             "person", "person.fill", "person.circle", "person.circle.fill",
             "person.crop.circle", "person.crop.circle.fill",
@@ -1029,7 +1029,7 @@ private func generateSFSymbolCategories() -> [(title: String, symbols: [String])
             "hand.tap", "hand.draw", "hand.wave",
             "hand.point.right", "hand.point.left"
         ]),
-        (title: "动物与自然", symbols: [
+        (title: NSLocalizedString("动物与自然", comment: ""), symbols: [
             // 动物
             "hare", "tortoise", "dog", "cat", "lizard", "bird", "ant", "ladybug", "fish", "pawprint",
             // 植物/自然元素
@@ -1046,7 +1046,7 @@ private func generateSFSymbolCategories() -> [(title: String, symbols: [String])
             // 其他自然
             "rainbow", "drop", "water.waves", "mountain.2", "atom"
         ]),
-        (title: "食品与饮料", symbols: [
+        (title: NSLocalizedString("食品与饮料", comment: ""), symbols: [
             // 餐具/饮品
             "fork.knife", "spoon", "cup.and.saucer", "mug", "wineglass",
             // 包装饮品
@@ -1054,7 +1054,7 @@ private func generateSFSymbolCategories() -> [(title: String, symbols: [String])
             // 食物
             "carrot", "popcorn", "frying.pan", "birthday.cake"
         ]),
-        (title: "活动", symbols: [
+        (title: NSLocalizedString("活动", comment: ""), symbols: [
             // 球类与场地
             "soccerball", "baseball", "basketball", "football", "rugbyball",
             "hockey.puck", "tennisball", "volleyball", "sportscourt", "stadium",
@@ -1077,7 +1077,7 @@ private func generateSFSymbolCategories() -> [(title: String, symbols: [String])
             // 其他
             "figure.archery", "figure.disc.sports", "figure.strengthtraining.traditional"
         ]),
-        (title: "旅行与地点", symbols: [
+        (title: NSLocalizedString("旅行与地点", comment: ""), symbols: [
             // 航空/出行
             "airplane", "airplane.departure", "airplane.arrival", "luggage.cart", "figure.walk",
             // 车辆与道路
@@ -1093,7 +1093,7 @@ private func generateSFSymbolCategories() -> [(title: String, symbols: [String])
             // 商店/设施
             "storefront", "building.2"
         ]),
-        (title: "物品", symbols: [
+        (title: NSLocalizedString("物品", comment: ""), symbols: [
             // 书写与工具
             "pencil", "pencil.slash", "highlighter", "eraser", "scissors", "ruler",
             "pencil.and.scribble", "pencil.tip", "paintbrush", "paintpalette", "wand.and.stars",
@@ -1131,7 +1131,7 @@ private func generateSFSymbolCategories() -> [(title: String, symbols: [String])
             // 其它
             "clock", "timer", "gauge"
         ]),
-        (title: "符号", symbols: [
+        (title: NSLocalizedString("符号", comment: ""), symbols: [
             // 基础形状与标志
             "heart", "star", "star.fill", "peace", "nosign", "globe", "info.circle",
             "recycle", "exclamationmark.triangle", "bolt", "sparkles", "plus", "asterisk", "arrowshape.turn.up.left",

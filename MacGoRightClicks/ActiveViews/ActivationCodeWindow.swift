@@ -136,7 +136,7 @@ struct ActivationInputView: View {
             .padding(.horizontal, 32)
             
             // 确定按钮
-            Button(isActivating ? "激活中..." : "确定") {
+            Button(isActivating ? "激活中…" : "确定") {
                 if !email.isEmpty && !activationCode.isEmpty {
                     onActivationSubmit()
                 }

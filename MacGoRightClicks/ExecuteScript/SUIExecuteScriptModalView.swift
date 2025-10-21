@@ -558,7 +558,7 @@ struct AddScriptSheetView: View {
                     RoundedRectangle(cornerRadius: 8)
                         .fill(Color.primary.opacity(0.08))
                     HStack(spacing: 8) {
-                        Text(selectedFileURL == nil ? "请选择脚本文件" : fileDisplayName)
+                        Text(selectedFileURL == nil ? NSLocalizedString("请选择脚本文件", comment: ""): fileDisplayName)
                             .font(.system(size: 13))
                             .foregroundColor(selectedFileURL == nil ? Color(nsColor: .placeholderTextColor) : Color.primary)
                             .lineLimit(1)
