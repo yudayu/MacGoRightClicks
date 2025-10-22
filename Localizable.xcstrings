@@ -6968,6 +6968,23 @@
         }
       }
     },
+    "屏幕录制" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Recording"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕录制"
+          }
+        }
+      }
+    },
     "屏幕录制已启动" : {
       "comment" : "Screen recording started",
       "localizations" : {
@@ -11542,11 +11559,63 @@
     },
     "截图并保存到 %@" : {
       "comment" : "Screenshot and save to %@",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Capture and save to %@"
+          }
+        }
+      }
+    },
+    "截图并保存到..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot Save As..."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图并保存到..."
+          }
+        }
+      }
+    },
+    "截图并保存到桌面" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot to Desktop"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图并保存到桌面"
+          }
+        }
+      }
+    },
+    "截图并复制到剪贴版" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot to Clipboard"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图并复制到剪贴版"
           }
         }
       }
@@ -12217,7 +12286,7 @@
     },
     "拷贝文件（夹）名称" : {
       "comment" : "Copy file/folder name",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12325,7 +12394,7 @@
     },
     "拷贝文件（夹）路径" : {
       "comment" : "Copy file/folder path",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12443,7 +12512,7 @@
     },
     "授予选择的文件写入权限" : {
       "comment" : "GGrant write access",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16362,6 +16431,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "權限"
+          }
+        }
+      }
+    },
+    "查找所有重复文件" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find All Duplicate Files"
           }
         }
       }
@@ -20489,6 +20569,9 @@
         }
       }
     },
+    "立即重启" : {
+
+    },
     "符号" : {
       "localizations" : {
         "en" : {
@@ -23128,6 +23211,9 @@
           }
         }
       }
+    },
+    "语言设置已更改，需要重启应用才能生效。是否立即重启？" : {
+
     },
     "请在Screenshot.app中点击停止按钮结束录制" : {
       "comment" : "Stop screen recording instruction",
@@ -26523,6 +26609,9 @@
         }
       }
     },
+    "重启应用" : {
+
+    },
     "重复文件清理" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28174,114 +28263,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要螢幕錄製權限"
-          }
-        }
-      }
-    },
-    "需要屏幕录制权限以保存屏幕录像" : {
-      "comment" : "Requires screen recording permission to save screen recordings",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يتطلب إذن تسجيل الشاشة لحفظ التسجيلات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erfordert Bildschirmaufnahme-Berechtigung zum Speichern von Aufnahmen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requires screen recording permission to save recordings"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requiere permiso de grabación de pantalla para guardar grabaciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nécessite l'autorisation d'enregistrement d'écran pour enregistrer les vidéos"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "रिकॉर्डिंग सहेजने के लिए स्क्रीन रिकॉर्डिंग अनुमति की आवश्यकता है"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memerlukan izin rekaman layar untuk menyimpan rekaman"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richiede il permesso di registrazione dello schermo per salvare le registrazioni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "録画を保存するには画面録画の許可が必要です"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "녹화를 저장하려면 화면 녹화 권한이 필요합니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vereist schermopname toestemming om opnamen op te slaan"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requer permissão de gravação de tela para salvar gravações"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Требуется разрешение на запись экрана для сохранения записей"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "பதிவுகளைச் சேமிக்க திரை பதிவு அனுமதி தேவை"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kayıtları kaydetmek için ekran kaydı izni gerekiyor"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要屏幕录制权限以保存屏幕录像"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要螢幕錄製權限以保存螢幕錄像"
           }
         }
       }
