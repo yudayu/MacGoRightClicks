@@ -62,6 +62,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 初始化 LocalizationManager（必须在其他组件之前初始化）
         _ = LocalizationManager.shared
         
+        // 初始化语言设置
+        initializeLanguageSettings()
+        
         // 初始化云存储热键检测器
         CloudHotkeyDetector.shared.startMonitoring()
         
@@ -780,6 +783,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             print("成功访问TCC数据库")
         } catch {
             print("需要完全磁盘访问权限: \(error)")
+        }
+    }
+    
+    // 初始化语言设置
+    private func initializeLanguageSettings() {
+        // 从 App Group 中读取保存的语言设置
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let userLanguage = sharedDefaults.string(forKey: "selectedLanguage") {
+            // 用户选择了特定语言
+            NSLog("AppDelegate: 初始化语言设置: \(userLanguage)")
+            LocalizationManager.shared.setLanguage(userLanguage)
+        } else {
+            // 用户选择跟随系统语言
+            NSLog("AppDelegate: 使用系统默认语言")
+            LocalizationManager.shared.setLanguage("")
         }
     }
 }
