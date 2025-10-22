@@ -438,12 +438,12 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         var menuItem: NSMenuItem
         
         if let subMenuItems = item.subMenuItems {
-            let localizedTitle = LocalizationManager.shared.localizedString(item.title, comment: item.comment)
+            let localizedTitle = item.title
             menuItem = NSMenuItem(title: localizedTitle, action: nil, keyEquivalent: "")
             
             let subMenu = NSMenu()
             for subMenuItem in subMenuItems {
-                let localizedTitle = LocalizationManager.shared.localizedString(subMenuItem.title, comment: subMenuItem.comment)
+                let localizedTitle = subMenuItem.title
                 let menuItem = NSMenuItem(title: localizedTitle,
                                           action: #selector(handleSubMenuAction(_:)),
                                           keyEquivalent: "")
@@ -453,7 +453,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             }
             menuItem.submenu = subMenu
         } else {
-            let localizedTitle = LocalizationManager.shared.localizedString(item.title, comment: item.comment)
+            let localizedTitle = item.title
             menuItem = NSMenuItem(title: localizedTitle,
                                   action: #selector(handleMainMenuAction(_:)),
                                   keyEquivalent: "")
@@ -692,7 +692,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         let submenu = NSMenu()
         
         for item in newFileItems where item.isEnabled == true {
-            let title = LocalizationManager.shared.localizedString(item.title, comment: "")
+            let title = item.title
             let menuItem = NSMenuItem(title: title,
                                       action: #selector(handleNewFileAction(_:)),
                                       keyEquivalent: "")
@@ -793,7 +793,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         let submenu = NSMenu()
         
         for (index, item) in screenCaptureItems.enumerated() where item.isEnabled {
-            let localizedTitle = LocalizationManager.shared.localizedString(item.title, comment: "")
+            let localizedTitle = item.title
             let menuItem = NSMenuItem(title: localizedTitle,
                                       action: #selector(handleScreenCaptureAction(_:)),
                                       keyEquivalent: "")
@@ -831,7 +831,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         let submenu = NSMenu()
         
         for (index, item) in duplicateFileCleanupItems.enumerated() where item.isEnabled {
-            let localizedTitle = LocalizationManager.shared.localizedString(item.title, comment: "")
+            let localizedTitle = item.title
             let menuItem = NSMenuItem(title: localizedTitle,
                                       action: #selector(handleDuplicateFileCleanupAction(_:)),
                                       keyEquivalent: "")

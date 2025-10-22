@@ -215,38 +215,47 @@ struct SUIPreferencesView: View {
             
             // 内容区域
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text("偏好设置")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(.primary)
-                    
-                    Spacer()
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                
                 // 可滚动内容区域：
                 // - 自动/滚动时：按正常滚动行为
                 // - 始终显示：锁定滚动区域宽度，防止滚动条出现时改变外层布局
                 ScrollViewReader { proxy in
                     ScrollView {
-                        VStack(spacing: 12) {
-                            GeneralSettingsView()
-                                .id("general")
-                            CloudSettingsView()
-                                .id("cloud")
-                            VersionInfoView()
-                                .id("version")
+                        VStack(alignment: .leading, spacing: 0) {
+                            // 添加顶部空白，让标题可以上移
+                            Spacer()
+                                .frame(height: 20)
+                            
+                            // 标题区域，现在也在ScrollView中
+                            HStack {
+                                Text("偏好设置")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundColor(.primary)
+                                
+                                Spacer()
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.top, -12)
+                            .id("title")
+                            
+                            // 设置内容
+                            VStack(spacing: 12) {
+                                GeneralSettingsView()
+                                    .id("general")
+                                CloudSettingsView()
+                                    .id("cloud")
+                                VersionInfoView()
+                                    .id("version")
+                            }
+                            .padding(.leading, 16)
+                            .padding(.top, 16)
+                            .dynamicTrailingPadding()
                         }
-                        .padding(.leading, 16)
-                        .padding(.top, 16)
-                        .dynamicTrailingPadding()
                     }
                     .onAppear {
-                        // 使用 ScrollViewReader 强制滚动到顶部
+                        // 滚动到标题位置，现在标题上方有空白，会显示在合适位置
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                             withAnimation(.easeInOut(duration: 0.3)) {
-                                proxy.scrollTo("general", anchor: .top)
+                                proxy.scrollTo("title", anchor: .top)
                             }
                         }
                     }

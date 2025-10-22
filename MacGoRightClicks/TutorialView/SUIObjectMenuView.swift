@@ -69,6 +69,7 @@ struct SUIObjectMenuView: View {
                 Text("为Mac系统提供可灵活定制的右键菜单，扩展文件、文件夹等对象的实用操作功能")
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .multilineTextAlignment(.leading)
                     .lineLimit(nil)
                     .padding(.horizontal, 0)

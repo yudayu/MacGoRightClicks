@@ -18,6 +18,7 @@ struct GeneralSettingsView: View {
     @State private var autoCheckUpdate = false
     @State private var activationWindowController: ActivationCodeWindowController?
     @State private var purchaseStatus: PurchaseStatus = PurchaseManager.shared.currentStatus
+    @State private var showRestartAlert = false
     
     // 语言映射
     private let languageMapping: [(code: String, name: String)] = [
@@ -216,13 +217,57 @@ struct GeneralSettingsView: View {
         )
         .onAppear {
             loadCurrentSettings()
-            // 测试 LocalizationManager 是否正常工作
-            testLocalizationManager()
         }
         .onReceive(NotificationCenter.default.publisher(for: PurchaseManager.purchaseStatusDidChange)) { notif in
             let status = (notif.userInfo?["status"] as? PurchaseStatus) ?? PurchaseManager.shared.currentStatus
             self.purchaseStatus = status
         }
+        .overlay(
+            // 自定义弹窗，无深色遮罩
+            Group {
+                if showRestartAlert {
+                    ZStack {
+                        // 透明背景，无遮罩
+                        Color.clear
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .onTapGesture {
+                                showRestartAlert = false
+                            }
+                        
+                        // 弹窗内容
+                        VStack(spacing: 20) {
+                            Text("重启应用")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(.primary)
+                            
+                            Text("语言设置已更改，需要重启应用才能生效。是否立即重启？")
+                                .font(.system(size: 13))
+                                .foregroundColor(.secondary)
+                                .multilineTextAlignment(.center)
+                            
+                            HStack(spacing: 12) {
+                                Button("稍后重启") {
+                                    showRestartAlert = false
+                                }
+                                .buttonStyle(SecondaryButtonStyle())
+                                
+                                Button("立即重启") {
+                                    restartApplication()
+                                }
+                                .buttonStyle(PrimaryButtonStyle())
+                            }
+                        }
+                        .padding(24)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color("InnerFrame"))
+                                .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 4)
+                        )
+                        .frame(width: 320)
+                    }
+                }
+            }
+        )
     }
     
     // MARK: - 私有方法
@@ -260,6 +305,16 @@ struct GeneralSettingsView: View {
     }
     
     private func handleLanguageChange(_ newValue: Int) {
+        // 检查语言是否真的改变了
+        let currentLanguage = getCurrentLanguageCode()
+        let newLanguage = getLanguageCode(for: newValue)
+        
+        // 如果语言没有改变，不显示重启确认框
+        if currentLanguage == newLanguage {
+            NSLog("GeneralSettingsView: 语言设置未改变，跳过重启确认")
+            return
+        }
+        
         if newValue == 0 {
             // 选择了"操作系统设置"选项
             NSLog("GeneralSettingsView: 用户选择使用系统默认语言")
@@ -284,6 +339,9 @@ struct GeneralSettingsView: View {
                 userInfo: nil,
                 deliverImmediately: true
             )
+            
+            // 显示重启确认弹窗
+            showRestartAlert = true
             
         } else {
             // 选择了特定语言
@@ -313,6 +371,9 @@ struct GeneralSettingsView: View {
                 userInfo: nil,
                 deliverImmediately: true
             )
+            
+            // 显示重启确认弹窗
+            showRestartAlert = true
         }
     }
     
@@ -405,6 +466,68 @@ struct GeneralSettingsView: View {
     private func openScreenRecordingSettings() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
             NSWorkspace.shared.open(url)
+        }
+    }
+    
+    // MARK: - 语言检查辅助方法
+    
+    private func getCurrentLanguageCode() -> String {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+           let userLanguage = sharedDefaults.string(forKey: "selectedLanguage") {
+            return userLanguage
+        }
+        return "" // 系统默认语言
+    }
+    
+    private func getLanguageCode(for index: Int) -> String {
+        if index == 0 {
+            return "" // 系统默认语言
+        } else {
+            let adjustedIndex = index - 1
+            return languageMapping[adjustedIndex].code
+        }
+    }
+    
+    // MARK: - 应用重启功能
+    
+    private func restartApplication() {
+        NSLog("GeneralSettingsView: 开始重启应用")
+        
+        // 获取当前应用的路径
+        let appPath = Bundle.main.bundlePath
+        
+        // 创建重启脚本
+        let script = """
+        #!/bin/bash
+        sleep 1
+        open "\(appPath)"
+        """
+        
+        // 将脚本写入临时文件
+        let tempScriptPath = "/tmp/restart_app.sh"
+        do {
+            try script.write(toFile: tempScriptPath, atomically: true, encoding: .utf8)
+            
+            // 设置脚本执行权限
+            let process = Process()
+            process.launchPath = "/bin/chmod"
+            process.arguments = ["+x", tempScriptPath]
+            process.launch()
+            process.waitUntilExit()
+            
+            // 执行重启脚本
+            let restartProcess = Process()
+            restartProcess.launchPath = "/bin/bash"
+            restartProcess.arguments = [tempScriptPath]
+            restartProcess.launch()
+            
+            // 退出当前应用
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                NSApplication.shared.terminate(nil)
+            }
+            
+        } catch {
+            NSLog("GeneralSettingsView: 重启脚本创建失败: \(error)")
         }
     }
     

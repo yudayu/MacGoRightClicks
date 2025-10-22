@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct SUIScreenRecordScreenshotModalView: View {
     @State private var isEnabled = true
@@ -136,6 +137,10 @@ struct SUIScreenRecordScreenshotModalView: View {
             loadScreenCaptureItems()
             loadSettings()
         }
+        .onReceive(NotificationCenter.default.publisher(for: .languageChanged)) { _ in
+            // 语言切换时重新加载菜单项以更新显示
+            loadScreenCaptureItems()
+        }
         .onChange(of: isEnabled) { newValue in
             toggleAllItems(enabled: newValue)
         }
@@ -206,7 +211,7 @@ struct SUIScreenRecordScreenshotModalView: View {
     private func addScreenshotLocation(path: String) {
         // 创建新的截图保存位置菜单项
         let newItem = ScreenCaptureItem(
-            title: NSLocalizedString("截图并保存到 %@", comment: "Screenshot and save to %@"),
+            title: "截图并保存到 %@",  // 存储原始键，不进行本地化
             actionType: .screenshot,
             storagePath: path
         )

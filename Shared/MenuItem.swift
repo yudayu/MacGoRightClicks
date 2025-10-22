@@ -252,7 +252,7 @@ public protocol MenuItemProtocol {
 public struct MenuItem: Codable, MenuItemProtocol {
     public let id: UUID
     let icon: String
-    let title: String
+    let titleKey: String  // 存储本地化键而不是本地化后的字符串
     var isEnabled: Bool
     let actionType: MenuItemActionType
     var selectedOption: String?
@@ -264,10 +264,15 @@ public struct MenuItem: Codable, MenuItemProtocol {
     let comment: String
     public let tag: Int
     
+    // 计算属性：动态获取本地化标题
+    public var title: String {
+        return LocalizationManager.shared.localizedString(titleKey, comment: comment)
+    }
+    
     init(icon: NSImage, title: String, isEnabled: Bool, actionType: MenuItemActionType, selectedOption: String?, type: MenuItemType, dropdownOptions: [String]?, dropdownSelectedIndex: Int? = nil, displayConditions: Set<MenuItemDisplayCondition>, subMenuItems: [SubMenuItem]? = nil, comment: String = "") {
         self.id = UUID()
         self.icon = icon.name() ?? ""
-        self.title = NSLocalizedString(title, comment: "")
+        self.titleKey = title  // 存储原始键，不进行本地化
         self.isEnabled = isEnabled
         self.selectedOption = selectedOption
         self.type = type
@@ -284,15 +289,20 @@ public struct MenuItem: Codable, MenuItemProtocol {
 // 新增子菜单项结构体
 public struct SubMenuItem: Codable, MenuItemProtocol {
     let icon: String?
-    let title: String
+    let titleKey: String  // 存储本地化键而不是本地化后的字符串
     let actionType: MenuItemActionType
     var isEnabled: Bool
     let comment: String
-    public let tag:Int
+    public let tag: Int
+    
+    // 计算属性：动态获取本地化标题
+    public var title: String {
+        return LocalizationManager.shared.localizedString(titleKey, comment: comment)
+    }
     
     init(icon: String?, title: String, actionType: MenuItemActionType, isEnabled: Bool, comment: String = "", tag: Int = 0) {
         self.icon = icon
-        self.title = title
+        self.titleKey = title  // 存储原始键，不进行本地化
         self.actionType = actionType
         self.isEnabled = isEnabled
         self.comment = comment
@@ -666,17 +676,22 @@ class AppHelper {
 public struct DuplicateFileCleanupItem: Codable, Equatable {
     public let id: UUID
     let icon: String
-    let title: String
+    let titleKey: String  // 存储本地化键而不是本地化后的字符串
     var isEnabled: Bool
     var showInMainMenu: Bool
     let actionType: DuplicateFileCleanupActionType
     let comment: String
     let tag: Int
     
+    // 计算属性：动态获取本地化标题
+    public var title: String {
+        return LocalizationManager.shared.localizedString(titleKey, comment: comment)
+    }
+    
     public init(icon: String, title: String, isEnabled: Bool, showInMainMenu: Bool, actionType: DuplicateFileCleanupActionType, comment: String = "", tag: Int = 0) {
         self.id = UUID()
         self.icon = icon
-        self.title = title
+        self.titleKey = title  // 存储原始键，不进行本地化
         self.isEnabled = isEnabled
         self.showInMainMenu = showInMainMenu
         self.actionType = actionType

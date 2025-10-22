@@ -42,13 +42,18 @@ public enum ScreenCaptureActionType: String, Codable, CaseIterable {
 public struct ScreenCaptureItem: Codable, Equatable, Identifiable {
     public let id = UUID()
     var isEnabled: Bool
-    var title: String
+    let titleKey: String  // 存储本地化键而不是本地化后的字符串
     var actionType: ScreenCaptureActionType
     var storagePath: String
     
+    // 计算属性：动态获取本地化标题
+    public var title: String {
+        return LocalizationManager.shared.localizedString(titleKey, comment: "")
+    }
+    
     init(isEnabled: Bool = true, title: String, actionType: ScreenCaptureActionType, storagePath: String = "") {
         self.isEnabled = isEnabled
-        self.title = title
+        self.titleKey = title  // 存储原始键，不进行本地化
         self.actionType = actionType
         self.storagePath = storagePath
     }
@@ -1162,7 +1167,7 @@ class ContexMenuItems {
         return [
             DuplicateFileCleanupItem(
                 icon: "menuDuplicateAllfiles",
-                title: LocalizationManager.shared.localizedString("查找所有重复文件", comment: ""),
+                title: "查找所有重复文件",  // 存储原始键，不进行本地化
                 isEnabled: true,
                 showInMainMenu: false,
                 actionType: .allFiles,
@@ -1170,7 +1175,7 @@ class ContexMenuItems {
             ),
             DuplicateFileCleanupItem(
                 icon: "menuDuplicatePhotos",
-                title: LocalizationManager.shared.localizedString("查找重复图片", comment: ""),
+                title: "查找重复图片",  // 存储原始键，不进行本地化
                 isEnabled: true,
                 showInMainMenu: false,
                 actionType: .images,
@@ -1178,7 +1183,7 @@ class ContexMenuItems {
             ),
             DuplicateFileCleanupItem(
                 icon: "menuDuplicateMedias",
-                title: LocalizationManager.shared.localizedString("查找重复视频", comment: ""),
+                title: "查找重复视频",  // 存储原始键，不进行本地化
                 isEnabled: true,
                 showInMainMenu: false,
                 actionType: .videos,
@@ -1186,7 +1191,7 @@ class ContexMenuItems {
             ),
             DuplicateFileCleanupItem(
                 icon: "menuDuplicateDocuments",
-                title: LocalizationManager.shared.localizedString("查找重复文稿", comment: ""),
+                title: "查找重复文稿",  // 存储原始键，不进行本地化
                 isEnabled: true,
                 showInMainMenu: false,
                 actionType: .documents,
@@ -1194,7 +1199,7 @@ class ContexMenuItems {
             ),
             DuplicateFileCleanupItem(
                 icon: "menuDuplicateArchives",
-                title: LocalizationManager.shared.localizedString("查找重复存档", comment: ""),
+                title: "查找重复存档",  // 存储原始键，不进行本地化
                 isEnabled: true,
                 showInMainMenu: false,
                 actionType: .archives,

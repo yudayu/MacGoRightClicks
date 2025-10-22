@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct SUIRightClickOperationsModalView: View {
     @State private var isEnabled = true
@@ -115,6 +116,10 @@ struct SUIRightClickOperationsModalView: View {
         .onAppear {
             loadMenuItems()
             loadSettings()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .languageChanged)) { _ in
+            // 语言切换时重新加载菜单项以更新显示
+            loadMenuItems()
         }
         .onChange(of: isEnabled) { newValue in
             toggleAllMenuItems(enabled: newValue)

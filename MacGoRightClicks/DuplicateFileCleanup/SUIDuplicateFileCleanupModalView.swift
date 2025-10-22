@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct SUIDuplicateFileCleanupModalView: View {
     @State private var cleanupItems: [DuplicateFileCleanupItem] = []
@@ -103,6 +104,10 @@ struct SUIDuplicateFileCleanupModalView: View {
             // 主动请求权限，让系统将应用添加到待授权列表
             requestFullDiskAccessPermission()
             updatePermissionStatus()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .languageChanged)) { _ in
+            // 语言切换时重新加载菜单项以更新显示
+            loadSettings()
         }
         .fileImporter(
             isPresented: $showFolderPicker,

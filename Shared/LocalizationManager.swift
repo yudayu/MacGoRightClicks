@@ -9,6 +9,7 @@ class LocalizationManager {
         NSLog("尝试设置语言: \(language)")
         
         if language == "" {
+            // 跟随系统语言，使用 Bundle.main 让系统自动选择语言
             currentBundle = Bundle.main
             return
         }
@@ -29,7 +30,6 @@ class LocalizationManager {
         }
         
         // 如果都不支持，回退系统缺省
-
         currentBundle = Bundle.main
     }
     
