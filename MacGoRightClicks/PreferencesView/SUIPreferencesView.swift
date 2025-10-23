@@ -245,6 +245,9 @@ struct SUIPreferencesView: View {
                                     .id("cloud")
                                 VersionInfoView()
                                     .id("version")
+
+                                Spacer()
+                                    .frame(height: 16)
                             }
                             .padding(.leading, 16)
                             .padding(.top, 16)

@@ -112,8 +112,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				IAPManager/IAPFeatureCheck.swift,
-				TutorialView/TutorialView.swift,
-				TutorialView/TutorialViewController.swift,
 			);
 			target = 698B77892D5F24A200298FA7 /* RightFlow */;
 		};

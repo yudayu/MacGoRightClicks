@@ -481,27 +481,27 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     /// 当未收到 Finder Sync Extension 的响应时显示警告
     public func showFinderSyncUnresponsiveAlert() {
-        if FIFinderSyncController.isExtensionEnabled == false {
-            EnableFinderSyncGuidePanel.show {
-                let currentVersion = ProcessInfo.processInfo.operatingSystemVersion
-                if currentVersion.majorVersion < 15 || (currentVersion.majorVersion == 15 && currentVersion.minorVersion > 2) {
-                    FIFinderSyncController.showExtensionManagementInterface()
-                } else {
-                    // 创建并配置 NSTask 来打开终端
-                    // 用户点击了"立即设置"按钮
-                    // 可以在这里复制命令到剪贴板
-                    let pasteboard = NSPasteboard.general
-                    pasteboard.clearContents()
-                    pasteboard.setString("pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt;killall Finder", forType: .string)
-                    
-                    // 打开终端
-                    let task = Process()
-                    task.launchPath = "/usr/bin/open"
-                    task.arguments = ["-a", "Terminal"]
-                    try? task.run()
-                }
-            }
-        }
+//        if FIFinderSyncController.isExtensionEnabled == false {
+//            EnableFinderSyncGuidePanel.show {
+//                let currentVersion = ProcessInfo.processInfo.operatingSystemVersion
+//                if currentVersion.majorVersion < 15 || (currentVersion.majorVersion == 15 && currentVersion.minorVersion > 2) {
+//                    FIFinderSyncController.showExtensionManagementInterface()
+//                } else {
+//                    // 创建并配置 NSTask 来打开终端
+//                    // 用户点击了"立即设置"按钮
+//                    // 可以在这里复制命令到剪贴板
+//                    let pasteboard = NSPasteboard.general
+//                    pasteboard.clearContents()
+//                    pasteboard.setString("pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt;killall Finder", forType: .string)
+//                    
+//                    // 打开终端
+//                    let task = Process()
+//                    task.launchPath = "/usr/bin/open"
+//                    task.arguments = ["-a", "Terminal"]
+//                    try? task.run()
+//                }
+//            }
+//        }
     }
     
     public func showSetLauchAtStartup(){

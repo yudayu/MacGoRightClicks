@@ -15,6 +15,8 @@ struct GeneralSettingsView: View {
     @State private var showMenuBarIcon = false
     @State private var enableRightClickMenu = false
     @State private var selectedLanguage = 0
+    @State private var selectedUpdateMode = 0
+    @State private var previousUpdateMode = 0 // 保存之前的选择
     @State private var autoCheckUpdate = false
     @State private var activationWindowController: ActivationCodeWindowController?
     @State private var purchaseStatus: PurchaseStatus = PurchaseManager.shared.currentStatus
@@ -39,6 +41,13 @@ struct GeneralSettingsView: View {
         ("ru", "Русский"),
         ("ta", "தமிழ்"),
         ("tr", "Türkçe")
+    ]
+    
+    // 更新模式映射
+    private let updateModeMapping: [String] = [
+        NSLocalizedString("自动升级", comment: "Auto update mode"),
+        NSLocalizedString("手动升级", comment: "Manual update mode"), 
+        NSLocalizedString("立刻检查更新", comment: "Check for updates now")
     ]
     
     var body: some View {
@@ -88,60 +97,58 @@ struct GeneralSettingsView: View {
                 }
                 
                 // 语言设置
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("语言")
-                            .font(.system(size: 13))
-                            .foregroundColor(.secondary)
-                        
-                        Spacer()
-                        
-                        VStack(alignment: .center, spacing: 2) {
-                            Picker("", selection: $selectedLanguage) {
-                                Text("操作系统设置").tag(0)
-                                ForEach(0..<languageMapping.count, id: \.self) { index in
-                                    Text(languageMapping[index].name).tag(index + 1)
-                                }
-                            }
-                            .pickerStyle(MenuPickerStyle())
-                            .frame(width: 200)
-                            .onChange(of: selectedLanguage) { newValue in
-                                handleLanguageChange(newValue)
-                            }
-                            
-                            Text("选择你想要的语言")
-                                .font(.system(size: 10))
-                                .foregroundColor(.secondary)
+                HStack(alignment: .firstTextBaseline) {
+                    Text("选择你想要的语言")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.primary)
+                    
+                    Spacer()
+                    
+                    
+                    Picker("", selection: $selectedLanguage) {
+                        Text("操作系统设置").tag(0)
+                        ForEach(0..<languageMapping.count, id: \.self) { index in
+                            Text(languageMapping[index].name).tag(index + 1)
                         }
+                    }
+                    .pickerStyle(MenuPickerStyle())
+                    .frame(width: 200)
+                    .onChange(of: selectedLanguage) { newValue in
+                        handleLanguageChange(newValue)
                     }
                 }
                 
+                
                 // 更新设置
-                VStack(alignment: .center, spacing: 8) {
-                    HStack {
-                        Text("更新")
-                            .font(.system(size: 13))
-                            .foregroundColor(.secondary)
-                        
-                        Spacer()
-                        
-                        Button("检查更新") {
-                            checkForUpdates()
+                HStack(alignment: .firstTextBaseline) {
+                    Text("更新")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.primary)
+                    
+                    Spacer()
+                    
+                    Picker("", selection: $selectedUpdateMode) {
+                        ForEach(0..<updateModeMapping.count, id: \.self) { index in
+                            Text(updateModeMapping[index]).tag(index)
                         }
-                        .buttonStyle(SecondaryButtonStyle())
+                    }
+                    .pickerStyle(MenuPickerStyle())
+                    .frame(width: 200)
+                    .onChange(of: selectedUpdateMode) { newValue in
+                        handleUpdateModeChange(newValue)
                     }
                 }
-
+                
                 
                 // 软件激活
                 VStack(alignment: .center, spacing: 8) {
                     HStack {
-                        Text("激活软件")
-                            .font(.system(size: 13))
-                            .foregroundColor(.secondary)
+                        Text("解锁专业功能")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(.primary)
                         
                         Spacer()
-
+                        
                         Group {
                             if isPremium(purchaseStatus) {
                                 Text(statusText(for: purchaseStatus))
@@ -172,37 +179,29 @@ struct GeneralSettingsView: View {
                 }
                 
                 // 权限设置
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("权限")
+                HStack{
+                    Text("需要开启的权限")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(.primary)
                     
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("需要开启的权限")
-                                .font(.system(size: 13))
-                                .foregroundColor(.secondary)
-                            
-                            Spacer()
-                            
-                            HStack(spacing: 13) {
-                                Button("访达扩展") {
-                                    openFinderExtensionSettings()
-                                }
-                                .buttonStyle(PermissionButtonStyle())
-                                
-                                Button("完全磁盘访问权限") {
-                                    openFullDiskAccessSettings()
-                                }
-                                .buttonStyle(PermissionButtonStyle())
-                                
-//                                Button("屏幕录制权限") {
-//                                    openScreenRecordingSettings()
-//                                }
-//                                .buttonStyle(PermissionButtonStyle())
-                            }
-                        }
+                    
+                    Spacer()
+                    
+                    
+                    Button("访达扩展") {
+                        openFinderExtensionSettings()
                     }
+                    .buttonStyle(SecondaryButtonStyle())
+                    
+                    Button("完全磁盘访问权限") {
+                        openFullDiskAccessSettings()
+                    }
+                   .buttonStyle(SecondaryButtonStyle())
+                    
+                    //                                Button("屏幕录制权限") {
+                    //                                    openScreenRecordingSettings()
+                    //                                }
+                    //                                .buttonStyle(PermissionButtonStyle())
                 }
             }
             .padding(.horizontal, 16)
@@ -210,7 +209,7 @@ struct GeneralSettingsView: View {
             
             Spacer()
         }
-        .frame(width: 510, height: 345)
+        .frame(width: 510, height: 292) //345
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color("InnerFrame"))
@@ -240,7 +239,7 @@ struct GeneralSettingsView: View {
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundColor(.primary)
                             
-                            Text("语言设置已更改，需要重启应用才能生效。是否立即重启？")
+                            Text("语言设置已更改，请重启应用以使更改生效。")
                                 .font(.system(size: 13))
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
@@ -251,7 +250,7 @@ struct GeneralSettingsView: View {
                                 }
                                 .buttonStyle(SecondaryButtonStyle())
                                 
-                                Button("立即重启") {
+                                Button("现在重启") {
                                     restartApplication()
                                 }
                                 .buttonStyle(PrimaryButtonStyle())
@@ -284,6 +283,10 @@ struct GeneralSettingsView: View {
         
         // 加载自动更新设置
         autoCheckUpdate = UserDefaults.standard.bool(forKey: "autoUpdate")
+        
+        // 加载更新模式设置
+        selectedUpdateMode = UserDefaults.standard.integer(forKey: "updateMode")
+        previousUpdateMode = selectedUpdateMode
         
         // 加载语言设置 - 从 App Group 中读取保存的语言设置
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
@@ -321,7 +324,7 @@ struct GeneralSettingsView: View {
             
             // 使用 LocalizationManager 设置系统默认语言
             LocalizationManager.shared.setLanguage("")
-            
+        
             // 清理 UserDefaults 中的语言设置
             UserDefaults.standard.removeObject(forKey: "AppleLanguages")
             UserDefaults.standard.synchronize()
@@ -374,6 +377,37 @@ struct GeneralSettingsView: View {
             
             // 显示重启确认弹窗
             showRestartAlert = true
+        }
+    }
+    
+    private func handleUpdateModeChange(_ newValue: Int) {
+        // 根据选择的模式执行相应操作
+        switch newValue {
+        case 0: // 自动升级
+            NSLog("GeneralSettingsView: 用户选择自动升级模式")
+            // 保存更新模式设置
+            UserDefaults.standard.set(newValue, forKey: "updateMode")
+            UserDefaults.standard.synchronize()
+            previousUpdateMode = newValue
+            break
+        case 1: // 手动升级
+            NSLog("GeneralSettingsView: 用户选择手动升级模式")
+            // 保存更新模式设置
+            UserDefaults.standard.set(newValue, forKey: "updateMode")
+            UserDefaults.standard.synchronize()
+            previousUpdateMode = newValue
+            break
+        case 2: // 立刻检查更新
+            NSLog("GeneralSettingsView: 用户选择立刻检查更新")
+            // 执行检查更新操作
+            checkForUpdates()
+            // 恢复到之前的选择
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                selectedUpdateMode = previousUpdateMode
+            }
+            break
+        default:
+            break
         }
     }
     

@@ -231,7 +231,7 @@ struct CloudSettingsView: View {
             
             Spacer()
         }
-        .frame(width: 510, height: 190)
+        .frame(width: 510, height: 164)
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color("InnerFrame"))
