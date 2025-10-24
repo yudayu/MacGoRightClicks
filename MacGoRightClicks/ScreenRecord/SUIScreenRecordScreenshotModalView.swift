@@ -205,6 +205,15 @@ struct SUIScreenRecordScreenshotModalView: View {
     }
     
     private func addScreenshotLocation() {
+        // 首先检查试用期是否已过
+        if FeatureGate.isTrialExpired() {
+            // 如果试用期已过，异步显示试用提醒面板，避免阻塞界面
+            DispatchQueue.main.async {
+                TrialReminderPanel.show {}
+            }
+            return
+        }
+        
         showingLocationDialog = true
     }
     

@@ -113,7 +113,7 @@ struct SUICustomIconsModalView: View {
                
             // 底部控制区域
             CustomIconsBottomControlArea(
-                onAddIcon: { showAddIconSheet = true },
+                onAddIcon: addIcon,
                 onReset: resetToDefaults,
                 onDelete: deleteSelectedItem
             )
@@ -190,7 +190,18 @@ struct SUICustomIconsModalView: View {
         ContexMenuItems.saveCustomIconItems(customIconItems)
     }
     
-    private func addIcon() { }
+    private func addIcon() {
+        // 首先检查试用期是否已过
+        if FeatureGate.isTrialExpired() {
+            // 如果试用期已过，异步显示试用提醒面板，避免阻塞界面
+            DispatchQueue.main.async {
+                TrialReminderPanel.show {}
+            }
+            return
+        }
+        
+        showAddIconSheet = true
+    }
     
     private func generateUniqueName(baseName: String) -> String {
         var name = baseName

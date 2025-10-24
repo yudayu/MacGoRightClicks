@@ -79,7 +79,6 @@ struct TrialReminderView: View {
                 // 底部按钮区域
                 HStack() {
                     // 继续/关闭按钮 - 根据试用期状态显示不同按钮
-                    if !isTrialExpired {
                         Button(action: onContinue) {
                             Text("继续")
                                 .font(.system(size: 14, weight: .medium))
@@ -89,19 +88,6 @@ struct TrialReminderView: View {
                                 .cornerRadius(8)
                         }
                         .buttonStyle(PlainButtonStyle())
-                    } else {
-                        Button(action: {
-                            NSApplication.shared.terminate(nil)
-                        }) {
-                            Text("关闭")
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundColor(.primary)
-                                .frame(width: 124, height: 32)
-                                .background(Color.secondary.opacity(0.2))
-                                .cornerRadius(8)
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                    }
 
                     Spacer()
                     
@@ -148,11 +134,8 @@ struct TrialReminderView: View {
             .overlay(
                 // 关闭按钮 - 使用overlay定位在右上角
                 Button(action: {
-                    if isTrialExpired {
-                        NSApplication.shared.terminate(nil)
-                    } else {
-                        onContinue()
-                    }
+                    onContinue()
+                    
                 }) {
                     Image(systemName: "xmark.circle")
                         .font(.system(size: 20))

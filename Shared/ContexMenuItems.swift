@@ -1544,6 +1544,42 @@ extension String {
 
 // MARK: - 自定义图标数据管理
 extension ContexMenuItems {
+    /// 确保将工程内置 PNG 图标复制到 App Group 目录，并返回文件路径
+    /// - Parameters:
+    ///   - resourceName: 工程中已有的 PNG 资源名（不含扩展名），如 "FolderIcon1"
+    ///   - baseName: 要在 App Group 中保存的基础文件名（不含扩展名）
+    /// - Returns: App Group 下 PNG 的绝对路径；若复制失败，返回原始资源名用于回退 NSImage(named:)
+    private static func ensureDefaultIconPath(resourceName: String, baseName: String) -> String {
+        let fm = FileManager.default
+        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup) else {
+            return resourceName
+        }
+        let dir = container.appendingPathComponent("CustomIcons", isDirectory: true)
+        if !fm.fileExists(atPath: dir.path) {
+            try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        }
+        let url = dir.appendingPathComponent("\(baseName).png")
+
+        if !fm.fileExists(atPath: url.path) {
+            // 优先从当前 bundle 取资源
+            let image: NSImage? = NSImage(named: resourceName) ?? {
+                if let path = Bundle.main.path(forResource: resourceName, ofType: "png") {
+                    return NSImage(contentsOfFile: path)
+                }
+                return nil
+            }()
+            if let image = image,
+               let tiff = image.tiffRepresentation,
+               let rep = NSBitmapImageRep(data: tiff),
+               let data = rep.representation(using: .png, properties: [:]) {
+                try? data.write(to: url)
+            } else {
+                // 未能找到 bundle 资源，返回资源名以便 UI 走 NSImage(named:)
+                return resourceName
+            }
+        }
+        return url.path
+    }
     // 统一维护可作为目录编辑器的应用 Bundle ID 列表
     private static let directoryEditorBundleIDSet: Set<String> = [
         "com.microsoft.VSCode",
@@ -1590,15 +1626,20 @@ extension ContexMenuItems {
     
     // 获取默认自定义图标列表（空列表）
     public static func defaultCustomIconItems() -> [CustomIconItem] {
+        // 为 FinderSync 和主 App 统一提供文件路径（若复制失败则回退资源名）
+        // 使用工程已有的 PNG：FolderIcon1.png（傻瓜）、FolderIcon2.png（外星人）
+        let clownPath = ensureDefaultIconPath(resourceName: "FolderIcon1", baseName: "default_clown")
+        let alienPath = ensureDefaultIconPath(resourceName: "FolderIcon2", baseName: "default_alien")
+
         return [
             CustomIconItem(
-                icon: "FolderIcon1",
+                icon: clownPath,
                 size: "128*128",
                 name: "傻瓜",
                 isEnabled: true
             ),
             CustomIconItem(
-                icon: "FolderIcon2",
+                icon: alienPath,
                 size: "128*128",
                 name: "外星人",
                 isEnabled: true
@@ -1607,16 +1648,46 @@ extension ContexMenuItems {
     }
     
     // 加载自定义图标列表
-    public static func loadCustomIconItems() -> [CustomIconItem] {
+    public static func
+    loadCustomIconItems() -> [CustomIconItem] {
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
             return defaultCustomIconItems()
         }
-        
+
         guard let data = sharedDefaults.data(forKey: UserDefaultsKeys.customIcons),
-              let items = try? JSONDecoder().decode([CustomIconItem].self, from: data) else {
+              var items = try? JSONDecoder().decode([CustomIconItem].self, from: data) else {
             return defaultCustomIconItems()
         }
-        
+
+        // 迁移旧数据：将无效的 Bundle 图像名（如 FolderIcon1/FolderIcon2）替换为可读文件路径
+        var changed = false
+        let fm = FileManager.default
+        var migrated: [CustomIconItem] = []
+        for item in items {
+            let isFilePath = fm.fileExists(atPath: item.icon)
+            let canLoadByName = NSImage(named: item.icon) != nil
+            if !isFilePath && !canLoadByName {
+                // 针对历史默认项或无效图标名进行修复（构造新条目以避免修改 let 属性）
+                if item.name == "外星人" || item.icon == "FolderIcon2" {
+                    let path = ensureDefaultIconPath(resourceName: "FolderIcon2", baseName: "default_alien")
+                    migrated.append(CustomIconItem(icon: path, size: item.size, name: item.name, isEnabled: item.isEnabled))
+                    changed = true
+                    continue
+                } else if item.name == "傻瓜" || item.icon == "FolderIcon1" {
+                    let path = ensureDefaultIconPath(resourceName: "FolderIcon1", baseName: "default_clown")
+                    migrated.append(CustomIconItem(icon: path, size: item.size, name: item.name, isEnabled: item.isEnabled))
+                    changed = true
+                    continue
+                }
+            }
+            migrated.append(item)
+        }
+        items = migrated
+
+        if changed {
+            saveCustomIconItems(items)
+        }
+
         return items
     }
     
@@ -1636,6 +1707,9 @@ extension ContexMenuItems {
 
     // 创建并写入缺省的自定义图标列表
     public static func createDefaultCustomIconItems() {
+        // 确保默认图标素材一次性就绪（idempotent）
+        _ = ensureDefaultIconPath(resourceName: "FolderIcon1", baseName: "default_clown")
+        _ = ensureDefaultIconPath(resourceName: "FolderIcon2", baseName: "default_alien")
         let defaults = defaultCustomIconItems()
         saveCustomIconItems(defaults)
     }
