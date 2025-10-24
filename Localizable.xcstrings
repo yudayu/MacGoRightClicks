@@ -7,9 +7,6 @@
     "%" : {
       "shouldTranslate" : false
     },
-    "%@ 是高级功能，需要购买高级版本才能使用。" : {
-      "comment" : "Premium feature message"
-    },
     "%ld天 : %ld小时 : %ld分" : {
       "comment" : "remaining time: days, hours, minutes",
       "localizations" : {
@@ -4607,12 +4604,6 @@
         }
       }
     },
-    "升级" : {
-      "comment" : "Upgrade"
-    },
-    "升级到高级版本" : {
-      "comment" : "Upgrade to premium"
-    },
     "压缩为zip" : {
       "comment" : "Compress to zip",
       "extractionState" : "stale",
@@ -5028,7 +5019,7 @@
       }
     },
     "取消" : {
-      "comment" : "Cancel\nCancel button\nCancel button title",
+      "comment" : "Cancel button\nCancel button title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10048,7 +10039,7 @@
       }
     },
     "快速访问" : {
-      "comment" : "Quick Access\nQuick access",
+      "comment" : "Quick Access",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11500,9 +11491,6 @@
           }
         }
       }
-    },
-    "截图保存" : {
-      "comment" : "Screenshot save"
     },
     "截图保存位置" : {
       "comment" : "Add screenshot save location button",
@@ -18565,9 +18553,6 @@
         }
       }
     },
-    "此功能" : {
-      "comment" : "This feature"
-    },
     "此功能需要自动化权限才能执行 AppleScript。请在系统偏好设置中允许此应用控制其他应用。" : {
       "comment" : "Automation permission required for AppleScript",
       "localizations" : {
@@ -21262,9 +21247,6 @@
         }
       }
     },
-    "视频整理" : {
-      "comment" : "Video to folder"
-    },
     "禁用右键菜单" : {
       "comment" : "Disable right-click menu",
       "localizations" : {
@@ -22848,9 +22830,6 @@
         }
       }
     },
-    "继续使用（有限制）" : {
-      "comment" : "Continue with limitations"
-    },
     "续订" : {
       "comment" : "Renew subscription",
       "extractionState" : "stale",
@@ -23172,9 +23151,6 @@
           }
         }
       }
-    },
-    "脚本执行" : {
-      "comment" : "Script execution"
     },
     "自动化已授权" : {
       "localizations" : {
@@ -24439,9 +24415,6 @@
           }
         }
       }
-    },
-    "试用期已过期" : {
-      "comment" : "Trial expired title"
     },
     "语言" : {
       "comment" : "Language",
@@ -30330,9 +30303,6 @@
           }
         }
       }
-    },
-    "高级功能" : {
-      "comment" : "Premium feature title"
     },
     "高级右键操作功能" : {
       "comment" : "Advanced right-click features",
