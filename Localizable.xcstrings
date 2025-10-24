@@ -6156,7 +6156,7 @@
       }
     },
     "关闭" : {
-      "comment" : "Close\nClose button",
+      "comment" : "Close button",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -45838,6 +45838,7 @@
     },
     "购买专业版" : {
       "comment" : "Purchase professional version",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -46402,7 +46403,6 @@
       }
     },
     "购买激活码" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -47764,6 +47764,7 @@
     },
     "软件试用期已过或未正确激活，请激活后继续使用！" : {
       "comment" : "Software activation reminder",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -47988,7 +47989,6 @@
       }
     },
     "输入激活码" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

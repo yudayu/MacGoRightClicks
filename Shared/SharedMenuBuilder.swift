@@ -920,8 +920,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     @objc public func handleQuickLaunchAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .quickLaunch) {
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [])
             return
         }
@@ -934,8 +933,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     @objc public func handleQuickAccessAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .quickAccess) {
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [])
             return
         }
@@ -948,8 +946,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     @objc public func handleCopyToAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .copyMove) {
             let urls = currentContext?.selectedURLs ?? []
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: urls)
             return
@@ -964,8 +961,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     @objc public func handleMoveToAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .copyMove) {
             let urls = currentContext?.selectedURLs ?? []
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: urls)
             return
@@ -979,16 +975,15 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleNewFileAction(_ sender: NSMenuItem) {
-        // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        let fileType = NewFileType(rawValue: sender.tag)
+        guard let fileType = fileType else { return }
+        
+        // 细粒度：按文件类型检查权限（例如 TXT/RTF 可在过期后使用）
+        if !FeatureGate.canUse(feature: .newFileType(fileType)) {
             let targetURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [targetURL])
             return
         }
-        
-        let fileType = NewFileType(rawValue: sender.tag)
-        guard let fileType = fileType else { return }
         
         // 找到对应的NewFileItem
         if let item = newFileItems.first(where: { $0.fileType == fileType }) {
@@ -999,8 +994,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     @objc public func handleScreenCaptureAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .screenCapture) {
             let targetURL = currentContext?.targetURL
             if let targetURL = targetURL {
                 SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [targetURL])
@@ -1019,8 +1013,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     @objc public func handleDuplicateFileCleanupAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .duplicateFileCleanup) {
             guard let targetURL = currentContext?.targetURL else { return }
             let urls = [targetURL]
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: urls)
@@ -1038,8 +1031,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     @objc public func handleCustomIconAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .customIcon) {
             let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [folderURL])
             return
@@ -1054,8 +1046,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     @objc public func handleResetIconAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .customIconReset) {
             let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [folderURL])
             return
@@ -1067,8 +1058,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     @objc public func handleOpenWithAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .openWith) {
             let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [folderURL])
             return
@@ -1083,8 +1073,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     @objc public func handleExecuteScriptAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .executeScript) {
             let targetURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
             let urls = currentContext?.selectedURLs ?? []
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [targetURL] + urls)
@@ -1290,8 +1279,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     
     public func handleMenuAction(actionType: MenuItemActionType, target: URL, urls: [URL], menuItem: MenuItemProtocol?) {
         // 检查应用是否可用（试用期/购买状态检查）
-        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
-           sharedDefaults.bool(forKey: UserDefaultsKeys.appEnable) == false {
+        if !FeatureGate.canUse(feature: .action(actionType)) {
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: urls)
             return
         }
