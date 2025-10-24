@@ -140,7 +140,7 @@ struct SUICreateBlankFileModalView: View {
                 
                 if showDeleteConfirmation {
                     DeleteConfirmationDialog(
-                        title: "删除文件模板?",
+                        title: NSLocalizedString("删除文件模板?", comment: ""),
                         onCancel: { showDeleteConfirmation = false },
                         onConfirm: {
                             showDeleteConfirmation = false

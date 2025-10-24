@@ -30,6 +30,8 @@
 		696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696369C32D6DB6CC00C5CCCF /* ContexMenuItems.swift */; };
 		697E9DC02E6493DE00E5A876 /* AXSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 697E9DBF2E6493DE00E5A876 /* AXSwift */; };
 		69820E282D7C7131006E9ED9 /* ActivationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69820E262D7C7131006E9ED9 /* ActivationManager.swift */; };
+		6987509B2EAB79B500D2B895 /* SimpleFeaturePermission.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6987509A2EAB79B500D2B895 /* SimpleFeaturePermission.swift */; };
+		6987509C2EAB79B500D2B895 /* SimpleFeaturePermission.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6987509A2EAB79B500D2B895 /* SimpleFeaturePermission.swift */; };
 		69C76E662E896DFC007B2ADD /* SharedMenuBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69C76E652E896DFC007B2ADD /* SharedMenuBuilder.swift */; };
 		69C76E672E896DFC007B2ADD /* SharedMenuBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69C76E652E896DFC007B2ADD /* SharedMenuBuilder.swift */; };
 		69C76E682E8975BB007B2ADD /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69080BA72D86920800244A6D /* LocalizationManager.swift */; };
@@ -94,6 +96,7 @@
 		69820E262D7C7131006E9ED9 /* ActivationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivationManager.swift; sourceTree = "<group>"; };
 		69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
 		69820EC92D7D8FD5006E9ED9 /* Standalone.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Standalone.xcconfig; sourceTree = "<group>"; };
+		6987509A2EAB79B500D2B895 /* SimpleFeaturePermission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleFeaturePermission.swift; sourceTree = "<group>"; };
 		698B778A2D5F24A200298FA7 /* RightFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RightFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		69C76E652E896DFC007B2ADD /* SharedMenuBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedMenuBuilder.swift; sourceTree = "<group>"; };
 		69E1F8DC2D9AB53E0031D829 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -229,6 +232,7 @@
 				69117A732EA3B07F00405D40 /* HelperInstaller.swift */,
 				692E9C9E2E7BB07A007F0AF4 /* LogManager.swift */,
 				695BBDAA2E7B949600AC56B3 /* ScriptOutputManager.swift */,
+				6987509A2EAB79B500D2B895 /* SimpleFeaturePermission.swift */,
 				695BBDA72E7B948900AC56B3 /* ScriptManager.swift */,
 				69F4B0C32E7B07F40094DB01 /* AppIconSaver.swift */,
 				69C76E652E896DFC007B2ADD /* SharedMenuBuilder.swift */,
@@ -388,6 +392,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6950E4602D982DFD00CE8758 /* FinderSyncAuthorization.swift in Sources */,
+				6987509B2EAB79B500D2B895 /* SimpleFeaturePermission.swift in Sources */,
 				69F4B0C42E7B07F40094DB01 /* AppIconSaver.swift in Sources */,
 				6950E45E2D98181A00CE8758 /* LocalizationManager.swift in Sources */,
 				695BBDAB2E7B949600AC56B3 /* ScriptOutputManager.swift in Sources */,
@@ -406,6 +411,7 @@
 			files = (
 				69117A7D2EA3BF7A00405D40 /* FDAHelper.swift in Sources */,
 				695BBDA92E7B948900AC56B3 /* ScriptManager.swift in Sources */,
+				6987509C2EAB79B500D2B895 /* SimpleFeaturePermission.swift in Sources */,
 				696369E72D6DB6CC00C5CCCF /* ContexMenuItems.swift in Sources */,
 				69F4B0C52E7B07F40094DB01 /* AppIconSaver.swift in Sources */,
 				695BBDAC2E7B949600AC56B3 /* ScriptOutputManager.swift in Sources */,

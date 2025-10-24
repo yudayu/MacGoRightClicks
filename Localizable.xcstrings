@@ -2,10 +2,13 @@
   "sourceLanguage" : "zh-Hans",
   "strings" : {
     "" : {
-
+      "shouldTranslate" : false
     },
     "%" : {
       "shouldTranslate" : false
+    },
+    "%@ 是高级功能，需要购买高级版本才能使用。" : {
+      "comment" : "Premium feature message"
     },
     "%ld天 : %ld小时 : %ld分" : {
       "comment" : "remaining time: days, hours, minutes",
@@ -190,7 +193,7 @@
       "shouldTranslate" : false
     },
     "1年会员" : {
-      "comment" : "IAP product name\nOne year",
+      "comment" : "IAP product name",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -296,6 +299,41 @@
         }
       }
     },
+    "7天内免费使用所有Pro功能, 试用期后可使用基础功能" : {
+      "comment" : "Free version description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 Tage kostenlose Nutzung aller Pro-Funktionen, danach nur Grundfunktionen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 days free access to all Pro features, then basic features only"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 días de uso gratuito de todas las funciones Pro, luego solo funciones básicas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7天内免费使用所有Pro功能, 试用期后可使用基础功能"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7天內免費使用所有Pro功能，試用期後可使用基礎功能"
+          }
+        }
+      }
+    },
     "10MB" : {
       "shouldTranslate" : false
     },
@@ -321,7 +359,39 @@
       "shouldTranslate" : false
     },
     "BiliBili官方账号" : {
-
+      "comment" : "BiliBili official account",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BiliBili offizieller Account"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BiliBili Official Account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta Oficial de BiliBili"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BiliBili官方账号"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BiliBili官方帳號"
+          }
+        }
+      }
     },
     "cleanup.complete.summary" : {
       "comment" : "Cleanup summary with placeholders",
@@ -1299,6 +1369,76 @@
         }
       }
     },
+    "一年使用所有Pro功能, 使用期间可免费升级" : {
+      "comment" : "Annual subscription description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Jahr alle Pro-Funktionen, kostenlose Updates während der Laufzeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One year of all Pro features with free upgrades during subscription"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un año de todas las funciones Pro con actualizaciones gratuitas durante la suscripción"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一年使用所有Pro功能, 使用期间可免费升级"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一年使用所有Pro功能，使用期間可免費升級"
+          }
+        }
+      }
+    },
+    "一年订阅" : {
+      "comment" : "Annual subscription title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jahresabonnement"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annual Subscription"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscripción Anual"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一年订阅"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一年訂閱"
+          }
+        }
+      }
+    },
     "一键清理" : {
       "comment" : "One-click cleanup button",
       "localizations" : {
@@ -2200,6 +2340,7 @@
     },
     "使用条款" : {
       "comment" : "Terms button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2753,6 +2894,111 @@
         }
       }
     },
+    "免费使用" : {
+      "comment" : "Free use button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostenlos nutzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use for Free"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Gratis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费使用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費使用"
+          }
+        }
+      }
+    },
+    "免费版" : {
+      "comment" : "Free version title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostenlose Version"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión Gratuita"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费版"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費版"
+          }
+        }
+      }
+    },
+    "免费版本已激活" : {
+      "comment" : "Free version activated",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostenlose Version aktiviert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free version activated"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión gratuita activada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费版本已激活"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費版本已激活"
+          }
+        }
+      }
+    },
     "关于MacGO右键" : {
       "comment" : "About menu item",
       "localizations" : {
@@ -3269,11 +3515,36 @@
       }
     },
     "最受欢迎" : {
+      "comment" : "Most popular label",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beliebteste"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Most Popular"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más Popular"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最受欢迎"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最受歡迎"
           }
         }
       }
@@ -3536,6 +3807,111 @@
         }
       }
     },
+    "删除快速启动项?" : {
+      "comment" : "Delete quick launch item?",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellstartelement löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete quick launch item?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar elemento de inicio rápido?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除快速启动项?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除快速啟動項?"
+          }
+        }
+      }
+    },
+    "删除打开方式?" : {
+      "comment" : "Delete open with method?",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen-Methode löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete open with method?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar método de apertura?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除打开方式?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除打開方式?"
+          }
+        }
+      }
+    },
+    "删除文件模板?" : {
+      "comment" : "Delete file template?",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateivorlage löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete file template?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar plantilla de archivo?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除文件模板?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除檔案模板?"
+          }
+        }
+      }
+    },
     "删除移动项?" : {
       "comment" : "Delete move item?",
       "localizations" : {
@@ -3549,7 +3925,6 @@
     },
     "删除脚本?" : {
       "comment" : "Delete script?",
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3583,8 +3958,110 @@
         }
       }
     },
+    "删除菜单项?" : {
+      "comment" : "Delete menu item?",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüelement löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete menu item?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar elemento del menú?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除菜单项?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除選單項目?"
+          }
+        }
+      }
+    },
+    "删除访问项?" : {
+      "comment" : "Delete access item?",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriffselement löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete access item?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar elemento de acceso?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除访问项?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除存取項目?"
+          }
+        }
+      }
+    },
     "到期时间" : {
-
+      "comment" : "Expiration time",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ablaufzeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiration Time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de Expiración"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期時間"
+          }
+        }
+      }
     },
     "前往购买" : {
       "comment" : "Go to Purchase",
@@ -3909,7 +4386,15 @@
       }
     },
     "剪贴板" : {
-      "comment" : "Clipboard"
+      "comment" : "Clipboard",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipboard"
+          }
+        }
+      }
     },
     "加载中..." : {
       "comment" : "Loading text",
@@ -3947,7 +4432,39 @@
       }
     },
     "加载录屏/截屏菜单项失败: %@" : {
-      "comment" : "Load screen capture menu items failed"
+      "comment" : "Load screen capture menu items failed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden der Bildschirmaufnahme/Screenshot-Menüelemente fehlgeschlagen: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to load screen recording/screenshot menu items: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error al cargar elementos del menú de grabación/captura de pantalla: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加载录屏/截屏菜单项失败: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載入錄屏/截圖選單項目失敗: %@"
+          }
+        }
+      }
     },
     "加载菜单项失败: %@" : {
       "comment" : "Load menu items failed",
@@ -4090,6 +4607,12 @@
         }
       }
     },
+    "升级" : {
+      "comment" : "Upgrade"
+    },
+    "升级到高级版本" : {
+      "comment" : "Upgrade to premium"
+    },
     "压缩为zip" : {
       "comment" : "Compress to zip",
       "extractionState" : "stale",
@@ -4209,7 +4732,39 @@
       }
     },
     "去设置" : {
-
+      "comment" : "Go to settings",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu den Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir a Configuración"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "去设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "去設定"
+          }
+        }
+      }
     },
     "反馈/建议" : {
       "extractionState" : "manual",
@@ -4473,7 +5028,7 @@
       }
     },
     "取消" : {
-      "comment" : "Cancel button\nCancel button title",
+      "comment" : "Cancel\nCancel button\nCancel button title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6074,6 +6629,41 @@
         }
       }
     },
+    "在iCloud、One Drive使用右键功能" : {
+      "comment" : "Right-click features in iCloud, OneDrive",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechtsklick-Funktionen in iCloud, OneDrive"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click features in iCloud, OneDrive"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones de clic derecho en iCloud, OneDrive"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在iCloud、One Drive使用右键功能"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在iCloud、One Drive使用右鍵功能"
+          }
+        }
+      }
+    },
     "在iCloud、One Drive文件夹中使用右键菜单" : {
       "localizations" : {
         "en" : {
@@ -6374,6 +6964,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在訪達中查看"
+          }
+        }
+      }
+    },
+    "基础右键功能" : {
+      "comment" : "Basic right-click features",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grundlegende Rechtsklick-Funktionen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basic right-click features"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones básicas de clic derecho"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基础右键功能"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基礎右鍵功能"
           }
         }
       }
@@ -7760,6 +8385,7 @@
     },
     "已经购买过的用户，请单击恢复购买" : {
       "comment" : "Bottom info text",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7974,6 +8600,7 @@
     },
     "已购买终身会员" : {
       "comment" : "Lifetime member",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8223,119 +8850,36 @@
       }
     },
     "已选择%lld项，可释放%@" : {
+      "comment" : "Selected items count and space to free",
       "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "已选择%1$lld项，可释放%2$@"
-          }
-        }
-      }
-    },
-    "常规" : {
-      "comment" : "General",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عام"
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allgemein"
+            "value" : "%lld Elemente ausgewählt, %@ können freigegeben werden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "General"
+            "value" : "%lld items selected, %@ can be freed"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "General"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Général"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सामान्य"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Umum"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Generale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一般"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "일반"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Algemeen"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geral"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Основные"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "பொது"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genel"
+            "value" : "%lld elementos seleccionados, se pueden liberar %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "常规"
+            "value" : "已选择%lld项，可释放%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一般"
+            "value" : "已選擇%lld項，可釋放%@"
           }
         }
       }
@@ -9468,114 +10012,6 @@
         }
       }
     },
-    "快速启动应用程序设置" : {
-      "comment" : "Quick launch app settings button title",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إعدادات تطبيق الإطلاق السريع"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen für die Schnellstart-App"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quick launch app settings"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuración de la aplicación de inicio rápido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paramètres de l'application de lancement rapide"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "त्वरित लॉन्च ऐप सेटिंग्स"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pengaturan aplikasi peluncuran cepat"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impostazioni dell'app di avvio rapido"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クイック起動アプリの設定"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "빠른 실행 앱 설정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instellingen voor snelstart-app"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configurações do aplicativo de inicialização rápida"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Настройки приложения быстрого запуска"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "விரைவு துவக்க பயன்பாட்டு அமைப்புகள்"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hızlı başlatma uygulaması ayarları"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快速启动应用程序设置"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快速啟動應用程式設定"
-          }
-        }
-      }
-    },
     "快速移动/复制" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9611,116 +10047,8 @@
         }
       }
     },
-    "快速移动/复制设置" : {
-      "comment" : "Copy and move files settings button title",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إعدادات النقل/النسخ السريع"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen für schnelles Verschieben/Kopieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quick move/copy settings"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuración de mover/copiar rápidamente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paramètres de déplacement/copie rapide"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "त्वरित स्थानांतरण/प्रतिलिपि सेटिंग्स"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pengaturan pindah/salin cepat"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impostazioni di spostamento/copia rapida"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クイック移動/コピー設定"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "빠른 이동/복사 설정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instellingen voor snel verplaatsen/kopiëren"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configurações de mover/copiar rapidamente"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Настройки быстрого перемещения/копирования"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "விரைவு நகர்த்தல்/நகலெடுத்தல் அமைப்புகள்"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hızlı taşıma/kopyalama ayarları"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快速移动/复制设置"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快速移動/複製設定"
-          }
-        }
-      }
-    },
     "快速访问" : {
-      "comment" : "Quick Access",
+      "comment" : "Quick Access\nQuick access",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9837,116 +10165,8 @@
         }
       }
     },
-    "快速访问文件夹设置" : {
-      "comment" : "Quick access folders settings button title",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إعدادات مجلد الوصول السريع"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen für den Schnellzugriffsordner"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quick access folder settings"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuración de la carpeta de acceso rápido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paramètres du dossier d'accès rapide"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "त्वरित पहुंच फ़ोल्डर सेटिंग्स"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pengaturan folder akses cepat"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impostazioni della cartella di accesso rapido"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クイックアクセスフォルダの設定"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "빠른 액세스 폴더 설정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instellingen voor snelle toegang map"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configurações da pasta de acesso rápido"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Настройки папки быстрого доступа"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "விரைவு அணுகல் கோப்புறை அமைப்புகள்"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hızlı erişim klasörü ayarları"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快速访问文件夹设置"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快速存取資料夾設定"
-          }
-        }
-      }
-    },
     "恢复购买" : {
-      "comment" : "Restore purchase button",
+      "comment" : "Restore purchases button",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10052,6 +10272,41 @@
         }
       }
     },
+    "恢复购买已提交，等待批准" : {
+      "comment" : "Restore purchases submitted for approval",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaufwiederherstellung eingereicht, wartet auf Genehmigung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore purchases submitted for approval"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restauración de compras enviada, esperando aprobación"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复购买已提交，等待批准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢復購買已提交，等待批准"
+          }
+        }
+      }
+    },
     "您可以在设置中随时更改此选项。" : {
       "comment" : "You can change this option in settings at any time.",
       "localizations" : {
@@ -10141,6 +10396,7 @@
     },
     "您已经成功订阅该软件" : {
       "comment" : "Subscription message",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10258,6 +10514,7 @@
     },
     "您已经购买该软件终身使用权" : {
       "comment" : "Lifetime access message",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10590,6 +10847,7 @@
     },
     "您的购买已恢复" : {
       "comment" : "Purchase restored",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10697,6 +10955,7 @@
     },
     "您的购买已成功" : {
       "comment" : "Purchase successful",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10804,6 +11063,7 @@
     },
     "您的购买正在等待批准" : {
       "comment" : "Purchase pending",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11135,7 +11395,7 @@
       }
     },
     "成功" : {
-      "comment" : "Success",
+      "comment" : "Success dialog title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11240,6 +11500,9 @@
           }
         }
       }
+    },
+    "截图保存" : {
+      "comment" : "Screenshot save"
     },
     "截图保存位置" : {
       "comment" : "Add screenshot save location button",
@@ -11882,7 +12145,7 @@
     },
     "所有文件" : {
       "comment" : "All files category",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13811,6 +14074,7 @@
     },
     "提示" : {
       "comment" : "Notice",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14590,7 +14854,7 @@
       }
     },
     "新建文件" : {
-      "comment" : "New File",
+      "comment" : "Create new files\nNew File",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15055,7 +15319,39 @@
       }
     },
     "新版本: %@" : {
-      "comment" : "New version label"
+      "comment" : "New version info",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Version: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Version: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva Versión: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新版本: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新版本: %@"
+          }
+        }
+      }
     },
     "旅行与地点" : {
       "localizations" : {
@@ -15234,6 +15530,7 @@
     },
     "无法加载产品信息，请稍后再试" : {
       "comment" : "Cannot load products",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15341,6 +15638,7 @@
     },
     "无法找到所选产品" : {
       "comment" : "Cannot find selected product",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15734,6 +16032,7 @@
     },
     "无需再次购买" : {
       "comment" : "No need to purchase again",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16208,10 +16507,74 @@
       }
     },
     "暂无应用" : {
-
+      "comment" : "No apps available",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Apps verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Apps Available"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay Aplicaciones Disponibles"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无应用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫無應用"
+          }
+        }
+      }
     },
     "暂无应用推荐" : {
-
+      "comment" : "No app recommendations",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine App-Empfehlungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No App Recommendations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin Recomendaciones de Apps"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无应用推荐"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫無應用推薦"
+          }
+        }
+      }
     },
     "暂无执行脚本" : {
       "localizations" : {
@@ -16248,10 +16611,74 @@
       }
     },
     "暂无文件夹" : {
-
+      "comment" : "No folders available",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Ordner verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Folders Available"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay Carpetas Disponibles"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无文件夹"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫無資料夾"
+          }
+        }
+      }
     },
     "暂无网页" : {
-
+      "comment" : "No web pages available",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Webseiten verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Web Pages Available"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay Páginas Web Disponibles"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无网页"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫無網頁"
+          }
+        }
+      }
     },
     "暂无自定义图标" : {
       "comment" : "No custom icons available",
@@ -16722,6 +17149,7 @@
     },
     "未找到可恢复的购买记录" : {
       "comment" : "No purchases to restore",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17789,10 +18217,74 @@
       }
     },
     "正在下载更新… %lld%%" : {
-
+      "comment" : "Downloading update progress",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update wird heruntergeladen… %lld%%"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading Update… %lld%%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando Actualización… %lld%%"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载更新… %lld%%"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下載更新… %lld%%"
+          }
+        }
+      }
     },
     "正在加载产品信息..." : {
-
+      "comment" : "Loading product information",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktinformationen werden geladen..."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading product information..."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando información del producto..."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在加载产品信息..."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在載入產品資訊..."
+          }
+        }
+      }
     },
     "正在扫描已安装的应用…" : {
       "localizations" : {
@@ -17922,7 +18414,39 @@
       }
     },
     "正在检查更新…" : {
-
+      "comment" : "Checking for updates",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überprüfe auf Updates…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking for Updates…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando Actualizaciones…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查更新…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在檢查更新…"
+          }
+        }
+      }
     },
     "正在清理重复文件…" : {
       "localizations" : {
@@ -18041,8 +18565,78 @@
         }
       }
     },
+    "此功能" : {
+      "comment" : "This feature"
+    },
     "此功能需要自动化权限才能执行 AppleScript。请在系统偏好设置中允许此应用控制其他应用。" : {
-
+      "comment" : "Automation permission required for AppleScript",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Funktion benötigt Automatisierungsberechtigungen, um AppleScript auszuführen. Bitte erlauben Sie in den Systemeinstellungen, dass diese App andere Apps steuert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This feature requires automation permissions to execute AppleScript. Please allow this app to control other apps in System Preferences."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta función requiere permisos de automatización para ejecutar AppleScript. Por favor, permita que esta aplicación controle otras aplicaciones en Preferencias del Sistema."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此功能需要自动化权限才能执行 AppleScript。请在系统偏好设置中允许此应用控制其他应用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此功能需要自動化權限才能執行 AppleScript。請在系統偏好設定中允許此應用控制其他應用。"
+          }
+        }
+      }
+    },
+    "永久使用所有Pro功能, 一次性购买, 可终身升级" : {
+      "comment" : "Lifetime license description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauerhafter Zugang zu allen Pro-Funktionen, einmaliger Kauf, lebenslange Updates"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanent access to all Pro features, one-time purchase, lifetime upgrades"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso permanente a todas las funciones Pro, compra única, actualizaciones de por vida"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久使用所有Pro功能, 一次性购买, 可终身升级"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久使用所有Pro功能，一次性購買，可終身升級"
+          }
+        }
+      }
     },
     "没有激活码? 请点击下方链接前往购买" : {
       "localizations" : {
@@ -19096,7 +19690,39 @@
       }
     },
     "点击此处查看如何使用" : {
-
+      "comment" : "Click here to see how to use",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier klicken, um zu sehen, wie es verwendet wird"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click here to see how to use"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haga clic aquí para ver cómo usar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击此处查看如何使用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點擊此處查看如何使用"
+          }
+        }
+      }
     },
     "点击设置录屏与截屏存储路径" : {
       "comment" : "Click to set screen recording and screenshot storage path button title",
@@ -19858,10 +20484,42 @@
       }
     },
     "直接从电脑中删除，文件将不可恢复" : {
-      "comment" : "Files will be permanently deleted and cannot be recovered."
+      "comment" : "Delete directly from computer, files cannot be recovered",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt vom Computer löschen, Dateien können nicht wiederhergestellt werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete directly from computer, files cannot be recovered"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar directamente del ordenador, los archivos no se pueden recuperar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接从电脑中删除，文件将不可恢复"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接從電腦中刪除，檔案將不可恢復"
+          }
+        }
+      }
     },
     "确定" : {
-      "comment" : "Confirm button\nConfirm button title\nOK\nOK button title",
+      "comment" : "Confirm button\nConfirm button title\nOK button\nOK button title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20603,6 +21261,9 @@
           }
         }
       }
+    },
+    "视频整理" : {
+      "comment" : "Video to folder"
     },
     "禁用右键菜单" : {
       "comment" : "Disable right-click menu",
@@ -21501,6 +22162,41 @@
         }
       }
     },
+    "立即购买" : {
+      "comment" : "Buy now button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt kaufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy Now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar Ahora"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即购买"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即購買"
+          }
+        }
+      }
+    },
     "符号" : {
       "localizations" : {
         "de" : {
@@ -21537,6 +22233,7 @@
     },
     "等待中" : {
       "comment" : "Pending",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21796,7 +22493,7 @@
       }
     },
     "终身会员" : {
-      "comment" : "IAP product name\nLifetime access",
+      "comment" : "IAP product name",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21898,6 +22595,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "終身會員"
+          }
+        }
+      }
+    },
+    "终身授权" : {
+      "comment" : "Lifetime license title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebenslange Lizenz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifetime License"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licencia de Por Vida"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "终身授权"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終身授權"
           }
         }
       }
@@ -22116,8 +22848,12 @@
         }
       }
     },
+    "继续使用（有限制）" : {
+      "comment" : "Continue with limitations"
+    },
     "续订" : {
       "comment" : "Renew subscription",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22437,6 +23173,9 @@
         }
       }
     },
+    "脚本执行" : {
+      "comment" : "Script execution"
+    },
     "自动化已授权" : {
       "localizations" : {
         "en" : {
@@ -22504,222 +23243,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auto-sync to Quick Access"
-          }
-        }
-      }
-    },
-    "自动检查更新" : {
-      "comment" : "自动更新设置",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "التحقق التلقائي من التحديثات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatische Update-Überprüfung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auto-Update Check"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verificación automática de actualizaciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérification automatique des mises à jour"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "स्वचालित अद्यतन जाँच"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pemeriksaan Pembaruan Otomatis"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controllo aggiornamenti automatico"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動更新チェック"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "자동 업데이트 확인"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatische updatecontrole"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verificação automática de atualizações"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Автопроверка обновлений"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "தானியங்கி புதுப்பிப்பு சரிபார்ப்பு"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otomatik Güncelleme Denetimi"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自动检查更新"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動檢查更新"
-          }
-        }
-      }
-    },
-    "自动检测更新" : {
-      "comment" : "Automatically check for updates",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "التحقق التلقائي من التحديثات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatisch nach Updates suchen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatically Check for Updates"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscar actualizaciones automáticamente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérifier automatiquement les mises à jour"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "स्वचालित रूप से अपडेट जांचें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Periksa Pembaruan Secara Otomatis"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controlla automaticamente gli aggiornamenti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動的に更新を確認"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "자동으로 업데이트 확인"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatisch controleren op updates"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verificar atualizações automaticamente"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Автоматически проверять обновления"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "தானாக புதுப்பிப்புகளை சரிபார்"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güncellemeleri Otomatik Olarak Kontrol Et"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自动检测更新"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動檢查更新"
           }
         }
       }
@@ -22864,84 +23387,6 @@
         }
       }
     },
-    "要启用完整功能，请在系统设置中启用 Finder 扩展" : {
-      "comment" : "Instruction for enabling Finder extension in system settings",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لتفعيل جميع الميزات، فعّل امتداد Finder في إعدادات النظام."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um den vollen Funktionsumfang zu aktivieren, aktivieren Sie bitte die Finder-Erweiterung in den Systemeinstellungen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To enable full functionality, please enable the Finder extension in System Settings."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para habilitar todas las funciones, activa la extensión de Finder en Configuración del sistema."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour activer toutes les fonctionnalités, veuillez activer l’extension Finder dans les Réglages système."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पूर्ण कार्यक्षमता सक्षम करने के लिए, सिस्टम सेटिंग्स में Finder एक्सटेंशन को सक्षम करें।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per abilitare tutte le funzionalità, attiva l’estensione di Finder nelle Impostazioni di sistema."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべての機能を有効にするには、システム設定で Finder 機能拡張を有効にしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전체 기능을 사용하려면 시스템 설정에서 Finder 확장 기능을 활성화하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For at aktivere alle funktioner skal du aktivere Finder-udvidelsen i Systemindstillinger."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para ativar todos os recursos, ative a extensão do Finder nas Configurações do sistema."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要啟用完整功能，請在系統設定中啟用 Finder 擴充功能。"
-          }
-        }
-      }
-    },
     "解压到当前文件夹" : {
       "comment" : "Extract to current folder",
       "extractionState" : "stale",
@@ -23051,10 +23496,6 @@
       }
     },
     "解锁专业功能" : {
-
-    },
-    "解锁专业版功能" : {
-      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -23076,6 +23517,7 @@
     },
     "订购" : {
       "comment" : "Purchase title",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23183,6 +23625,7 @@
     },
     "订阅将自动续费" : {
       "comment" : "Subscription will auto-renew",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23290,6 +23733,7 @@
     },
     "订阅有效" : {
       "comment" : "Active subscription",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23996,6 +24440,9 @@
         }
       }
     },
+    "试用期已过期" : {
+      "comment" : "Trial expired title"
+    },
     "语言" : {
       "comment" : "Language",
       "extractionState" : "stale",
@@ -24650,7 +25097,39 @@
       }
     },
     "请点击\"授权\"以允许 MacGO 访问整个文件系统。" : {
-      "comment" : "Root directory tip information"
+      "comment" : "Root directory tip information",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte klicken Sie auf \"Autorisieren\", um MacGO den Zugriff auf das gesamte Dateisystem zu ermöglichen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please click \"Authorize\" to allow MacGO to access the entire file system."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por favor, haga clic en \"Autorizar\" para permitir que MacGO acceda a todo el sistema de archivos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请点击\"授权\"以允许 MacGO 访问整个文件系统。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請點擊「授權」以允許 MacGO 存取整個檔案系統。"
+          }
+        }
+      }
     },
     "请点击“授权”以允许 MacGO 访问整个文件系统。" : {
       "comment" : "Root directory tip information",
@@ -25215,6 +25694,7 @@
     },
     "谢谢" : {
       "comment" : "Thank you",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -25322,6 +25802,7 @@
     },
     "购买" : {
       "comment" : "Purchase\nPurchase button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -25534,6 +26015,42 @@
         }
       }
     },
+    "购买专业版" : {
+      "comment" : "Purchase professional version",
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profi-Version kaufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase Professional Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar Versión Profesional"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买专业版"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購買專業版"
+          }
+        }
+      }
+    },
     "购买凭证验证失败" : {
       "comment" : "Receipt validation failure",
       "localizations" : {
@@ -25637,6 +26154,111 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "購買憑證驗證失敗"
+          }
+        }
+      }
+    },
+    "购买已恢复！感谢您的支持！" : {
+      "comment" : "Purchase restored",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kauf wiederhergestellt! Vielen Dank für Ihre Unterstützung!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase restored! Thank you for your support!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Compra restaurada! ¡Gracias por su apoyo!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买已恢复！感谢您的支持！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購買已恢復！感謝您的支持！"
+          }
+        }
+      }
+    },
+    "购买已提交，等待批准" : {
+      "comment" : "Purchase submitted for approval",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kauf eingereicht, wartet auf Genehmigung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase submitted for approval"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra enviada, esperando aprobación"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买已提交，等待批准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購買已提交，等待批准"
+          }
+        }
+      }
+    },
+    "购买成功！感谢您的支持！" : {
+      "comment" : "Purchase successful",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kauf erfolgreich! Vielen Dank für Ihre Unterstützung!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase successful! Thank you for your support!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Compra exitosa! ¡Gracias por su apoyo!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买成功！感谢您的支持！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購買成功！感謝您的支持！"
           }
         }
       }
@@ -26698,6 +27320,7 @@
     },
     "过期不自动续费" : {
       "comment" : "Subscription will not auto-renew",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -26907,6 +27530,7 @@
     },
     "连续包年" : {
       "comment" : "Annual subscription",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -27354,7 +27978,39 @@
       }
     },
     "选择保存位置" : {
-      "comment" : "Select save location"
+      "comment" : "Select save location",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicherort auswählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Save Location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar Ubicación de Guardado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择保存位置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇儲存位置"
+          }
+        }
+      }
     },
     "选择图标文件" : {
       "comment" : "Select icon file dialog title",
@@ -28205,7 +28861,7 @@
       }
     },
     "错误" : {
-      "comment" : "Error",
+      "comment" : "Error dialog title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -28538,6 +29194,7 @@
     },
     "隐私政策" : {
       "comment" : "Privacy Policy button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -29670,6 +30327,44 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "食品與飲料"
+          }
+        }
+      }
+    },
+    "高级功能" : {
+      "comment" : "Premium feature title"
+    },
+    "高级右键操作功能" : {
+      "comment" : "Advanced right-click features",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erweiterte Rechtsklick-Funktionen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Advanced right-click features"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones avanzadas de clic derecho"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级右键操作功能"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高級右鍵操作功能"
           }
         }
       }

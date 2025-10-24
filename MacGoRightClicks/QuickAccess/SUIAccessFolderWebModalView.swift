@@ -200,7 +200,7 @@ struct SUIAccessFolderWebModalView: View {
                 
                 if showDeleteConfirmation {
                     DeleteConfirmationDialog(
-                        title: "删除访问项?",
+                        title: NSLocalizedString("删除访问项?", comment: ""),
                         onCancel: { showDeleteConfirmation = false },
                         onConfirm: {
                             showDeleteConfirmation = false

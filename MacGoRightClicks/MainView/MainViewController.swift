@@ -81,7 +81,7 @@ class MainViewController: NSViewController {
             sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
             sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
             
-            AppDelegate().requestFullDiskAccess()
+//            AppDelegate().requestFullDiskAccess()
         }
     
         

@@ -130,7 +130,7 @@ struct SUILaunchSwitchAppModalView: View {
             Group {
                 if showDeleteConfirmation {
                     DeleteConfirmationDialog(
-                        title: "删除快速启动项?",
+                        title: NSLocalizedString("删除快速启动项?", comment: ""),
                         onCancel: { showDeleteConfirmation = false },
                         onConfirm: {
                             showDeleteConfirmation = false

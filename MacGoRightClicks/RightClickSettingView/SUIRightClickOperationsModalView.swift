@@ -134,7 +134,7 @@ struct SUIRightClickOperationsModalView: View {
             Group {
                 if showDeleteConfirmation {
                     DeleteConfirmationDialog(
-                        title: "删除菜单项?",
+                        title: NSLocalizedString("删除菜单项?", comment: ""),
                         onCancel: { showDeleteConfirmation = false },
                         onConfirm: {
                             showDeleteConfirmation = false

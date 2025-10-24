@@ -137,7 +137,7 @@ struct SUIOpenWithModalView: View {
                 
                 if showDeleteConfirmation {
                     DeleteConfirmationDialog(
-                        title: "删除打开方式?",
+                        title: NSLocalizedString("删除打开方式?", comment: ""),
                         onCancel: { showDeleteConfirmation = false },
                         onConfirm: {
                             showDeleteConfirmation = false

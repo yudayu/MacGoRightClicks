@@ -177,7 +177,7 @@ struct SUIExecuteScriptModalView: View {
             
             if showDeleteConfirmation {
                 DeleteConfirmationDialog(
-                    title: "删除脚本?",
+                    title: NSLocalizedString("删除脚本?", comment: ""),
                     onCancel: { showDeleteConfirmation = false },
                     onConfirm: {
                         showDeleteConfirmation = false

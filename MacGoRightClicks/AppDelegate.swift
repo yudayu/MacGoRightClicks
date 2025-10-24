@@ -37,25 +37,25 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {        
         // 安装器场景：用于 PKG postinstall 静默安装 Helper（以 root 运行时）
-        if CommandLine.arguments.contains("--install-helper") {
-#if STANDALONE
-            do {
-                let isRoot = geteuid() == 0
-                if isRoot {
-                    _ = try installPrivilegedHelper()
-                    exit(0)
-                } else {
-                    // 非 root 环境不执行静默安装
-                    exit(2)
-                }
-            } catch {
-                fputs("SMJobBless 静默安装失败: \(error)\n", stderr)
-                exit(1)
-            }
-#else
-            exit(0)
-#endif
-        }
+//        if CommandLine.arguments.contains("--install-helper") {
+//#if STANDALONE
+//            do {
+//                let isRoot = geteuid() == 0
+//                if isRoot {
+//                    _ = try installPrivilegedHelper()
+//                    exit(0)
+//                } else {
+//                    // 非 root 环境不执行静默安装
+//                    exit(2)
+//                }
+//            } catch {
+//                fputs("SMJobBless 静默安装失败: \(error)\n", stderr)
+//                exit(1)
+//            }
+//#else
+//            exit(0)
+//#endif
+//        }
         // 确保 StatusBarManager 被初始化
         _ = StatusBarManager.shared
         
@@ -123,39 +123,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         FDAHelper.triggerCandidate()
 #endif
     }
-
-    func setupMenus() {
-        func setupMainMenu() {
-            let mainMenu = NSMenu()
-
-            // 🔹 App 菜单（Quit 等）
-            let appMenuItem = NSMenuItem()
-            let appMenu = NSMenu()
-            appMenuItem.submenu = appMenu
-            mainMenu.addItem(appMenuItem)
-
-            let appName = ProcessInfo.processInfo.processName
-            appMenu.addItem(withTitle: "Quit \(appName)", action: #selector(NSApp.terminate(_:)), keyEquivalent: "q")
-
-            // 🔹 Edit 菜单
-            let editMenuItem = NSMenuItem()
-            let editMenu = NSMenu(title: "Edit")
-            editMenuItem.submenu = editMenu
-            mainMenu.addItem(editMenuItem)
-
-            editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
-            editMenu.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
-            editMenu.addItem(NSMenuItem.separator())
-            editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-            editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-            editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-            editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-
-            // 🔹 应用菜单设置
-            NSApp.mainMenu = mainMenu
-        }
-    }
-    
     
     // 判断是否应该在启动时显示主窗口
     private func shouldShowMainWindowOnLaunch() -> Bool {
@@ -191,9 +158,19 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     
     
     @objc private func openContexMenuSetting() {
+        // 显示主窗口并激活应用
+        showMainWindowWithDockIcon()
+        
+        // 发送通知显示右键操作功能页面（SUIRightClickOperationsModalView）
+        NotificationCenter.default.post(name: .rightClickOperationsClicked, object: nil)
     }
     
     @objc private func openPreferences() {
+        // 显示主窗口并激活应用
+        showMainWindowWithDockIcon()
+        
+        // 发送通知显示偏好设置页面
+        NotificationCenter.default.post(name: .preferencesClicked, object: nil)
     }
     
     // 添加属性来保持窗口控制器的引用
@@ -745,46 +722,46 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // MARK: - FDA 候选触发逻辑已抽取到 FDAHelper
 
     // MARK: - SMJobBless Helper 安装
-#if STANDALONE
-    private func isHelperInstalled() -> Bool {
-        let label = "com.MacGo.RightClicks.Helper"
-        let helperPath = "/Library/PrivilegedHelperTools/\(label)"
-        return FileManager.default.fileExists(atPath: helperPath)
-    }
+//#if STANDALONE
+//    private func isHelperInstalled() -> Bool {
+//        let label = "com.MacGo.RightClicks.Helper"
+//        let helperPath = "/Library/PrivilegedHelperTools/\(label)"
+//        return FileManager.default.fileExists(atPath: helperPath)
+//    }
+//
+//    @discardableResult
+//    private func installPrivilegedHelper() throws -> Bool {
+//        var authorizationRef: AuthorizationRef?
+//        let flags: AuthorizationFlags = [.interactionAllowed, .extendRights, .preAuthorize]
+//        let status = AuthorizationCreate(nil, nil, flags, &authorizationRef)
+//        guard status == errAuthorizationSuccess, let authRef = authorizationRef else {
+//            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+//        }
+//
+//        var cfError: Unmanaged<CFError>?
+//        let label = "com.MacGo.RightClicks.Helper" as CFString
+//        let ok = SMJobBless(kSMDomainSystemLaunchd, label, authRef, &cfError)
+//        if !ok {
+//            if let error = cfError?.takeRetainedValue() {
+//                throw error
+//            }
+//            throw NSError(domain: "SMJobBless", code: -1)
+//        }
+//        return ok
+//    }
+//#endif
 
-    @discardableResult
-    private func installPrivilegedHelper() throws -> Bool {
-        var authorizationRef: AuthorizationRef?
-        let flags: AuthorizationFlags = [.interactionAllowed, .extendRights, .preAuthorize]
-        let status = AuthorizationCreate(nil, nil, flags, &authorizationRef)
-        guard status == errAuthorizationSuccess, let authRef = authorizationRef else {
-            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
-        }
-
-        var cfError: Unmanaged<CFError>?
-        let label = "com.MacGo.RightClicks.Helper" as CFString
-        let ok = SMJobBless(kSMDomainSystemLaunchd, label, authRef, &cfError)
-        if !ok {
-            if let error = cfError?.takeRetainedValue() {
-                throw error
-            }
-            throw NSError(domain: "SMJobBless", code: -1)
-        }
-        return ok
-    }
-#endif
-
-    func requestFullDiskAccess() {
-        // 尝试访问TCC数据库，这会触发系统将应用添加到Full Disk Access列表
-        let tccPath = "/Library/Application Support/com.apple.TCC/TCC.db"
-        do {
-            // 只尝试读取文件属性，不实际读取文件内容
-            try FileManager.default.attributesOfItem(atPath: tccPath)
-            print("成功访问TCC数据库")
-        } catch {
-            print("需要完全磁盘访问权限: \(error)")
-        }
-    }
+//    func requestFullDiskAccess() {
+//        // 尝试访问TCC数据库，这会触发系统将应用添加到Full Disk Access列表
+//        let tccPath = "/Library/Application Support/com.apple.TCC/TCC.db"
+//        do {
+//            // 只尝试读取文件属性，不实际读取文件内容
+//            try FileManager.default.attributesOfItem(atPath: tccPath)
+//            print("成功访问TCC数据库")
+//        } catch {
+//            print("需要完全磁盘访问权限: \(error)")
+//        }
+//    }
     
     // 初始化语言设置
     private func initializeLanguageSettings() {
