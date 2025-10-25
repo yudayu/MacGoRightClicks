@@ -719,49 +719,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.setActivationPolicy(.accessory)
     }
     
-    // MARK: - FDA 候选触发逻辑已抽取到 FDAHelper
-
-    // MARK: - SMJobBless Helper 安装
-//#if STANDALONE
-//    private func isHelperInstalled() -> Bool {
-//        let label = "com.MacGo.RightClicks.Helper"
-//        let helperPath = "/Library/PrivilegedHelperTools/\(label)"
-//        return FileManager.default.fileExists(atPath: helperPath)
-//    }
-//
-//    @discardableResult
-//    private func installPrivilegedHelper() throws -> Bool {
-//        var authorizationRef: AuthorizationRef?
-//        let flags: AuthorizationFlags = [.interactionAllowed, .extendRights, .preAuthorize]
-//        let status = AuthorizationCreate(nil, nil, flags, &authorizationRef)
-//        guard status == errAuthorizationSuccess, let authRef = authorizationRef else {
-//            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
-//        }
-//
-//        var cfError: Unmanaged<CFError>?
-//        let label = "com.MacGo.RightClicks.Helper" as CFString
-//        let ok = SMJobBless(kSMDomainSystemLaunchd, label, authRef, &cfError)
-//        if !ok {
-//            if let error = cfError?.takeRetainedValue() {
-//                throw error
-//            }
-//            throw NSError(domain: "SMJobBless", code: -1)
-//        }
-//        return ok
-//    }
-//#endif
-
-//    func requestFullDiskAccess() {
-//        // 尝试访问TCC数据库，这会触发系统将应用添加到Full Disk Access列表
-//        let tccPath = "/Library/Application Support/com.apple.TCC/TCC.db"
-//        do {
-//            // 只尝试读取文件属性，不实际读取文件内容
-//            try FileManager.default.attributesOfItem(atPath: tccPath)
-//            print("成功访问TCC数据库")
-//        } catch {
-//            print("需要完全磁盘访问权限: \(error)")
-//        }
-//    }
     
     // 初始化语言设置
     private func initializeLanguageSettings() {
@@ -776,6 +733,70 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             NSLog("AppDelegate: 使用系统默认语言")
             LocalizationManager.shared.setLanguage("")
         }
+        
+        let _ = NSLocalizedString("查找重复存档", comment: "")
+        let _ = NSLocalizedString("查找所有重复文件", comment: "")
+        let _ = NSLocalizedString("查找重复图片", comment: "")
+        let _ = NSLocalizedString("查找重复文稿", comment: "")
+        let _ = NSLocalizedString("查找重复视频", comment: "")
+        
+        let _ = NSLocalizedString("存档", comment: "")
+        
+        let _ = NSLocalizedString("已购买：终身会员", comment: "")
+        let _ = NSLocalizedString("订阅有效", comment: "")
+        let _ = NSLocalizedString("订阅已过期", comment: "")
+        let _ = NSLocalizedString("会员有效（1年）", comment: "")
+        
+        let _ = NSLocalizedString("试用期内", comment: "") //发送快捷方式到桌面"
+        
+        let _ = NSLocalizedString("发送快捷方式到桌面", comment: "")
+        let _ = NSLocalizedString("文件信息", comment: "")
+        let _ = NSLocalizedString("隔空投送", comment: "")
+        let _ = NSLocalizedString("拷贝文件（夹）名称", comment: "")
+        let _ = NSLocalizedString("根据文件名新建文件夹", comment: "")
+        
+        let _ = NSLocalizedString("剪切", comment: "")
+        let _ = NSLocalizedString("粘贴", comment: "")
+        let _ = NSLocalizedString("添加到快速访问", comment: "")
+        let _ = NSLocalizedString("彻底删除", comment: "")
+        let _ = NSLocalizedString("打开终端", comment: "")
+        
+        let _ = NSLocalizedString("授予选择的文件写入权限", comment: "")
+        let _ = NSLocalizedString("取消隐藏所有文件", comment: "")
+        let _ = NSLocalizedString("隐藏所有文件", comment: "")
+        let _ = NSLocalizedString("转为jpg格式图片", comment: "")
+        let _ = NSLocalizedString("", comment: "")
+        
+        let _ = NSLocalizedString("转为heic格式图片", comment: "")
+        let _ = NSLocalizedString("转为png格式图片", comment: "")
+        let _ = NSLocalizedString("转为icns格式", comment: "")
+        let _ = NSLocalizedString("转为Mac的图标集", comment: "")
+        let _ = NSLocalizedString("转为iOS的图标集", comment: "")
+        let _ = NSLocalizedString("压缩为zip", comment: "")
+        let _ = NSLocalizedString("解压到当前文件夹", comment: "")
+        
+        let _ = NSLocalizedString("复制文件到...", comment: "")
+        let _ = NSLocalizedString("移动文件到...", comment: "")
+        let _ = NSLocalizedString("购买专业版", comment: "")
+        let _ = NSLocalizedString("购买激活码", comment: "")
+        let _ = NSLocalizedString("快速启动", comment: "")
+        let _ = NSLocalizedString("屏幕录制", comment: "")
+        let _ = NSLocalizedString("Word 文档", comment: "")
+        let _ = NSLocalizedString("Excel 表格", comment: "")
+        let _ = NSLocalizedString("PowerPoint 演示", comment: "")
+        let _ = NSLocalizedString("Office 文档", comment: "")
+        let _ = NSLocalizedString("Pages 文档", comment: "")
+        let _ = NSLocalizedString("Numbers 表格", comment: "")
+        let _ = NSLocalizedString("Keynote 演示", comment: "")
+        let _ = NSLocalizedString("iWorks 文档", comment: "")
+        
+        let _ = NSLocalizedString("WPS 表格", comment: "")
+        let _ = NSLocalizedString("WPS 文字", comment: "")
+        let _ = NSLocalizedString("", comment: "")
+        let _ = NSLocalizedString("", comment: "")
+        let _ = NSLocalizedString("", comment: "")
+        
+        
     }
 }
 

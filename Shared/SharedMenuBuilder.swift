@@ -1441,9 +1441,10 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             }
             
             let fm = FileManager.default
-            var targetFileURL = targetURL.appendingPathComponent("未命名.\(ext)")
+            let untitledName = NSLocalizedString("未命名", comment: "Default filename for newly created files")
+            var targetFileURL = targetURL.appendingPathComponent("\(untitledName).\(ext)")
             if fm.fileExists(atPath: targetFileURL.path) {
-                let base = "未命名"
+                let base = untitledName
                 var n = 1
                 while true {
                     let tryURL = targetURL.appendingPathComponent("\(base) (\(n)).\(ext)")

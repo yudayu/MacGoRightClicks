@@ -64,7 +64,7 @@ struct VersionInfoView: View {
                 .frame(maxWidth: .infinity)
                 
                 HStack(spacing: 16) {
-                    Button("隐私策略") {
+                    Button("隐私政策") {
                         if let url = URL(string: "https://www.macgopro.com/protocol?key=privacy_policy") {
                             NSWorkspace.shared.open(url)
                         }

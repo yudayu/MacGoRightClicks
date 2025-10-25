@@ -453,20 +453,27 @@ struct CleanupCompleteView: View {
     }
 
     private func summaryAttributedString() -> AttributedString {
-        let template = NSLocalizedString(
-            "cleanup.complete.summary",
-            tableName: "Localizable",
-            bundle: .main,
-            value: "本次一共清理 {count} 个文件，共释放 {size}",
-            comment: "Cleanup summary with placeholders"
-        )
-        var attr = AttributedString(template)
-        var countAttr = AttributedString("\(cleanedCount)")
-        countAttr.foregroundColor = Color("AccentColor")
-        var sizeAttr = AttributedString(formatBytes(freedBytes))
-        sizeAttr.foregroundColor = Color("AccentColor")
-        if let r = attr.range(of: "{count}") { attr.replaceSubrange(r, with: countAttr) }
-        if let r = attr.range(of: "{size}") { attr.replaceSubrange(r, with: sizeAttr) }
+        // 使用标准的格式化字符串，支持 %d 和 %@ 参数
+        let formatString = NSLocalizedString("本次一共清理 %d 个文件，共释放 %@", comment: "Cleanup completion summary showing number of files cleaned and storage space freed")
+        
+        // 使用 String.localizedStringWithFormat 进行格式化
+        let formattedString = String.localizedStringWithFormat(formatString, cleanedCount, formatBytes(freedBytes))
+        
+        // 创建 AttributedString 并设置颜色
+        var attr = AttributedString(formattedString)
+        
+        // 为数字部分设置颜色
+        let countString = "\(cleanedCount)"
+        let sizeString = formatBytes(freedBytes)
+        
+        if let countRange = attr.range(of: countString) {
+            attr[countRange].foregroundColor = Color("AccentColor")
+        }
+        
+        if let sizeRange = attr.range(of: sizeString) {
+            attr[sizeRange].foregroundColor = Color("AccentColor")
+        }
+        
         return attr
     }
 }

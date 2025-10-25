@@ -503,7 +503,7 @@ class ContexMenuItems {
             
             MenuItem(
                 icon: NSImage(named: "rightclicksettings_icon_enterterminal")!,
-                title: "进入终端",
+                title: "打开终端",
                 isEnabled: true,
                 actionType: .openTerminal,
                 selectedOption: nil,
@@ -806,7 +806,7 @@ class ContexMenuItems {
             
             MenuItem(
                 icon: NSImage(named: "rightclicksettings_icon_enterterminal")!,
-                title: "进入终端",
+                title: "打开终端",
                 isEnabled: true,
                 actionType: .openTerminal,
                 selectedOption: nil,

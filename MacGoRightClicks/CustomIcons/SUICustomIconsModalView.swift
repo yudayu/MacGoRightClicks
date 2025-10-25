@@ -410,8 +410,8 @@ struct AddIconSheetView: View {
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
         panel.allowedContentTypes = [.image]
-        panel.title = "选择图标文件"
-        panel.message = "请选择一个图片文件作为自定义图标"
+        panel.title = NSLocalizedString("选择图标文件", comment: "")
+        panel.message = NSLocalizedString("请选择一个图片文件作为自定义图标", comment: "")
         if panel.runModal() == .OK, let url = panel.url {
             selectedFileURL = url
             fileDisplayName = url.lastPathComponent

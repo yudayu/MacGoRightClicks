@@ -209,17 +209,17 @@ struct DuplicateFileCleanupResultsView: View {
 extension DuplicateFileCleanupResultsView {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sidebarItem(category: .all, icon: "duplicateAllFiles", title: "所有文件", value: formatBytes(stats.allFilesBytes))
+            sidebarItem(category: .all, icon: "duplicateAllFiles", title: NSLocalizedString("所有文件", comment: "Duplicate file category: All files"), value: formatBytes(stats.allFilesBytes))
             // 分割线
             Rectangle()
                 .fill(Color.primary.opacity(0.1))
                 .frame(width: 148, height: 1)
                 .padding(.vertical, 2)
-            sidebarItem(category: .documents, icon: "duplicateDocuments", title: "文稿", value: formatBytes(stats.documentsBytes))
-            sidebarItem(category: .photos, icon: "duplicatePhotos", title: "照片", value: formatBytes(stats.photosBytes))
-            sidebarItem(category: .media, icon: "duplicateMedias", title: "媒体", value: formatBytes(stats.mediaBytes))
-            sidebarItem(category: .archives, icon: "duplicateArchives", title: "存档", value: formatBytes(stats.archivesBytes))
-            sidebarItem(category: .others, icon: "duplicateOthers", title: "其他", value: formatBytes(stats.othersBytes))
+            sidebarItem(category: .documents, icon: "duplicateDocuments", title: NSLocalizedString("文稿", comment: "Duplicate file category: Documents"), value: formatBytes(stats.documentsBytes))
+            sidebarItem(category: .photos, icon: "duplicatePhotos", title: NSLocalizedString("照片", comment: "Duplicate file category: Photos"), value: formatBytes(stats.photosBytes))
+            sidebarItem(category: .media, icon: "duplicateMedias", title: NSLocalizedString("媒体", comment: "Duplicate file category: Media files"), value: formatBytes(stats.mediaBytes))
+            sidebarItem(category: .archives, icon: "duplicateArchives", title: NSLocalizedString("存档", comment: "Duplicate file category: Archive files"), value: formatBytes(stats.archivesBytes))
+            sidebarItem(category: .others, icon: "duplicateOthers", title: NSLocalizedString("其他", comment: "Duplicate file category: Other files"), value: formatBytes(stats.othersBytes))
             Spacer()
         }
         .padding(.vertical, 24)
@@ -265,21 +265,19 @@ extension DuplicateFileCleanupResultsView {
 
     // MARK: - Header title
     private var headerTitle: some View {
-        let removableCount = duplicatesRemovableCount()
         let removableBytes = duplicatesRemovableBytes()
 
-        let template = NSLocalizedString("results.header",
-                                         tableName: "Localizable",
-                                         bundle: .main,
-                                         value: "找到 {count} 个重复文件，占用 {size}",
-                                         comment: "Duplicate results header with placeholders")
-        var attr = AttributedString(template)
-        var countAttr = AttributedString("\(removableCount)")
-        countAttr.foregroundColor = Color("AccentColor")
-        var sizeAttr = AttributedString(formatBytes(removableBytes))
-        sizeAttr.foregroundColor = Color("AccentColor")
-        if let r = attr.range(of: "{count}") { attr.replaceSubrange(r, with: countAttr) }
-        if let r = attr.range(of: "{size}") { attr.replaceSubrange(r, with: sizeAttr) }
+        // 使用简化的格式化字符串
+        let formatString = NSLocalizedString("找到%@的文件", comment: "Duplicate file scan results header showing storage space occupied by found files")
+        let formattedString = String.localizedStringWithFormat(formatString, formatBytes(removableBytes))
+        
+        // 创建 AttributedString 并设置颜色
+        var attr = AttributedString(formattedString)
+        let sizeString = formatBytes(removableBytes)
+        
+        if let sizeRange = attr.range(of: sizeString) {
+            attr[sizeRange].foregroundColor = Color("AccentColor")
+        }
 
         return Text(attr)
             .font(.system(size: 24, weight: .semibold))
@@ -397,7 +395,7 @@ extension DuplicateFileCleanupResultsView {
             // 中间：说明文字
             HStack {
                 Spacer()
-                Text("已选择\(checkedURLs.count)项，可释放\(formatBytes(selectedFilesSize()))")
+                Text("已选择\(formatBytes(selectedFilesSize()))")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundColor(.primary)
             }
@@ -905,7 +903,7 @@ struct TextPreviewView: View {
                 }
             } catch {
                 DispatchQueue.main.async {
-                    self.content = "无法读取文件内容"
+                    self.content = NSLocalizedString("无法读取文件内容", comment: "")
                     self.isLoading = false
                 }
             }
