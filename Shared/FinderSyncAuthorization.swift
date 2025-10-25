@@ -671,8 +671,8 @@ class FinderSyncAuthorization {
         NSLog("🚀 启动主应用并请求授权")
         NSLog("📝 请求路径: \(url.path)")
         NSLog("🏷 通知名称: \(notificationName)")
-        //Fix later
-//        FinderSync.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [url], notificationName: notificationName)
+        // 通过共享的 ensureMainAppRunning 触发主应用显示授权面板（FinderSync 环境使用 URL Scheme）
+        SharedMenuBuilder.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [url], notificationName: notificationName)
     }
     
     // 改进的 isURL 方法，更可靠地检查路径包含关系

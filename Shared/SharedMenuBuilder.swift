@@ -1040,8 +1040,13 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         let index = sender.tag
         guard index >= 0 && index < customIconItems.count else { return }
         let item = customIconItems[index]
-        let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        handleCustomIconAction(item: item, folderURL: folderURL)
+        // 优先对选中的目录应用图标，其次回退到当前目标目录
+        var folderURL = currentContext?.selectedURLs?.first
+        if folderURL == nil || (folderURL?.isDirectory == false) {
+            folderURL = currentContext?.targetURL
+        }
+        guard let targetFolderURL = folderURL else { return }
+        handleCustomIconAction(item: item, folderURL: targetFolderURL)
     }
     
     @objc public func handleResetIconAction(_ sender: NSMenuItem) {
@@ -1052,8 +1057,16 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             return
         }
         
-        // 恢复原图标动作 - 这里需要实现具体逻辑
-        print("恢复原图标")
+        // 恢复原图标动作 - 对选中的目录（或当前目标目录）清除自定义图标
+        var folderURL = currentContext?.selectedURLs?.first
+        if folderURL == nil || (folderURL?.isDirectory == false) {
+            folderURL = currentContext?.targetURL
+        }
+        guard let targetFolderURL = folderURL else { return }
+        FinderSyncAuthorization.shared.withSecureAccess(for: targetFolderURL) {
+            try NSWorkspace.shared.setIcon(nil, forFile: targetFolderURL.path, options: [])
+            return true
+        } completion: { _ in }
     }
     
     @objc public func handleOpenWithAction(_ sender: NSMenuItem) {

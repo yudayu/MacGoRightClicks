@@ -16,7 +16,7 @@ class NetworkService {
     
     static let shared = NetworkService()
     #if DEBUG
-    private let baseURL = "http://open.test.macgo.cn"
+    private let baseURL = "https://open.macgo.cn" //http://open.test.macgo.cn
     #else
     private let baseURL = "https://open.macgo.cn"
     #endif
@@ -172,7 +172,9 @@ class NetworkService {
                                 // 对于终身版，expireTime可能为空或不存在
                                 let expireTimeStr = data.expireTime ?? ""
                                 let isLifetime = expireTimeStr.isEmpty || expireTimeStr == "2999-01-01 00:00:00"// 终身版的判断条件：为空
-                                ActivationManager.shared.saveActivation(code: code, email: "", expireTime: expireTimeStr, isLifetime: isLifetime)
+                                // 保留现有的 email，不要覆盖
+                                let existingEmail = ActivationManager.shared.getActivationEmail() ?? ""
+                                ActivationManager.shared.saveActivation(code: code, email: existingEmail, expireTime: expireTimeStr, isLifetime: isLifetime)
                                 #endif
                             }
                         }

@@ -305,6 +305,7 @@ struct ActivationCodeDialogView: View {
     @State private var failureMessage: String = ""
     @State private var activationInfo: ActivationSuccessInfo?
     @State private var isActivating = false
+    @State private var showActivationInfoView = false
     
     var body: some View {
         Group {
@@ -345,6 +346,27 @@ struct ActivationCodeDialogView: View {
                         }
                     )
                 }
+            } else if showActivationInfoView {
+                // 显示已激活用户的信息，使用现有的成功界面
+                if let activationInfo = getCurrentActivationInfo() {
+                    if activationInfo.isLifetime {
+                        // 终身版本激活成功界面
+                        ActivationLifetimeSuccessView(
+                            activationInfo: activationInfo,
+                            onCancelActivation: {
+                                showCancelConfirmView = true
+                            }
+                        )
+                    } else {
+                        // 时间限制版本激活成功界面
+                        ActivationSuccessView(
+                            activationInfo: activationInfo,
+                            onCancelActivation: {
+                                showCancelConfirmView = true
+                            }
+                        )
+                    }
+                }
             } else {
                 // 激活码输入界面
                 ActivationInputView(
@@ -368,6 +390,46 @@ struct ActivationCodeDialogView: View {
             .padding(.top, 10)
             .padding(.trailing, 10),
             alignment: .topTrailing
+        )
+        .onAppear {
+            checkCurrentActivationStatus()
+        }
+    }
+    
+    // MARK: - 检查当前激活状态
+    private func checkCurrentActivationStatus() {
+        let activationState = ActivationManager.shared.currentState
+        
+        // 如果用户已经激活，显示激活信息
+        if activationState == .activeLifetime || activationState == .activeSubscription {
+            showActivationInfoView = true
+        }
+    }
+    
+    // MARK: - 获取当前激活信息
+    private func getCurrentActivationInfo() -> ActivationSuccessInfo? {
+        guard let activationInfo = ActivationManager.shared.getActivationInfo() else {
+            return nil
+        }
+        
+        let activationState = ActivationManager.shared.currentState
+        let isLifetime = activationState == .activeLifetime
+        
+        let expireTime: String
+        if isLifetime {
+            expireTime = "永久有效"
+        } else if let expirationDate = activationInfo.expirationDate {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "yyyy年MM月dd日"
+            expireTime = formatter.string(from: expirationDate)
+        } else {
+            expireTime = "未知"
+        }
+        
+        return ActivationSuccessInfo(
+            email: activationInfo.email,
+            expirationDate: expireTime,
+            isLifetime: isLifetime
         )
     }
     
@@ -433,10 +495,9 @@ struct ActivationCodeDialogView: View {
     
     // MARK: - 处理取消激活确认
     private func handleCancelActivationConfirm() {
-        // 获取当前激活的激活码
+        // 获取本地存储的激活码
         guard let currentCode = ActivationManager.shared.getActivationCode() else {
-            // 如果没有激活码，直接关闭
-            onClose()
+            showAlert(title: "错误", message: "未找到激活码，无法取消激活")
             return
         }
         

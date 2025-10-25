@@ -151,9 +151,10 @@ struct GeneralSettingsView: View {
                         
                         Group {
                             if isPremium(purchaseStatus) {
-                                Text(statusText(for: purchaseStatus))
-                                    .font(.system(size: 12))
-                                    .foregroundColor(.secondary)
+                                Button("已经激活") {
+                                    openActivationView()
+                                }
+                                .buttonStyle(SecondaryButtonStyle())
                             } else {
 #if APP_STORE
                                 Button("购买专业版") {

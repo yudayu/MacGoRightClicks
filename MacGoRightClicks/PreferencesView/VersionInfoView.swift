@@ -53,7 +53,7 @@ struct VersionInfoView: View {
                     .foregroundColor(.primary)
                     
                     Button("联系我们") {
-                        if let url = URL(string: "http://www.macgo.cn/contact") {
+                        if let url = URL(string: "https://www.macgo.cn/userSuport") {
                             NSWorkspace.shared.open(url)
                         }
                     }
@@ -65,7 +65,7 @@ struct VersionInfoView: View {
                 
                 HStack(spacing: 16) {
                     Button("隐私策略") {
-                        if let url = URL(string: "http://www.macgo.cn/privacy") {
+                        if let url = URL(string: "https://www.macgopro.com/protocol?key=privacy_policy") {
                             NSWorkspace.shared.open(url)
                         }
                     }
@@ -74,7 +74,7 @@ struct VersionInfoView: View {
                     .foregroundColor(.secondary)
                     
                     Button("服务条款") {
-                        if let url = URL(string: "http://www.macgo.cn/terms") {
+                        if let url = URL(string: "https://www.macgopro.com/protocol?key=license_agreement") {
                             NSWorkspace.shared.open(url)
                         }
                     }

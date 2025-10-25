@@ -1,19 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "_レイヤー_1.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "_レイヤー_1 1.pdf",
+      "idiom" : "universal"
     },
     {
-      "filename" : "_レイヤー_1@2x.png",
-      "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "_レイヤー_1@3x.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "filename" : "_レイヤー_1.pdf",
+      "idiom" : "universal"
     }
   ],
   "info" : {
