@@ -241,8 +241,13 @@ struct SUIPreferencesView: View {
                             VStack(spacing: 12) {
                                 GeneralSettingsView()
                                     .id("general")
+                                
+                                // 只在非 App Store 版本显示 CloudSettingsView
+                                #if !APP_STORE
                                 CloudSettingsView()
                                     .id("cloud")
+                                #endif
+                                
                                 VersionInfoView()
                                     .id("version")
 

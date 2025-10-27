@@ -483,7 +483,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         guard let currentMenuItems = currentMenuItems, !currentMenuItems.isEmpty else { return }
         
         // 创建"MacGO右键"主菜单项
-        let macGoMenuItem = NSMenuItem(title: "MacGO右键", action: nil, keyEquivalent: "")
+        let macGoMenuItem = NSMenuItem(title: NSLocalizedString("MacGo右键", comment: "App Display Name"), action: nil, keyEquivalent: "")
         
         // 创建子菜单
         let subMenu = NSMenu()

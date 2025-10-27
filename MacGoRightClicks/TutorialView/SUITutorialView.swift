@@ -171,6 +171,12 @@ struct TutorialView: View {
         .onHover { hovering in
             isHovered = hovering
         }
+        .onTapGesture {
+            // 打开技术支持链接
+            if let url = URL(string: "https://www.macgopro.com/tutorial") {
+                NSWorkspace.shared.open(url)
+            }
+        }
     }
 }
 

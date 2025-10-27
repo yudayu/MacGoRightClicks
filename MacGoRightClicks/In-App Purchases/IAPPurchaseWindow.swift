@@ -120,7 +120,7 @@ struct IAPPurchaseView: View {
                 VStack {
                     ProgressView()
                         .scaleEffect(1.2)
-                    Text(NSLocalizedString("正在加载产品信息...", comment: "Loading product information"))
+                    Text(NSLocalizedString("正在加载产品信息…", comment: "Loading product information"))
                         .font(.system(size: 14))
                         .foregroundColor(.secondary)
                         .padding(.top, 8)
@@ -205,6 +205,20 @@ struct IAPPurchaseView: View {
     
     // MARK: - 购买选项数据
     private var purchaseOptions: [PurchaseOption] {
+        // 免费版功能列表
+        var freeFeatures = [
+            FeatureItem(name: NSLocalizedString("基础右键功能", comment: "Basic right-click features"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("新建文件", comment: "Create new files"), isIncluded: false),
+            FeatureItem(name: NSLocalizedString("重复文件清理", comment: "Duplicate file cleanup"), isIncluded: false),
+            FeatureItem(name: NSLocalizedString("执行脚本", comment: "Execute scripts"), isIncluded: false),
+            FeatureItem(name: NSLocalizedString("高级右键操作功能", comment: "Advanced right-click features"), isIncluded: false),
+            FeatureItem(name: NSLocalizedString("自定义图标", comment: "Custom icons"), isIncluded: false)
+        ]
+        
+        #if !APP_STORE
+        freeFeatures.append(FeatureItem(name: NSLocalizedString("在iCloud、One Drive使用右键功能", comment: "Right-click features in iCloud, OneDrive"), isIncluded: false))
+        #endif
+        
         let freeOption = PurchaseOption(
             id: "free",
             title: NSLocalizedString("免费版", comment: "Free version title"),
@@ -212,18 +226,24 @@ struct IAPPurchaseView: View {
             iconName: "IAPFree",
             price: "¥0",
             buttonText: NSLocalizedString("免费使用", comment: "Free use button"),
-            features: [
-                FeatureItem(name: NSLocalizedString("基础右键功能", comment: "Basic right-click features"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("新建文件", comment: "Create new files"), isIncluded: false),
-                FeatureItem(name: NSLocalizedString("重复文件清理", comment: "Duplicate file cleanup"), isIncluded: false),
-                FeatureItem(name: NSLocalizedString("执行脚本", comment: "Execute scripts"), isIncluded: false),
-                FeatureItem(name: NSLocalizedString("高级右键操作功能", comment: "Advanced right-click features"), isIncluded: false),
-                FeatureItem(name: NSLocalizedString("自定义图标", comment: "Custom icons"), isIncluded: false),
-                FeatureItem(name: NSLocalizedString("在iCloud、One Drive使用右键功能", comment: "Right-click features in iCloud, OneDrive"), isIncluded: false)
-            ],
+            features: freeFeatures,
             isMostPopular: false,
             isFree: true
         )
+        
+        // 年订阅功能列表
+        var annualFeatures = [
+            FeatureItem(name: NSLocalizedString("基础右键功能", comment: "Basic right-click features"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("新建文件", comment: "Create new files"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("重复文件清理", comment: "Duplicate file cleanup"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("执行脚本", comment: "Execute scripts"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("高级右键操作功能", comment: "Advanced right-click features"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("自定义图标", comment: "Custom icons"), isIncluded: true)
+        ]
+        
+        #if !APP_STORE
+        annualFeatures.append(FeatureItem(name: NSLocalizedString("在iCloud、One Drive使用右键功能", comment: "Right-click features in iCloud, OneDrive"), isIncluded: true))
+        #endif
         
         let annualOption = PurchaseOption(
             id: "annual",
@@ -232,18 +252,24 @@ struct IAPPurchaseView: View {
             iconName: "IAPAnnual",
             price: getPriceForProduct(.annualSubscription),
             buttonText: NSLocalizedString("立即购买", comment: "Buy now button"),
-            features: [
-                FeatureItem(name: NSLocalizedString("基础右键功能", comment: "Basic right-click features"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("新建文件", comment: "Create new files"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("重复文件清理", comment: "Duplicate file cleanup"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("执行脚本", comment: "Execute scripts"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("高级右键操作功能", comment: "Advanced right-click features"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("自定义图标", comment: "Custom icons"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("在iCloud、One Drive使用右键功能", comment: "Right-click features in iCloud, OneDrive"), isIncluded: true)
-            ],
+            features: annualFeatures,
             isMostPopular: false,
             isFree: false
         )
+        
+        // 终身授权功能列表
+        var lifetimeFeatures = [
+            FeatureItem(name: NSLocalizedString("基础右键功能", comment: "Basic right-click features"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("新建文件", comment: "Create new files"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("重复文件清理", comment: "Duplicate file cleanup"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("执行脚本", comment: "Execute scripts"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("高级右键操作功能", comment: "Advanced right-click features"), isIncluded: true),
+            FeatureItem(name: NSLocalizedString("自定义图标", comment: "Custom icons"), isIncluded: true)
+        ]
+        
+        #if !APP_STORE
+        lifetimeFeatures.append(FeatureItem(name: NSLocalizedString("在iCloud、One Drive使用右键功能", comment: "Right-click features in iCloud, OneDrive"), isIncluded: true))
+        #endif
         
         let lifetimeOption = PurchaseOption(
             id: "lifetime",
@@ -252,15 +278,7 @@ struct IAPPurchaseView: View {
             iconName: "IAPLifetime",
             price: getPriceForProduct(.lifetimeAccess),
             buttonText: NSLocalizedString("立即购买", comment: "Buy now button"),
-            features: [
-                FeatureItem(name: NSLocalizedString("基础右键功能", comment: "Basic right-click features"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("新建文件", comment: "Create new files"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("重复文件清理", comment: "Duplicate file cleanup"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("执行脚本", comment: "Execute scripts"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("高级右键操作功能", comment: "Advanced right-click features"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("自定义图标", comment: "Custom icons"), isIncluded: true),
-                FeatureItem(name: NSLocalizedString("在iCloud、One Drive使用右键功能", comment: "Right-click features in iCloud, OneDrive"), isIncluded: true)
-            ],
+            features: lifetimeFeatures,
             isMostPopular: true,
             isFree: false
         )
@@ -317,7 +335,8 @@ struct IAPPurchaseView: View {
                         onPurchaseCompleted(true)
                         onClose()
                     case .failure(let error):
-                        showError(NSLocalizedString("购买失败: \(error?.localizedDescription ?? "未知错误")", comment: "Purchase failed"))
+                        let errorMessage = error?.localizedDescription ?? NSLocalizedString("未知错误", comment: "Unknown error")
+                        showError(String.localizedStringWithFormat(NSLocalizedString("购买失败: %@", comment: "Purchase failed with error message"), errorMessage))
                     case .restored:
                         showSuccess(NSLocalizedString("购买已恢复！感谢您的支持！", comment: "Purchase restored"))
                         onPurchaseCompleted(true)
@@ -350,7 +369,8 @@ struct IAPPurchaseView: View {
                         onPurchaseCompleted(true)
                         onClose()
                     case .failure(let error):
-                        showError(NSLocalizedString("恢复购买失败: \(error?.localizedDescription ?? "未知错误")", comment: "Restore purchases failed"))
+                        let errorMessage = error?.localizedDescription ?? NSLocalizedString("未知错误", comment: "Unknown error")
+                        showError(String.localizedStringWithFormat(NSLocalizedString("恢复购买失败: %@", comment: "Restore purchases failed with error message"), errorMessage))
                     case .deferred:
                         showError(NSLocalizedString("恢复购买已提交，等待批准", comment: "Restore purchases submitted for approval"))
                     }

@@ -583,49 +583,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BiliBili offizieller Account"
+            "value" : "BiliBili"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BiliBili Official Account"
+            "value" : "BiliBili"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuenta Oficial de BiliBili"
+            "value" : "BiliBili"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compte Officiel BiliBili"
+            "value" : "BiliBili"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BiliBili आधिकारिक खाता"
+            "value" : "BiliBili"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akun Resmi BiliBili"
+            "value" : "BiliBili"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Account Ufficiale BiliBili"
+            "value" : "BiliBili"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BiliBili公式アカウント"
+            "value" : "BiliBili"
           }
         },
         "ko" : {
@@ -637,31 +637,31 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Officieel BiliBili Account"
+            "value" : "BiliBili"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conta Oficial do BiliBili"
+            "value" : "BiliBili"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Официальный аккаунт BiliBili"
+            "value" : "BiliBili"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BiliBili அதிகாரப்பூர்வ கணக்கு"
+            "value" : "BiliBili"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resmi BiliBili Hesabı"
+            "value" : "BiliBili"
           }
         },
         "zh-Hans" : {
@@ -1219,7 +1219,7 @@
       }
     },
     "MacGo右键" : {
-      "comment" : "App name",
+      "comment" : "App Display Name\nApp name",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8500,49 +8500,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feedback & Vorschläge"
+            "value" : "Feedback"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feedback & Suggestions"
+            "value" : "Feedback"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comentarios y Sugerencias"
+            "value" : "Comentarios"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commentaires et Suggestions"
+            "value" : "Commentaires"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "फीडबैक/सुझाव"
+            "value" : "फीडबैक"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umpan Balik/Saran"
+            "value" : "Umpan Balik"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feedback e Suggerimenti"
+            "value" : "Feedback"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フィードバック/提案"
+            "value" : "フィードバック"
           }
         },
         "ko" : {
@@ -8554,31 +8554,31 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feedback & Suggesties"
+            "value" : "Feedback"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comentários e Sugestões"
+            "value" : "Comentários"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отзывы и Предложения"
+            "value" : "Отзывы"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "கருத்து/பரிந்துரைகள்"
+            "value" : "கருத்து"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geri Bildirim/Öneriler"
+            "value" : "Geri Bildirim"
           }
         },
         "zh-Hans" : {
@@ -10905,7 +10905,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inschakelen"
+            "value" : "Meldingen"
           }
         },
         "pt" : {
@@ -26976,6 +26976,7 @@
     },
     "正在加载产品信息..." : {
       "comment" : "Loading product information",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -27080,6 +27081,9 @@
           }
         }
       }
+    },
+    "正在加载产品信息…" : {
+      "comment" : "Loading product information"
     },
     "正在扫描已安装的应用…" : {
       "localizations" : {
@@ -40314,6 +40318,7 @@
       }
     },
     "输入激活码" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -44364,6 +44369,220 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "滑鼠右鍵點擊"
+          }
+        }
+      }
+    },
+    "购买失败: %@" : {
+      "comment" : "Purchase failed with error message",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل في الشراء: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kauf fehlgeschlagen: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase failed: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra fallida: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec de l'achat : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खरीदारी असफल: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembelian gagal: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquisto fallito: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入に失敗しました: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구매 실패: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aankoop mislukt: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra falhou: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка не удалась: %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வாங்குதல் தோல்வி: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satın alma başarısız: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买失败: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購買失敗: %@"
+          }
+        }
+      }
+    },
+    "恢复购买失败: %@" : {
+      "comment" : "Restore purchases failed with error message",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل في استعادة المشتريات: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käufe wiederherstellen fehlgeschlagen: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore purchases failed: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar compras falló: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec de la restauration des achats : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खरीदारी पुनर्स्थापित करने में विफल: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagal memulihkan pembelian: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristino acquisti fallito: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入の復元に失敗しました: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구매 복원 실패: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aankopen herstellen mislukt: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao restaurar compras: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось восстановить покупки: %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வாங்குதல்களை மீட்டமைக்க முடியவில்லை: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satın alımları geri yükleme başarısız: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复购买失败: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢復購買失敗: %@"
           }
         }
       }

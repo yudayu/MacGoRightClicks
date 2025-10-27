@@ -24,7 +24,7 @@ struct VersionInfoView: View {
                 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
-                        Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "MacGo右键")
+                        Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? NSLocalizedString("MacGo右键", comment: "App Display Name"))
                             .font(.system(size: 24, weight: .semibold))
                             .foregroundColor(.primary)
                         
@@ -44,7 +44,7 @@ struct VersionInfoView: View {
             VStack(spacing: 12) {
                 HStack(spacing: 16) {
                     Button(NSLocalizedString("关于我们", comment: "About Us button text")) {
-                        if let url = URL(string: "http://www.macgo.cn") {
+                        if let url = URL(string: "https://www.macgopro.com/") {
                             NSWorkspace.shared.open(url)
                         }
                     }
@@ -53,7 +53,7 @@ struct VersionInfoView: View {
                     .foregroundColor(.primary)
                     
                     Button("联系我们") {
-                        if let url = URL(string: "https://www.macgo.cn/userSuport") {
+                        if let url = URL(string: "https://www.macgopro.com/userSuport") {
                             NSWorkspace.shared.open(url)
                         }
                     }

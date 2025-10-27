@@ -26,7 +26,8 @@ struct SUIDuplicateFileCleanupModalView: View {
         }
         
         let contentView = VStack(spacing: 0) {
-            // 授权提示横幅（只有在没有权限时才显示）
+            // 授权提示横幅（只有在没有权限时才显示，且非 App Store 版本）
+            #if !APP_STORE
             if showAuthorizationBanner && !hasFullDiskAccessPermission {
                 AuthorizationBanner(
                     onRequestPermission: {
@@ -36,6 +37,7 @@ struct SUIDuplicateFileCleanupModalView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
             }
+            #endif
             
             // 表头
             FileTypeTableHeader()

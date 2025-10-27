@@ -610,7 +610,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let appMenuItem = NSMenuItem()
         mainMenu.addItem(appMenuItem)
         
-        let appMenu = NSMenu(title: "MacGo右键")
+        let appMenu = NSMenu(title: NSLocalizedString("MacGo右键", comment: "App Display Name"))
         appMenuItem.submenu = appMenu
         
         // "关于"菜单项
