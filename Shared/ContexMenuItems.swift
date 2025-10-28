@@ -1325,6 +1325,10 @@ class ContexMenuItems {
             // 自定义图标相关设置
             sharedDefaults.set(true, forKey: UserDefaultsKeys.customIconsEnable)
             
+            // 打开方式相关设置
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.openWithEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.openWithIconEnable)
+            
         }
             
         saveMenuItems(defaultMenuItems())

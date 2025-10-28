@@ -65,7 +65,8 @@ struct CloudSettingsView: View {
                                 if newValue {
                                     // 当开启时，检查所有权限
                                     if hasAccessibilityPermission && hasAutomationPermission {
-                                        // 两个权限都有，保存设置
+                                        // 两个权限都有，自动勾选"按住修饰键"并保存设置
+                                        useModifierKey = true
                                         saveSettings()
                                     } else {
                                         // 权限不足，重置Toggle状态
@@ -271,12 +272,7 @@ struct CloudSettingsView: View {
     
     /// 开始权限监控
     private func startPermissionMonitoring() {
-        // 每2秒检查一次权限状态
-        Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
-            self.checkAllPermissions()
-        }
-        
-        // 监听应用激活事件，用户从系统设置返回时可能权限已改变
+        // 只监听应用激活事件，用户从系统设置返回时可能权限已改变
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
             object: nil,
@@ -297,33 +293,14 @@ struct CloudSettingsView: View {
         let automationPermission = AutomationPermissionManager.shared.hasFinderAutomationPermission()
         
         DispatchQueue.main.async {
-            // 更新状态变量
+            // 只更新权限状态变量，不自动修改Toggle状态
             self.hasAccessibilityPermission = accessibilityPermission
             self.hasAutomationPermission = automationPermission
-            
-            // 检查是否可以开启功能
-            self.updateToggleState()
         }
         
         print("🔍 权限状态 - 辅助功能: \(accessibilityPermission), 自动化: \(automationPermission)")
     }
     
-    /// 更新Toggle状态
-    private func updateToggleState() {
-        let canEnable = hasAccessibilityPermission && hasAutomationPermission
-        
-        if canEnable && !isEnabled {
-            // 两个权限都有了，但Toggle还是关闭状态，自动开启
-            isEnabled = true
-            saveSettings()
-            print("✅ 检测到所有权限已获得，自动开启Toggle")
-        } else if !canEnable && isEnabled {
-            // 权限不足，但Toggle是开启状态，关闭Toggle
-            isEnabled = false
-            saveSettings()
-            print("⚠️ 权限不足，关闭Toggle")
-        }
-    }
     
     /// 检查自动化权限
     private func checkAutomationPermission() {

@@ -35,7 +35,7 @@ struct SecondaryButtonStyle: ButtonStyle {
         .padding(.vertical, 6)
         .background(
             RoundedRectangle(cornerRadius: 6)
-                .fill(Color.gray.opacity(0.3))
+                .fill(Color.gray.opacity(0.18))
         )
         .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
         .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)

@@ -83,6 +83,8 @@ struct SUISecondaryPageContainer<Content: View>: View {
                                 .multilineTextAlignment(.leading)
                                 .lineLimit(nil)
                                 .padding(.top, 3)
+                                .padding(.trailing, 80)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .padding(.horizontal, 16)

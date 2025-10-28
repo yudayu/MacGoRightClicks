@@ -158,9 +158,9 @@ class PurchaseManager {
         }
         #endif
 
-#if DEBUG
-        if let override = PurchaseManager.debugOverrideStatus { return override }
-#endif
+ #if DEBUG
+         if let override = PurchaseManager.debugOverrideStatus { return override }
+ #endif
         return purchaseStatus
     }
     

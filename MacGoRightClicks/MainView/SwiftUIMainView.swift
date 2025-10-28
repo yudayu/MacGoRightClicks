@@ -242,12 +242,9 @@ struct EnvironmentMenuCardView: View {
         }
         .scaleEffect(isHovered ? 1.02 : 1.0)
         .animation(.easeInOut(duration: 0.2), value: isHovered)
-//        .onHover { hovering in
-//            isHovered = hovering
-//            if hovering && !animationStarted {
-//                startFallingAnimation()
-//            }
-//        }
+        .onHover { hovering in
+            isHovered = hovering
+        }
         .onTapGesture {
             onTap()
         }
@@ -674,8 +671,24 @@ struct MainContentView: View {
             .padding(.top, 20)
             .padding(.bottom, 14)
             
-            EnvironmentMenuCardView(onTap: onEnvironmentMenuTap)
-            ObjectMenuCardView(onTap: onObjectMenuTap)
+            EnvironmentMenuCardView(onTap: {
+                // 先执行原有的环境菜单切换操作
+                onEnvironmentMenuTap()
+                
+                // 延迟发送新建空白文件的通知，确保一级页面切换完成
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    NotificationCenter.default.post(name: .createBlankFileClicked, object: nil)
+                }
+            })
+            ObjectMenuCardView(onTap: {
+                // 先执行原有的对象菜单切换操作
+                onObjectMenuTap()
+                
+                // 延迟发送右键操作功能的通知，确保一级页面切换完成
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    NotificationCenter.default.post(name: .rightClickOperationsClicked, object: nil)
+                }
+            })
             
             HStack(spacing: 6){
                 PreferenceCardView(isSelected: selectedCard == "preferences", onTap: {

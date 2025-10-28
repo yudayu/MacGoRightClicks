@@ -86,7 +86,7 @@ struct SUIDuplicateFileCleanupModalView: View {
             )
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
-            .frame(height: showAuthorizationBanner ? 216 : 216)
+            .frame(height: 256)
             .padding(.top, 16)
 //            .padding(.bottom, 16)
         }
@@ -527,7 +527,7 @@ struct DiscreteMinFileSizeSlider: View {
         let sliderTopY = 12 - sliderHeight / 2
         let bubbleCenterY = sliderTopY - 2 - triangleHeight - bubbleHeight / 2
         
-        return VStack(spacing: 6) {
+        return VStack(alignment: .leading ) {
             ZStack(alignment: .leading) {
                 // 基线（在容器中垂直居中）
                 Rectangle()
@@ -595,7 +595,7 @@ struct DiscreteMinFileSizeSlider: View {
                     .transition(.opacity)
                 }
             }
-            .frame(height: 36)
+            .frame(height: 24)
             .frame(width: trackWidth)
             
             // 刻度值（基线下方）
@@ -607,24 +607,30 @@ struct DiscreteMinFileSizeSlider: View {
                 Text("20MB")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
+                    .padding(.leading, 10)
                 Spacer()
                 Text("40MB")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
+//                    .padding(.leading, 10)
                 Spacer()
                 Text("60MB")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
+                    //.padding(.leading, 10)
                 Spacer()
                 Text("80MB")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
+                    //.padding(.leading, 10)
                 Spacer()
                 Text("100MB")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
+                    //.padding(.leading, 10)
             }
-            .frame(width: trackWidth)
+            .frame(width: trackWidth + 20)
+//            .padding(.leading, 10)
         }
         .padding(.top, 16)
     }
@@ -641,9 +647,9 @@ struct CombinedCleanupSettingsSection: View {
     let onFolderChange: (String) -> Void
     
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 24) {
             // 顶部：最小文件大小设置（扁平结构）
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 24) {
                 HStack() {
 //                    Image("forward")
 //                        .resizable()
@@ -659,7 +665,7 @@ struct CombinedCleanupSettingsSection: View {
                         onSizeChange: onSizeChange
                     )
                     Spacer()
-                }.padding(.top, 30)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 20)
@@ -701,7 +707,7 @@ struct CombinedCleanupSettingsSection: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.bottom, 12)
+            .padding(.bottom, 56)
         }
         .background(
             RoundedRectangle(cornerRadius: 16)

@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 
 struct SUILaunchSwitchAppModalView: View {
     @State private var isEnabled = true
-    @State private var showIcons = false
+    @State private var showIcons = true
     @State private var quickLaunchItems: [QuickLaunchItem] = []
     @State private var selectedRowIndex: Int? = nil
     @State private var showDeleteConfirmation = false

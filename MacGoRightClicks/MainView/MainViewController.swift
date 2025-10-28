@@ -81,6 +81,9 @@ class MainViewController: NSViewController {
             sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
             sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
             
+            // 首次安装时自动扫描并初始化打开方式功能
+            initializeOpenWithFeature()
+            
 //            AppDelegate().requestFullDiskAccess()
         }
     
@@ -182,6 +185,9 @@ class MainViewController: NSViewController {
             // 初始化默认脚本（如果不存在）
             initializeDefaultScripts()
             
+            // 初始化打开方式功能（如果不存在）
+            initializeOpenWithFeature()
+            
             sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
             sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
             
@@ -278,6 +284,37 @@ class MainViewController: NSViewController {
         }
         
         logInfo("🎉 默认脚本初始化完成")
+    }
+    
+    // 初始化打开方式功能
+    private func initializeOpenWithFeature() {
+        logInfo("🚀 开始初始化打开方式功能...")
+        
+        // 检查是否已经有打开方式数据
+        if ContexMenuItems.checkOpenWithAvailable() {
+            logInfo("✅ 打开方式功能已存在，跳过初始化")
+            return
+        }
+        
+        // 扫描已安装的目录编辑器应用
+        let scannedItems = ContexMenuItems.scanInstalledDirectoryEditors()
+        
+        if scannedItems.isEmpty {
+            logInfo("⚠️ 未找到可用的目录编辑器应用")
+            return
+        }
+        
+        // 保存扫描到的应用
+        ContexMenuItems.saveOpenWithItems(scannedItems)
+        
+        // 启用打开方式功能
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.openWithEnable)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.openWithIconEnable)
+            sharedDefaults.synchronize()
+        }
+        
+        logInfo("✅ 打开方式功能初始化完成，找到 \(scannedItems.count) 个应用")
     }
     
     private func compareVersions(_ version1: String, _ version2: String) -> ComparisonResult {

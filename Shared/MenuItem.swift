@@ -86,6 +86,7 @@ struct UserDefaultsKeys {
     // 打开方式相关
     static let openWithItems = "com.macgo.rightclicks.openWithItems"
     static let openWithEnable = "com.macgo.rightclicks.openWithEnable"
+    static let openWithIconEnable = "com.macgo.rightclicks.openWithIconEnable"
     
     static let appsLocalizedTitle = "com.macgo.rightclicks.appsLocalizedTitle"
     static let forderLocalizedTitle = "com.macgo.rightclicks.forderLocalizedTitle"
