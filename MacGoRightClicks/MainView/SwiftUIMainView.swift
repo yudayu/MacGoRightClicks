@@ -275,42 +275,48 @@ struct EnvironmentMenuCardView: View {
                 x: 50, 
                 delay: 0.4,
                 title: NSLocalizedString("启动应用", comment: "Launch App"),
-                icon: "FallingSwitchApps"
+                icon: "FallingSwitchApps",
+                functionType: .launchApp
             ),
             FallingElement(
                 id: 5, 
                 x: 120, 
                 delay: 0.8,
                 title: NSLocalizedString("快速访问", comment: "Quick Access"),
-                icon: "FallingQuickAccess"
+                icon: "FallingQuickAccess",
+                functionType: .quickAccess
             ),
             FallingElement(
                 id: 6, 
                 x: 30, 
                 delay: 1.0,
                 title: NSLocalizedString("截屏录屏", comment: "Screenshot & Screen Record"),
-                icon: "FallingScreenshot"
+                icon: "FallingScreenshot",
+                functionType: .screenshot
             ),
             FallingElement(
                 id: 4, 
                 x: 130, 
                 delay: 0.6,
                 title: NSLocalizedString("执行脚本", comment: "Execute Script"),
-                icon: "FallingScript"
+                icon: "FallingScript",
+                functionType: .executeScript
             ),
             FallingElement(
                 id: 2, 
                 x: 30, 
                 delay: 0.2,
                 title: NSLocalizedString("文件清理", comment: "File Cleanup"),
-                icon: "FallingCleanupNoise"
+                icon: "FallingCleanupNoise",
+                functionType: .fileCleanup
             ),
             FallingElement(
                 id: 1, 
                 x: 140, 
                 delay: 0.0,
                 title: NSLocalizedString("新建文件", comment: "New File"),
-                icon: "FallingNewFile"
+                icon: "FallingNewFile",
+                functionType: .newFile
             ),
         ]
     }
@@ -388,6 +394,17 @@ struct FallingElement: Identifiable {
     // 环境菜单项数据
     let title: String
     let icon: String
+    let functionType: FallingElementFunctionType // 添加功能类型标识
+}
+
+// 跌落元素功能类型枚举
+enum FallingElementFunctionType: String, CaseIterable {
+    case newFile = "newFile"
+    case fileCleanup = "fileCleanup"
+    case launchApp = "launchApp"
+    case executeScript = "executeScript"
+    case quickAccess = "quickAccess"
+    case screenshot = "screenshot"
 }
 
 // 跌落元素视图 - 专门设计的动画卡片
@@ -424,6 +441,7 @@ struct FallingElementView: View {
         .rotationEffect(.degrees(element.rotation))
         .animation(.easeIn(duration: 0.4).delay(element.delay), value: element.currentY)
         .onTapGesture {
+            print("🎯 FallingElement 被点击: \(element.title) (功能类型: \(element.functionType.rawValue))")
             // 根据卡片类型发送相应的通知
             handleCardClick(for: element)
         }
@@ -431,26 +449,34 @@ struct FallingElementView: View {
     
     // 处理卡片点击事件
     private func handleCardClick(for element: FallingElement) {
+        print("🚀 开始处理 FallingElement 点击: \(element.functionType.rawValue)")
+        
         // 先发送切换到环境操作菜单的通知
         NotificationCenter.default.post(name: .switchToEnvironmentMenu, object: nil)
+        print("📡 已发送切换到环境操作菜单的通知")
         
         // 延迟发送二级页面跳转通知，确保一级页面切换完成
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            switch element.title {
-            case "新建文件":
+            print("⏰ 延迟发送二级页面跳转通知")
+            switch element.functionType {
+            case .newFile:
+                print("📄 发送新建文件通知")
                 NotificationCenter.default.post(name: .createBlankFileClicked, object: nil)
-            case "文件清理":
+            case .fileCleanup:
+                print("🧹 发送文件清理通知")
                 NotificationCenter.default.post(name: .duplicateFileCleanupClicked, object: nil)
-            case "启动应用":
+            case .launchApp:
+                print("🚀 发送启动应用通知")
                 NotificationCenter.default.post(name: .launchSwitchAppClicked, object: nil)
-            case "执行脚本":
+            case .executeScript:
+                print("📜 发送执行脚本通知")
                 NotificationCenter.default.post(name: .executeScriptClicked, object: nil)
-            case "快速访问":
+            case .quickAccess:
+                print("⚡ 发送快速访问通知")
                 NotificationCenter.default.post(name: .accessFolderWebClicked, object: nil)
-            case "截屏录屏":
+            case .screenshot:
+                print("📸 发送截屏录屏通知")
                 NotificationCenter.default.post(name: .screenRecordScreenshotClicked, object: nil)
-            default:
-                break
             }
         }
     }
@@ -692,25 +718,31 @@ struct MainContentView: View {
             
             HStack(spacing: 6){
                 PreferenceCardView(isSelected: selectedCard == "preferences", onTap: {
+                    print("🎯 偏好设置按钮被点击，当前 selectedCard: \(selectedCard ?? "nil")")
                     if selectedCard == "preferences" {
+                        print("🔄 关闭偏好设置页面")
                         selectedCard = nil
                         // 隐藏偏好设置页面
                         NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                     } else {
+                        print("🔄 打开偏好设置页面")
                         selectedCard = "preferences"
                         // 显示偏好设置页面
                         NotificationCenter.default.post(name: .preferencesClicked, object: nil)
                     }
                 })
                 TutorialCardView(isSelected: selectedCard == "tutorial", onTap: {
+                    print("🎯 教程按钮被点击，当前 selectedCard: \(selectedCard ?? "nil")")
                     if selectedCard == "tutorial" {
+                        print("🔄 关闭教程页面")
                         selectedCard = nil
                         // 隐藏使用教程页面
                         NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                     } else {
+                        print("🔄 打开教程页面")
                         selectedCard = "tutorial"
-                        // 显示使用教程页面
-                        NotificationCenter.default.post(name: .tutorialClicked, object: nil)
+                        // 显示使用教程页面，传递操作类型
+                        NotificationCenter.default.post(name: .tutorialClicked, object: "open")
                     }
                 })
             }
@@ -718,11 +750,14 @@ struct MainContentView: View {
             HStack(spacing: 6){
                 SupportCardView()
                 MoreAppsCardView(isSelected: selectedCard == "moreApps", onTap: {
+                    print("🎯 更多Apps按钮被点击，当前 selectedCard: \(selectedCard ?? "nil")")
                     if selectedCard == "moreApps" {
+                        print("🔄 关闭更多Apps页面")
                         selectedCard = nil
                         // 隐藏更多Apps页面
                         NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                     } else {
+                        print("🔄 打开更多Apps页面")
                         selectedCard = "moreApps"
                         // 显示更多Apps页面
                         NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
@@ -733,6 +768,7 @@ struct MainContentView: View {
         }
         .padding(.leading, 10)
         .onReceive(NotificationCenter.default.publisher(for: .hideSecondaryView)) { _ in
+            print("📡 收到 hideSecondaryView 通知，将 selectedCard 设置为 nil")
             selectedCard = nil
         }
     }
