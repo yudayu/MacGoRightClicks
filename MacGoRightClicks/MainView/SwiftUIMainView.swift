@@ -218,7 +218,7 @@ struct EnvironmentMenuCardView: View {
                         .fill(.ultraThinMaterial)
                         .frame(width: 210, height: 34)
                         .overlay(
-                            Text(NSLocalizedString("新增功能 - 执行脚本，快去体验吧!", comment: "New Feature - Execute Script, come and experience it!"))
+                            Text(NSLocalizedString("新建文件-灵感无界，文件随心而生", comment: "New File - Unlimited Inspiration, Files Born at Will"))
                                 .font(.system(size: 11))
                                 .foregroundColor(.secondary)
                         )
@@ -262,9 +262,9 @@ struct EnvironmentMenuCardView: View {
         // 先发送切换到环境操作菜单的通知
         NotificationCenter.default.post(name: .switchToEnvironmentMenu, object: nil)
         
-        // 延迟发送脚本执行页面跳转通知，确保一级页面切换完成
+        // 延迟发送新建文件页面跳转通知，确保一级页面切换完成
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            NotificationCenter.default.post(name: .executeScriptClicked, object: nil)
+            NotificationCenter.default.post(name: .createBlankFileClicked, object: nil)
         }
     }
     

@@ -5496,6 +5496,7 @@
       }
     },
     "关闭页面" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22170,113 +22171,6 @@
         }
       }
     },
-    "新增功能 - 执行脚本，快去体验吧!" : {
-      "comment" : "New Feature - Execute Script, come and experience it!",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ميزة جديدة - تنفيذ البرامج النصية، جربها الآن!"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Funktion - Skripte ausführen, jetzt testen!"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New Feature - Execute Scripts, try it now!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Nueva función - Ejecutar scripts, pruébalo ya!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvelle fonctionnalité - Exécuter des scripts, essayez-la maintenant !"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "नई सुविधा - स्क्रिप्ट निष्पादित करें, अभी अनुभव करें!"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fitur baru - Jalankan skrip, coba sekarang!"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuova funzionalità - Esegui script, provalo ora!"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新機能 - スクリプトを実行、今すぐ体験しよう！"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "새로운 기능 - 스크립트 실행, 지금 체험하세요!"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nieuwe functie - Voer scripts uit, probeer het nu!"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novo recurso - Executar scripts, experimente agora!"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Новая функция - Выполнение скриптов, попробуйте сейчас!"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "புதிய அம்சம் - ஸ்கிரிப்ட்களை இயக்கவும், இப்போது அனுபவிக்கவும்!"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni özellik - Betikleri çalıştır, şimdi deneyin!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新增功能 - 执行脚本，快去体验吧!"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新增功能 - 執行腳本，快去體驗吧!"
-          }
-        }
-      }
-    },
     "新建后自动打开文件" : {
       "localizations" : {
         "ar" : {
@@ -22486,6 +22380,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增檔案"
+          }
+        }
+      }
+    },
+    "新建文件-灵感无界，文件随心而生" : {
+      "comment" : "New File - Unlimited Inspiration, Files Born at Will",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملف جديد - إلهام بلا حدود، الملفات تولد حسب الرغبة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Datei - Unbegrenzte Inspiration, Dateien entstehen nach Belieben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New File - Unlimited Inspiration, Files Born at Will"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo nuevo - Inspiración ilimitada, archivos nacen a voluntad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau fichier - Inspiration illimitée, fichiers nés à volonté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नई फ़ाइल - असीमित प्रेरणा, फ़ाइलें इच्छानुसार जन्म लेती हैं"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File Baru - Inspirasi Tanpa Batas, File Lahir Sesuka Hati"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo file - Ispirazione illimitata, file nati a volontà"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規ファイル - 無限のインスピレーション、思いのままにファイルが生まれる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 파일 - 무한한 영감, 마음대로 파일이 탄생하다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw bestand - Onbeperkte inspiratie, bestanden geboren naar wens"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo arquivo - Inspiração ilimitada, arquivos nascem à vontade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый файл - Безграничное вдохновение, файлы рождаются по желанию"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "புதிய கோப்பு - வரம்பற்ற ஈர்க்கும் திறன், கோப்புகள் விருப்பத்திற்கேற்ப பிறக்கின்றன"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni dosya - Sınırsız ilham, dosyalar isteğe göre doğar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建文件-灵感无界，文件随心而生"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建檔案-靈感無界，檔案隨心而生"
           }
         }
       }

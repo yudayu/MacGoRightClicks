@@ -82,13 +82,12 @@ struct SUIDuplicateFileCleanupModalView: View {
                 onFolderChange: { newFolder in
                     targetFolder = newFolder
                     ContexMenuItems.saveDuplicateFileCleanupTargetFolder(newFolder)
-                }
+                },
+                containerHeight: 210
             )
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity)
-            .frame(height: 256)
-            .padding(.top, 16)
-//            .padding(.bottom, 16)
+            .padding(.top, 14)
+
         }
         
         return SUISecondaryPageContainer(
@@ -448,7 +447,6 @@ struct FileTypeItemIcon: View {
     }
 }
 
-// 已移除 MinFileSizeSetting，改为在 CombinedCleanupSettingsSection 中扁平排布
 
 // MARK: - 文件大小滑块
 struct FileSizeSlider: View {
@@ -645,6 +643,7 @@ struct CombinedCleanupSettingsSection: View {
     let onSizeChange: (FileSizeValue) -> Void
     let onMethodChange: (DuplicateFileRemovalMethod) -> Void
     let onFolderChange: (String) -> Void
+    let containerHeight: CGFloat
     
     var body: some View {
         VStack(spacing: 24) {
@@ -709,10 +708,13 @@ struct CombinedCleanupSettingsSection: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 56)
         }
+        .frame(maxWidth: .infinity)
+        .frame(height: containerHeight, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color("InnerFrame"))
         )
+        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 }
 

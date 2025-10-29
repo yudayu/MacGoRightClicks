@@ -39,6 +39,22 @@ class DuplicateFileScanner {
         NSLog("👀 开始扫描重复文件，文件类型: \(getFileTypeDisplayName(fileType))")
         NSLog("👀 扫描目标数量: \(urls.count)")
         
+        // 检查权限并开始访问安全作用域资源
+        var accessedURLs: [URL] = []
+        for url in urls {
+            if FinderSyncAuthorization.shared.checkAndRestoreAccess(for: url) {
+                accessedURLs.append(url)
+                NSLog("👀 权限检查通过: \(url.path)")
+            } else {
+                NSLog("❌ 权限检查失败: \(url.path)")
+            }
+        }
+        
+        if accessedURLs.isEmpty {
+            NSLog("❌ 没有可访问的URL，扫描终止")
+            return [:]
+        }
+        
         var fileHashes: [String: [URL]] = [:]
         let fileManager = FileManager.default
         
@@ -50,11 +66,11 @@ class DuplicateFileScanner {
         let minScanBytes = ContexMenuItems.loadDuplicateFileCleanupMinSize().bytes
         NSLog("👀 最小扫描文件大小(字节): \(minScanBytes)")
         
-        for url in urls {
+        for url in accessedURLs {
             if url.hasDirectoryPath {
                 NSLog("👀 扫描目录: \(url.path)")
                 // 递归扫描目录（带最小体积过滤）
-                scanDirectory(url, fileManager: fileManager, allowedExtensions: allowedExtensions, minScanBytes: minScanBytes, fileHashes: &fileHashes)
+                scanDirectory(url, fileManager: fileManager, allowedExtensions: allowedExtensions, minScanBytes: minScanBytes, fileHashes: &fileHashes, fileType: fileType)
             } else if isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions) {
                 // 小于阈值则跳过
                 let sz = fileSize(url)
@@ -77,27 +93,59 @@ class DuplicateFileScanner {
         
         // 只返回有重复的文件组
         let duplicateFiles = fileHashes.filter { $0.value.count > 1 }
-        NSLog("👀 扫描完成，发现 \(duplicateFiles.count) 组重复文件")
+        NSLog("👀 扫描完成，总哈希组数: \(fileHashes.count)，发现 \(duplicateFiles.count) 组重复文件")
         
-        for (hash, files) in duplicateFiles {
-            NSLog("👀 重复文件组（\(files.count)个文件）: \(files.map { $0.lastPathComponent }.joined(separator: ", "))")
+        // 详细输出所有哈希组信息
+        for (hash, files) in fileHashes {
+            if files.count > 1 {
+                NSLog("👀 重复文件组（\(files.count)个文件）: \(files.map { $0.lastPathComponent }.joined(separator: ", "))")
+                NSLog("👀 哈希值: \(hash.prefix(16))...")
+            } else {
+                NSLog("👀 唯一文件: \(files.first?.lastPathComponent ?? "未知") - 哈希: \(hash.prefix(8))...")
+            }
+        }
+        
+        // 停止访问安全作用域资源
+        for url in accessedURLs {
+            FinderSyncAuthorization.shared.stopAccessing(for: url)
         }
         
         return duplicateFiles
     }
 
-    /// 扫描并返回重复结果与全量统计
-    static func scanWithStats(in urls: [URL], fileType: DuplicateFileCleanupActionType) -> (duplicates: [String: [URL]], stats: DuplicateScanStats) {
+    /// 扫描并返回重复结果与全量统计（带进度回调）
+    static func scanWithStats(in urls: [URL], fileType: DuplicateFileCleanupActionType, onProgress: @escaping (String, Double) -> Void) -> (duplicates: [String: [URL]], stats: DuplicateScanStats) {
         var stats = DuplicateScanStats()
 
         NSLog("👀 开始统计本次扫描范围内的文件体积（仅统计满足筛选且为重复的文件）")
+        
+        // 检查权限并开始访问安全作用域资源
+        var accessedURLs: [URL] = []
+        for url in urls {
+            if FinderSyncAuthorization.shared.checkAndRestoreAccess(for: url) {
+                accessedURLs.append(url)
+                NSLog("👀 权限检查通过: \(url.path)")
+            } else {
+                NSLog("❌ 权限检查失败: \(url.path)")
+            }
+        }
+        
+        if accessedURLs.isEmpty {
+            NSLog("❌ 没有可访问的URL，扫描终止")
+            return ([:], stats)
+        }
 
         var fileHashes: [String: [URL]] = [:]
         let fileManager = FileManager.default
         let allowedExtensions = getFileExtensions(for: fileType)
         let minScanBytes = ContexMenuItems.loadDuplicateFileCleanupMinSize().bytes
-
-        func walk(_ dir: URL) {
+        
+        // 先统计总文件数用于进度计算
+        var totalFiles = 0
+        var processedFiles = 0
+        
+        // 统计阶段
+        func countFiles(_ dir: URL) {
             do {
                 let contents = try fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey, .isHiddenKey], options: [.skipsHiddenFiles])
                 for url in contents {
@@ -105,18 +153,97 @@ class DuplicateFileScanner {
                     var isDirectory: ObjCBool = false
                     if fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) {
                         if isDirectory.boolValue {
-                            walk(url)
+                            countFiles(url)
                         } else {
-                            // 重复检测：遵循筛选类型 + 最小体积
-                            if fileType == .allFiles || isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions) {
+                            let isTypeAllowed = fileType == .allFiles || isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions)
+                            if isTypeAllowed {
                                 let size = fileSize(url)
-                                if size < minScanBytes { continue }
-                                if let hash = calculateFileHash(url) {
-                                    if fileHashes[hash] == nil { fileHashes[hash] = [] }
-                                    fileHashes[hash]?.append(url)
+                                if size >= minScanBytes {
+                                    totalFiles += 1
                                 }
                             }
                         }
+                    }
+                }
+            } catch {
+                NSLog("👀 统计文件数失败: \(error.localizedDescription) - \(dir.path)")
+            }
+        }
+        
+        // 先统计所有符合条件的文件数
+        for url in accessedURLs {
+            if isHidden(url) { continue }
+            var isDirectory: ObjCBool = false
+            if fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) {
+                if isDirectory.boolValue {
+                    countFiles(url)
+                } else {
+                    let isTypeAllowed = fileType == .allFiles || isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions)
+                    if isTypeAllowed {
+                        let size = fileSize(url)
+                        if size >= minScanBytes {
+                            totalFiles += 1
+                        }
+                    }
+                }
+            }
+        }
+        
+        NSLog("👀 预计扫描文件总数: \(totalFiles)")
+
+        func walk(_ dir: URL) {
+            NSLog("👀 开始遍历目录: \(dir.path)")
+            do {
+                let contents = try fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey, .isHiddenKey], options: [.skipsHiddenFiles])
+                NSLog("👀 目录内容数量: \(contents.count) - \(dir.lastPathComponent)")
+                for url in contents {
+                    NSLog("👀 检查项目: \(url.lastPathComponent)")
+                    if isHidden(url) { 
+                        NSLog("👀 跳过隐藏文件: \(url.lastPathComponent)")
+                        continue 
+                    }
+                    var isDirectory: ObjCBool = false
+                    if fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) {
+                        if isDirectory.boolValue {
+                            NSLog("👀 进入子目录: \(url.lastPathComponent)")
+                            walk(url)
+                        } else {
+                            NSLog("👀 处理文件: \(url.lastPathComponent)")
+                            // 重复检测：遵循筛选类型 + 最小体积
+                            let isTypeAllowed = fileType == .allFiles || isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions)
+                            NSLog("👀 文件类型检查: \(url.lastPathComponent) - 扩展名: \(url.pathExtension.lowercased()) - 允许: \(isTypeAllowed)")
+                            
+                            if isTypeAllowed {
+                                let size = fileSize(url)
+                                NSLog("👀 文件大小: \(url.lastPathComponent) - \(size) 字节 (最小: \(minScanBytes))")
+                                if size < minScanBytes { 
+                                    NSLog("👀 跳过文件（小于最小扫描值）: \(url.lastPathComponent)")
+                                    continue 
+                                }
+                                
+                                // 更新进度回调
+                                processedFiles += 1
+                                let progress = totalFiles > 0 ? Double(processedFiles) / Double(totalFiles) : 0.0
+                                onProgress(url.path, progress)
+                                
+                                NSLog("👀 开始计算哈希: \(url.lastPathComponent)")
+                                if let hash = calculateFileHash(url) {
+                                    NSLog("👀 哈希计算成功: \(url.lastPathComponent) - 哈希: \(hash.prefix(8))...")
+                                    if fileHashes[hash] == nil { 
+                                        fileHashes[hash] = []
+                                        NSLog("👀 创建新的哈希组: \(hash.prefix(8))...")
+                                    }
+                                    fileHashes[hash]?.append(url)
+                                    NSLog("👀 添加到哈希组: \(url.lastPathComponent) - 当前组内文件数: \(fileHashes[hash]?.count ?? 0)")
+                                } else {
+                                    NSLog("👀 哈希计算失败: \(url.lastPathComponent)")
+                                }
+                            } else {
+                                NSLog("👀 跳过文件（类型不匹配）: \(url.lastPathComponent)")
+                            }
+                        }
+                    } else {
+                        NSLog("👀 文件不存在: \(url.path)")
                     }
                 }
             } catch {
@@ -124,27 +251,69 @@ class DuplicateFileScanner {
             }
         }
 
-        for url in urls {
-            if isHidden(url) { continue }
+        for url in accessedURLs {
+            NSLog("👀 处理URL: \(url.path)")
+            if isHidden(url) { 
+                NSLog("👀 跳过隐藏URL: \(url.path)")
+                continue 
+            }
             var isDirectory: ObjCBool = false
             if fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) {
                 if isDirectory.boolValue {
+                    NSLog("👀 是目录，开始walk: \(url.path)")
                     walk(url)
                 } else {
-                    if fileType == .allFiles || isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions) {
+                    NSLog("👀 是文件，直接处理: \(url.path)")
+                    let isTypeAllowed = fileType == .allFiles || isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions)
+                    NSLog("👀 文件类型检查: \(url.lastPathComponent) - 扩展名: \(url.pathExtension.lowercased()) - 允许: \(isTypeAllowed)")
+                    
+                    if isTypeAllowed {
                         let size = fileSize(url)
-                        if size < minScanBytes { continue }
-                        if let hash = calculateFileHash(url) {
-                            if fileHashes[hash] == nil { fileHashes[hash] = [] }
-                            fileHashes[hash]?.append(url)
+                        NSLog("👀 文件大小: \(url.lastPathComponent) - \(size) 字节 (最小: \(minScanBytes))")
+                        if size < minScanBytes { 
+                            NSLog("👀 跳过文件（小于最小扫描值）: \(url.lastPathComponent)")
+                            continue 
                         }
+                        
+                        // 更新进度回调
+                        processedFiles += 1
+                        let progress = totalFiles > 0 ? Double(processedFiles) / Double(totalFiles) : 0.0
+                        onProgress(url.path, progress)
+                        
+                        NSLog("👀 开始计算哈希: \(url.lastPathComponent)")
+                        if let hash = calculateFileHash(url) {
+                            NSLog("👀 哈希计算成功: \(url.lastPathComponent) - 哈希: \(hash.prefix(8))...")
+                            if fileHashes[hash] == nil { 
+                                fileHashes[hash] = []
+                                NSLog("👀 创建新的哈希组: \(hash.prefix(8))...")
+                            }
+                            fileHashes[hash]?.append(url)
+                            NSLog("👀 添加到哈希组: \(url.lastPathComponent) - 当前组内文件数: \(fileHashes[hash]?.count ?? 0)")
+                        } else {
+                            NSLog("👀 哈希计算失败: \(url.lastPathComponent)")
+                        }
+                    } else {
+                        NSLog("👀 跳过文件（类型不匹配）: \(url.lastPathComponent)")
                     }
                 }
+            } else {
+                NSLog("👀 URL不存在: \(url.path)")
             }
         }
 
         // 仅取重复文件组
         let duplicates = fileHashes.filter { $0.value.count > 1 }
+        NSLog("👀 scanWithStats 完成，总哈希组数: \(fileHashes.count)，发现 \(duplicates.count) 组重复文件")
+        
+        // 详细输出所有哈希组信息
+        for (hash, files) in fileHashes {
+            if files.count > 1 {
+                NSLog("👀 重复文件组（\(files.count)个文件）: \(files.map { $0.lastPathComponent }.joined(separator: ", "))")
+                NSLog("👀 哈希值: \(hash.prefix(16))...")
+            } else {
+                NSLog("👀 唯一文件: \(files.first?.lastPathComponent ?? "未知") - 哈希: \(hash.prefix(8))...")
+            }
+        }
 
         // 预热：在扫描完成阶段预热重复文件属性缓存，减少结果页等待
         let allDupUrls = duplicates.values.flatMap { $0 }
@@ -172,6 +341,12 @@ class DuplicateFileScanner {
         }
 
         NSLog("👀 统计完成：重复文件总字节 \(stats.allFilesBytes)")
+        
+        // 停止访问安全作用域资源
+        for url in accessedURLs {
+            FinderSyncAuthorization.shared.stopAccessing(for: url)
+        }
+        
         return (duplicates, stats)
     }
     
@@ -194,39 +369,54 @@ class DuplicateFileScanner {
     }
     
     /// 递归扫描目录
-    private static func scanDirectory(_ directory: URL, fileManager: FileManager, allowedExtensions: Set<String>, minScanBytes: Int64, fileHashes: inout [String: [URL]]) {
+    private static func scanDirectory(_ directory: URL, fileManager: FileManager, allowedExtensions: Set<String>, minScanBytes: Int64, fileHashes: inout [String: [URL]], fileType: DuplicateFileCleanupActionType = .allFiles) {
         do {
             let contents = try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isDirectoryKey, .isHiddenKey], options: [.skipsHiddenFiles])
             NSLog("👀 目录内容数量: \(contents.count) - \(directory.lastPathComponent)")
+            NSLog("👀 当前扫描文件类型: \(getFileTypeDisplayName(fileType))")
+            NSLog("👀 允许的扩展名: \(allowedExtensions.isEmpty ? "所有文件" : allowedExtensions.joined(separator: ", "))")
             
             for url in contents {
-                if isHidden(url) { continue }
+                NSLog("👀 检查文件: \(url.lastPathComponent)")
+                if isHidden(url) { 
+                    NSLog("👀 跳过隐藏文件: \(url.lastPathComponent)")
+                    continue 
+                }
                 var isDirectory: ObjCBool = false
                 if fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) {
                     if isDirectory.boolValue {
                         NSLog("👀 进入子目录: \(url.lastPathComponent)")
                         // 递归扫描子目录
-                        scanDirectory(url, fileManager: fileManager, allowedExtensions: allowedExtensions, minScanBytes: minScanBytes, fileHashes: &fileHashes)
-                    } else if isFileTypeAllowed(url, fileType: .allFiles, allowedExtensions: allowedExtensions) {
-                        // 小于阈值则跳过
-                        let sz = fileSize(url)
-                        if sz < minScanBytes {
-                            NSLog("👀 跳过文件（小于最小扫描值）: \(url.lastPathComponent) - \(sz) B < \(minScanBytes) B")
-                            continue
-                        }
-                        NSLog("👀 处理文件: \(url.lastPathComponent)")
-                        // 扫描文件
-                        if let hash = calculateFileHash(url) {
-                            if fileHashes[hash] == nil {
-                                fileHashes[hash] = []
-                            }
-                            fileHashes[hash]?.append(url)
-                            NSLog("👀 文件哈希: \(hash.prefix(8))... - \(url.lastPathComponent)")
-                        } else {
-                            NSLog("👀 计算哈希失败: \(url.lastPathComponent)")
-                        }
+                        scanDirectory(url, fileManager: fileManager, allowedExtensions: allowedExtensions, minScanBytes: minScanBytes, fileHashes: &fileHashes, fileType: fileType)
                     } else {
-                        NSLog("👀 跳过文件（类型不匹配）: \(url.lastPathComponent)")
+                        // 检查文件类型是否允许
+                        let isTypeAllowed = isFileTypeAllowed(url, fileType: fileType, allowedExtensions: allowedExtensions)
+                        NSLog("👀 文件类型检查: \(url.lastPathComponent) - 扩展名: \(url.pathExtension.lowercased()) - 允许: \(isTypeAllowed)")
+                        
+                        if isTypeAllowed {
+                            // 小于阈值则跳过
+                            let sz = fileSize(url)
+                            NSLog("👀 文件大小: \(url.lastPathComponent) - \(sz) 字节 (最小: \(minScanBytes))")
+                            if sz < minScanBytes {
+                                NSLog("👀 跳过文件（小于最小扫描值）: \(url.lastPathComponent) - \(sz) B < \(minScanBytes) B")
+                                continue
+                            }
+                            NSLog("👀 开始处理文件: \(url.lastPathComponent)")
+                            // 扫描文件
+                            if let hash = calculateFileHash(url) {
+                                NSLog("👀 计算哈希成功: \(url.lastPathComponent) - 哈希: \(hash.prefix(8))...")
+                                if fileHashes[hash] == nil {
+                                    fileHashes[hash] = []
+                                    NSLog("👀 创建新的哈希组: \(hash.prefix(8))...")
+                                }
+                                fileHashes[hash]?.append(url)
+                                NSLog("👀 添加到哈希组: \(url.lastPathComponent) - 当前组内文件数: \(fileHashes[hash]?.count ?? 0)")
+                            } else {
+                                NSLog("👀 计算哈希失败: \(url.lastPathComponent)")
+                            }
+                        } else {
+                            NSLog("👀 跳过文件（类型不匹配）: \(url.lastPathComponent) - 扩展名: \(url.pathExtension.lowercased())")
+                        }
                     }
                 }
             }

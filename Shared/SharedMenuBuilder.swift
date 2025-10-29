@@ -621,16 +621,16 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         if context.isEmptySpace {
             // 空白处点击：打开 Finder 所在的文件夹
             targetURL = context.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-            menuTitle = LocalizationManager.shared.localizedString("用指定应用打开当前文件夹", comment: "Open current folder with app")
+            menuTitle = LocalizationManager.shared.localizedString("打开方式", comment: "Open current folder with app")
         } else if let selectedURL = context.firstSelectedURL {
             if selectedURL.isDirectory && !selectedURL.isVolumes {
                 // 文件夹点击：打开点击的文件夹
                 targetURL = selectedURL
-                menuTitle = LocalizationManager.shared.localizedString("用指定应用打开文件夹", comment: "Open folder with app")
+                menuTitle = LocalizationManager.shared.localizedString("打开方式", comment: "Open folder with app")
             } else {
                 // 文件点击：打开点击的文件
                 targetURL = selectedURL
-                menuTitle = LocalizationManager.shared.localizedString("用指定应用打开文件", comment: "Open file with app")
+                menuTitle = LocalizationManager.shared.localizedString("打开方式", comment: "Open file with app")
             }
         } else {
             return

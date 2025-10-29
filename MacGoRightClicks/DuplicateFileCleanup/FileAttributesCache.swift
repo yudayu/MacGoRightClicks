@@ -30,6 +30,12 @@ final class FileAttributesCache {
         cache.countLimit = 50_000 // 足以容纳大多数扫描规模
         cache.totalCostLimit = 0 // 使用默认内存策略
     }
+    
+    /// 创建新的独立缓存实例
+    init(independent: Bool) {
+        cache.countLimit = 50_000 // 足以容纳大多数扫描规模
+        cache.totalCostLimit = 0 // 使用默认内存策略
+    }
 
     // MARK: - Public API
 
@@ -77,6 +83,11 @@ final class FileAttributesCache {
         group.notify(queue: .main) {
             completion?()
         }
+    }
+    
+    /// 清理缓存，释放内存
+    func clearCache() {
+        cache.removeAllObjects()
     }
 
     // MARK: - Private

@@ -21,6 +21,9 @@ struct DuplicateFileCleanupContentView: View {
     @State private var isScanning = false
     @State private var scanProgress: Double = 0.0
     @State private var precomputedGroups: [DuplicateResultsGroup] = []
+    // 为每个窗口创建独立的缓存实例，避免多窗口间的缓存竞争
+    @State private var fileCache = FileAttributesCache(independent: true)
+    @State private var currentScanningFilePath: String = ""
     
     var body: some View {
         ZStack {
@@ -57,12 +60,8 @@ struct DuplicateFileCleanupContentView: View {
                     ScanningView(
                         progress: scanProgress,
                         isScanning: isScanning,
-                        onScanComplete: { result in
-                            duplicateFiles = result
-                            withAnimation(.easeInOut(duration: 0.5)) {
-                                currentStep = result.isEmpty ? .noDuplicates : .results
-                            }
-                        }
+                        currentFilePath: currentScanningFilePath,
+                        onClose: { closeWindow() }
                     )
                 case .results:
                     DuplicateFileCleanupResultsView(
@@ -70,6 +69,10 @@ struct DuplicateFileCleanupContentView: View {
                         stats: scanStats,
                         precomputedGroups: precomputedGroups,
                         onRescan: {
+                            // 清理之前的状态数据，避免数据污染
+                            duplicateFiles = [:]
+                            scanStats = .init()
+                            precomputedGroups = []
                             withAnimation(.easeInOut(duration: 0.5)) {
                                 currentStep = .scanning
                             }
@@ -90,6 +93,10 @@ struct DuplicateFileCleanupContentView: View {
                 case .noDuplicates:
                     NoDuplicatesView(
                         onRescan: {
+                            // 清理之前的状态数据，避免数据污染
+                            duplicateFiles = [:]
+                            scanStats = .init()
+                            precomputedGroups = []
                             withAnimation(.easeInOut(duration: 0.5)) {
                                 currentStep = .scanning
                             }
@@ -122,14 +129,28 @@ struct DuplicateFileCleanupContentView: View {
         .onAppear {
             startScanning()
         }
+        .onDisappear {
+            // 清理文件属性缓存，释放内存
+            fileCache.clearCache()
+        }
     }
     
     private func startScanning() {
+        // 清理之前的状态，确保每次扫描都是全新的
+        duplicateFiles = [:]
+        scanStats = .init()
+        precomputedGroups = []
         isScanning = true
         scanProgress = 0.0
+        currentScanningFilePath = ""
         
         DispatchQueue.global(qos: .userInitiated).async {
-            let resultWithStats = DuplicateFileScanner.scanWithStats(in: urls, fileType: fileType)
+            let resultWithStats = DuplicateFileScanner.scanWithStats(in: urls, fileType: fileType) { currentFilePath, progress in
+                DispatchQueue.main.async {
+                    currentScanningFilePath = currentFilePath
+                    scanProgress = progress
+                }
+            }
             // 扫描线程上直接做分组与初始排序的预计算（只做部分，避免阻塞 UI）
             enum InitialSortKey { case size, name, created }
             let initialSortKey: InitialSortKey = .size
@@ -140,15 +161,15 @@ struct DuplicateFileCleanupContentView: View {
             for (hash, files) in filtered {
                 guard let first = files.first else { continue }
                 let name = first.lastPathComponent
-                let size = FileAttributesCache.shared.size(for: first) ?? 0
-                let created = FileAttributesCache.shared.creationDate(for: first) ?? .distantPast
+                let size = fileCache.size(for: first) ?? 0
+                let created = fileCache.creationDate(for: first) ?? .distantPast
                 // 按初始排序规则对组内排序
                 let sortedFiles: [URL]
                 switch initialSortKey {
                 case .size:
                     sortedFiles = files.sorted { (lhs, rhs) in
-                        let l = FileAttributesCache.shared.size(for: lhs) ?? 0
-                        let r = FileAttributesCache.shared.size(for: rhs) ?? 0
+                        let l = fileCache.size(for: lhs) ?? 0
+                        let r = fileCache.size(for: rhs) ?? 0
                         return initialAscending ? (l < r) : (l > r)
                     }
                 case .name:
@@ -158,8 +179,8 @@ struct DuplicateFileCleanupContentView: View {
                     }
                 case .created:
                     sortedFiles = files.sorted { (lhs, rhs) in
-                        let l = FileAttributesCache.shared.creationDate(for: lhs) ?? .distantPast
-                        let r = FileAttributesCache.shared.creationDate(for: rhs) ?? .distantPast
+                        let l = fileCache.creationDate(for: lhs) ?? .distantPast
+                        let r = fileCache.creationDate(for: rhs) ?? .distantPast
                         return initialAscending ? (l < r) : (l > r)
                     }
                 }
@@ -192,6 +213,7 @@ struct DuplicateFileCleanupContentView: View {
             }
         }
     }
+
     
     private func startCleaning(urls: [URL]) {
         DispatchQueue.global(qos: .userInitiated).async {
@@ -337,9 +359,15 @@ enum DuplicateFileCleanupStep {
 struct ScanningView: View {
     let progress: Double
     let isScanning: Bool
-    let onScanComplete: ([String: [URL]]) -> Void
+    let currentFilePath: String
+    let onClose: () -> Void
     
     @State private var rotationAngle: Double = 0
+    
+    private var percentText: String {
+        let clamped = max(0, min(100, Int((progress * 100).rounded())))
+        return "\(clamped)%"
+    }
     
     var body: some View {
         VStack {
@@ -349,19 +377,44 @@ struct ScanningView: View {
                 .foregroundColor(.primary)
                 .padding(.top, 48)
             
-            // 旋转的扫描图片
-            Image("dark")
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 234, height: 234)
-                .rotationEffect(.degrees(rotationAngle))
-                .animation(.linear(duration: 2.0).repeatForever(autoreverses: false), value: rotationAngle)
-                .onAppear {
-                    rotationAngle = 360
-                }
-                .padding(.top, 78)
+            // 旋转的扫描图片 + 中心百分比
+            ZStack {
+                Image("dark")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 234, height: 234)
+                    .rotationEffect(.degrees(rotationAngle))
+                    .animation(.linear(duration: 2.0).repeatForever(autoreverses: false), value: rotationAngle)
+                
+                Text(percentText)
+                    .font(.system(size: 36, weight: .semibold))
+                    .foregroundColor(.primary)
+            }
+            .onAppear {
+                rotationAngle = 360
+            }
+            .onDisappear {
+            }
+            .padding(.top, 78)
+            
+            // 动态完整路径
+            Text(currentFilePath)
+                .font(.system(size: 14))
+                .foregroundColor(.secondary)
+                .padding(.top, 20)
+                .padding(.horizontal, 32)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(maxWidth: .infinity, alignment: .center)
             
             Spacer()
+            
+            // 关闭按钮
+            Button("关闭") {
+                onClose()
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .padding(.bottom, 40)
         }
     }
 }
@@ -395,8 +448,8 @@ struct NoDuplicatesView: View {
             
             Spacer()
             
-            // 关闭页面按钮
-            Button("关闭页面") {
+            // 重新扫描按钮
+            Button("重新扫描") {
                 onRescan()
             }
             .buttonStyle(PrimaryButtonStyle())
@@ -435,7 +488,7 @@ struct CleanupCompleteView: View {
             Spacer()
             
             // 关闭按钮
-            Button("关闭页面") {
+            Button("关闭") {
                 onClose()
             }
             .buttonStyle(PrimaryButtonStyle())
