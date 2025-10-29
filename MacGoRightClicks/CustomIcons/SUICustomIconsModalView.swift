@@ -12,6 +12,7 @@ struct SUICustomIconsModalView: View {
     @State private var isEnabled = true
     @State private var customIconItems: [CustomIconItem] = []
     @State private var selectedItemId: UUID?
+    @State private var editingItemId: UUID? = nil  // 跟踪当前正在编辑的项目
     @State private var showAddIconSheet = false
     @State private var showDeleteConfirmation = false
     @State private var draggingItem: CustomIconItem?
@@ -66,14 +67,24 @@ struct SUICustomIconsModalView: View {
                                         }
                                     ),
                                     isSelected: selectedItemId == item.id,
+                                    isEditing: editingItemId == item.id,
                                     isDragging: isDragging && draggingItem?.id == item.id,
-                                    onSelect: { selectedItemId = item.id },
+                                    onSelect: { 
+                                        // 如果选择了另一行，先退出当前编辑态
+                                        if editingItemId != nil && editingItemId != item.id {
+                                            editingItemId = nil
+                                        }
+                                        selectedItemId = item.id 
+                                    },
                                     onNameEdit: { newName in
                                         if let index = customIconItems.firstIndex(where: { $0.id == item.id }) {
                                             customIconItems[index].name = newName
                                             ContexMenuItems.saveCustomIconItems(customIconItems)
                                         }
-                                    }
+                                        editingItemId = nil
+                                    },
+                                    onStartEdit: { editingItemId = item.id },
+                                    onCancelEdit: { editingItemId = nil }
                                 )
                                 .onDrag {
                                     draggingItem = item
@@ -1211,11 +1222,13 @@ struct CustomIconsTableHeader: View {
 struct CustomIconsItemRow: View {
     @Binding var item: CustomIconItem
     let isSelected: Bool
+    let isEditing: Bool
     let isDragging: Bool
     let onSelect: () -> Void
     let onNameEdit: (String) -> Void
+    let onStartEdit: () -> Void
+    let onCancelEdit: () -> Void
     
-    @State private var isEditingName = false
     @State private var editingName = ""
     
     var body: some View {
@@ -1242,16 +1255,21 @@ struct CustomIconsItemRow: View {
                 .frame(width: 80, alignment: .leading)
             
             // 名称列
-            if isEditingName {
+            if isEditing {
                 TextField("", text: $editingName)
                     .font(.system(size: 12))
                     .textFieldStyle(PlainTextFieldStyle())
                     .onSubmit {
+                        // 回车时立即保存并退出编辑
                         onNameEdit(editingName)
-                        isEditingName = false
                     }
                     .onExitCommand {
-                        isEditingName = false
+                        // ESC 键取消编辑
+                        onCancelEdit()
+                        editingName = item.name
+                    }
+                    .onAppear {
+                        // 进入编辑态时设置当前名称
                         editingName = item.name
                     }
             } else {
@@ -1260,8 +1278,8 @@ struct CustomIconsItemRow: View {
                     .foregroundColor(.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onTapGesture(count: 2) {
-                        editingName = item.name
-                        isEditingName = true
+                        // 双击开始编辑
+                        onStartEdit()
                     }
             }
         }

@@ -55,7 +55,7 @@ public protocol MenuActionHandler: AnyObject {
     func handleScreenCaptureAction(item: ScreenCaptureItem, targetURL: URL?)
     func handleDuplicateFileCleanupAction(item: DuplicateFileCleanupItem, urls: [URL])
     func handleCustomIconAction(item: CustomIconItem, folderURL: URL)
-    func handleOpenWithAction(item: OpenWithItem, folderURL: URL)
+    func handleOpenWithAction(item: OpenWithItem, targetURL: URL)
     func handleExecuteScriptAction(scriptIndex: Int, targetURL: URL, urls: [URL])
 }
 
@@ -356,6 +356,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         buildScreenCaptureMenuIfNeeded(menu, showIcon: showIcon)
         buildDuplicateFileCleanupMenuIfNeeded(menu, showIcon: showIcon)
         buildExecuteScriptMenuIfNeeded(menu, showIcon: showIcon)
+        buildOpenWithMenuIfNeeded(menu, context: context, showIcon: showIcon)
         
         // 检查是否需要合并显示菜单项
         let shouldMergeMenuItems = checkMergeMenuItemsSetting()
@@ -397,9 +398,8 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                 buildCustomIconsMenuIfNeeded(menu, selectedURL: URL, showIcon: showIcon)
                 buildExecuteScriptMenuIfNeeded(menu, showIcon: showIcon)
                 
-                if URL.isDirectory {
-                    buildOpenWithMenuIfNeeded(menu, selectedFolderURL: URL, showIcon: showIcon)
-                }
+                // 无论点击文件夹还是文件，都显示 OpenWith 菜单
+                buildOpenWithMenuIfNeeded(menu, context: context, showIcon: showIcon)
             }
             
             currentMenuItems = filterMenuItems(
@@ -602,16 +602,41 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         menu.addItem(menuItem)
     }
     
-    private func buildOpenWithMenuIfNeeded(_ menu: NSMenu, selectedFolderURL: URL, showIcon: Bool) {
-        guard selectedFolderURL.isDirectory, !selectedFolderURL.isVolumes else { return }
+    private func buildOpenWithMenuIfNeeded(_ menu: NSMenu, context: MenuContext, showIcon: Bool) {
+        // 检查功能是否启用
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+              sharedDefaults.bool(forKey: UserDefaultsKeys.openWithEnable) else {
+            return
+        }
         
         let all = ContexMenuItems.loadOpenWithItems()
         let enabledItems = all.filter { $0.isEnabled }
         guard !enabledItems.isEmpty else { return }
         currentOpenWithMenuItems = enabledItems
         
-        let title = LocalizationManager.shared.localizedString("用指定应用打开", comment: "Open with submenu title")
-        let menuItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        // 根据上下文确定目标路径和菜单标题
+        let targetURL: URL
+        let menuTitle: String
+        
+        if context.isEmptySpace {
+            // 空白处点击：打开 Finder 所在的文件夹
+            targetURL = context.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            menuTitle = LocalizationManager.shared.localizedString("用指定应用打开当前文件夹", comment: "Open current folder with app")
+        } else if let selectedURL = context.firstSelectedURL {
+            if selectedURL.isDirectory && !selectedURL.isVolumes {
+                // 文件夹点击：打开点击的文件夹
+                targetURL = selectedURL
+                menuTitle = LocalizationManager.shared.localizedString("用指定应用打开文件夹", comment: "Open folder with app")
+            } else {
+                // 文件点击：打开点击的文件
+                targetURL = selectedURL
+                menuTitle = LocalizationManager.shared.localizedString("用指定应用打开文件", comment: "Open file with app")
+            }
+        } else {
+            return
+        }
+        
+        let menuItem = NSMenuItem(title: menuTitle, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         
         for (index, item) in enabledItems.enumerated() {
@@ -619,8 +644,13 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             let subItem = NSMenuItem(title: itemTitle, action: #selector(handleOpenWithAction(_:)), keyEquivalent: "")
             subItem.target = self
             subItem.tag = index
-            if let image = NSImage(contentsOfFile: item.icon) {
+            if showIcon, let image = NSImage(contentsOfFile: item.icon) {
                 subItem.image = image
+            }
+            
+            // 如果启用了"在主菜单显示"，直接添加到主菜单
+            if item.isShowInMainMenu {
+                menu.addItem(subItem.copy() as! NSMenuItem)
             }
             submenu.addItem(subItem)
         }
@@ -1072,16 +1102,32 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     @objc public func handleOpenWithAction(_ sender: NSMenuItem) {
         // 检查应用是否可用（试用期/购买状态检查）
         if !FeatureGate.canUse(feature: .openWith) {
-            let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [folderURL])
+            let targetURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [targetURL])
             return
         }
         
         let index = sender.tag
         guard index >= 0 && index < currentOpenWithMenuItems.count else { return }
         let item = currentOpenWithMenuItems[index]
-        let folderURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        handleOpenWithAction(item: item, folderURL: folderURL)
+        
+        // 根据上下文确定目标URL
+        let targetURL: URL
+        if let context = currentContext {
+            if context.isEmptySpace {
+                // 空白处点击：打开 Finder 所在的文件夹
+                targetURL = context.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            } else if let selectedURL = context.firstSelectedURL {
+                // 文件或文件夹点击：打开选中的文件或文件夹
+                targetURL = selectedURL
+            } else {
+                targetURL = context.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            }
+        } else {
+            targetURL = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        }
+        
+        handleOpenWithAction(item: item, targetURL: targetURL)
     }
     
     @objc public func handleExecuteScriptAction(_ sender: NSMenuItem) {
@@ -1569,14 +1615,18 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         } completion: { _ in }
     }
     
-    public func handleOpenWithAction(item: OpenWithItem, folderURL: URL) {
+    public func handleOpenWithAction(item: OpenWithItem, targetURL: URL) {
         let runOpenCommand: () -> Void = {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
             var args: [String] = []
-            var targetPath = folderURL.path
-            if item.bundleIdentifier == "com.apple.dt.Xcode" {
-                if let candidate = self.findXcodeEntry(in: folderURL) { targetPath = candidate }
+            var targetPath = targetURL.path
+            
+            // 对于 Xcode，如果是文件夹，需要查找合适的入口文件
+            if item.bundleIdentifier == "com.apple.dt.Xcode" && targetURL.isDirectory {
+                if let candidate = self.findXcodeEntry(in: targetURL) { 
+                    targetPath = candidate 
+                }
                 args = ["-a", "Xcode", targetPath]
             } else if !item.bundleIdentifier.isEmpty {
                 args = ["-b", item.bundleIdentifier, targetPath]
@@ -1588,7 +1638,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             process.arguments = args
             try? process.run(); process.waitUntilExit()
         }
-        FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) { runOpenCommand(); return true } completion: { _ in }
+        FinderSyncAuthorization.shared.withSecureAccess(for: targetURL) { runOpenCommand(); return true } completion: { _ in }
     }
     
     public func handleExecuteScriptAction(scriptIndex: Int, targetURL: URL, urls: [URL]) {

@@ -17,6 +17,8 @@ struct SUIOpenWithModalView: View {
     @State private var showDeleteConfirmation = false
     @State private var draggingItem: OpenWithItem?
     @State private var isDragging = false
+    @State private var showAlert = false
+    @State private var alertMessage = ""
     
     let onBackTap: () -> Void
     
@@ -58,6 +60,12 @@ struct SUIOpenWithModalView: View {
                                     onToggle: { isEnabled in
                                         if let index = openWithItems.firstIndex(where: { $0.id == item.id }) {
                                             openWithItems[index].isEnabled = isEnabled
+                                            saveOpenWithItems()
+                                        }
+                                    },
+                                    onMainMenuToggle: { isShowInMainMenu in
+                                        if let index = openWithItems.firstIndex(where: { $0.id == item.id }) {
+                                            openWithItems[index].isShowInMainMenu = isShowInMainMenu
                                             saveOpenWithItems()
                                         }
                                     },
@@ -146,6 +154,28 @@ struct SUIOpenWithModalView: View {
                     )
                     .zIndex(1000)
                 }
+                
+                if showAlert {
+                    VStack(spacing: 32) {
+                        Text(alertMessage)
+                            .font(.system(size: 13))
+                            .foregroundColor(.primary)
+                            .multilineTextAlignment(.center)
+                        
+                        Button("确定") {
+                            showAlert = false
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                    }
+                    .padding(.vertical, 16)
+                    .padding(.horizontal, 16)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color("InnerFrame"))
+                    )
+                    .shadow(radius: 8)
+                    .zIndex(1001)
+                }
             }
         )
         .onChange(of: openWithItems) { _ in
@@ -169,8 +199,63 @@ struct SUIOpenWithModalView: View {
     }
     
     private func addNewApp() {
-        // 迁移原“扫描应用”逻辑到此：点击即扫描并合并
-        startScanAndMerge()
+        // 使用 NSOpenPanel 让用户选择应用
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowedContentTypes = [.application]
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        
+        // 设置文件过滤器，只显示 .app 文件
+        panel.allowedFileTypes = ["app"]
+        
+        panel.begin { response in
+            if response == .OK, let selectedURL = panel.url {
+                self.addSelectedApp(url: selectedURL)
+            }
+        }
+    }
+    
+    private func addSelectedApp(url: URL) {
+        // 检查是否为有效的应用程序
+        guard let bundle = Bundle(url: url),
+              let bundleID = bundle.bundleIdentifier else {
+            alertMessage = NSLocalizedString("选择的文件不是有效的应用程序", comment: "Selected file is not a valid application")
+            showAlert = true
+            return
+        }
+        
+        // 检查应用是否已经在列表中
+        let existingBundleIDs = Set(openWithItems.map { $0.bundleIdentifier })
+        if existingBundleIDs.contains(bundleID) {
+            alertMessage = NSLocalizedString("该应用程序已存在于列表中", comment: "This application already exists in the list")
+            showAlert = true
+            return
+        }
+        
+        // 获取应用信息
+        let appPath = url.path
+        let appName = bundle.infoDictionary?["CFBundleDisplayName"] as? String
+            ?? bundle.infoDictionary?["CFBundleName"] as? String
+            ?? url.deletingPathExtension().lastPathComponent
+        
+        // 保存应用图标到沙盒
+        let iconPath = ContexMenuItems.saveAppIconToSandbox(bundleIdentifier: bundleID, name: appName, targetSize: NSSize(width: 64, height: 64))
+        
+        // 创建新的 OpenWithItem
+        let newItem = OpenWithItem(
+            icon: iconPath,
+            name: appName,
+            bundleIdentifier: bundleID,
+            path: appPath,
+            isEnabled: true,
+            isShowInMainMenu: false
+        )
+        
+        // 添加到列表并保存
+        openWithItems.append(newItem)
+        saveOpenWithItems()
     }
     
     private func resetToDefault() {
@@ -273,6 +358,12 @@ struct OpenWithTableHeader: View {
             Text("菜单名称")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
+                .frame(width: 200, alignment: .leading)
+            
+            // 在主菜单显示列 - 文字左对齐
+            Text("在主菜单显示")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 32)
@@ -287,6 +378,7 @@ struct OpenWithItemRow: View {
     let isDragging: Bool
     let onSelect: () -> Void
     let onToggle: (Bool) -> Void
+    let onMainMenuToggle: (Bool) -> Void
     let onDelete: () -> Void
     
     var body: some View {
@@ -308,7 +400,16 @@ struct OpenWithItemRow: View {
             Text(item.name)
                 .font(.system(size: 12))
                 .foregroundColor(.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(width: 200, alignment: .leading)
+            
+            // 在主菜单显示列
+            Toggle("", isOn: Binding(
+                get: { item.isShowInMainMenu },
+                set: { onMainMenuToggle($0) }
+            ))
+            .toggleStyle(.checkbox)
+            .labelsHidden()
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)

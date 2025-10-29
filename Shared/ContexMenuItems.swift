@@ -1793,7 +1793,7 @@ extension ContexMenuItems {
         }
     }
     
-    // MARK: - 自动扫描已安装的目录编辑器
+    // MARK: - 自动扫描已安装的文件和目录编辑器
     public static func scanInstalledDirectoryEditors() -> [OpenWithItem] {
         var items: [OpenWithItem] = []
         
@@ -1898,7 +1898,7 @@ extension ContexMenuItems {
         return items
     }
     
-    // 检查应用是否支持打开目录
+    // 检查应用是否支持打开文件和目录
     public static func canAppOpenDirectory(_ bundleID: String) -> Bool {
         // 使用统一集合
         let directoryEditorBundleIDs = directoryEditorBundleIDSet

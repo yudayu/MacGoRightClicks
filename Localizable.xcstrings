@@ -9456,103 +9456,103 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "يمكن مسح وتنظيف الملفات المكررة في مواقع العمل، وتحرير مساحة أكبر من خلال حذف المكررات"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Kann doppelte Dateien in Arbeitsbereichen scannen und bereinigen, um durch das Entfernen von Duplikaten mehr Speicherplatz freizugeben"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Scans and cleans duplicate files in your working locations, freeing up more space by removing duplicates."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Puede escanear y limpiar archivos duplicados en ubicaciones de trabajo, liberando más espacio al eliminar duplicados"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Peut scanner et nettoyer les fichiers en double dans les emplacements de travail, libérant plus d'espace en supprimant les doublons"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "कार्य स्थानों में डुप्लिकेट फ़ाइलों को स्कैन और साफ़ कर सकता है, डुप्लिकेट हटाकर अधिक स्थान मुक्त करता है"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Dapat memindai dan membersihkan file duplikat di lokasi kerja, membebaskan lebih banyak ruang dengan menghapus duplikat"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Può scansionare e pulire i file duplicati nelle posizioni di lavoro, liberando più spazio rimuovendo i duplicati"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "作業場所の重複ファイルをスキャンしてクリーンアップし、重複を削除することでより多くのスペースを解放"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "작업 위치의 중복 파일을 스캔하고 정리하여 중복을 제거함으로써 더 많은 공간을 확보"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Kan dubbele bestanden in werklocaties scannen en opschonen, meer ruimte vrijmaken door duplicaten te verwijderen"
           }
         },
         "pt" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Pode escanear e limpar arquivos duplicados em locais de trabalho, liberando mais espaço removendo duplicatas"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Может сканировать и очищать дублирующиеся файлы в рабочих местах, освобождая больше места путем удаления дубликатов"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "பணி இடங்களில் நகலெடுக்கப்பட்ட கோப்புகளை ஸ்கேன் செய்து சுத்தம் செய்யலாம், நகல்களை நீக்குவதன் மூலம் அதிக இடத்தை விடுவிக்கலாம்"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Çalışma konumlarındaki yinelenen dosyaları tarayabilir ve temizleyebilir, yinelenenleri kaldırarak daha fazla alan açabilir"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可扫描并清理操作位置的重复文件,通过删除重复文件,释放更多空间"
+            "value" : "可扫描并清理操作位置的重复文件，通过删除重复文件，释放更多空间"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "可掃描並清理操作位置的重複檔案，透過刪除重複檔案，釋放更多空間"
           }
         }
@@ -9884,103 +9884,103 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "انقر بزر الماوس الأيمن على كائن، القائمة تتغير ديناميكياً حسب النوع، تدعم تخصيص خيارات متنوعة"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Rechtsklick auf Objekt, Menü ändert sich dynamisch je nach Typ, unterstützt personalisierte Anpassung verschiedener Optionen"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Right-click an item to see a context menu that adapts to the item type and supports personalized options."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Clic derecho en objeto, menú cambia dinámicamente según tipo, soporta personalización de varias opciones"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Clic droit sur objet, menu change dynamiquement selon le type, prend en charge la personnalisation de diverses options"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "ऑब्जेक्ट पर राइट-क्लिक, मेनू प्रकार के अनुसार गतिशील रूप से बदलता है, विभिन्न विकल्पों के व्यक्तिगत अनुकूलन का समर्थन करता है"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klik kanan pada objek, menu berubah dinamis sesuai jenis, mendukung kustomisasi pribadi berbagai opsi"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Clic destro su oggetto, menu cambia dinamicamente in base al tipo, supporta personalizzazione di varie opzioni"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "オブジェクトを右クリック、メニューはタイプに応じて動的に変化、様々なオプションの個人化カスタマイズをサポート"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "객체를 우클릭하면, 메뉴가 타입에 따라 동적으로 변화하며, 다양한 옵션의 개인화 맞춤을 지원"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Rechtsklik op object, menu verandert dynamisch per type, ondersteunt gepersonaliseerde aanpassing van verschillende opties"
           }
         },
         "pt" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Clique direito no objeto, menu muda dinamicamente conforme o tipo, suporta personalização de várias opções"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Правый клик на объект, меню динамически изменяется в зависимости от типа, поддерживает персонализированную настройку различных опций"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "பொருளில் வலது கிளிக், மெனு வகையைப் பொறுத்து மாறும், பல்வேறு விருப்பங்களின் தனிப்பயன் தன்மைப்படுத்தலை ஆதரிக்கிறது"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Nesneye sağ tıklama, menü türe göre dinamik olarak değişir, çeşitli seçeneklerin kişiselleştirilmiş özelleştirmesini destekler"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右键选中对象,菜单随类型动态变化,支持个性化定制各类选项"
+            "value" : "右键选中对象，菜单随类型动态变化，支持个性化定制各类选项"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "右鍵選中物件，選單隨類型動態變化，支援個人化定制各類選項"
           }
         }
@@ -36474,6 +36474,107 @@
         }
       }
     },
+    "该应用程序已存在于列表中" : {
+      "comment" : "This application already exists in the list",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا التطبيق موجود بالفعل في القائمة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Anwendung ist bereits in der Liste vorhanden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This application already exists in the list"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación ya existe en la lista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette application existe déjà dans la liste"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह एप्लिकेशन पहले से सूची में मौजूद है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi ini sudah ada dalam daftar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa applicazione esiste già nell'elenco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリケーションは既にリストに存在します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 애플리케이션은 이미 목록에 존재합니다"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este aplicativo já existe na lista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это приложение уже существует в списке"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แอปพลิเคชันนี้มีอยู่ในรายการแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu uygulama zaten listede mevcut"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ứng dụng này đã tồn tại trong danh sách"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該應用程式已存在於列表中"
+          }
+        }
+      }
+    },
     "语言设置已更改，请重启应用以使更改生效。" : {
       "comment" : "语言设置变更提示",
       "localizations" : {
@@ -41488,6 +41589,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇資料夾"
+          }
+        }
+      }
+    },
+    "选择的文件不是有效的应用程序" : {
+      "comment" : "Selected file is not a valid application",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملف المحدد ليس تطبيقًا صالحًا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ausgewählte Datei ist keine gültige Anwendung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected file is not a valid application"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo seleccionado no es una aplicación válida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier sélectionné n'est pas une application valide"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चयनित फ़ाइल एक वैध एप्लिकेशन नहीं है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File yang dipilih bukan aplikasi yang valid"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file selezionato non è un'applicazione valida"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択されたファイルは有効なアプリケーションではありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 파일이 유효한 애플리케이션이 아닙니다"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O arquivo selecionado não é um aplicativo válido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранный файл не является действительным приложением"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไฟล์ที่เลือกไม่ใช่แอปพลิเคชันที่ถูกต้อง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçilen dosya geçerli bir uygulama değil"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp đã chọn không phải là ứng dụng hợp lệ"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇的檔案不是有效的應用程式"
           }
         }
       }

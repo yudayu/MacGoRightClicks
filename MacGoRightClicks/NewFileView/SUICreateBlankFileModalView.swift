@@ -324,7 +324,7 @@ struct CreateBlankFileTableHeader: View {
             Text("菜单名称")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(width: 150, alignment: .leading)
             
             // 后缀列 - 文字左对齐
             Text("后缀")
@@ -336,7 +336,7 @@ struct CreateBlankFileTableHeader: View {
             Text("在主菜单显示")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
-                .frame(width: 100, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 32)
         .padding(.vertical, 0)
@@ -374,7 +374,7 @@ struct CreateBlankFileItemRow: View {
             Text(item.title)
                 .font(.system(size: 12))
                 .foregroundColor(.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(width: 150, alignment: .leading)
             
             // 后缀列
             Text(getFileExtension())
@@ -392,7 +392,7 @@ struct CreateBlankFileItemRow: View {
             ))
             .toggleStyle(.checkbox)
             .labelsHidden()
-            .frame(width: 100, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
