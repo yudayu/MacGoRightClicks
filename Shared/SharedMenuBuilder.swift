@@ -1610,6 +1610,8 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         let iconImage: NSImage? = NSImage(named: item.icon) ?? NSImage(contentsOfFile: item.icon)
         guard let image = iconImage else { return }
         FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
+            // 先清除旧图标，然后设置新图标，这样可以确保替换已存在的自定义图标
+            try NSWorkspace.shared.setIcon(nil, forFile: folderURL.path, options: [])
             try NSWorkspace.shared.setIcon(image, forFile: folderURL.path, options: [])
             return true
         } completion: { _ in }

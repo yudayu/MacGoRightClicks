@@ -319,22 +319,28 @@ struct AddIconSheetView: View {
                             Text("文件图标")
                                 .font(.system(size: 13))
                                 .foregroundColor(targetType == .file ? Color("AccentColor") : .secondary)
-                                .frame(width: 184, height: 28)
+                                .frame(width: 183, height: 28)
                                 .background(
                                     RoundedRectangle(cornerRadius: 6)
-                                    .fill(Color.white.opacity(targetType == .file ? 0.3 : 0.0))
+                                    .fill(Color.white.opacity(targetType == .file ? 0.5 : 0.0))
                                 )
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        
+                        // 垂直分割线
+                        Rectangle()
+                            .fill(Color.primary.opacity(0.12))
+                            .frame(width: 1, height: 20)
+                        
                         Button(action: { targetType = .folder }) {
                             Text("文件夹图标")
                                 .font(.system(size: 13))
                                 .foregroundColor(targetType == .folder ? Color("AccentColor") : .secondary)
-                                .frame(width: 184, height: 28)
+                                .frame(width: 183, height: 28)
                                 .background(
                                     RoundedRectangle(cornerRadius: 6)
-                                        .fill(Color.white.opacity(targetType == .folder ? 0.3 : 0.0))
+                                        .fill(Color.white.opacity(targetType == .folder ? 0.5 : 0.0))
                                 )
                                 .contentShape(Rectangle())
                         }
@@ -375,8 +381,22 @@ struct AddIconSheetView: View {
             Spacer()
             
             HStack {
+                // 跳转链接按钮
+                Button(action: {
+                    // 打开教程链接
+                    if let url = URL(string: "https://www.macgopro.com/tutorial") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }) {
+                    Text(NSLocalizedString("如何快速制作Mac图标集？", comment: "How to quickly create Mac icon set?"))
+                        .font(.system(size: 13))
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+                
                 Spacer()
-                Button("取消") { onCancel() }
+                
+                Button(NSLocalizedString("取消", comment: "Cancel button")) { onCancel() }
                     .buttonStyle(SecondaryButtonStyle())
                 Button(action: {
                     if targetType == .file {
@@ -400,7 +420,7 @@ struct AddIconSheetView: View {
                             }
                         }
                     }
-                }) { Text("保存") }
+                }) { Text(NSLocalizedString("保存", comment: "Save button")) }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(targetType == .file && fileSelectedEmoji == nil && fileSelectedSFSymbol == nil)
             }

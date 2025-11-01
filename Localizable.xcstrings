@@ -573,6 +573,7 @@
     },
     "BiliBili官方账号" : {
       "comment" : "BiliBili official account",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1324,6 +1325,9 @@
           }
         }
       }
+    },
+    "MacGO媒体" : {
+
     },
     "Numbers 表格" : {
       "comment" : "Numbers spreadsheet type",
@@ -13297,6 +13301,9 @@
         }
       }
     },
+    "官方技术支持QQ群" : {
+
+    },
     "官网用户支持：" : {
       "comment" : "Official website user support:",
       "localizations" : {
@@ -19497,6 +19504,7 @@
     },
     "抖音官方号" : {
       "comment" : "TikTok official account label",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -44786,6 +44794,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "滑鼠右鍵點擊"
+          }
+        }
+      }
+    },
+    "如何快速制作Mac图标集？" : {
+      "comment" : "How to quickly create Mac icon set?",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كيفية إنشاء مجموعة أيقونات Mac بسرعة؟"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie erstelle ich schnell ein Mac-Icon-Set?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to quickly create a Mac icon set?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo crear rápidamente un conjunto de iconos de Mac?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment créer rapidement un jeu d'icônes Mac ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac आइकन सेट कैसे जल्दी बनाएं?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagaimana cara membuat set ikon Mac dengan cepat?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come creare rapidamente un set di icone Mac?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macアイコンセットを素早く作成する方法は？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 아이콘 세트를 빠르게 만드는 방법은?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe maak ik snel een Mac-pictogramset?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como criar rapidamente um conjunto de ícones do Mac?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как быстро создать набор иконок Mac?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac ஐகான் செட் எவ்வாறு விரைவாக உருவாக்குவது?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac simge setini nasıl hızlıca oluştururum?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何快速制作Mac图标集？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何快速製作Mac圖標集？"
           }
         }
       }

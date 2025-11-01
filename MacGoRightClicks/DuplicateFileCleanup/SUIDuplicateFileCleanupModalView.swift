@@ -10,7 +10,7 @@ import Combine
 
 struct SUIDuplicateFileCleanupModalView: View {
     @State private var cleanupItems: [DuplicateFileCleanupItem] = []
-    @State private var minFileSize: FileSizeValue = FileSizeValue(value: 578, unit: .kb)
+    @State private var minFileSize: FileSizeValue = FileSizeValue(value: 0, unit: .kb)
     @State private var removalMethod: DuplicateFileRemovalMethod = .moveToTrash
     @State private var targetFolder: String = "~/Desktop"
     @State private var showFolderPicker = false

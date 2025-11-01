@@ -141,6 +141,14 @@ struct FolderThemeColorSelector: View {
                 .frame(width: 251, height: 332)
             }
         }
+        .background(
+            RoundedRectangle(cornerRadius: 6)
+                .fill(Color.clear)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 6)
+                .stroke(Color.primary.opacity(0.3), lineWidth: 1)
+        )
         .clipShape(RoundedRectangle(cornerRadius: 6))
         .onAppear {
             if initialThemeColor == nil {

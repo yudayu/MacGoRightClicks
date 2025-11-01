@@ -24,6 +24,7 @@ struct CloudSettingsView: View {
     @State private var hasAutomationPermission = false
     @State private var showAutomationPermissionAlert = false
     @State private var hasAccessibilityPermission = false
+    @State private var isInitializing = true  // 标识是否正在初始化
     
     // 修饰键映射
     private let modifierKeyMapping: [(code: String, name: String)] = [
@@ -62,6 +63,9 @@ struct CloudSettingsView: View {
                 Toggle("开启", isOn: $isEnabled)
                             .toggleStyle(.checkbox)
                             .onChange(of: isEnabled) { newValue in
+                                // 如果正在初始化，不执行权限检查逻辑
+                                guard !isInitializing else { return }
+                                
                                 if newValue {
                                     // 当开启时，检查所有权限
                                     if hasAccessibilityPermission && hasAutomationPermission {
@@ -238,10 +242,31 @@ struct CloudSettingsView: View {
                 .fill(Color("InnerFrame"))
         )
         .onAppear {
-            loadCurrentSettings()
-            checkAutomationPermission()
-            checkAccessibilityPermissionStatus()
+            // 先同步检查权限状态
+            let accessibilityPermission = isAccessibilityPermissionGranted()
+            let automationPermission = AutomationPermissionManager.shared.hasFinderAutomationPermission()
+            
+            // 立即更新权限状态变量
+            hasAccessibilityPermission = accessibilityPermission
+            hasAutomationPermission = automationPermission
+            
+            // 启动权限监控
             startPermissionMonitoring()
+            
+            // 加载设置
+            loadCurrentSettings()
+            
+            // 加载设置后，根据权限状态调整isEnabled
+            // 如果设置了开启但权限不足，则重置为关闭
+            if isEnabled && (!hasAccessibilityPermission || !hasAutomationPermission) {
+                isEnabled = false
+                saveSettings()
+            }
+            
+            // 初始化完成（延迟一点，确保onChange不会被触发）
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                self.isInitializing = false
+            }
         }
         .alert("需要自动化权限", isPresented: $showAutomationPermissionAlert) {
             Button("去设置") {

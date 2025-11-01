@@ -9,9 +9,6 @@ import SwiftUI
 
 // 使用教程页面
 struct SUITutorialView: View {
-    @State private var douyinHovered = false
-    @State private var bilibiliHovered = false
-    
     var body: some View {
         ZStack {
             // 圆角矩形内容
@@ -20,7 +17,7 @@ struct SUITutorialView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .ignoresSafeArea()
             
-            VStack(){
+            VStack(spacing: 18) {
                 HStack(alignment: .top, spacing: 16) {
                     SupportView()
                     TutorialView()
@@ -28,58 +25,20 @@ struct SUITutorialView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, -10)
                 
-                // 二维码区域
-                HStack(spacing: 18) {
-                    // 抖音二维码
-                    VStack() {
-                        Image("WeChat") // 请确保有对应的图片资源
-                            .resizable()
-                            .frame(width: 108, height: 108)
-                            .cornerRadius(8)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .stroke(Color("InnerBorder"), lineWidth: 1)
-                            )
-                        
-                        Text("抖音官方号")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(.primary)
-                    }
-                    .scaleEffect(douyinHovered ? 1.05 : 1.0)
-                    .animation(.easeInOut(duration: 0.15), value: douyinHovered)
-                    .onHover { hovering in
-                        douyinHovered = hovering
-                    }
+                // 二维码区域 - 分为两部分
+                HStack(alignment: .top, spacing: 18) {
+                    // 左侧：官方技术支持QQ群
+                    QQGroupSection()
                     
-                    // BiliBili二维码
-                    VStack() {
-                        Image("WeChat") // 请确保有对应的图片资源
-                            .resizable()
-                            .frame(width: 108, height: 108)
-                            .cornerRadius(8)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .stroke(Color("InnerBorder"), lineWidth: 1)
-                            )
-                        
-                        Text("BiliBili官方账号")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(.primary)
-                    }
-                    .scaleEffect(bilibiliHovered ? 1.05 : 1.0)
-                    .animation(.easeInOut(duration: 0.15), value: bilibiliHovered)
-                    .onHover { hovering in
-                        bilibiliHovered = hovering
-                    }
+                    // 右侧：MacGO媒体
+                    MediaSection()
+                    
                     Spacer()
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 18)
                 
                 Spacer()
-                
             }
-            
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -92,15 +51,17 @@ struct SupportView: View {
     var body: some View {
         ZStack {
             Image("support_img")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                    
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+            
             VStack(alignment: .leading, spacing: 16) {
-                HStack {
+                HStack(spacing: 4) {
                     Text("技术支持")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(.black)
-                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.black.opacity(0.6))
                 }
                 .padding(.top, 16)
                 .padding(.horizontal, 16)
@@ -138,16 +99,19 @@ struct TutorialView: View {
     
     var body: some View {
         ZStack {
-            Spacer()
             Image("tutorial_img")
                 .resizable()
                 .aspectRatio(contentMode: .fit)
             
             VStack(alignment: .leading, spacing: 16) {
-                HStack {
+                HStack(spacing: 4) {
                     Text("教程")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.black)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(.black)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.black.opacity(0.6))
+
                     Spacer()
                 }
                 .padding(.top, 16)
@@ -172,7 +136,7 @@ struct TutorialView: View {
             isHovered = hovering
         }
         .onTapGesture {
-            // 打开技术支持链接
+            // 打开教程链接
             if let url = URL(string: "https://www.macgopro.com/tutorial") {
                 NSWorkspace.shared.open(url)
             }
@@ -180,31 +144,93 @@ struct TutorialView: View {
     }
 }
 
-// 教程章节组件
-struct TutorialSection: View {
-    let title: String
-    let icon: String
-    let description: String
+// QQ群二维码区域组件
+struct QQGroupSection: View {
+    @State private var group1Hovered = false
+    @State private var group2Hovered = false
     
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .foregroundColor(.green)
-                .font(.title3)
-                .frame(width: 24)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("官方技术支持QQ群")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.primary)
             
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.headline)
-                    .fontWeight(.semibold)
+            HStack(spacing: 12) {
+                // QQ群1
+                QRCodeCard(
+                    imageName: "QQGroup1", // 需要替换为实际的QQ群1二维码图片名
+                    title: "MacGO用户1群",
+                    isHovered: $group1Hovered
+                )
                 
-                Text(description)
-                    .font(.body)
-                    .foregroundColor(.secondary)
-                    .lineLimit(nil)
+                // QQ群2
+                QRCodeCard(
+                    imageName: "QQGroup2", // 需要替换为实际的QQ群2二维码图片名
+                    title: "MacGO用户2群",
+                    isHovered: $group2Hovered
+                )
             }
         }
-        .padding(.vertical, 8)
+    }
+}
+
+// MacGO媒体二维码区域组件
+struct MediaSection: View {
+    @State private var douyinHovered = false
+    @State private var bilibiliHovered = false
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("MacGO媒体")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.primary)
+            
+            HStack(spacing: 12) {
+                // 抖音二维码
+                QRCodeCard(
+                    imageName: "DouyinQR", // 需要替换为实际的抖音二维码图片名
+                    title: "抖音官方号",
+                    isHovered: $douyinHovered
+                )
+                
+                // Bilibili二维码
+                QRCodeCard(
+                    imageName: "BilibiliQR", // 需要替换为实际的Bilibili二维码图片名
+                    title: "Bilibili官方账号",
+                    isHovered: $bilibiliHovered
+                )
+            }
+        }
+    }
+}
+
+// 二维码卡片组件
+struct QRCodeCard: View {
+    let imageName: String
+    let title: String
+    @Binding var isHovered: Bool
+    
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(imageName)
+                .resizable()
+                .frame(width: 108, height: 108)
+                .cornerRadius(8)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(Color("InnerBorder"), lineWidth: 1)
+                )
+            
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(.primary)
+                .lineLimit(1)
+        }
+        .scaleEffect(isHovered ? 1.05 : 1.0)
+        .animation(.easeInOut(duration: 0.15), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }
 
