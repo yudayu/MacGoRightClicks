@@ -286,9 +286,11 @@ struct AddIconSheetView: View {
     @State private var folderIconSize: Double = 25
     @State private var folderSelectedEmoji: String? = nil
     @State private var folderSelectedSFSymbol: String? = nil
+    @State private var folderSelectedLocalImageURL: URL? = nil
     // Hoisted states for file editor
     @State private var fileSelectedEmoji: String? = nil
     @State private var fileSelectedSFSymbol: String? = nil
+    @State private var fileSelectedLocalImageURL: URL? = nil
  
     var body: some View {
         VStack(spacing: 0) {
@@ -361,7 +363,9 @@ struct AddIconSheetView: View {
                         fileDisplayName: $fileDisplayName,
                         onPickFile: { pickFile() },
                         selectedEmoji: $fileSelectedEmoji,
-                        selectedSFSymbol: $fileSelectedSFSymbol
+                        selectedSFSymbol: $fileSelectedSFSymbol,
+                        selectedLocalImageURL: $fileSelectedLocalImageURL,
+                        onPickLocalImage: { pickLocalImage() }
                     )
                 } else {
                     FolderIconFormView(
@@ -372,7 +376,9 @@ struct AddIconSheetView: View {
                         themeColor: $themeColor,
                         iconSize: $folderIconSize,
                         selectedEmoji: $folderSelectedEmoji,
-                        selectedSFSymbol: $folderSelectedSFSymbol
+                        selectedSFSymbol: $folderSelectedSFSymbol,
+                        selectedLocalImageURL: $folderSelectedLocalImageURL,
+                        onPickLocalImage: { pickLocalImageForFolder() }
                     )
                 }
             }
@@ -400,8 +406,18 @@ struct AddIconSheetView: View {
                     .buttonStyle(SecondaryButtonStyle())
                 Button(action: {
                     if targetType == .file {
-                        // 渲染文件图标（透明背景）
-                        if let image = renderFileIconImage(emoji: fileSelectedEmoji, sfSymbol: fileSelectedSFSymbol) {
+                        // 如果选择了本地图片，保存到 App Group；否则渲染 emoji 或 SF Symbol
+                        if let localImageURL = fileSelectedLocalImageURL,
+                           let image = NSImage(contentsOf: localImageURL) {
+                            // 将本地图片保存到 App Group
+                            do {
+                                let savedURL = try savePNGToAppGroup(image: image, fileName: iconName.isEmpty ? nil : iconName)
+                                onConfirm(iconName.isEmpty ? savedURL.deletingPathExtension().lastPathComponent : iconName, savedURL)
+                            } catch {
+                                NSLog("❌ 图标保存失败: \(error.localizedDescription)")
+                            }
+                        } else if let image = renderFileIconImage(emoji: fileSelectedEmoji, sfSymbol: fileSelectedSFSymbol) {
+                            // 渲染文件图标（透明背景）
                             do {
                                 let savedURL = try savePNGToAppGroup(image: image, fileName: iconName.isEmpty ? nil : iconName)
                                 onConfirm(iconName.isEmpty ? savedURL.deletingPathExtension().lastPathComponent : iconName, savedURL)
@@ -411,7 +427,7 @@ struct AddIconSheetView: View {
                         }
                     } else {
                         // 渲染并保存到 App Group
-                        if let image = renderFolderPreviewImage(themeColor: themeColor, emoji: folderSelectedEmoji, sfSymbol: folderSelectedSFSymbol, pointSize: folderIconSize, offsetY: 8) {
+                        if let image = renderFolderPreviewImage(themeColor: themeColor, emoji: folderSelectedEmoji, sfSymbol: folderSelectedSFSymbol, localImageURL: folderSelectedLocalImageURL, pointSize: folderIconSize, offsetY: 8) {
                             do {
                                 let savedURL = try savePNGToAppGroup(image: image, fileName: iconName.isEmpty ? nil : iconName)
                                 onConfirm(iconName.isEmpty ? savedURL.deletingPathExtension().lastPathComponent : iconName, savedURL)
@@ -422,10 +438,10 @@ struct AddIconSheetView: View {
                     }
                 }) { Text(NSLocalizedString("保存", comment: "Save button")) }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(targetType == .file && fileSelectedEmoji == nil && fileSelectedSFSymbol == nil)
+                .disabled(targetType == .file && fileSelectedEmoji == nil && fileSelectedSFSymbol == nil && fileSelectedLocalImageURL == nil)
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 16)
+            .padding(.bottom, 16)
         }
         .frame(width: 400, height: 530)
         .background(
@@ -449,6 +465,38 @@ struct AddIconSheetView: View {
             if iconName.isEmpty {
                 iconName = url.deletingPathExtension().lastPathComponent
             }
+        }
+    }
+    
+    private func pickLocalImage() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowedContentTypes = [.image]
+        panel.title = NSLocalizedString("选择图片", comment: "Select image")
+        panel.message = NSLocalizedString("请选择一张图片作为图标", comment: "Please select an image as icon")
+        if panel.runModal() == .OK, let url = panel.url {
+            fileSelectedLocalImageURL = url
+            // 清除 emoji 和 SF Symbol 选择
+            fileSelectedEmoji = nil
+            fileSelectedSFSymbol = nil
+        }
+    }
+    
+    private func pickLocalImageForFolder() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowedContentTypes = [.image]
+        panel.title = NSLocalizedString("选择图片", comment: "Select image")
+        panel.message = NSLocalizedString("请选择一张图片作为图标", comment: "Please select an image as icon")
+        if panel.runModal() == .OK, let url = panel.url {
+            folderSelectedLocalImageURL = url
+            // 清除 emoji 和 SF Symbol 选择
+            folderSelectedEmoji = nil
+            folderSelectedSFSymbol = nil
         }
     }
     
@@ -498,7 +546,7 @@ struct AddIconSheetView: View {
         return img
     }
     
-    private func renderFolderPreviewImage(themeColor: Color, emoji: String?, sfSymbol: String?, pointSize: Double, offsetY: CGFloat) -> NSImage? {
+    private func renderFolderPreviewImage(themeColor: Color, emoji: String?, sfSymbol: String?, localImageURL: URL?, pointSize: Double, offsetY: CGFloat) -> NSImage? {
         let canvas = NSSize(width: 1024, height: 1024)
         guard let rep = NSBitmapImageRep(
             bitmapDataPlanes: nil,
@@ -530,7 +578,19 @@ struct AddIconSheetView: View {
             ctx.cgContext.restoreGState()
         }
         // 叠加
-        if let e = emoji {
+        if let localImageURL = localImageURL,
+           let localImage = NSImage(contentsOf: localImageURL) {
+            // 叠加本地图片
+            let scale = canvas.width / 116.0
+            let targetSize = min(canvas.width * 0.6, canvas.height * 0.6) // 图片大小约为画布的 60%
+            let imageSize = localImage.size
+            let imageAspectRatio = imageSize.width / max(imageSize.height, 1)
+            let targetWidth = targetSize
+            let targetHeight = targetSize / imageAspectRatio
+            let x = (canvas.width - targetWidth) / 2
+            let y = (canvas.height - targetHeight) / 2 - (offsetY * scale)
+            localImage.draw(in: NSRect(x: x, y: y, width: targetWidth, height: targetHeight), from: .zero, operation: .sourceOver, fraction: 1.0)
+        } else if let e = emoji {
             // 导出时对 emoji 做 1.2 的视觉增益
             let scale = (canvas.width / 116.0) * 1.2
             let font = NSFont.systemFont(ofSize: CGFloat(pointSize) * scale)
@@ -610,6 +670,8 @@ private struct FileIconFormView: View {
     let onPickFile: () -> Void
     @Binding var selectedEmoji: String?
     @Binding var selectedSFSymbol: String?
+    @Binding var selectedLocalImageURL: URL?
+    let onPickLocalImage: () -> Void
     @State private var isEmojiExpanded: Bool = false
     @State private var allEmojis: [String] = []
     @State private var emojiCategories: [(title: String, emojis: [String])] = []
@@ -653,6 +715,50 @@ private struct FileIconFormView: View {
 
             if isSFSymbolsExpanded { sfsSectionView() }
             
+            // 本地上传（在 SF 符号之后）
+            Button(action: {
+                onPickLocalImage()
+                // 收起其他选项
+                isEmojiExpanded = false
+                isSFSymbolsExpanded = false
+            }) {
+                HStack {
+                    Text(NSLocalizedString("本地上传", comment: "Local upload"))
+                        .font(.system(size: 13))
+                        .foregroundColor(.primary)
+                    Spacer()
+                }
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 8)
+            
+            // 显示选中的本地图片预览
+            if let localImageURL = selectedLocalImageURL,
+               let image = NSImage(contentsOf: localImageURL) {
+                HStack {
+                    Image(nsImage: image)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 52, height: 52)
+                        .cornerRadius(6)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(Color("AccentColor"), lineWidth: 2)
+                        )
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(localImageURL.lastPathComponent)
+                            .font(.system(size: 12))
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+                        Text(String(format: "%.0f × %.0f", image.size.width, image.size.height))
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                }
+                .padding(.top, 4)
+            }
+            
             Spacer()
         }
         .onAppear {
@@ -687,9 +793,9 @@ private struct FileIconFormView: View {
         }
         .padding(.vertical, 2)
 
-        let columns: [GridItem] = Array(repeating: GridItem(.flexible(minimum: 52), spacing: 8, alignment: .center), count: 6)
+        let columns: [GridItem] = Array(repeating: GridItem(.flexible(minimum: 52), spacing: 4, alignment: .center), count: 6)
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 8) {
+            LazyVGrid(columns: columns, spacing: 4) {
                 let source: [String] = emojiCategories.indices.contains(selectedCategoryIndex) ? emojiCategories[selectedCategoryIndex].emojis : allEmojis
                 ForEach(source, id: \.self) { emoji in
                     ZStack {
@@ -706,12 +812,13 @@ private struct FileIconFormView: View {
                     .onTapGesture {
                         selectedEmoji = emoji
                         selectedSFSymbol = nil
+                        selectedLocalImageURL = nil
                     }
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, 2)
         }
-        .frame(height: 4 * 52 + 3 * 8 + 0)
+        .frame(height: 4 * 52 + 3 * 4 + 2)
     }
 
     @ViewBuilder
@@ -736,9 +843,9 @@ private struct FileIconFormView: View {
         }
         .padding(.vertical, 2)
 
-        let columns2: [GridItem] = Array(repeating: GridItem(.flexible(minimum: 52), spacing: 8, alignment: .center), count: 6)
+        let columns2: [GridItem] = Array(repeating: GridItem(.flexible(minimum: 52), spacing: 4, alignment: .center), count: 6)
         ScrollView {
-            LazyVGrid(columns: columns2, spacing: 8) {
+            LazyVGrid(columns: columns2, spacing: 4) {
                 let source: [String] = sfSymbolCategories.indices.contains(selectedSFSymbolCategoryIndex) ? sfSymbolCategories[selectedSFSymbolCategoryIndex].symbols : []
                 ForEach(source, id: \.self) { name in
                     ZStack {
@@ -756,12 +863,13 @@ private struct FileIconFormView: View {
                     .onTapGesture {
                         selectedSFSymbol = name
                         selectedEmoji = nil
+                        selectedLocalImageURL = nil
                     }
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, 2)
         }
-        .frame(height: 4 * 52 + 3 * 8 + 0)
+        .frame(height: 4 * 52 + 3 * 4 + 2)
     }
 }
 
@@ -775,6 +883,8 @@ private struct FolderIconFormView: View {
     @Binding var iconSize: Double
     @Binding var selectedEmoji: String?
     @Binding var selectedSFSymbol: String?
+    @Binding var selectedLocalImageURL: URL?
+    let onPickLocalImage: () -> Void
     @State private var initialThemeColor: Color = Color(hex: "56C1FF")
     @State private var isEmojiExpanded: Bool = false
     @State private var allEmojis: [String] = []
@@ -800,7 +910,14 @@ private struct FolderIconFormView: View {
                         .renderingMode(.original)
                         .colorMultiply(themeColor)
                         .frame(width: 100, height: 100)
-                    if let emoji = selectedEmoji {
+                    if let localImageURL = selectedLocalImageURL,
+                       let localImage = NSImage(contentsOf: localImageURL) {
+                        Image(nsImage: localImage)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: CGFloat(iconSize), height: CGFloat(iconSize))
+                            .offset(y: 8)
+                    } else if let emoji = selectedEmoji {
                         Text(emoji)
                             .font(.system(size: iconSize))
                             .shadow(color: Color.black.opacity(0.15), radius: 1, x: 0, y: 0)
@@ -860,7 +977,7 @@ private struct FolderIconFormView: View {
                      if isEmojiExpanded {
                          // 分类选择条
                          ScrollView(.horizontal, showsIndicators: false) {
-                             HStack(spacing: 12) {
+                             HStack(spacing: 4) {
                                  ForEach(Array(emojiCategories.enumerated()), id: \.offset) { idx, cat in
                                      Button(action: { selectedCategoryIndex = idx }) {
                                          Text(cat.title)
@@ -879,9 +996,9 @@ private struct FolderIconFormView: View {
                         }
                         .padding(.vertical, 2)
 
-                        let columns = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
+                        let columns = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 2, alignment: .center), count: 5)
                          ScrollView {
-                             LazyVGrid(columns: columns, spacing: 4) {
+                             LazyVGrid(columns: columns, spacing: 2) {
                                  let source = emojiCategories.indices.contains(selectedCategoryIndex) ? emojiCategories[selectedCategoryIndex].emojis : allEmojis
                                  ForEach(source, id: \.self) { emoji in
                                      ZStack {
@@ -890,21 +1007,22 @@ private struct FolderIconFormView: View {
                                          Text(emoji)
                                              .font(.system(size: 20))
                                      }
-                                     .frame(height: 38)
+                                     .frame(height: 34)
                                      .overlay(
                                          RoundedRectangle(cornerRadius: 6)
                                              .stroke(selectedEmoji == emoji ? Color("AccentColor") : Color.clear, lineWidth: 2)
                                      )
-                                     .onTapGesture {
-                                         selectedEmoji = emoji
-                                         selectedSFSymbol = nil
-                                     }
+                                    .onTapGesture {
+                                        selectedEmoji = emoji
+                                        selectedSFSymbol = nil
+                                        selectedLocalImageURL = nil
+                                    }
                                  }
                              }
-                             .padding(.vertical, 4)
+                             .padding(.vertical, 1)
                         }
-                        // 仅网格区域可滚动，高度最多显示5行
-                        .frame(height: 4 * 38 + 3 * 4 + 0)
+                        // 仅网格区域可滚动，高度最多显示4行
+                        .frame(height: 4 * 34 + 3 * 2 + 2)
                      }
  
                      // SF 符号（可展开/收起，和 emoji 互斥）
@@ -924,7 +1042,7 @@ private struct FolderIconFormView: View {
  
                      if isSFSymbolsExpanded {
                          ScrollView(.horizontal, showsIndicators: false) {
-                             HStack(spacing: 12) {
+                             HStack(spacing: 4) {
                                  ForEach(Array(sfSymbolCategories.enumerated()), id: \.offset) { idx, cat in
                                      Button(action: { selectedSFSymbolCategoryIndex = idx }) {
                                          Text(cat.title)
@@ -943,9 +1061,9 @@ private struct FolderIconFormView: View {
                         }
                         .padding(.vertical, 2)
 
-                        let columns2 = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 4, alignment: .center), count: 5)
+                        let columns2 = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 2, alignment: .center), count: 5)
                          ScrollView {
-                             LazyVGrid(columns: columns2, spacing: 4) {
+                             LazyVGrid(columns: columns2, spacing: 2) {
                                  let source = sfSymbolCategories.indices.contains(selectedSFSymbolCategoryIndex) ? sfSymbolCategories[selectedSFSymbolCategoryIndex].symbols : []
                                  ForEach(source, id: \.self) { name in
                                      ZStack {
@@ -955,25 +1073,43 @@ private struct FolderIconFormView: View {
                                              .font(.system(size: 18, weight: .regular))
                                              .foregroundColor(.primary)
                                      }
-                                     .frame(height: 38)
+                                     .frame(height: 34)
                                      .overlay(
                                          RoundedRectangle(cornerRadius: 6)
                                              .stroke(selectedSFSymbol == name ? Color("AccentColor") : Color.clear, lineWidth: 2)
                                      )
-                                     .onTapGesture {
-                                         selectedSFSymbol = name
-                                         selectedEmoji = nil
-                                     }
-                                 }
-                             }
-                             .padding(.vertical, 4)
+                                    .onTapGesture {
+                                        selectedSFSymbol = name
+                                        selectedEmoji = nil
+                                        selectedLocalImageURL = nil
+                                    }
+                                }
+                            }
+                            .padding(.vertical, 1)
                         }
-                        .frame(height: 4 * 38 + 3 * 4 + 0)
+                        .frame(height: 4 * 34 + 3 * 2 + 2)
                     }
-                 }
-             }
-             Spacer()
-         }
+                    
+                    // 本地上传（在 SF 符号之后）
+                    Button(action: {
+                        onPickLocalImage()
+                        // 收起其他选项
+                        isEmojiExpanded = false
+                        isSFSymbolsExpanded = false
+                    }) {
+                        HStack {
+                            Text(NSLocalizedString("本地上传", comment: "Local upload"))
+                                .font(.system(size: 13))
+                                .foregroundColor(.primary)
+                            Spacer()
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 8)
+                }
+            }
+            Spacer()
+        }
          .onAppear {
              initialThemeColor = themeColor
              if allEmojis.isEmpty {

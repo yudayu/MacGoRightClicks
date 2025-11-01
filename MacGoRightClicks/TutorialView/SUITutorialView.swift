@@ -62,6 +62,8 @@ struct SupportView: View {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundColor(.black.opacity(0.6))
+                        
+                    Spacer()
                 }
                 .padding(.top, 16)
                 .padding(.horizontal, 16)
@@ -151,7 +153,7 @@ struct QQGroupSection: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("官方技术支持QQ群")
+            Text(NSLocalizedString("官方技术支持QQ群", comment: "Official technical support QQ groups"))
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundColor(.primary)
             
@@ -159,14 +161,14 @@ struct QQGroupSection: View {
                 // QQ群1
                 QRCodeCard(
                     imageName: "QQGroup1", // 需要替换为实际的QQ群1二维码图片名
-                    title: "MacGO用户1群",
+                    title: NSLocalizedString("MacGO用户1群", comment: "MacGO User Group 1"),
                     isHovered: $group1Hovered
                 )
                 
                 // QQ群2
                 QRCodeCard(
                     imageName: "QQGroup2", // 需要替换为实际的QQ群2二维码图片名
-                    title: "MacGO用户2群",
+                    title: NSLocalizedString("MacGO用户2群", comment: "MacGO User Group 2"),
                     isHovered: $group2Hovered
                 )
             }
@@ -181,7 +183,7 @@ struct MediaSection: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("MacGO媒体")
+            Text(NSLocalizedString("MacGO媒体", comment: "MacGO Media"))
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundColor(.primary)
             
@@ -189,14 +191,14 @@ struct MediaSection: View {
                 // 抖音二维码
                 QRCodeCard(
                     imageName: "DouyinQR", // 需要替换为实际的抖音二维码图片名
-                    title: "抖音官方号",
+                    title: NSLocalizedString("抖音官方号", comment: "Douyin Official Account"),
                     isHovered: $douyinHovered
                 )
                 
                 // Bilibili二维码
                 QRCodeCard(
                     imageName: "BilibiliQR", // 需要替换为实际的Bilibili二维码图片名
-                    title: "Bilibili官方账号",
+                    title: NSLocalizedString("Bilibili官方账号", comment: "Bilibili Official Account"),
                     isHovered: $bilibiliHovered
                 )
             }
