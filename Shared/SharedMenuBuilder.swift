@@ -645,7 +645,8 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             subItem.target = self
             subItem.tag = index
             if showIcon, let image = NSImage(contentsOfFile: item.icon) {
-                subItem.image = image
+                let resized = ContexMenuItems.resizeIcon(image, to: NSSize(width: 24, height: 24))
+                subItem.image = resized
             }
             
             // 如果启用了"在主菜单显示"，直接添加到主菜单

@@ -71,6 +71,7 @@ struct SUICustomIconsModalView: View {
                                     isDragging: isDragging && draggingItem?.id == item.id,
                                     onSelect: { 
                                         // 如果选择了另一行，先退出当前编辑态
+                                        // 编辑状态的结束会触发 onChange(of: isEditing) 自动保存
                                         if editingItemId != nil && editingItemId != item.id {
                                             editingItemId = nil
                                         }
@@ -1386,6 +1387,9 @@ struct CustomIconsItemRow: View {
     let onCancelEdit: () -> Void
     
     @State private var editingName = ""
+    @FocusState private var isTextFieldFocused: Bool
+    @State private var isCanceling: Bool = false  // 标记是否通过 ESC 取消
+    @State private var previousEditingState: Bool = false  // 跟踪之前的编辑状态
     
     var body: some View {
         HStack(spacing: 0) {
@@ -1415,27 +1419,41 @@ struct CustomIconsItemRow: View {
                 TextField("", text: $editingName)
                     .font(.system(size: 12))
                     .textFieldStyle(PlainTextFieldStyle())
+                    .focused($isTextFieldFocused)
                     .onSubmit {
                         // 回车时立即保存并退出编辑
                         onNameEdit(editingName)
                     }
                     .onExitCommand {
                         // ESC 键取消编辑
+                        isCanceling = true
                         onCancelEdit()
                         editingName = item.name
                     }
                     .onAppear {
-                        // 进入编辑态时设置当前名称
+                        // 进入编辑态时设置当前名称并自动聚焦
                         editingName = item.name
+                        isCanceling = false
+                        // 延迟聚焦以确保 TextField 已经渲染
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            isTextFieldFocused = true
+                        }
                     }
             } else {
                 Text(item.name)
                     .font(.system(size: 12))
                     .foregroundColor(.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                     .onTapGesture(count: 2) {
-                        // 双击开始编辑
+                        // 双击开始编辑（阻止事件传播到行的单击）
                         onStartEdit()
+                    }
+                    .onTapGesture {
+                        // 单击名称列时也选择行（但双击会优先触发）
+                        if !isEditing {
+                            onSelect()
+                        }
                     }
             }
         }
@@ -1450,7 +1468,33 @@ struct CustomIconsItemRow: View {
         .opacity(isDragging ? 0.0 : 1.0)
         .contentShape(Rectangle())
         .onTapGesture {
+            // 单击行时选择（点击名称列时会通过名称列的 onTapGesture 处理）
+            // 如果正在编辑，onChange(of: isEditing) 会处理保存
             onSelect()
+        }
+        .onChange(of: isEditing) { newValue in
+            // 当编辑状态从 true 变为 false 时，如果不是取消操作，就保存
+            // 这样可以确保无论是通过点击其他地方还是其他方式结束编辑，都能保存
+            if !newValue && previousEditingState && !isCanceling {
+                // 捕获当前的 editingName 值（在视图更新之前，立即捕获）
+                let currentEditingName = editingName
+                // 保存当前编辑的名称（使用最新的 editingName 值）
+                let currentName = currentEditingName.isEmpty ? item.name : currentEditingName
+                if currentName != item.name {
+                    // 立即保存，确保在状态更新前保存
+                    onNameEdit(currentName)
+                }
+            }
+            // 更新之前的编辑状态（必须在保存之后更新）
+            previousEditingState = newValue
+            // 重置取消标记
+            if !newValue {
+                isCanceling = false
+            }
+        }
+        .onAppear {
+            // 初始化之前的编辑状态
+            previousEditingState = isEditing
         }
     }
 }

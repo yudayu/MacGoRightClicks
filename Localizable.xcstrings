@@ -1458,7 +1458,111 @@
       }
     },
     "MacGO媒体" : {
-      "comment" : "MacGO Media"
+      "comment" : "MacGO Media",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Social Media"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Social Media"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Social Media"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redes Sociales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réseaux Sociaux"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Social Media"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media Sosial"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Social Media"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソーシャルメディア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소셜 미디어"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sociale Media"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redes Sociais"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Социальные сети"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Social Media"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sosyal Medya"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO媒体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO媒體"
+          }
+        }
+      }
     },
     "MacGO用户1群" : {
       "comment" : "MacGO User Group 1",
@@ -1466,91 +1570,91 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مجموعة مستخدمي MacGO 1"
+            "value" : "رقم 1"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO-Benutzergruppe 1"
+            "value" : "Nr. 1"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO User Group 1"
+            "value" : "No. 1"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grupo de usuarios MacGO 1"
+            "value" : "N.º 1"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Groupe d'utilisateurs MacGO 1"
+            "value" : "N° 1"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO उपयोगकर्ता समूह 1"
+            "value" : "नं. 1"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grup Pengguna MacGO 1"
+            "value" : "No. 1"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gruppo utenti MacGO 1"
+            "value" : "N. 1"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGOユーザーグループ1"
+            "value" : "No. 1"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO 사용자 그룹 1"
+            "value" : "No. 1"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO-gebruikersgroep 1"
+            "value" : "Nr. 1"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grupo de usuários MacGO 1"
+            "value" : "N.º 1"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Группа пользователей MacGO 1"
+            "value" : "№ 1"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO பயனர் குழு 1"
+            "value" : "எண். 1"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO Kullanıcı Grubu 1"
+            "value" : "No. 1"
           }
         },
         "zh-Hans" : {
@@ -1573,91 +1677,91 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مجموعة مستخدمي MacGO 2"
+            "value" : "رقم 2"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO-Benutzergruppe 2"
+            "value" : "Nr. 2"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO User Group 2"
+            "value" : "No. 2"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grupo de usuarios MacGO 2"
+            "value" : "N.º 2"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Groupe d'utilisateurs MacGO 2"
+            "value" : "N° 2"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO उपयोगकर्ता समूह 2"
+            "value" : "नं. 2"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grup Pengguna MacGO 2"
+            "value" : "No. 2"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gruppo utenti MacGO 2"
+            "value" : "N. 2"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGOユーザーグループ2"
+            "value" : "No. 2"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO 사용자 그룹 2"
+            "value" : "No. 2"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO-gebruikersgroep 2"
+            "value" : "Nr. 2"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grupo de usuários MacGO 2"
+            "value" : "N.º 2"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Группа пользователей MacGO 2"
+            "value" : "№ 2"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO பயனர் குழு 2"
+            "value" : "எண். 2"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO Kullanıcı Grubu 2"
+            "value" : "No. 2"
           }
         },
         "zh-Hans" : {

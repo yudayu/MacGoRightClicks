@@ -45,31 +45,58 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         super.init()
         loadSettings()
         
+        // 监听设置变更通知
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleSettingsChanged),
+            name: .cloudMenuSettingsChanged,
+            object: nil
+        )
+    }
+    
+    @objc private func handleSettingsChanged() {
+        print("🔔 收到云菜单设置变更通知")
+        refreshSettings()
     }
     
     // MARK: - 公共方法
     
     /// 开始监听热键
     func startMonitoring() {
-        guard !isMonitoring else { return }
+        guard !isMonitoring else {
+            print("⚠️ 已经在监听中，跳过")
+            return
+        }
         
         // 检查辅助功能权限
         let hasPermission = AXSwift.checkIsProcessTrusted()
-        guard hasPermission else { return }
+        guard hasPermission else {
+            print("❌ 辅助功能权限未授权，无法开始监听")
+            return
+        }
         
         // 检查是否启用
-        guard isEnabled else { return }
+        guard isEnabled else {
+            print("❌ 云菜单功能未启用，无法开始监听")
+            return
+        }
         
+        print("✅ 开始监听云菜单热键...")
         // 创建事件监听
         setupEventTap()
         
         isMonitoring = true
+        print("✅ 云菜单热键监听已启动")
     }
     
     /// 停止监听热键
     func stopMonitoring() {
-        guard isMonitoring else { return }
+        guard isMonitoring else {
+            print("⚠️ 未在监听中，跳过停止")
+            return
+        }
         
+        print("🛑 停止监听云菜单热键...")
         // 清理菜单状态
         resetMenuState()
         
@@ -84,14 +111,30 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         }
         
         isMonitoring = false
+        print("✅ 云菜单热键监听已停止")
     }
     
     /// 刷新设置
     func refreshSettings() {
+        print("🔄 刷新云菜单设置...")
+        let oldIsEnabled = isEnabled
         loadSettings()
+        print("   isEnabled: \(oldIsEnabled) -> \(isEnabled)")
+        print("   useModifierKey: \(useModifierKey)")
+        print("   useMiddleClick: \(useMiddleClick)")
+        print("   selectedModifierKey: \(selectedModifierKey)")
+        
         if isMonitoring {
+            // 如果正在监听，先停止再重新开始
+            print("   正在监听中，重新启动监听...")
             stopMonitoring()
             startMonitoring()
+        } else if isEnabled {
+            // 如果之前没有监听，但现在启用了，开始监听
+            print("   之前未监听，现在启用，开始监听...")
+            startMonitoring()
+        } else {
+            print("   设置已更新，但未启用监听")
         }
     }
     
@@ -109,6 +152,8 @@ class CloudHotkeyDetector: NSObject, NSMenuDelegate {
         if selectedModifierKey < 0 || selectedModifierKey > 3 {
             selectedModifierKey = 0
         }
+        
+        print("📋 加载云菜单设置: isEnabled=\(isEnabled), useModifierKey=\(useModifierKey), useMiddleClick=\(useMiddleClick), selectedModifierKey=\(selectedModifierKey)")
     }
     
     private func setupEventTap() {

@@ -64,16 +64,24 @@ struct CloudSettingsView: View {
                             .toggleStyle(.checkbox)
                             .onChange(of: isEnabled) { newValue in
                                 // 如果正在初始化，不执行权限检查逻辑
-                                guard !isInitializing else { return }
+                                guard !isInitializing else {
+                                    print("⏸️ 正在初始化，跳过 onChange 处理")
+                                    return
+                                }
+                                
+                                print("🔄 isEnabled 变更: \(!newValue) -> \(newValue)")
                                 
                                 if newValue {
                                     // 当开启时，检查所有权限
+                                    print("🔍 检查权限状态: 辅助功能=\(hasAccessibilityPermission), 自动化=\(hasAutomationPermission)")
                                     if hasAccessibilityPermission && hasAutomationPermission {
                                         // 两个权限都有，自动勾选"按住修饰键"并保存设置
+                                        print("✅ 权限充足，开启功能并自动勾选'按住修饰键'")
                                         useModifierKey = true
                                         saveSettings()
                                     } else {
                                         // 权限不足，重置Toggle状态
+                                        print("❌ 权限不足，重置 Toggle 状态")
                                         DispatchQueue.main.async {
                                             isEnabled = false
                                         }
@@ -88,6 +96,7 @@ struct CloudSettingsView: View {
                                     }
                                 } else {
                                     // 当关闭时，直接保存设置
+                                    print("🔒 关闭功能，保存设置")
                                     saveSettings()
                                 }
                 }
@@ -514,7 +523,10 @@ struct CloudSettingsView: View {
         
         defaults.synchronize()
         
+        print("💾 保存云菜单设置: isEnabled=\(isEnabled), useModifierKey=\(useModifierKey), useMiddleClick=\(useMiddleClick), selectedModifierKey=\(selectedModifierKey)")
+        
         // 通知 CloudHotkeyDetector 设置已改变
+        print("📢 发送云菜单设置变更通知")
         NotificationCenter.default.post(name: .cloudMenuSettingsChanged, object: nil)
     }
 }

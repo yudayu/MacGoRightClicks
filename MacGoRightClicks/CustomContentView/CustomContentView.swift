@@ -238,7 +238,7 @@ class CustomContentView: NSView {
         // 设置过渡状态，防止在动画过程中触发二级页面
         isTransitioning = true
         
-        // 如果当前有二级页面显示，则使用动画隐藏它
+        // 如果当前有二级页面显示，立即移除它（不使用动画，避免与新页面动画冲突）
         if let currentVC = currentViewController {
             // 获取页面类型，用于发送 pageClosed 通知
             var pageType: String?
@@ -246,32 +246,32 @@ class CustomContentView: NSView {
                 pageType = hostingController.rootView.pageType
             }
             
-            // 发送隐藏通知，让二级页面执行隐藏动画
-            NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+            // 立即移除视图，不使用动画
+            currentVC.view.removeFromSuperview()
+            currentVC.removeFromParent()
+            currentViewController = nil
             
-            // 根据是否是回退操作调整动画时间
-            let animationDuration: Double = isBackToMain ? 0.3 : 0.6
-            let windowResizeDelay: Double = isBackToMain ? 0.4 : 0.6
+            // 立即重置窗口大小（不使用动画）
+            if let window = self.window {
+                window.setContentSize(NSSize(width: 238.0, height: window.frame.height))
+            }
             
-            // 等待二级页面隐藏动画完成后再处理窗口大小和移除视图
-            DispatchQueue.main.asyncAfter(deadline: .now() + windowResizeDelay) {
-                // 重置窗口大小
-                if let window = self.window {
-                    window.animator().setContentSize(NSSize(width: 238.0, height: window.frame.height))
-                }
-                
-                // 移除视图
-                currentVC.view.removeFromSuperview()
-                currentVC.removeFromParent()
-                self.currentViewController = nil
-                
-                // 发送 pageClosed 通知
-                if let pageType = pageType {
-                    NotificationCenter.default.post(name: .pageClosed, object: pageType)
-                }
-                
-                // 重置过渡状态
+            // 发送 pageClosed 通知
+            if let pageType = pageType {
+                print("🔄 主视图切换：立即关闭页面类型：\(pageType)")
+                NotificationCenter.default.post(name: .pageClosed, object: pageType)
+            }
+            
+            // 重置过渡状态
+            // 对于切换到新菜单的情况，稍微延迟一下以允许新页面展开
+            if isBackToMain {
+                // 回退到主视图，立即重置状态
                 self.isTransitioning = false
+            } else {
+                // 切换到新菜单，稍微延迟以允许新二级页面展开
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.isTransitioning = false
+                }
             }
         } else {
             // 如果没有二级页面，立即重置过渡状态
@@ -302,20 +302,22 @@ class CustomContentView: NSView {
             print("🏃 当前有页面显示，pageType: \(hostingController.rootView.pageType)")
             if hostingController.rootView.pageType == "preferences" {
                 print("🏃 当前显示的是设置页面，准备隐藏")
-                // 立即设置 currentViewController 为 nil，确保状态同步
-                currentViewController = nil
                 // 发送隐藏通知，让动画执行
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 等待动画完成后再移除视图
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    hostingController.view.removeFromSuperview()
-                    hostingController.removeFromParent()
-                    // 确保 currentViewController 被正确清理
-                    if self.currentViewController == nil {
-                        print("✅ currentViewController 已正确清理")
-                    } else {
-                        print("❌ currentViewController 清理失败，当前值: \(String(describing: self.currentViewController))")
+                    // 检查 currentViewController 是否仍然是同一个（防止在动画期间被其他操作修改）
+                    if let currentVC = self.currentViewController as? NSHostingController<SimpleAnimatedView>,
+                       currentVC.rootView.pageType == "preferences" {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
                         self.currentViewController = nil
+                        print("✅ currentViewController 已正确清理")
+                        
+                        // 发送页面关闭通知，让 MainContentView 更新状态
+                        NotificationCenter.default.post(name: .pageClosed, object: "preferences")
+                    } else {
+                        print("⚠️ currentViewController 在动画期间已被修改，跳过清理")
                     }
                     // 重置窗口大小
                     if let window = self.window {
@@ -373,20 +375,22 @@ class CustomContentView: NSView {
             print("🏃 类型转换成功，pageType: \(hostingController.rootView.pageType)")
             if hostingController.rootView.pageType == "moreApps" {
                 print("🏃 当前显示的是更多应用页面，准备隐藏")
-                // 立即设置 currentViewController 为 nil，确保状态同步
-                currentViewController = nil
                 // 发送隐藏通知，让动画执行
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 等待动画完成后再移除视图
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    hostingController.view.removeFromSuperview()
-                    hostingController.removeFromParent()
-                    // 确保 currentViewController 被正确清理
-                    if self.currentViewController == nil {
-                        print("✅ currentViewController 已正确清理")
-                    } else {
-                        print("❌ currentViewController 清理失败，当前值: \(String(describing: self.currentViewController))")
+                    // 检查 currentViewController 是否仍然是同一个（防止在动画期间被其他操作修改）
+                    if let currentVC = self.currentViewController as? NSHostingController<SimpleAnimatedView>,
+                       currentVC.rootView.pageType == "moreApps" {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
                         self.currentViewController = nil
+                        print("✅ currentViewController 已正确清理")
+                        
+                        // 发送页面关闭通知，让 MainContentView 更新状态
+                        NotificationCenter.default.post(name: .pageClosed, object: "moreApps")
+                    } else {
+                        print("⚠️ currentViewController 在动画期间已被修改，跳过清理")
                     }
                     // 重置窗口大小
                     if let window = self.window {
@@ -439,20 +443,22 @@ class CustomContentView: NSView {
             print("🏃 类型转换成功，pageType: \(hostingController.rootView.pageType)")
             if hostingController.rootView.pageType == "tutorial" {
                 print("🏃 当前显示的是教程页面，准备隐藏")
-                // 立即设置 currentViewController 为 nil，确保状态同步
-                currentViewController = nil
                 // 发送隐藏通知，让动画执行
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 等待动画完成后再移除视图
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    hostingController.view.removeFromSuperview()
-                    hostingController.removeFromParent()
-                    // 确保 currentViewController 被正确清理
-                    if self.currentViewController == nil {
-                        print("✅ currentViewController 已正确清理")
-                    } else {
-                        print("❌ currentViewController 清理失败，当前值: \(String(describing: self.currentViewController))")
+                    // 检查 currentViewController 是否仍然是同一个（防止在动画期间被其他操作修改）
+                    if let currentVC = self.currentViewController as? NSHostingController<SimpleAnimatedView>,
+                       currentVC.rootView.pageType == "tutorial" {
+                        currentVC.view.removeFromSuperview()
+                        currentVC.removeFromParent()
                         self.currentViewController = nil
+                        print("✅ currentViewController 已正确清理")
+                        
+                        // 发送页面关闭通知，让 MainContentView 更新状态
+                        NotificationCenter.default.post(name: .pageClosed, object: "tutorial")
+                    } else {
+                        print("⚠️ currentViewController 在动画期间已被修改，跳过清理")
                     }
                     // 重置窗口大小
                     if let window = self.window {

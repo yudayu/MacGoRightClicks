@@ -721,9 +721,9 @@ struct MainContentView: View {
                     print("🎯 偏好设置按钮被点击，当前 selectedCard: \(selectedCard ?? "nil")")
                     if selectedCard == "preferences" {
                         print("🔄 关闭偏好设置页面")
-                        selectedCard = nil
-                        // 隐藏偏好设置页面
-                        NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                        // 发送通知让 CustomContentView 处理隐藏逻辑
+                        // selectedCard 将在收到 pageClosed 通知时更新
+                        NotificationCenter.default.post(name: .preferencesClicked, object: nil)
                     } else {
                         print("🔄 打开偏好设置页面")
                         selectedCard = "preferences"
@@ -735,9 +735,9 @@ struct MainContentView: View {
                     print("🎯 教程按钮被点击，当前 selectedCard: \(selectedCard ?? "nil")")
                     if selectedCard == "tutorial" {
                         print("🔄 关闭教程页面")
-                        selectedCard = nil
-                        // 隐藏使用教程页面
-                        NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                        // 发送通知让 CustomContentView 处理隐藏逻辑
+                        // selectedCard 将在收到 pageClosed 通知时更新
+                        NotificationCenter.default.post(name: .tutorialClicked, object: "close")
                     } else {
                         print("🔄 打开教程页面")
                         selectedCard = "tutorial"
@@ -753,9 +753,9 @@ struct MainContentView: View {
                     print("🎯 更多Apps按钮被点击，当前 selectedCard: \(selectedCard ?? "nil")")
                     if selectedCard == "moreApps" {
                         print("🔄 关闭更多Apps页面")
-                        selectedCard = nil
-                        // 隐藏更多Apps页面
-                        NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
+                        // 发送通知让 CustomContentView 处理隐藏逻辑
+                        // selectedCard 将在收到 pageClosed 通知时更新
+                        NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
                     } else {
                         print("🔄 打开更多Apps页面")
                         selectedCard = "moreApps"
@@ -767,9 +767,17 @@ struct MainContentView: View {
             
         }
         .padding(.leading, 10)
-        .onReceive(NotificationCenter.default.publisher(for: .hideSecondaryView)) { _ in
-            print("📡 收到 hideSecondaryView 通知，将 selectedCard 设置为 nil")
-            selectedCard = nil
+        .onReceive(NotificationCenter.default.publisher(for: .pageClosed)) { notification in
+            if let pageType = notification.object as? String {
+                print("📡 收到 pageClosed 通知，页面类型：\(pageType)")
+                // 只有当关闭的页面是当前选中的卡片时，才更新 selectedCard
+                if (pageType == "preferences" && selectedCard == "preferences") ||
+                   (pageType == "moreApps" && selectedCard == "moreApps") ||
+                   (pageType == "tutorial" && selectedCard == "tutorial") {
+                    print("🔄 更新 selectedCard 为 nil")
+                    selectedCard = nil
+                }
+            }
         }
     }
 }
