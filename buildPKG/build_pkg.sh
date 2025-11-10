@@ -211,16 +211,21 @@ copy_external_app() {
 create_install_scripts() {
     log "准备安装脚本..."
     
-    # 复制安装脚本
+    # 复制安装脚本（从 buildPKG 目录）
     cp "$SCRIPT_DIR/preinstall.sh" "$PKG_DIR/"
     cp "$SCRIPT_DIR/postinstall.sh" "$PKG_DIR/"
     
-    # 复制权限脚本
-    cp "$SCRIPT_DIR/simple_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
-    cp "$SCRIPT_DIR/force_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
-    cp "$SCRIPT_DIR/trigger_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
-    cp "$SCRIPT_DIR/add_to_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
-    cp "$SCRIPT_DIR/request_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+    # 复制权限脚本（从 scripts 目录）
+    SCRIPTS_DIR="$PROJECT_ROOT/scripts"
+    if [ -d "$SCRIPTS_DIR" ]; then
+        cp "$SCRIPTS_DIR/simple_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+        cp "$SCRIPTS_DIR/force_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+        cp "$SCRIPTS_DIR/trigger_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+        cp "$SCRIPTS_DIR/add_to_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+        cp "$SCRIPTS_DIR/request_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
+    else
+        warn "找不到 scripts 目录: $SCRIPTS_DIR"
+    fi
     
     # 设置脚本权限
     chmod +x "$PKG_DIR/preinstall.sh"

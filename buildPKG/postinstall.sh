@@ -1,140 +1,98 @@
 #!/bin/bash
 
 # RightFlow 安装后脚本
-# 用于设置应用权限和启动服务
+# 用于设置权限、激活 Finder 扩展和触发权限请求
 
 set -e
 
+# 配置变量
+BUNDLE_ID="com.MacGo.RightClicks"
+APP_PATH="/Applications/RightFlow.app"
+SCRIPTS_DIR="/Applications/RightFlow.app/Contents/Resources"
+
 # 日志函数
 log() {
-    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> /var/log/rightflow_install.log
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> /var/log/rightflow_install.log 2>/dev/null || true
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1"
 }
 
-log "开始安装 RightFlow..."
-
-# 获取应用路径
-APP_PATH="/Applications/RightFlow.app"
-EXTENSION_PATH="$APP_PATH/Contents/PlugIns/FinderSyncExt.appex"
+warn() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - WARNING: $1" >> /var/log/rightflow_install.log 2>/dev/null || true
+    echo "WARNING: $1"
+}
 
 # 检查应用是否存在
 if [ ! -d "$APP_PATH" ]; then
-    log "错误: 找不到应用 $APP_PATH"
+    warn "找不到应用: $APP_PATH"
     exit 1
 fi
 
-# 设置应用权限
+log "开始 RightFlow 安装后配置..."
+
+# 1. 设置应用权限
 log "设置应用权限..."
 chmod -R 755 "$APP_PATH"
-chown -R root:admin "$APP_PATH"
+chmod +x "$APP_PATH/Contents/MacOS/RightFlow" 2>/dev/null || true
 
-# 启用 Finder 扩展
-log "启用 Finder 扩展..."
+# 2. 使用 tccutil 重置权限，让应用出现在权限列表中
+log "重置权限状态以添加到权限列表..."
+tccutil reset Accessibility "$BUNDLE_ID" 2>/dev/null || warn "无法重置辅助功能权限"
+tccutil reset ScreenCapture "$BUNDLE_ID" 2>/dev/null || warn "无法重置屏幕录制权限"
+tccutil reset AppleEvents "$BUNDLE_ID" 2>/dev/null || warn "无法重置自动化权限"
+tccutil reset SystemPolicyAllFiles "$BUNDLE_ID" 2>/dev/null || warn "无法重置 Full Disk Access 权限"
+tccutil reset Files "$BUNDLE_ID" 2>/dev/null || warn "无法重置文件访问权限"
+
+# 3. 激活 Finder 扩展
+log "激活 Finder 扩展..."
+EXTENSION_PATH="$APP_PATH/Contents/PlugIns/FinderSyncExt.appex"
+
 if [ -d "$EXTENSION_PATH" ]; then
-    # 设置扩展权限
-    chmod 755 "$EXTENSION_PATH"
-    chown -R root:admin "$EXTENSION_PATH"
+    # 启用扩展
+    pluginkit -a "$EXTENSION_PATH" 2>/dev/null || warn "无法启用 Finder 扩展"
+    pluginkit -e use -i com.MacGo.RightClicks.FinderSyncExt 2>/dev/null || warn "无法强制启用扩展"
     
-    # 使用 pluginkit 启用扩展
-    pluginkit -a "$EXTENSION_PATH" || log "警告: 无法自动启用 Finder 扩展"
+    # 重启 Finder 以加载扩展
+    log "重启 Finder 以加载扩展..."
+    killall Finder 2>/dev/null || true
+    sleep 2
     
-    # 强制启用扩展（更积极的方法）
-    pluginkit -e use -i com.MacGo.RightClicks.FinderSyncExt || log "警告: 无法强制启用 Finder 扩展"
-    
-    log "Finder 扩展已安装: $EXTENSION_PATH"
+    log "Finder 扩展已激活"
 else
-    log "警告: 找不到 Finder 扩展"
+    warn "找不到 Finder 扩展: $EXTENSION_PATH"
 fi
 
-# 创建启动项（如果需要）
-log "检查启动项..."
-LAUNCH_AGENTS_DIR="/Library/LaunchAgents"
-PLIST_NAME="com.MacGo.RightClicks.plist"
+# 4. 尝试触发权限请求（可选，如果需要）
+# 注意：某些权限需要在应用运行时才能请求
+log "尝试触发权限请求..."
 
-# 注意：这里不自动创建启动项，让用户手动选择
-# 如果需要自动启动，可以取消下面的注释
-# if [ ! -f "$LAUNCH_AGENTS_DIR/$PLIST_NAME" ]; then
-#     cat > "$LAUNCH_AGENTS_DIR/$PLIST_NAME" << EOF
-# <?xml version="1.0" encoding="UTF-8"?>
-# <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-# <plist version="1.0">
-# <dict>
-#     <key>Label</key>
-#     <string>com.MacGo.RightClicks</string>
-#     <key>ProgramArguments</key>
-#     <array>
-#         <string>$APP_PATH/Contents/MacOS/RightFlow</string>
-#     </array>
-#     <key>RunAtLoad</key>
-#     <true/>
-#     <key>KeepAlive</key>
-#     <false/>
-# </dict>
-# </plist>
-# EOF
-#     chmod 644 "$LAUNCH_AGENTS_DIR/$PLIST_NAME"
-#     log "启动项已创建"
-# fi
+# 先终止可能正在运行的应用
+pkill -f "RightFlow" 2>/dev/null || true
+sleep 1
 
-# 清理可能的旧版本
-log "清理旧版本..."
-# 删除可能存在的旧版本文件
-rm -rf "/Applications/MacGo右键.app" 2>/dev/null || true
-rm -rf "/Applications/MacGoRightClicks.app" 2>/dev/null || true
+# 启动应用以触发权限请求
+log "启动应用以触发权限请求..."
+open -a "$APP_PATH" 2>/dev/null || warn "无法启动应用"
 
-# 已移除: 不再尝试通过 tccutil 处理 Full Disk Access 列表
-
-# 刷新系统缓存
-log "刷新系统缓存..."
-/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP_PATH" || true
-
-# 重启 Finder 以加载扩展
-log "重启 Finder 以加载扩展..."
-killall Finder 2>/dev/null || true
-
-# 等待 Finder 重启
+# 等待应用启动
 sleep 3
 
-# 再次尝试启用扩展（在 Finder 重启后）
-log "重新启用 Finder 扩展..."
-if [ -d "$EXTENSION_PATH" ]; then
-    pluginkit -a "$EXTENSION_PATH" || log "警告: 无法重新启用 Finder 扩展"
-    pluginkit -e use -i com.MacGo.RightClicks.FinderSyncExt || log "警告: 无法强制重新启用 Finder 扩展"
+# 尝试调用权限脚本（如果存在）
+if [ -f "$SCRIPTS_DIR/simple_permissions.sh" ]; then
+    log "执行权限脚本..."
+    bash "$SCRIPTS_DIR/simple_permissions.sh" 2>/dev/null || warn "权限脚本执行失败"
 fi
 
-# 运行简单权限请求脚本
-log "运行简单权限请求脚本..."
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -f "$SCRIPT_DIR/simple_permissions.sh" ]; then
-    chmod +x "$SCRIPT_DIR/simple_permissions.sh"
-    # 运行简单权限请求脚本
-    "$SCRIPT_DIR/simple_permissions.sh"
-    log "简单权限请求脚本已执行"
-elif [ -f "$SCRIPT_DIR/force_permissions.sh" ]; then
-    chmod +x "$SCRIPT_DIR/force_permissions.sh"
-    # 运行权限强制添加脚本
-    "$SCRIPT_DIR/force_permissions.sh"
-    log "权限强制添加脚本已执行"
-elif [ -f "$SCRIPT_DIR/trigger_permissions.sh" ]; then
-    chmod +x "$SCRIPT_DIR/trigger_permissions.sh"
-    # 运行权限触发脚本
-    "$SCRIPT_DIR/trigger_permissions.sh"
-    log "权限触发脚本已执行"
-elif [ -f "$SCRIPT_DIR/add_to_permissions.sh" ]; then
-    chmod +x "$SCRIPT_DIR/add_to_permissions.sh"
-    # 运行权限添加脚本
-    "$SCRIPT_DIR/add_to_permissions.sh"
-    log "权限添加脚本已执行"
-else
-    log "找不到权限脚本，将跳过 tccutil 相关操作"
-    
-    # 启动应用以触发权限请求（如需）
-    open -a "$APP_PATH" 2>/dev/null || true
-    sleep 3
-    pkill -f "RightFlow" 2>/dev/null || true
-fi
+# 5. 等待一段时间让权限请求完成
+sleep 2
 
-log "RightFlow 安装完成！"
-log "已自动请求权限，请按照弹出的对话框设置权限"
-log "如果权限对话框没有出现，请手动启动应用"
+# 6. 终止应用（可选，如果需要）
+# pkill -f "RightFlow" 2>/dev/null || true
+
+log "安装后配置完成"
+log "应用已添加到系统权限列表，请在系统偏好设置中手动启用所需权限"
 
 exit 0
+
+
+
+

@@ -40,6 +40,8 @@ struct DuplicateFileCleanupResultsView: View {
     @State private var computedGroups: [FileGroup] = []
     @State private var isComputingGroups: Bool = false
     @State private var recomputeWork: DispatchWorkItem? = nil
+    // macOS 15 兼容：延迟 HSplitView 的创建，避免在布局周期内创建
+    @State private var isHSplitViewReady: Bool = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -118,6 +120,8 @@ struct DuplicateFileCleanupResultsView: View {
             isComputingGroups = false
             recomputeWork?.cancel()
             recomputeWork = nil
+            // macOS 15 兼容：重置 HSplitView 状态
+            isHSplitViewReady = false
             
             // 延迟初始化，避免在视图构建时立即执行
             DispatchQueue.main.async {
@@ -131,6 +135,13 @@ struct DuplicateFileCleanupResultsView: View {
                 scheduleRecompute()
                 // 初始化时应用自动选择模式
                 applySelectionMode(.auto)
+                
+                // macOS 15 兼容：如果数据已经准备好，延迟创建 HSplitView
+                if !computedGroups.isEmpty {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        isHSplitViewReady = true
+                    }
+                }
             }
         }
         .onDisappear {
@@ -174,11 +185,21 @@ struct DuplicateFileCleanupResultsView: View {
             DispatchQueue.main.async {
                 selectedFileURL = first
                 previewURL = first
+                
+                // macOS 15 兼容：数据准备好后，延迟创建 HSplitView，避免在布局周期内创建
+                if !isHSplitViewReady && !computedGroups.isEmpty {
+                    // 延迟一个运行循环，确保不在布局周期内
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        isHSplitViewReady = true
+                    }
+                }
             }
         }
         .onChange(of: duplicateFiles) { _ in
             // 扫描结果注入后，后台计算
             DispatchQueue.main.async {
+                // macOS 15 兼容：数据变化时重置 HSplitView 状态
+                isHSplitViewReady = false
                 computedGroups = []
                 scheduleRecompute()
             }
@@ -470,7 +491,9 @@ extension DuplicateFileCleanupResultsView {
             RoundedRectangle(cornerRadius: 16)
                 .appFill()
             
-            HSplitView {
+            // macOS 15 兼容：延迟创建 HSplitView，避免在布局周期内创建导致约束循环
+            if isHSplitViewReady {
+                HSplitView {
                 // 左：列表
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -606,6 +629,136 @@ extension DuplicateFileCleanupResultsView {
                 .layoutPriority(1)
             }
             .id("hsplitview-\(computedGroups.count)") // 添加稳定的ID防止重新创建
+            } else {
+                // macOS 15 兼容：数据未准备好时显示占位视图
+                HStack(spacing: 0) {
+                    // 左：列表占位
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            ForEach(groupsForDisplay(), id: \.id) { group in
+                                HStack {
+                                    Text(group.title)
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundColor(.primary)
+                                    Spacer()
+                                    Text("\(group.files.count)")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.secondary)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.08)))
+                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                
+                                ForEach(group.files, id: \.self) { url in
+                                    FileRowView(
+                                        url: url,
+                                        isChecked: Binding(
+                                            get: { checkedURLs.contains(url) },
+                                            set: { isOn in
+                                                if isOn { checkedURLs.insert(url) } else { checkedURLs.remove(url) }
+                                            }
+                                        ),
+                                        isSelected: selectedFileURL == url,
+                                        onSelectPreview: {
+                                            selectedFileURL = url
+                                            previewURL = url
+                                        },
+                                        sizeString: formatBytes(cachedSize(url))
+                                    )
+                                    Rectangle()
+                                        .fill(Color.primary.opacity(0.08))
+                                        .frame(height: 1)
+                                        .padding(.leading, 12)
+                                }
+                            }
+                        }
+                    }
+                    .frame(width: 360)
+                    .clipped()
+                    
+                    Rectangle()
+                        .fill(Color.primary.opacity(0.1))
+                        .frame(width: 1)
+                        .padding(.vertical, 16)
+                    
+                    VStack(alignment: .leading, spacing: 12) {
+                        if let url = previewURL {
+                            FilePreviewView(url: url)
+                                .padding(12)
+                                .frame(height: 294)
+                                .clipped()
+                            
+                            VStack(alignment: .leading, spacing: 8) {
+                                HStack(alignment: .top) {
+                                    Text("大小:")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.secondary)
+                                        .frame(width: 80, alignment: .trailing)
+                                    Text(previewSizeString())
+                                        .font(.system(size: 12))
+                                        .foregroundColor(.primary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                                
+                                HStack(alignment: .top) {
+                                    Text("最后修改时间:")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.secondary)
+                                        .frame(width: 80, alignment: .trailing)
+                                    Text(previewModificationDateString())
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.primary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                                
+                                HStack(alignment: .top) {
+                                    Text("路径:")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.secondary)
+                                        .frame(width: 80, alignment: .trailing)
+                                    Text(url.path)
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.primary)
+                                        .textSelection(.enabled)
+                                        .lineLimit(5)
+                                        .truncationMode(.head)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                                
+                                HStack(alignment: .top) {
+                                    Text("在访达中查看")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.secondary)
+                                        .frame(width: 80, alignment: .trailing)
+                                    Button("点击查看") {
+                                        NSWorkspace.shared.activateFileViewerSelecting([url])
+                                    }
+                                    .buttonStyle(.borderless)
+                                    .font(.system(size: 11))
+                                    .foregroundColor(Color("AccentColor"))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                            }
+                            
+                            Spacer()
+                        } else {
+                            VStack {
+                                Text("未选择文件")
+                                    .font(.system(size: 13))
+                                    .foregroundColor(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Spacer()
+                            }
+                            .padding(12)
+                            .frame(height: 294)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+                }
+            }
         }
         .frame(height: 436)
     }

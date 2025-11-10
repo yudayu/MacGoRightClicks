@@ -1239,7 +1239,7 @@ class ContexMenuItems {
     public static func loadDuplicateFileCleanupMinSize() -> FileSizeValue {
         guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
               let data = sharedDefaults.data(forKey: UserDefaultsKeys.duplicateFileCleanupMinSize) else {
-            return FileSizeValue(value: 578, unit: .kb) // 默认578KB
+            return FileSizeValue(value: 0, unit: .kb) // 默认0KB
         }
         
         do {
@@ -1247,7 +1247,7 @@ class ContexMenuItems {
             return try decoder.decode(FileSizeValue.self, from: data)
         } catch {
             print("加载最小文件大小设置失败: \(error)")
-            return FileSizeValue(value: 578, unit: .kb)
+            return FileSizeValue(value: 0, unit: .kb)
         }
     }
     
