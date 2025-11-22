@@ -316,12 +316,13 @@ class FinderSyncAuthorization {
     }
     
     // 保存文件夹的访问权限
-    func saveAccess(for folderURL: URL, bookmarkData: Data) {
-        NSLog("保存访问权限: \(folderURL.path)")
-        
+    func saveAccess(for folderURL: URL, bookmarkData: Data) throws {
         #if FINDER_SYNC
         // 在 FinderSync 扩展中，不应该直接调用此方法
-        NSLog("警告: FinderSync 扩展不应直接保存书签，应通过主应用创建")
+        let error = NSError(domain: "AuthorizationError",
+                          code: 2001,
+                          userInfo: [NSLocalizedDescriptionKey: "FinderSync 扩展不应直接保存书签"])
+        throw error
         #else
         // 在主应用中，保存普通书签到 App Group
         do {
@@ -335,14 +336,63 @@ class FinderSyncAuthorization {
             // 保存到 App Group
             let key = minimalBookmarkKey(for: folderURL)
             sharedDefaults.set(minimalBookmarkData, forKey: key)
-            NSLog("主应用: 成功保存普通书签: \(key)")
+            sharedDefaults.synchronize()
+            
+            // 验证保存是否成功
+            Thread.sleep(forTimeInterval: 0.01)
+            
+            if let savedData = sharedDefaults.data(forKey: key) {
+                if savedData.count != minimalBookmarkData.count {
+                    NSLog("警告: 保存的数据大小不匹配")
+                }
+            } else {
+                // 如果验证失败，再尝试一次同步
+                sharedDefaults.synchronize()
+                
+                // 再次验证
+                if let retryData = sharedDefaults.data(forKey: key) {
+                    // 重试成功
+                } else {
+                    let error = NSError(domain: "AuthorizationError",
+                                      code: 2002,
+                                      userInfo: [NSLocalizedDescriptionKey: "无法保存普通书签到 App Group，验证失败"])
+                    throw error
+                }
+            }
             
             // 同时保存安全作用域书签供主应用使用
             let securityKey = securityBookmarkKey(for: folderURL)
             UserDefaults.standard.set(bookmarkData, forKey: securityKey)
-            NSLog("主应用: 成功保存安全作用域书签: \(securityKey)")
+            UserDefaults.standard.synchronize()
+            
+            // 验证保存是否成功
+            Thread.sleep(forTimeInterval: 0.01)
+            
+            if let savedSecurityData = UserDefaults.standard.data(forKey: securityKey) {
+                if savedSecurityData.count != bookmarkData.count {
+                    NSLog("警告: 保存的数据大小不匹配")
+                }
+            } else {
+                // 如果验证失败，再尝试一次同步
+                UserDefaults.standard.synchronize()
+                
+                // 再次验证
+                if let retryData = UserDefaults.standard.data(forKey: securityKey) {
+                    // 重试成功
+                } else {
+                    let error = NSError(domain: "AuthorizationError",
+                                      code: 2003,
+                                      userInfo: [NSLocalizedDescriptionKey: "无法保存安全作用域书签到 UserDefaults，验证失败"])
+                    throw error
+                }
+            }
+        } catch let error as NSError {
+            throw error
         } catch {
-            NSLog("主应用: 创建普通书签失败: \(error)")
+            let nsError = NSError(domain: "AuthorizationError",
+                                code: 2004,
+                                userInfo: [NSLocalizedDescriptionKey: "保存书签时发生未知错误: \(error.localizedDescription)"])
+            throw nsError
         }
         #endif
     }

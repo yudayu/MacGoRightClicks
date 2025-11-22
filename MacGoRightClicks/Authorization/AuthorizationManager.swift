@@ -43,15 +43,86 @@ class AuthorizationManager {
     func saveAccess(for url: URL) throws {
         let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
         
+        // 验证路径是否存在
+        let fileManager = FileManager.default
+        var isDirectory: ObjCBool = false
+        let pathExists = fileManager.fileExists(atPath: folderURL.path, isDirectory: &isDirectory)
+        
+        if !pathExists {
+            let error = NSError(domain: "AuthorizationError", 
+                              code: 1001, 
+                              userInfo: [NSLocalizedDescriptionKey: "路径不存在: \(folderURL.path)"])
+            throw error
+        }
+        
+        // 对于根目录，尝试实际访问以验证权限
+        if folderURL.path == "/" {
+            do {
+                let _ = try fileManager.contentsOfDirectory(atPath: folderURL.path)
+            } catch let accessError as NSError {
+                // 如果是权限错误，提前给出提示
+                if accessError.domain == NSCocoaErrorDomain && (accessError.code == 256 || accessError.code == 257) {
+                    let error = NSError(domain: accessError.domain,
+                                      code: accessError.code,
+                                      userInfo: [
+                                        NSLocalizedDescriptionKey: "无法访问根目录。可能需要完整磁盘访问权限。请在系统设置 > 隐私与安全性 > 完整磁盘访问中启用此应用。",
+                                        NSUnderlyingErrorKey: accessError
+                                      ])
+                    throw error
+                }
+            }
+        }
+        
         // 创建安全作用域书签
-        let bookmarkData = try folderURL.bookmarkData(
-            options: .withSecurityScope,
-            includingResourceValuesForKeys: nil,
-            relativeTo: nil
-        )
+        let bookmarkData: Data
+        do {
+            bookmarkData = try folderURL.bookmarkData(
+                options: .withSecurityScope,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            )
+        } catch let error as NSError {
+            // 提供更详细的错误信息
+            var errorMessage = "无法创建安全作用域书签"
+            if error.domain == NSCocoaErrorDomain {
+                switch error.code {
+                case 256:
+                    errorMessage = "无法打开文件或文件夹。可能的原因：\n1. 文件权限不足，请确保已通过系统授权对话框授予访问权限\n2. 文件被其他程序占用\n3. 系统安全设置阻止访问\n4. 对于根目录，可能需要完整磁盘访问权限"
+                case 257:
+                    errorMessage = "没有读取权限，请确保已通过系统授权对话框授予访问权限"
+                case 260:
+                    errorMessage = "文件或文件夹不存在"
+                default:
+                    errorMessage = "系统错误 (错误码: \(error.code)): \(error.localizedDescription)"
+                }
+            } else if error.domain == NSPOSIXErrorDomain {
+                switch error.code {
+                case 1:
+                    errorMessage = "操作不被允许。请检查系统权限设置"
+                case 2:
+                    errorMessage = "文件或目录不存在"
+                case 13:
+                    errorMessage = "权限被拒绝。请确保已授予必要的访问权限"
+                default:
+                    errorMessage = "系统错误 (POSIX 错误码: \(error.code)): \(error.localizedDescription)"
+                }
+            }
+            
+            let detailedError = NSError(domain: error.domain,
+                                      code: error.code,
+                                      userInfo: [
+                                        NSLocalizedDescriptionKey: errorMessage,
+                                        NSUnderlyingErrorKey: error
+                                      ])
+            throw detailedError
+        }
         
         // 使用 FinderSyncAuthorization 保存权限
-        FinderSyncAuthorization.shared.saveAccess(for: folderURL, bookmarkData: bookmarkData)
+        do {
+            try FinderSyncAuthorization.shared.saveAccess(for: folderURL, bookmarkData: bookmarkData)
+        } catch {
+            throw error
+        }
     }
     
     // 开始访问安全作用域资源

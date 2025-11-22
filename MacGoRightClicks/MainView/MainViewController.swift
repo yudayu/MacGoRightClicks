@@ -38,9 +38,11 @@ class MainViewController: NSViewController {
 //            AppDelegate().showSetLauchAtStartup()
         }
         
-        // 检查并初始化菜单（保留核心功能）
-        //做界面，暂时屏蔽
-        checkAndInitializeMenus()
+        // 延迟检查并初始化菜单，避免在视图加载时触发递归初始化
+        // 首次安装时，这些初始化会访问多个单例，可能导致递归锁定
+        DispatchQueue.main.async {
+            self.checkAndInitializeMenus()
+        }
         
         // 延迟执行Finder同步检查 //做界面，暂时屏蔽
 //        DispatchQueue.main.asyncAfter(deadline: .now() + 20.0) {
@@ -68,23 +70,29 @@ class MainViewController: NSViewController {
             currentLanguageSetting = "system" // 表示使用系统设置
         }
         
-        // 初始化新安装
+        // 初始化新安装（延迟执行单例访问，避免在视图加载时触发递归初始化）
         if savedVersion ==  "0.0.0" {
-//            LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
-            LaunchAtStartupManager.shared.setContexMenuEnable(true)
-            StatusBarManager.shared.isEnabled = true
-            UserDefaults.standard.set(true, forKey: "autoUpdate")
+            // 先保存版本号，避免重复执行
+            defaults.set(currentVersion, forKey: "LastInitializedVersion")
             
-            // 首次安装时保存当前语言设置
+            // 首次安装时保存当前语言设置（不涉及单例，可以立即执行）
             defaults.set(currentLanguageSetting, forKey: "PreviousLanguageSetting")
-            
             sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
             sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
             
-            // 首次安装时自动扫描并初始化打开方式功能
-            initializeOpenWithFeature()
-            
-//            AppDelegate().requestFullDiskAccess()
+            // 延迟执行涉及单例的初始化，避免在视图加载时触发递归初始化
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+//                LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
+                LaunchAtStartupManager.shared.setContexMenuEnable(true)
+                StatusBarManager.shared.isEnabled = true
+                UserDefaults.standard.set(true, forKey: "autoUpdate")
+                
+                // 首次安装时自动扫描并初始化打开方式功能
+                self.initializeOpenWithFeature()
+                
+//                AppDelegate().requestFullDiskAccess()
+            }
         }
     
         

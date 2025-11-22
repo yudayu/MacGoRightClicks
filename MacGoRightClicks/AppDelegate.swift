@@ -65,6 +65,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 初始化语言设置
         initializeLanguageSettings()
         
+        // 检查版本更新并自动启用右键菜单功能
+        checkVersionAndEnableRightClickMenu()
+        
         // 初始化云存储热键检测器
         CloudHotkeyDetector.shared.startMonitoring()
         
@@ -100,13 +103,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         //处理试用期时间：
         ActivationManager.shared.recordFirstLaunch()
 
-        //如果是试用期/订阅过期 直接禁用右键功能
-        if PurchaseManager.shared.canUseApp == false {
-            //            LaunchAtStartupManager.shared.setAppEnable(false)
-        }
-        
         setupNotificationObserver()
         setupMainWindow()
+        
+        //如果是试用期/订阅过期 直接禁用右键功能（延迟到窗口创建后，避免递归初始化）
+        Task { @MainActor in
+            if PurchaseManager.shared.canUseApp == false {
+                //            LaunchAtStartupManager.shared.setAppEnable(false)
+            }
+        }
         
         // 延迟设置菜单，确保应用完全启动
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
@@ -122,6 +127,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 触发主应用加入 FDA 候选列表（静默触碰受保护路径）
         FDAHelper.triggerCandidate()
 #endif
+        
+        // 延迟检查 Finder 扩展是否已激活，如果未激活则显示引导面板
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            self.checkAndShowFinderSyncGuideIfNeeded()
+        }
+        
+        // 首次运行时提示用户是否设置开机自动运行
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            self.checkAndShowLaunchAtStartupPrompt()
+        }
     }
     
     // 判断是否应该在启动时显示主窗口
@@ -136,6 +151,39 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 只有用户手动启动应用时才显示主窗口
         return !isLaunchedAtLogin
+    }
+    
+    // 检查 Finder 扩展是否已激活，如果未激活则显示引导面板
+    private func checkAndShowFinderSyncGuideIfNeeded() {
+        // 如果 Finder 扩展已激活，不需要显示
+        guard !RightClickMenuKit.checkExtensionEnabled() else {
+            return
+        }
+        
+        // 如果是通过登录项启动的，不显示引导面板（用户可能不在）
+        if NSWorkspace.shared.launchedAsLogInItem {
+            return
+        }
+        
+        // 显示引导面板（每次启动都检查，不记录标志）
+        // 设置逻辑已封装在 EnableFinderSyncGuidePanel 内部
+        EnableFinderSyncGuidePanel.show()
+    }
+    
+    // 检查并显示开机自动运行提示（首次运行时）
+    private func checkAndShowLaunchAtStartupPrompt() {
+        // 如果是通过登录项启动的，不显示提示（用户可能不在）
+        if NSWorkspace.shared.launchedAsLogInItem {
+            return
+        }
+        
+        // 如果是通过 URL Scheme 启动的，不显示提示
+        if isLaunchedByURLScheme {
+            return
+        }
+        
+        // 调用已有的方法显示提示
+        showSetLauchAtStartup()
     }
     
     public func echoFinderSync(){
@@ -566,36 +614,39 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         mainWindow.delegate = self
         
-        // 在显示主窗口之前，先显示试用提醒面板
-        var appStoreVer = false
-        
-#if APP_STORE
-        appStoreVer = true
-#endif
-        
-        let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
-        if shouldShowMainWindow {
-            let currentStatus = PurchaseManager.shared.currentStatus
-            if (currentStatus == .expiredSubscription ||
-                currentStatus == .never || currentStatus == .expiredTrial) && !appStoreVer  {
-                // 显示试用提醒面板，并在用户点击继续后显示主窗口
-                TrialReminderPanel.show { [weak self] in
-                    self?.showMainWindowWithDockIcon()
+        // 延迟检查购买状态，避免在视图加载时触发递归初始化
+        Task { @MainActor in
+            // 在显示主窗口之前，先显示试用提醒面板
+            var appStoreVer = false
+            
+    #if APP_STORE
+            appStoreVer = true
+    #endif
+            
+            let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
+            if shouldShowMainWindow {
+                let currentStatus = PurchaseManager.shared.currentStatus
+                if (currentStatus == .expiredSubscription ||
+                    currentStatus == .never || currentStatus == .expiredTrial) && !appStoreVer  {
+                    // 显示试用提醒面板，并在用户点击继续后显示主窗口
+                    TrialReminderPanel.show { [weak self] in
+                        self?.showMainWindowWithDockIcon()
+                    }
+                } else {
+                      self.showMainWindowWithDockIcon()
                 }
             } else {
-                  self.showMainWindowWithDockIcon()
-            }
-        } else {
-            if NSWorkspace.shared.launchedAsLogInItem == true {
-                let currentStatus = PurchaseManager.shared.currentStatus
-                if currentStatus == .expiredSubscription ||
-                    currentStatus == .never || currentStatus == .expiredTrial  {
-                    TrialReminderPanel.show{}
+                if NSWorkspace.shared.launchedAsLogInItem == true {
+                    let currentStatus = PurchaseManager.shared.currentStatus
+                    if currentStatus == .expiredSubscription ||
+                        currentStatus == .never || currentStatus == .expiredTrial  {
+                        TrialReminderPanel.show{}
+                    }
                 }
+                // 如果不显示主窗口，则设置为辅助应用（无Dock图标）
+                NSApp.setActivationPolicy(.accessory)
+                    
             }
-            // 如果不显示主窗口，则设置为辅助应用（无Dock图标）
-            NSApp.setActivationPolicy(.accessory)
-                
         }
     }
     
@@ -733,6 +784,41 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             NSLog("AppDelegate: 使用系统默认语言")
             LocalizationManager.shared.setLanguage("")
         }
+    }
+    
+    // 检查版本更新并自动启用右键菜单功能
+    @MainActor
+    private func checkVersionAndEnableRightClickMenu() {
+        let defaults = UserDefaults.standard
+        let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        let savedVersion = defaults.string(forKey: "LastInitializedVersion") ?? "0.0.0"
+        
+        // 如果版本已更新，自动启用右键菜单功能
+        if compareVersions(savedVersion, currentVersion) == .orderedAscending {
+            NSLog("AppDelegate: 检测到版本更新 (\(savedVersion) -> \(currentVersion))，自动启用右键菜单功能")
+            LaunchAtStartupManager.shared.setContexMenuEnable(true)
+        }
+    }
+    
+    // 版本比较辅助方法
+    private func compareVersions(_ version1: String, _ version2: String) -> ComparisonResult {
+        let components1 = version1.split(separator: ".").compactMap { Int($0) }
+        let components2 = version2.split(separator: ".").compactMap { Int($0) }
+        
+        let length = max(components1.count, components2.count)
+        
+        for i in 0..<length {
+            let num1 = i < components1.count ? components1[i] : 0
+            let num2 = i < components2.count ? components2[i] : 0
+            
+            if num1 < num2 {
+                return .orderedAscending
+            } else if num1 > num2 {
+                return .orderedDescending
+            }
+        }
+        
+        return .orderedSame
         
         let _ = NSLocalizedString("查找重复存档", comment: "")
         let _ = NSLocalizedString("查找所有重复文件", comment: "")

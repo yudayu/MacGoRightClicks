@@ -482,7 +482,25 @@ struct GeneralSettingsView: View {
     }
     
     private func openFinderExtensionSettings() {
-        RightClickMenuKit.showExtensionPreferences()
+        let currentVersion = ProcessInfo.processInfo.operatingSystemVersion
+        
+        // 仅在 macOS 15.0-15.1 需要通过命令行设置
+        if currentVersion.majorVersion == 15 && currentVersion.minorVersion < 2 {
+            // macOS 15.0-15.1，需要命令行启用
+            // 复制命令到剪贴板
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.setString("pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt;killall Finder", forType: .string)
+            
+            // 打开终端
+            let task = Process()
+            task.launchPath = "/usr/bin/open"
+            task.arguments = ["-a", "Terminal"]
+            try? task.run()
+        } else {
+            // 其他所有版本，打开系统设置
+            RightClickMenuKit.showExtensionPreferences()
+        }
     }
     
     private func openFullDiskAccessSettings() {

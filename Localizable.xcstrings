@@ -333,6 +333,220 @@
     "0" : {
       "shouldTranslate" : false
     },
+    "1、点下面\"立即设置\"按钮\n2、在自动弹出的终端窗口，按\"Command+V\"粘贴，然后按\"回车键\"就成功打开访达扩展了。" : {
+      "comment" : "Steps for enabling Finder extension",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. انقر فوق زر \"إعداد الآن\" أدناه\n2. في نافذة Terminal التي تظهر تلقائيًا، اضغط على \"Command+V\" للصق، ثم اضغط على \"Return\" لفتح امتداد Finder بنجاح."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klicken Sie auf die Schaltfläche \"Jetzt einrichten\" unten\n2. Drücken Sie im automatisch geöffneten Terminal-Fenster \"Command+V\" zum Einfügen und dann \"Return\", um die Finder-Erweiterung erfolgreich zu öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Click the \"Set Up Now\" button below\n2. In the automatically opened Terminal window, press \"Command+V\" to paste, then press \"Return\" to successfully open the Finder extension."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Haga clic en el botón \"Configurar ahora\" a continuación\n2. En la ventana de Terminal que se abre automáticamente, presione \"Command+V\" para pegar, luego presione \"Return\" para abrir exitosamente la extensión de Finder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Cliquez sur le bouton \"Configurer maintenant\" ci-dessous\n2. Dans la fenêtre Terminal qui s'ouvre automatiquement, appuyez sur \"Command+V\" pour coller, puis appuyez sur \"Return\" pour ouvrir avec succès l'extension Finder."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. नीचे \"अभी सेट करें\" बटन पर क्लिक करें\n2. स्वचालित रूप से खुलने वाली Terminal विंडो में, \"Command+V\" दबाकर पेस्ट करें, फिर Finder एक्सटेंशन को सफलतापूर्वक खोलने के लिए \"Return\" दबाएं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klik tombol \"Atur sekarang\" di bawah\n2. Di jendela Terminal yang terbuka otomatis, tekan \"Command+V\" untuk menempel, lalu tekan \"Return\" untuk berhasil membuka ekstensi Finder."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Fai clic sul pulsante \"Configura ora\" qui sotto\n2. Nella finestra Terminal che si apre automaticamente, premi \"Command+V\" per incollare, quindi premi \"Return\" per aprire con successo l'estensione Finder."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 下の「今すぐ設定」ボタンをクリック\n2. 自動的に開いたターミナルウィンドウで、「Command+V」を押して貼り付け、次に「Return」を押してFinder拡張機能を正常に開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 아래 \"지금 설정\" 버튼을 클릭하세요\n2. 자동으로 열린 터미널 창에서 \"Command+V\"를 눌러 붙여넣고, \"Return\"을 눌러 Finder 확장 프로그램을 성공적으로 엽니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klik op de knop \"Nu instellen\" hieronder\n2. Druk in het automatisch geopende Terminal-venster op \"Command+V\" om te plakken, druk vervolgens op \"Return\" om de Finder-extensie succesvol te openen."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Clique no botão \"Configurar agora\" abaixo\n2. Na janela do Terminal que abre automaticamente, pressione \"Command+V\" para colar, depois pressione \"Return\" para abrir com sucesso a extensão do Finder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Нажмите кнопку \"Настроить сейчас\" ниже\n2. В автоматически открывшемся окне Terminal нажмите \"Command+V\" для вставки, затем нажмите \"Return\", чтобы успешно открыть расширение Finder."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. கீழே உள்ள \"இப்போது அமைக்கவும்\" பொத்தானைக் கிளிக் செய்யவும்\n2. தானாக திறக்கப்படும் Terminal சாளரத்தில், \"Command+V\" ஐ அழுத்தி ஒட்டவும், பின்னர் Finder நீட்டிப்பை வெற்றிகரமாக திறக்க \"Return\" ஐ அழுத்தவும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Aşağıdaki \"Şimdi ayarla\" düğmesine tıklayın\n2. Otomatik olarak açılan Terminal penceresinde, yapıştırmak için \"Command+V\" tuşuna basın, ardından Finder Uzantısını başarıyla açmak için \"Return\" tuşuna basın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1、点下面\"立即设置\"按钮\n2、在自动弹出的终端窗口，按\"Command+V\"粘贴，然后按\"回车键\"就成功打开访达扩展了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1、點下面\"立即設定\"按鈕\n2、在自動彈出的終端視窗，按\"Command+V\"貼上，然後按\"回車鍵\"就成功打開訪達擴充功能了。"
+          }
+        }
+      }
+    },
+    "1. 打开\"系统设置\"\n2. 点击\"隐私与安全性\"\n3. 选择\"扩展\" > \"Finder 扩展\"\n4. 勾选\"MacGO右键\"\n您也可以稍后在设置中手动启用。" : {
+      "comment" : "Steps for enabling Finder extension in system settings",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. افتح \"إعدادات النظام\"\n2. انقر فوق \"الخصوصية والأمان\"\n3. اختر \"الامتدادات\" > \"امتداد Finder\"\n4. حدد \"MacGO RightFlow\"\nيمكنك أيضًا تمكينه يدويًا في الإعدادات لاحقًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Öffnen Sie \"Systemeinstellungen\"\n2. Klicken Sie auf \"Datenschutz & Sicherheit\"\n3. Wählen Sie \"Erweiterungen\" > \"Finder-Erweiterung\"\n4. Aktivieren Sie \"MacGO RightFlow\"\nSie können es auch später manuell in den Einstellungen aktivieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Open \"System Settings\"\n2. Click \"Privacy & Security\"\n3. Select \"Extensions\" > \"Finder Extensions\"\n4. Check \"MacGO RightFlow\"\nYou can also enable it manually in Settings later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Abra \"Configuración del sistema\"\n2. Haga clic en \"Privacidad y seguridad\"\n3. Seleccione \"Extensiones\" > \"Extensiones de Finder\"\n4. Marque \"MacGO RightFlow\"\nTambién puede habilitarlo manualmente en Configuración más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Ouvrez \"Réglages système\"\n2. Cliquez sur \"Confidentialité et sécurité\"\n3. Sélectionnez \"Extensions\" > \"Extensions Finder\"\n4. Cochez \"MacGO RightFlow\"\nVous pouvez également l'activer manuellement dans les Réglages plus tard."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. \"सिस्टम सेटिंग्स\" खोलें\n2. \"गोपनीयता और सुरक्षा\" पर क्लिक करें\n3. \"एक्सटेंशन\" > \"Finder एक्सटेंशन\" चुनें\n4. \"MacGO RightFlow\" को चेक करें\nआप बाद में सेटिंग्स में इसे मैन्युअल रूप से भी सक्षम कर सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Buka \"Pengaturan Sistem\"\n2. Klik \"Privasi & Keamanan\"\n3. Pilih \"Ekstensi\" > \"Ekstensi Finder\"\n4. Centang \"MacGO RightFlow\"\nAnda juga dapat mengaktifkannya secara manual di Pengaturan nanti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Apri \"Impostazioni di sistema\"\n2. Fai clic su \"Privacy e sicurezza\"\n3. Seleziona \"Estensioni\" > \"Estensioni Finder\"\n4. Seleziona \"MacGO RightFlow\"\nPuoi anche abilitarlo manualmente nelle Impostazioni in seguito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. \"システム設定\"を開く\n2. \"プライバシーとセキュリティ\"をクリック\n3. \"拡張機能\" > \"Finder拡張機能\"を選択\n4. \"MacGO RightFlow\"にチェックを入れる\n後で設定で手動で有効にすることもできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. \"시스템 설정\" 열기\n2. \"개인정보 보호 및 보안\" 클릭\n3. \"확장 프로그램\" > \"Finder 확장 프로그램\" 선택\n4. \"MacGO RightFlow\" 선택\n나중에 설정에서 수동으로 활성화할 수도 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Open \"Systeeminstellingen\"\n2. Klik op \"Privacy en beveiliging\"\n3. Selecteer \"Extensies\" > \"Finder-extensies\"\n4. Vink \"MacGO RightFlow\" aan\nU kunt het later ook handmatig inschakelen in Instellingen."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Abra \"Configurações do Sistema\"\n2. Clique em \"Privacidade e Segurança\"\n3. Selecione \"Extensões\" > \"Extensões do Finder\"\n4. Marque \"MacGO RightFlow\"\nVocê também pode habilitá-lo manualmente nas Configurações mais tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Откройте \"Настройки системы\"\n2. Нажмите \"Конфиденциальность и безопасность\"\n3. Выберите \"Расширения\" > \"Расширения Finder\"\n4. Установите флажок \"MacGO RightFlow\"\nВы также можете включить его вручную в настройках позже."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. \"கணினி அமைப்புகள்\" திறக்கவும்\n2. \"தனியுரிமை மற்றும் பாதுகாப்பு\" என்பதைக் கிளிக் செய்யவும்\n3. \"நீட்டிப்புகள்\" > \"Finder நீட்டிப்புகள்\" என்பதைத் தேர்ந்தெடுக்கவும்\n4. \"MacGO RightFlow\" என்பதைச் சரிபார்க்கவும்\nநீங்கள் பின்னர் அமைப்புகளில் கைமுறையாக இயக்கலாம்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. \"Sistem Ayarları\"nı açın\n2. \"Gizlilik ve Güvenlik\"e tıklayın\n3. \"Uzantılar\" > \"Finder Uzantıları\"nı seçin\n4. \"MacGO RightFlow\"i işaretleyin\nDaha sonra Ayarlar'da manuel olarak da etkinleştirebilirsiniz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 打开\"系统设置\"\n2. 点击\"隐私与安全性\"\n3. 选择\"扩展\" > \"Finder 扩展\"\n4. 勾选\"MacGO右键\"\n您也可以稍后在设置中手动启用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 開啟\"系統設定\"\n2. 點擊\"隱私權與安全性\"\n3. 選擇\"擴充功能\" > \"Finder 擴充功能\"\n4. 勾選\"MacGO右键\"\n您也可以稍後在設定中手動啟用。"
+          }
+        }
+      }
+    },
     "1年会员" : {
       "comment" : "IAP product name",
       "localizations" : {
@@ -1243,109 +1457,109 @@
         }
       }
     },
-    "MacGO 无法访问此文件夹，请点击\"授权\"。为避免重复提示，建议授权整个文件系统。" : {
+    "MacGO 无法访问此文件夹，请点击\"授权\"。为避免重复提示，建议授权用户主目录。" : {
       "comment" : "Tip information",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يمكن لـ MacGO الوصول إلى هذا المجلد. يرجى النقر على \"تفويض\". لتجنب التكرار، يُنصح بتفويض نظام الملفات بالكامل."
+            "value" : "لا يمكن لـ MacGO الوصول إلى هذا المجلد، يرجى النقر على \"الموافقة\". لتجنب التكرار، يُنصح بالموافقة على مجلد المستخدم الرئيسي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO kann nicht auf diesen Ordner zugreifen. Bitte klicken Sie auf \"Autorisieren\". Um wiederholte Aufforderungen zu vermeiden, wird empfohlen, das gesamte Dateisystem zu autorisieren."
+            "value" : "MacGO kann nicht auf diesen Ordner zugreifen. Bitte klicken Sie auf \"Genehmigen\". Um Wiederholungen zu vermeiden, wird empfohlen, das Benutzerverzeichnis zu genehmigen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO cannot access this folder. Please click \"Authorize\". To avoid repeated prompts, it is recommended to authorize the entire file system."
+            "value" : "MacGO cannot access this folder, please click \"Authorize\". To avoid repeated prompts, it is recommended to authorize the home directory"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO no puede acceder a esta carpeta. Por favor, haga clic en \"Autorizar\". Para evitar avisos repetidos, se recomienda autorizar todo el sistema de archivos."
+            "value" : "MacGO no puede acceder a esta carpeta, haga clic en \"Autorizar\". Para evitar avisos repetidos, se recomienda autorizar el directorio de inicio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO ne peut pas accéder à ce dossier. Veuillez cliquer sur \"Autoriser\". Pour éviter les invites répétées, il est recommandé d'autoriser l'ensemble du système de fichiers."
+            "value" : "MacGO ne peut pas accéder à ce dossier, veuillez cliquer sur \"Autoriser\". Pour éviter les invites répétées, il est recommandé d'autoriser le répertoire personnel"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO इस फ़ोल्डर तक नहीं पहुंच सकता। कृपया \"अधिकृत करें\" पर क्लिक करें। दोहराव से बचने के लिए, पूरे फ़ाइल सिस्टम को अधिकृत करने की सिफारिश की जाती है।"
+            "value" : "MacGO इस फ़ोल्डर तक पहुंच नहीं सकता, कृपया \"अधिकृत करें\" पर क्लिक करें। दोहराए जाने वाले संकेतों से बचने के लिए, होम डायरेक्टरी को अधिकृत करने की अनुशंसा की जाती है"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO tidak dapat mengakses folder ini. Silakan klik \"Otorisasi\". Untuk menghindari prompt berulang, disarankan untuk mengotorisasi seluruh sistem file."
+            "value" : "MacGO tidak dapat mengakses folder ini, silakan klik \"Otorisasi\". Untuk menghindari peringatan berulang, disarankan untuk mengotorisasi direktori home"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO non può accedere a questa cartella. Si prega di cliccare su \"Autorizza\". Per evitare prompt ripetuti, si consiglia di autorizzare l'intero sistema di file."
+            "value" : "MacGO non può accedere a questa cartella, fare clic su \"Autorizza\". Per evitare richieste ripetute, si consiglia di autorizzare la directory home"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGOはこのフォルダにアクセスできません。「認証」をクリックしてください。繰り返しのプロンプトを避けるため、ファイルシステム全体の認証をお勧めします。"
+            "value" : "MacGOはこのフォルダにアクセスできません。「承認」をクリックしてください。繰り返しのプロンプトを避けるため、ホームディレクトリを承認することをお勧めします"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO가 이 폴더에 액세스할 수 없습니다. \"승인\"을 클릭하세요. 반복적인 프롬프트를 피하기 위해 전체 파일 시스템을 승인하는 것이 좋습니다."
+            "value" : "MacGO가 이 폴더에 액세스할 수 없습니다. \"승인\"을 클릭하세요. 반복적인 프롬프트를 피하기 위해 홈 디렉토리를 승인하는 것이 좋습니다"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO kan deze map niet openen. Klik op \"Autoriseren\". Om herhaalde prompts te vermijden, wordt aanbevolen om het hele bestandssysteem te autoriseren."
+            "value" : "MacGO heeft geen toegang tot deze map, klik op \"Autoriseren\". Om herhaalde meldingen te voorkomen, wordt aanbevolen de thuismap te autoriseren"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO não pode acessar esta pasta. Por favor, clique em \"Autorizar\". Para evitar prompts repetidos, é recomendado autorizar todo o sistema de arquivos."
+            "value" : "O MacGO não pode acessar esta pasta, clique em \"Autorizar\". Para evitar avisos repetidos, é recomendado autorizar o diretório home"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO не может получить доступ к этой папке. Пожалуйста, нажмите \"Авторизовать\". Чтобы избежать повторных запросов, рекомендуется авторизовать всю файловую систему."
+            "value" : "MacGO не может получить доступ к этой папке, нажмите \"Авторизовать\". Чтобы избежать повторных запросов, рекомендуется авторизовать домашнюю директорию"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO இந்த கோப்புறைக்கு அணுக முடியாது. தயவுசெய்து \"அங்கீகரிக்க\" என்பதைக் கிளிக் செய்யவும். மீண்டும் மீண்டும் கேட்காமல் இருக்க, முழு கோப்பு அமைப்பையும் அங்கீகரிக்க பரிந்துரைக்கப்படுகிறது."
+            "value" : "MacGO இந்த கோப்புறையை அணுக முடியாது, தயவுசெய்து \"அங்கீகரிக்க\" என்பதைக் கிளிக் செய்யவும். மீண்டும் மீண்டும் அறிவுறுத்தல்களைத் தவிர்க்க, வீட்டு கோப்பகத்தை அங்கீகரிக்க பரிந்துரைக்கப்படுகிறது"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO bu klasöre erişemiyor. Lütfen \"Yetkilendir\"e tıklayın. Tekrarlanan istemleri önlemek için tüm dosya sistemini yetkilendirmeniz önerilir."
+            "value" : "MacGO bu klasöre erişemiyor, lütfen \"Yetkilendir\" seçeneğine tıklayın. Tekrarlanan uyarıları önlemek için ana dizini yetkilendirmeniz önerilir"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO 无法访问此文件夹，请点击\"授权\"。为避免重复提示，建议授权整个文件系统。"
+            "value" : "MacGO 无法访问此文件夹，请点击\"授权\"。为避免重复提示，建议授权用户主目录。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO 無法存取此資料夾，請點擊「授權」。為避免重複提示，建議授權整個檔案系統。"
+            "value" : "MacGO 無法存取此資料夾，請點擊「授權」。為避免重複提示，建議授權使用者主目錄。"
           }
         }
       }
@@ -17164,6 +17378,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "恢復購買已提交，等待批准"
+          }
+        }
+      }
+    },
+    "您使用的系统需要命令来启动访达扩展，请按以下步骤操作：" : {
+      "comment" : "Instruction text for enabling Finder extension",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب النظام الذي تستخدمه أمرًا لبدء امتداد Finder، يرجى اتباع الخطوات التالية:"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr System benötigt einen Befehl zum Starten der Finder-Erweiterung. Bitte folgen Sie diesen Schritten:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your system requires a command to start the Finder extension. Please follow these steps:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su sistema requiere un comando para iniciar la extensión de Finder. Siga estos pasos:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre système nécessite une commande pour démarrer l'extension Finder. Veuillez suivre ces étapes :"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके सिस्टम को Finder एक्सटेंशन शुरू करने के लिए एक कमांड की आवश्यकता है। कृपया इन चरणों का पालन करें:"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Anda memerlukan perintah untuk memulai ekstensi Finder. Silakan ikuti langkah-langkah berikut:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo sistema richiede un comando per avviare l'estensione Finder. Segui questi passaggi:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お使いのシステムでは、Finder拡張機能を起動するためにコマンドが必要です。次の手順に従ってください："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템에서 Finder 확장 프로그램을 시작하려면 명령이 필요합니다. 다음 단계를 따르세요:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw systeem vereist een opdracht om de Finder-extensie te starten. Volg deze stappen:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu sistema requer um comando para iniciar a extensão do Finder. Siga estas etapas:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашей системе требуется команда для запуска расширения Finder. Следуйте этим шагам:"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder நீட்டிப்பைத் தொடங்க உங்கள் கணினிக்கு ஒரு கட்டளையும் தேவை. தயவுசெய்து இந்த படிகளைப் பின்பற்றவும்:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisteminiz Finder Uzantısını başlatmak için bir komut gerektirir. Lütfen şu adımları izleyin:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您使用的系统需要命令来启动访达扩展，请按以下步骤操作："
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您使用的系統需要命令來啟動訪達擴充功能，請按以下步驟操作："
           }
         }
       }
@@ -33634,6 +33955,113 @@
         }
       }
     },
+    "立即设置" : {
+      "comment" : "Set up now button",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعداد الآن"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt einrichten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Up Now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer maintenant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी सेट करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atur sekarang"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 설정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu instellen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar agora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить сейчас"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இப்போது அமைக்கவும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi ayarla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即設定"
+          }
+        }
+      }
+    },
     "立即购买" : {
       "comment" : "Buy now button",
       "localizations" : {
@@ -35662,6 +36090,113 @@
         }
       }
     },
+    "要启用完整功能，请在系统设置中启用 Finder 扩展" : {
+      "comment" : "Instruction for enabling Finder extension in system settings",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لتمكين الوظائف الكاملة، يرجى تمكين امتداد Finder في إعدادات النظام"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um alle Funktionen zu aktivieren, aktivieren Sie bitte die Finder-Erweiterung in den Systemeinstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To enable full functionality, please enable the Finder extension in System Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para habilitar la funcionalidad completa, habilite la extensión de Finder en Configuración del sistema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour activer toutes les fonctionnalités, veuillez activer l'extension Finder dans les Réglages système"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्ण कार्यक्षमता सक्षम करने के लिए, कृपया सिस्टम सेटिंग्स में Finder एक्सटेंशन सक्षम करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untuk mengaktifkan fungsionalitas penuh, harap aktifkan ekstensi Finder di Pengaturan Sistem"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per abilitare tutte le funzionalità, abilita l'estensione Finder nelle Impostazioni di sistema"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての機能を有効にするには、システム設定でFinder拡張機能を有効にしてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 기능을 활성화하려면 시스템 설정에서 Finder 확장 프로그램을 활성화하세요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om alle functionaliteiten in te schakelen, schakelt u de Finder-extensie in in Systeeminstellingen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para habilitar a funcionalidade completa, habilite a extensão do Finder nas Configurações do Sistema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы включить все функции, включите расширение Finder в настройках системы"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "முழு செயல்பாட்டையும் இயக்க, தயவுசெய்து கணினி அமைப்புகளில் Finder நீட்டிப்பை இயக்கவும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam işlevselliği etkinleştirmek için lütfen Sistem Ayarları'nda Finder Uzantısını etkinleştirin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要启用完整功能，请在系统设置中启用 Finder 扩展"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要啟用完整功能，請在系統設定中啟用 Finder 擴充功能"
+          }
+        }
+      }
+    },
     "解压到当前文件夹" : {
       "comment" : "Extract to current folder",
       "localizations" : {
@@ -36297,6 +36832,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不支援App內購買"
+          }
+        }
+      }
+    },
+    "设置Finder扩展" : {
+      "comment" : "Set up Finder Extension",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعداد امتداد Finder"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder-Erweiterung einrichten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up Finder Extension"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar extensión de Finder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer l'extension Finder"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder एक्सटेंशन सेट करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atur Ekstensi Finder"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura estensione Finder"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder拡張機能を設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder 확장 프로그램 설정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder-extensie instellen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar extensão do Finder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить расширение Finder"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder நீட்டிப்பை அமைக்கவும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder Uzantısını Ayarla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置Finder扩展"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定Finder擴充功能"
           }
         }
       }
@@ -38003,109 +38645,216 @@
         }
       }
     },
-    "请点击\"授权\"以允许 MacGO 访问整个文件系统。" : {
-      "comment" : "Root directory tip information",
+    "请点击\"授权\"以允许 MacGO 访问您的用户主目录。" : {
+      "comment" : "Home directory tip information",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يرجى النقر على \"تفويض\" للسماح لـ MacGO بالوصول إلى نظام الملفات بالكامل."
+            "value" : "يرجى النقر على \"الموافقة\" للسماح لـ MacGO بالوصول إلى مجلد المستخدم الرئيسي الخاص بك"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitte klicken Sie auf \"Autorisieren\", um MacGO den Zugriff auf das gesamte Dateisystem zu ermöglichen."
+            "value" : "Bitte klicken Sie auf \"Genehmigen\", um MacGO den Zugriff auf Ihr Benutzerverzeichnis zu gewähren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please click \"Authorize\" to allow MacGO to access the entire file system."
+            "value" : "Please click \"Authorize\" to allow MacGO to access your home directory"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por favor, haga clic en \"Autorizar\" para permitir que MacGO acceda a todo el sistema de archivos."
+            "value" : "Haga clic en \"Autorizar\" para permitir que MacGO acceda a su directorio de inicio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veuillez cliquer sur \"Autoriser\" pour permettre à MacGO d'accéder à l'ensemble du système de fichiers."
+            "value" : "Veuillez cliquer sur \"Autoriser\" pour permettre à MacGO d'accéder à votre répertoire personnel"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कृपया MacGO को पूरे फ़ाइल सिस्टम तक पहुंचने की अनुमति देने के लिए \"अधिकृत करें\" पर क्लिक करें।"
+            "value" : "कृपया MacGO को आपके होम डायरेक्टरी तक पहुंचने की अनुमति देने के लिए \"अधिकृत करें\" पर क्लिक करें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harap klik \"Otorisasi\" untuk mengizinkan MacGO mengakses seluruh sistem file."
+            "value" : "Silakan klik \"Otorisasi\" untuk mengizinkan MacGO mengakses direktori home Anda"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fai clic su \"Autorizza\" per consentire a MacGO di accedere all'intero file system."
+            "value" : "Fare clic su \"Autorizza\" per consentire a MacGO di accedere alla directory home"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGOがファイルシステム全体にアクセスできるようにするには、「認証」をクリックしてください。"
+            "value" : "「承認」をクリックして、MacGOがホームディレクトリにアクセスできるようにします"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO가 전체 파일 시스템에 액세스할 수 있도록 \"승인\"을 클릭하세요."
+            "value" : "MacGO가 홈 디렉토리에 액세스할 수 있도록 \"승인\"을 클릭하세요"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klik op \"Autoriseren\" om MacGO toegang te geven tot het hele bestandssysteem."
+            "value" : "Klik op \"Autoriseren\" om MacGO toegang te geven tot uw thuismap"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clique em \"Autorizar\" para permitir que o MacGO acesse todo o sistema de arquivos."
+            "value" : "Clique em \"Autorizar\" para permitir que o MacGO acesse seu diretório home"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите «Авторизовать», чтобы разрешить MacGO доступ ко всей файловой системе."
+            "value" : "Нажмите \"Авторизовать\", чтобы разрешить MacGO доступ к вашей домашней директории"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO முழு கோப்பு அமைப்பையும் அணுக அனுமதிக்க \"அங்கீகரிக்கவும்\" என்பதைக் கிளிக் செய்யவும்."
+            "value" : "MacGO உங்கள் வீட்டு கோப்பகத்தை அணுக அனுமதிக்க \"அங்கீகரிக்க\" என்பதைக் கிளிக் செய்யவும்"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGO'nun tüm dosya sistemine erişmesine izin vermek için lütfen \"Yetkilendir\"e tıklayın."
+            "value" : "MacGO'nun ana dizininize erişmesine izin vermek için lütfen \"Yetkilendir\" seçeneğine tıklayın"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请点击\"授权\"以允许 MacGO 访问整个文件系统。"
+            "value" : "请点击\"授权\"以允许 MacGO 访问您的用户主目录。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請點擊「授權」以允許 MacGO 存取整個檔案系統。"
+            "value" : "請點擊「授權」以允許 MacGO 存取您的使用者主目錄。"
+          }
+        }
+      }
+    },
+    "请点击\"授权\"以允许 MacGO 访问您的用户主目录。如需访问整个文件系统，请在系统设置中启用完整磁盘访问权限。" : {
+      "comment" : "Root directory tip information - suggest home directory",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى النقر على \"الموافقة\" للسماح لـ MacGO بالوصول إلى مجلد المستخدم الرئيسي الخاص بك. للوصول إلى نظام الملفات بالكامل، يرجى تمكين إذن الوصول الكامل إلى القرص في إعدادات النظام"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte klicken Sie auf \"Genehmigen\", um MacGO den Zugriff auf Ihr Benutzerverzeichnis zu gewähren. Um auf das gesamte Dateisystem zuzugreifen, aktivieren Sie bitte die Berechtigung für vollständigen Festplattenzugriff in den Systemeinstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please click \"Authorize\" to allow MacGO to access your home directory. To access the entire file system, please enable Full Disk Access permission in System Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haga clic en \"Autorizar\" para permitir que MacGO acceda a su directorio de inicio. Para acceder a todo el sistema de archivos, habilite el permiso de acceso completo al disco en Configuración del sistema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veuillez cliquer sur \"Autoriser\" pour permettre à MacGO d'accéder à votre répertoire personnel. Pour accéder à l'ensemble du système de fichiers, veuillez activer l'autorisation d'accès complet au disque dans les Réglages système"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कृपया MacGO को आपके होम डायरेक्टरी तक पहुंचने की अनुमति देने के लिए \"अधिकृत करें\" पर क्लिक करें। पूरे फ़ाइल सिस्टम तक पहुंचने के लिए, कृपया सिस्टम सेटिंग्स में पूर्ण डिस्क एक्सेस अनुमति सक्षम करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silakan klik \"Otorisasi\" untuk mengizinkan MacGO mengakses direktori home Anda. Untuk mengakses seluruh sistem file, harap aktifkan izin Akses Disk Penuh di Pengaturan Sistem"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fare clic su \"Autorizza\" per consentire a MacGO di accedere alla directory home. Per accedere all'intero file system, abilitare l'autorizzazione di accesso completo al disco nelle Impostazioni di sistema"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「承認」をクリックして、MacGOがホームディレクトリにアクセスできるようにします。ファイルシステム全体にアクセスするには、システム設定でフルディスクアクセス権限を有効にしてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO가 홈 디렉토리에 액세스할 수 있도록 \"승인\"을 클릭하세요. 전체 파일 시스템에 액세스하려면 시스템 설정에서 전체 디스크 액세스 권한을 활성화하세요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op \"Autoriseren\" om MacGO toegang te geven tot uw thuismap. Om toegang te krijgen tot het hele bestandssysteem, schakelt u de toestemming voor volledige schijftoegang in in Systeeminstellingen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em \"Autorizar\" para permitir que o MacGO acesse seu diretório home. Para acessar todo o sistema de arquivos, ative a permissão de Acesso Completo ao Disco nas Configurações do Sistema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите \"Авторизовать\", чтобы разрешить MacGO доступ к вашей домашней директории. Для доступа ко всей файловой системе включите разрешение на полный доступ к диску в настройках системы"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO உங்கள் வீட்டு கோப்பகத்தை அணுக அனுமதிக்க \"அங்கீகரிக்க\" என்பதைக் கிளிக் செய்யவும். முழு கோப்பு முறைமைக்கும் அணுக, கணினி அமைப்புகளில் முழு வட்டு அணுகல் அனுமதியை இயக்கவும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGO'nun ana dizininize erişmesine izin vermek için lütfen \"Yetkilendir\" seçeneğine tıklayın. Tüm dosya sistemine erişmek için Sistem Ayarları'nda Tam Disk Erişimi iznini etkinleştirin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请点击\"授权\"以允许 MacGO 访问您的用户主目录。如需访问整个文件系统，请在系统设置中启用完整磁盘访问权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請點擊「授權」以允許 MacGO 存取您的使用者主目錄。如需存取整個檔案系統，請在系統設定中啟用完整磁碟存取權限。"
           }
         }
       }

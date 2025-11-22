@@ -9,6 +9,7 @@
 import Cocoa
 import SwiftUI
 import StoreKit // 导入 StoreKit 框架
+import FinderSync
 
 class CustomContentView: NSView {
 
@@ -336,12 +337,20 @@ class CustomContentView: NSView {
             print("🏃 当前没有页面显示")
         }
         
+        // 先显示偏好设置页面
         print("🏃 显示设置页面")
-        // 显示设置页面
         let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "preferences") {
             SUIPreferencesView()
         })
         showViewController(hostingController, width: 542)
+        
+        // 同时检查 Finder 扩展是否已激活，如果未激活则显示引导面板
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            if !RightClickMenuKit.checkExtensionEnabled() {
+                // 显示引导面板（覆盖在偏好设置页面上）
+                EnableFinderSyncGuidePanel.show()
+            }
+        }
     }
     
     @objc private func handleContactUsClicked() {

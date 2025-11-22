@@ -39,7 +39,15 @@ class AuthorizationPanel: NSOpenPanel {
     }
     
     convenience init() {
-        let homeDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
+        // 使用 getpwuid 获取真实的用户主目录，而不是沙盒容器目录
+        let homeDirectoryURL: URL
+        if let pw = getpwuid(getuid()) {
+            let homeDir = String(cString: pw.pointee.pw_dir)
+            homeDirectoryURL = URL(fileURLWithPath: homeDir)
+        } else {
+            // 如果无法获取，回退到 FileManager 方法
+            homeDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
+        }
         self.init(for: homeDirectoryURL)
     }
     
@@ -78,9 +86,22 @@ class AuthorizationPanel: NSOpenPanel {
         // customView.setContentHuggingPriority(.defaultHigh, for: .horizontal)
 
         // 提示信息
-        var tipInfo = NSLocalizedString("MacGO 无法访问此文件夹，请点击\"授权\"。为避免重复提示，建议授权整个文件系统。", comment: "Tip information")
+        var tipInfo = NSLocalizedString("MacGO 无法访问此文件夹，请点击\"授权\"。为避免重复提示，建议授权用户主目录。", comment: "Tip information")
+        
+        // 使用 getpwuid 获取真实的用户主目录
+        let homeDirectoryURL: URL
+        if let pw = getpwuid(getuid()) {
+            let homeDir = String(cString: pw.pointee.pw_dir)
+            homeDirectoryURL = URL(fileURLWithPath: homeDir)
+        } else {
+            homeDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
+        }
+        
         if self.directoryURL == URL(fileURLWithPath: "/") {
-            tipInfo = NSLocalizedString("请点击\"授权\"以允许 MacGO 访问整个文件系统。", comment: "Root directory tip information")
+            // 根目录时，提示授权用户主目录
+            tipInfo = NSLocalizedString("请点击\"授权\"以允许 MacGO 访问您的用户主目录。如需访问整个文件系统，请在系统设置中启用完整磁盘访问权限。", comment: "Root directory tip information - suggest home directory")
+        } else if self.directoryURL == homeDirectoryURL {
+            tipInfo = NSLocalizedString("请点击\"授权\"以允许 MacGO 访问您的用户主目录。", comment: "Home directory tip information")
         }
         let label = NSTextField(wrappingLabelWithString: tipInfo)
         label.isSelectable = false
@@ -99,7 +120,10 @@ class AuthorizationPanel: NSOpenPanel {
         button2.translatesAutoresizingMaskIntoConstraints = false
         button2.isHidden = true
 
-        if self.directoryURL == URL(fileURLWithPath: "/") {
+        // 如果是根目录，隐藏"同意"按钮（因为会跳转到用户主目录）
+        // 如果是用户主目录，也隐藏"同意"按钮（已经是最终目标）
+        // 注意：homeDirectoryURL 已在上面声明，这里直接使用
+        if self.directoryURL == URL(fileURLWithPath: "/") || self.directoryURL == homeDirectoryURL {
             acceptButton.isHidden = true
         }
 
@@ -136,18 +160,13 @@ class AuthorizationPanel: NSOpenPanel {
     }
     
     private func handleFolderSelection(_ url: URL) -> Bool {
-        NSLog("🎯 开始处理文件夹选择")
-        NSLog("📂 选择的路径: \(url.path)")
-        
         var success = false
         
         do {
-            NSLog("💾 尝试保存访问权限")
             try AuthorizationManager.shared.saveAccess(for: url)
             success = true
-            NSLog("✅ 成功保存访问权限")
         } catch {
-            NSLog("❌ 保存访问权限失败: \(error.localizedDescription)")
+            NSLog("保存访问权限失败: \(error.localizedDescription)")
             let alert = NSAlert()
             alert.messageText = NSLocalizedString("授权失败", comment: "Authorization failure alert title")
             alert.informativeText = String(format: NSLocalizedString("无法保存文件夹访问权限：%@", comment: "Authorization failure alert message"), error.localizedDescription)
@@ -158,60 +177,56 @@ class AuthorizationPanel: NSOpenPanel {
         
         // 发送授权完成通知
         if let notificationName = self.notificationName {
-            NSLog("📤 准备发送授权完成通知")
-            NSLog("🏷 通知名称: \(notificationName)")
-            
             // 将授权结果和实际授权的路径保存到 AppGroup
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-                NSLog("📱 成功访问 AppGroup UserDefaults")
-                
                 // 保存授权结果
                 sharedDefaults.set(success, forKey: "AuthResult_\(notificationName)")
-                NSLog("💾 保存授权结果: \(success)")
                 
                 // 保存用户实际选择的路径
                 sharedDefaults.set(url.path, forKey: "AuthPath_\(notificationName)")
-                NSLog("💾 保存授权路径: \(url.path)")
                 
-                let syncResult = sharedDefaults.synchronize()
-                NSLog("🔄 同步 UserDefaults 结果: \(syncResult)")
-                
-                // 验证数据是否正确保存
-                let savedSuccess = sharedDefaults.bool(forKey: "AuthResult_\(notificationName)")
-                let savedPath = sharedDefaults.string(forKey: "AuthPath_\(notificationName)")
-                NSLog("✅ 验证保存的数据:")
-                NSLog("   - 授权结果: \(savedSuccess)")
-                NSLog("   - 授权路径: \(savedPath ?? "nil")")
-            } else {
-                NSLog("❌ 无法访问 AppGroup UserDefaults")
+                sharedDefaults.synchronize()
             }
             
             // 发送通知
-            NSLog("📢 发送分布式通知")
             let center = DistributedNotificationCenter.default()
             center.postNotificationName(NSNotification.Name(notificationName),
                                        object: nil,
                                        userInfo: nil,
                                        deliverImmediately: true)
-            NSLog("✅ 通知发送完成")
-        } else {
-            NSLog("⚠️ 没有通知名称，跳过通知发送")
         }
         
-        NSLog("📋 文件夹选择处理完成，结果: \(success)")
         return success
     }
     
     @objc private func handleacceptClick() {
         guard let currentURL = self.directoryURL else { return }
         
+        // 改为使用用户主目录而非根目录，避免 macOS 15.7 对根目录的严格限制
+        // 使用 getpwuid 获取真实的用户主目录，而不是沙盒容器目录
+        let homeDirectoryURL: URL
+        if let pw = getpwuid(getuid()) {
+            let homeDir = String(cString: pw.pointee.pw_dir)
+            homeDirectoryURL = URL(fileURLWithPath: homeDir)
+        } else {
+            // 如果无法获取，回退到 FileManager 方法
+            homeDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
+        }
+        
         let rootURL = URL(fileURLWithPath: "/")
+        
+        // 如果当前已经是根目录，不再跳转
         if currentURL == rootURL {
             return
         }
         
+        // 如果当前已经是用户主目录，不再跳转
+        if currentURL == homeDirectoryURL {
+            return
+        }
+        
         self.close()
-        let panel = AuthorizationPanel(for: rootURL)
+        let panel = AuthorizationPanel(for: homeDirectoryURL)
         panel.notificationName = notificationName
         panel.beginAuthorization {}
     }
