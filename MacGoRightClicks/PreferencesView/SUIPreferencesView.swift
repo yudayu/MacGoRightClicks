@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AppKit
+import CoreGraphics
 
 // MARK: - OverlayScrollView 实现（强制使用 overlay 滚动条样式）
 struct OverlayScrollView<Content: View>: View {
@@ -295,7 +296,74 @@ struct SUIPreferencesView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         // 不再依赖系统滚动条样式，始终锁定滚动区域基线宽度，避免由于滚动条显示造成的宽度抖动
+        .onAppear {
+//            #if APP_STORE
+//            openFinderAndShowInfo()
+//            #endif
+        }
     }
+    
+    #if APP_STORE
+    /// 打开 Finder 窗口并模拟 Command+I 按键
+    private func openFinderAndShowInfo() {
+        // 获取用户主目录作为默认路径
+        let homeURL = FileManager.default.homeDirectoryForCurrentUser
+        
+        // 打开 Finder 窗口并选中主目录，同时将 Finder 调到前台
+        NSWorkspace.shared.activateFileViewerSelecting([homeURL])
+        
+        // 等待一小段时间确保 Finder 已经激活并准备好接收键盘事件
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            // 模拟按下 Command + I 快捷键来打开 Get Info 窗口
+            simulateCommandI()
+        }
+        
+        print("✅ 已打开 Finder 窗口并准备显示 Get Info")
+    }
+    
+    /// 模拟按下 Command + I 快捷键
+    /// - Note: 使用 CGEvent 创建并发送键盘事件
+    private func simulateCommandI() {
+        // Command 键的 keyCode 是 55 (kVK_Command)
+        // I 键的 keyCode 是 34 (kVK_ANSI_I)
+        let commandKeyCode: CGKeyCode = 55
+        let iKeyCode: CGKeyCode = 34
+        
+        // 创建 Command 键按下事件
+        guard let commandDown = CGEvent(keyboardEventSource: nil, virtualKey: commandKeyCode, keyDown: true) else {
+            print("❌ 无法创建 Command 键按下事件")
+            return
+        }
+        
+        // 创建 I 键按下事件（带 Command 修饰键）
+        guard let iKeyDown = CGEvent(keyboardEventSource: nil, virtualKey: iKeyCode, keyDown: true) else {
+            print("❌ 无法创建 I 键按下事件")
+            return
+        }
+        iKeyDown.flags = .maskCommand
+        
+        // 创建 I 键释放事件（带 Command 修饰键）
+        guard let iKeyUp = CGEvent(keyboardEventSource: nil, virtualKey: iKeyCode, keyDown: false) else {
+            print("❌ 无法创建 I 键释放事件")
+            return
+        }
+        iKeyUp.flags = .maskCommand
+        
+        // 创建 Command 键释放事件
+        guard let commandUp = CGEvent(keyboardEventSource: nil, virtualKey: commandKeyCode, keyDown: false) else {
+            print("❌ 无法创建 Command 键释放事件")
+            return
+        }
+        
+        // 发送按键事件序列
+        commandDown.post(tap: .cghidEventTap)
+        iKeyDown.post(tap: .cghidEventTap)
+        iKeyUp.post(tap: .cghidEventTap)
+        commandUp.post(tap: .cghidEventTap)
+        
+        print("⌨️ 已模拟按下 Command + I")
+    }
+    #endif
     
 }
 

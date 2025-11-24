@@ -137,7 +137,7 @@ class MainViewController: NSViewController {
         
         if ContexMenuItems.checkSharedDuplicateFileCleanupAvailable() == false {
             ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
-            ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 578, unit: .kb))
+            ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 0, unit: .kb))
             ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)
             ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
             sharedDefaults?.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
@@ -185,7 +185,7 @@ class MainViewController: NSViewController {
             ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
             ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
             ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
-            ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 578, unit: .kb))
+            ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 0, unit: .kb))
             ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)
             ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
             LaunchAtStartupManager.shared.setContexMenuEnable(true)
