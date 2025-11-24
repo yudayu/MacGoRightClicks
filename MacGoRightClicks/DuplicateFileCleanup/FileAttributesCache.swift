@@ -48,6 +48,26 @@ final class FileAttributesCache {
     func creationDate(for url: URL) -> Date? { attributes(for: url)?.creationDate }
     func modificationDate(for url: URL) -> Date? { attributes(for: url)?.modificationDate }
 
+    /// 同步获取大小（若未缓存则读取磁盘并缓存），适合在后台线程使用
+    func sizeSync(for url: URL) -> Int64 {
+        if let attrs = attributes(for: url) { return attrs.size }
+        if let attrs = readAttributes(url) {
+            cache.setObject(Box(attrs), forKey: url as NSURL)
+            return attrs.size
+        }
+        return 0
+    }
+
+    /// 同步获取创建时间（若未缓存则读取磁盘并缓存），适合在后台线程使用
+    func creationDateSync(for url: URL) -> Date {
+        if let attrs = attributes(for: url) { return attrs.creationDate }
+        if let attrs = readAttributes(url) {
+            cache.setObject(Box(attrs), forKey: url as NSURL)
+            return attrs.creationDate
+        }
+        return .distantPast
+    }
+
     /// 异步确保缓存存在：若未缓存则后台读取并写入缓存。
     func ensureAttributesAsync(for url: URL) {
         if cache.object(forKey: url as NSURL) != nil { return }
