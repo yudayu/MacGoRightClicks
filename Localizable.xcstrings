@@ -37272,6 +37272,7 @@
     },
     "试用时长还剩 (remainingDays) 天" : {
       "comment" : "Trial time remaining: (remainingDays) days",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -37379,6 +37380,7 @@
     },
     "试用时长还剩 (remainingDays) 天 (remainingHours) 小时" : {
       "comment" : "Trial time remaining: (remainingDays) days (remainingHours) hours",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

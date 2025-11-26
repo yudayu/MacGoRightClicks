@@ -93,121 +93,147 @@ class MainViewController: NSViewController {
                 
 //                AppDelegate().requestFullDiskAccess()
             }
+            // 首次安装时直接返回，不执行后续的检查（这些检查会在后续运行中执行）
+            return
         }
     
-        
-        if ContexMenuItems.checkSharedMenusAvailable() == false {
-            ContexMenuItems.createDefaultMenuItems()
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
-            os_log(.info, "createDefaultMenuItems")
-        }
-        
-        if ContexMenuItems.checkSharedQuickLaunchAvailable() == false {
-            ContexMenuItems.saveQuickLaunchItems(ContexMenuItems.defaultQuickLaunchItems())
-//            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
-            os_log(.info, "createDefaultQuickLaunchItems")
-        }
-
-        if ContexMenuItems.checkSharedQuickAccessAvailable() == false {
-            ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
-            os_log(.info, "createDefaultQuickAccessItems")
-        }
-        if ContexMenuItems.checkSharedCopyAndMoveAvailable() == false {
-            ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
-            os_log(.info, "createDefaultCopyAndMoveItems")
-        }
-        if ContexMenuItems.checkSharedNewFileAvailable() == false {
-            ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.newFileEnable)
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
-            os_log(.info, "createNewFileItems")
-        }
-        
-        if ContexMenuItems.checkSharedScreenCaptureAvailable() == false {
-            ContexMenuItems.saveScreenCaptureItems(ContexMenuItems.defaultScreenCaptureItems())
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
-            os_log(.info, "createDefaultScreenCaptureItems")
-        }
-        
-        if ContexMenuItems.checkSharedDuplicateFileCleanupAvailable() == false {
-            ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
-            ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 0, unit: .kb))
-            ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)
-            ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
-            os_log(.info, "createDefaultDuplicateFileCleanupItems")
-        }
-        
-        if ContexMenuItems.checkCustomIconsAvailable() == false {
-            ContexMenuItems.saveCustomIconItems(ContexMenuItems.defaultCustomIconItems())
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.customIconsEnable)
-            os_log(.info, "createDefaultCustomIconItems")
-        }
-        
-        if ContexMenuItems.checkExecuteScriptsAvailable() == false {
-            ContexMenuItems.saveExecuteScriptItems(ContexMenuItems.defaultExecuteScriptItems())
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.executeScriptsEnable)
-            os_log(.info, "createDefaultExecuteScriptItems")
-        }
-        
-        if ContexMenuItems.checkOpenWithAvailable() == false {
-            ContexMenuItems.saveOpenWithItems(ContexMenuItems.defaultOpenWithItems())
-            sharedDefaults?.set(true, forKey: UserDefaultsKeys.openWithEnable)
-            os_log(.info, "createDefaultOpenWithItems")
-        }
-        
-        // 版本升级检查
-        if compareVersions(savedVersion, currentVersion) == .orderedAscending {
-            // 版本升级，强制初始化所有菜单
-            os_log(.info, "Upgrading from version %@ to %@", savedVersion, currentVersion)
-            if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup){
-//                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
-                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
-                
-                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
-                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
-                
-                sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
-                sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
-                
-                sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
-                sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
+        // 延迟执行所有 ContexMenuItems 检查，避免在视图加载时触发递归初始化
+        // 这些检查如果返回 false，会执行 createDefaultMenuItems() 等操作
+        // 这些操作会发送 DistributedNotificationCenter 通知，可能触发其他组件初始化
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
+            
+            if ContexMenuItems.checkSharedMenusAvailable() == false {
+                ContexMenuItems.createDefaultMenuItems()
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
+                os_log(.info, "createDefaultMenuItems")
             }
             
-            ContexMenuItems.createDefaultMenuItems()
-            ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
-            ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
-            ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
-            ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
-            ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 0, unit: .kb))
-            ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)
-            ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
-            LaunchAtStartupManager.shared.setContexMenuEnable(true)
+            if ContexMenuItems.checkSharedQuickLaunchAvailable() == false {
+                ContexMenuItems.saveQuickLaunchItems(ContexMenuItems.defaultQuickLaunchItems())
+//                sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
+                os_log(.info, "createDefaultQuickLaunchItems")
+            }
+
+            if ContexMenuItems.checkSharedQuickAccessAvailable() == false {
+                ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
+                os_log(.info, "createDefaultQuickAccessItems")
+            }
+            if ContexMenuItems.checkSharedCopyAndMoveAvailable() == false {
+                ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+                os_log(.info, "createDefaultCopyAndMoveItems")
+            }
+            if ContexMenuItems.checkSharedNewFileAvailable() == false {
+                ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.newFileEnable)
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
+                os_log(.info, "createNewFileItems")
+            }
             
-            // 初始化默认脚本（如果不存在）
-            initializeDefaultScripts()
+            if ContexMenuItems.checkSharedScreenCaptureAvailable() == false {
+                ContexMenuItems.saveScreenCaptureItems(ContexMenuItems.defaultScreenCaptureItems())
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
+                os_log(.info, "createDefaultScreenCaptureItems")
+            }
             
-            // 初始化打开方式功能（如果不存在）
-            initializeOpenWithFeature()
+            if ContexMenuItems.checkSharedDuplicateFileCleanupAvailable() == false {
+                ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
+                ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 0, unit: .kb))
+                ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)
+                ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
+                os_log(.info, "createDefaultDuplicateFileCleanupItems")
+            }
             
-            sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
-            sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
+            if ContexMenuItems.checkCustomIconsAvailable() == false {
+                ContexMenuItems.saveCustomIconItems(ContexMenuItems.defaultCustomIconItems())
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.customIconsEnable)
+                os_log(.info, "createDefaultCustomIconItems")
+            }
             
-            // 保存新版本号
+            if ContexMenuItems.checkExecuteScriptsAvailable() == false {
+                ContexMenuItems.saveExecuteScriptItems(ContexMenuItems.defaultExecuteScriptItems())
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.executeScriptsEnable)
+                os_log(.info, "createDefaultExecuteScriptItems")
+            }
+            
+            if ContexMenuItems.checkOpenWithAvailable() == false {
+                ContexMenuItems.saveOpenWithItems(ContexMenuItems.defaultOpenWithItems())
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.openWithEnable)
+                os_log(.info, "createDefaultOpenWithItems")
+            }
+        }
+        
+        // 版本升级检查（完全异步执行，避免在视图加载时触发递归初始化）
+        // 注意：版本升级时会执行大量 ContexMenuItems 操作，这些操作会发送 DistributedNotificationCenter 通知
+        // 通知可能会触发其他组件的初始化（如 SharedMenuBuilder），而这些组件的初始化可能会访问单例
+        // 因此需要将整个版本升级逻辑都移到异步任务中
+        let versionComparison = compareVersions(savedVersion, currentVersion)
+        if versionComparison == .orderedAscending {
+            // 版本升级，强制初始化所有菜单
+            os_log(.info, "Upgrading from version %@ to %@", savedVersion, currentVersion)
+            
+            // 先保存新版本号（在延迟执行之前保存，避免重复执行）
             defaults.set(currentVersion, forKey: "LastInitializedVersion")
-            os_log(.info, "Menu initialization completed for version %@", currentVersion)
-            EventReporter.shared.reportSystemInfo()
+            
+            // 将整个版本升级逻辑都移到异步任务中，包括 ContexMenuItems 操作
+            // 因为这些操作会发送通知，可能会触发其他组件的初始化
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                
+                // 执行不涉及单例的操作
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup){
+//                    sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
+                    
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
+                    
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+                    
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
+                }
+                
+                // 执行 ContexMenuItems 操作（这些操作会发送通知，可能触发其他组件初始化）
+                ContexMenuItems.createDefaultMenuItems()
+                ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
+                ContexMenuItems.saveCopyAndMoveItems(ContexMenuItems.defaultCopyAndMoveItems())
+                ContexMenuItems.saveNewFileItems(ContexMenuItems.defaultNewFileItems())
+                ContexMenuItems.saveDuplicateFileCleanupItems(ContexMenuItems.defaultDuplicateFileCleanupItems())
+                ContexMenuItems.saveDuplicateFileCleanupMinSize(FileSizeValue(value: 0, unit: .kb))
+                ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)
+                ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
+                
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    sharedDefaults.set(1, forKey: UserDefaultsKeys.cutOption)
+                    sharedDefaults.set(0, forKey: UserDefaultsKeys.deleteOption)
+                }
+                
+                // 执行涉及单例的初始化
+                LaunchAtStartupManager.shared.setContexMenuEnable(true)
+                
+                // 初始化默认脚本（如果不存在）
+                self.initializeDefaultScripts()
+                
+                // 初始化打开方式功能（如果不存在）
+                self.initializeOpenWithFeature()
+                
+                os_log(.info, "Menu initialization completed for version %@", currentVersion)
+                EventReporter.shared.reportSystemInfo()
+            }
         }
         
         // 如果语言设置发生变化，执行相应操作
         if previousLanguageSetting != currentLanguageSetting {
-            NSLog("语言设置已变更: \(previousLanguageSetting) -> \(currentLanguageSetting)")
             
             // 保存当前语言设置以便下次比较
             defaults.set(currentLanguageSetting, forKey: "PreviousLanguageSetting")

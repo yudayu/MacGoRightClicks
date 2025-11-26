@@ -39,20 +39,24 @@ class CustomContentView: NSView {
         self.wantsLayer = true
         self.layer?.backgroundColor = NSColor.clear.cgColor
         
-        // 添加 mainViewController 的 view
-        addSubview(mainViewController.view)
-        
-        // 设置 mainViewController 的约束
-        mainViewController.view.translatesAutoresizingMaskIntoConstraints = false
-        
-        NSLayoutConstraint.activate([
-            mainViewController.view.leadingAnchor.constraint(equalTo: leadingAnchor),
-            mainViewController.view.topAnchor.constraint(equalTo: topAnchor),
-            mainViewController.view.widthAnchor.constraint(equalToConstant: 238),
-            mainViewController.view.heightAnchor.constraint(equalToConstant: 604),
-        ])
-        
         setupNotifications()
+        
+        // 延迟添加 mainViewController 的 view，避免在初始化时触发视图加载导致递归锁定
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            // 添加 mainViewController 的 view
+            self.addSubview(self.mainViewController.view)
+            
+            // 设置 mainViewController 的约束
+            self.mainViewController.view.translatesAutoresizingMaskIntoConstraints = false
+            
+            NSLayoutConstraint.activate([
+                self.mainViewController.view.leadingAnchor.constraint(equalTo: self.leadingAnchor),
+                self.mainViewController.view.topAnchor.constraint(equalTo: self.topAnchor),
+                self.mainViewController.view.widthAnchor.constraint(equalToConstant: 238),
+                self.mainViewController.view.heightAnchor.constraint(equalToConstant: 604),
+            ])
+        }
     }
     
     private func showViewController(_ viewController: NSViewController, width: CGFloat) {

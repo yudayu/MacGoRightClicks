@@ -124,7 +124,7 @@ struct DuplicateFileCleanupContentView: View {
                 removal: .move(edge: .leading).combined(with: .opacity)
             ))
         }
-        .frame(width: 862, height: 604)
+        .frame(minWidth: 862, minHeight: 604)
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .onAppear {
             startScanning()

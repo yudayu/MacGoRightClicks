@@ -35,7 +35,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // 添加属性来保存延时执行的工作项
     private var unresponsiveAlertWorkItem: DispatchWorkItem?
 
-    func applicationDidFinishLaunching(_ notification: Notification) {        
+    func applicationDidFinishLaunching(_ notification: Notification) {
         // 安装器场景：用于 PKG postinstall 静默安装 Helper（以 root 运行时）
 //        if CommandLine.arguments.contains("--install-helper") {
 //#if STANDALONE
@@ -56,20 +56,25 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 //            exit(0)
 //#endif
 //        }
-        // 确保 StatusBarManager 被初始化
-        _ = StatusBarManager.shared
-        
         // 初始化 LocalizationManager（必须在其他组件之前初始化）
         _ = LocalizationManager.shared
+        
+        // 延迟初始化 StatusBarManager，避免在初始化时访问 LaunchAtStartupManager.shared 导致递归锁定
+        // StatusBarManager 的 setupMenu() 会访问 LaunchAtStartupManager.shared.isContexMenuEnabled
+        DispatchQueue.main.async {
+            _ = StatusBarManager.shared
+        }
         
         // 初始化语言设置
         initializeLanguageSettings()
         
-        // 检查版本更新并自动启用右键菜单功能
-        checkVersionAndEnableRightClickMenu()
-        
         // 初始化云存储热键检测器
         CloudHotkeyDetector.shared.startMonitoring()
+        
+        // 延迟检查版本更新并自动启用右键菜单功能，避免在视图加载时触发递归初始化
+        Task { @MainActor in
+            self.checkVersionAndEnableRightClickMenu()
+        }
         
 //        let defaults = UserDefaults.standard
 //        let appDomain = Bundle.main.bundleIdentifier!
@@ -121,11 +126,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 脚本初始化已移至版本升级逻辑中
         
 #if STANDALONE
-        // STANDALONE版本直接检查激活状态
-        ActivationManager.shared.checkActivation()
-        // 状态监听与广播已集中在 PurchaseManager.initialize() 内部
-        // 触发主应用加入 FDA 候选列表（静默触碰受保护路径）
-        FDAHelper.triggerCandidate()
+        // STANDALONE版本直接检查激活状态（延迟执行，避免在视图加载时触发递归初始化）
+        Task { @MainActor in
+            ActivationManager.shared.checkActivation()
+            // 状态监听与广播已集中在 PurchaseManager.initialize() 内部
+            // 触发主应用加入 FDA 候选列表（静默触碰受保护路径）
+            FDAHelper.triggerCandidate()
+        }
 #endif
         
         // 延迟检查 Finder 扩展是否已激活，如果未激活则显示引导面板

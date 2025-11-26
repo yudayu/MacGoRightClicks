@@ -39,7 +39,7 @@ struct DuplicateFileCleanupResultsView: View {
                 stats: stats,
                 selectedCategory: $selectedCategory
             )
-            .frame(width: 180)
+            .frame(width: 240)
             
             // Vertical Divider
             Rectangle()
@@ -223,7 +223,7 @@ struct DuplicateFileSidebar: View {
             
             Rectangle()
                 .fill(Color.primary.opacity(0.1))
-                .frame(width: 148, height: 1)
+                .frame(width: 208, height: 1)
                 .padding(.vertical, 2)
             
             item(.documents, "duplicateDocuments", "文稿", stats.documentsBytes)
@@ -256,7 +256,7 @@ struct DuplicateFileSidebar: View {
             .padding(.horizontal, 12)
         }
         .buttonStyle(PlainButtonStyle())
-        .frame(width: 148, height: 40)
+        .frame(width: 208, height: 40)
         .background(selectedCategory == cat ? Color.primary.opacity(0.08) : Color.clear)
         .cornerRadius(8)
     }
@@ -289,15 +289,15 @@ struct DuplicateFileSplitView: View {
                 )
                 .frame(minWidth: 250, maxWidth: .infinity, maxHeight: .infinity)
                 
-                // Right Pane: Preview
+                // Right Pane: Preview (可调整宽度)
                 DuplicateFilePreviewView(
                     url: previewURL,
                     fileCache: fileCache
                 )
-                .frame(minWidth: 200, maxWidth: .infinity, maxHeight: .infinity)
+                .frame(minWidth: 190, idealWidth: 190, maxWidth: .infinity)
+                .frame(maxHeight: .infinity)
             }
         }
-        .frame(height: 436)
     }
 }
 
@@ -519,7 +519,7 @@ struct ResultsBottomBar: View {
     let onCleanup: () -> Void
     
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             Picker("", selection: $selectionMode) {
                 Text("自动选择").tag(SelectionMode.auto)
                 Text("保留最新").tag(SelectionMode.keepLatest)
@@ -528,10 +528,12 @@ struct ResultsBottomBar: View {
             }
             .frame(width: 200)
             
-            Spacer()
+            Spacer().frame(width: 24)  // 左侧两个控件之间的固定间距
+            
             Text("已选择\(formatBytes(checkedSize))")
                 .font(.system(size: 18, weight: .semibold))
-            Spacer()
+            
+            Spacer()  // 中间弹性空间，随窗口变化
             
             Button("一键清理") { onCleanup() }
                 .buttonStyle(PrimaryButtonStyle())
