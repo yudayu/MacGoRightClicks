@@ -36,6 +36,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var unresponsiveAlertWorkItem: DispatchWorkItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // 初始化 LogManager
+        LogManager.shared.initialize()
+        
         // 安装器场景：用于 PKG postinstall 静默安装 Helper（以 root 运行时）
 //        if CommandLine.arguments.contains("--install-helper") {
 //#if STANDALONE
@@ -62,7 +65,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 延迟初始化 StatusBarManager，避免在初始化时访问 LaunchAtStartupManager.shared 导致递归锁定
         // StatusBarManager 的 setupMenu() 会访问 LaunchAtStartupManager.shared.isContexMenuEnabled
         DispatchQueue.main.async {
-            _ = StatusBarManager.shared
+            // 先获取实例
+            let manager = StatusBarManager.shared
+            // 再配置菜单（此时访问其他单例是安全的，因为 init 已经完成）
+            manager.configure()
         }
         
         // 初始化语言设置
@@ -133,6 +139,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             // 触发主应用加入 FDA 候选列表（静默触碰受保护路径）
             FDAHelper.triggerCandidate()
         }
+        
+        // 每次启动App时都执行 pluginkit 命令确保扩展被启用
+        let command = "pluginkit -e 'use' -i com.MacGo.RightClicks.FinderSyncExt"
+        let task = Process()
+        task.launchPath = "/bin/sh"
+        task.arguments = ["-c", command]
+        try? task.run()
 #endif
         
         // 延迟检查 Finder 扩展是否已激活，如果未激活则显示引导面板
@@ -212,6 +225,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     
+    @MainActor
     @objc private func openContexMenuSetting() {
         // 显示主窗口并激活应用
         showMainWindowWithDockIcon()
@@ -220,6 +234,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NotificationCenter.default.post(name: .rightClickOperationsClicked, object: nil)
     }
     
+    @MainActor
     @objc private func openPreferences() {
         // 显示主窗口并激活应用
         showMainWindowWithDockIcon()
@@ -296,6 +311,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         updateWindowController = nil
     }
     
+    @MainActor
     @objc private func hiding() {
         hideMainWindowWithoutDockIcon()
     }
@@ -539,7 +555,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     public func showSetLauchAtStartup(){
         let defaults = UserDefaults.standard
         let hasAskedForLaunchAtStartup = defaults.bool(forKey: "HasAskedForLaunchAtStartup")
-        if !hasAskedForLaunchAtStartup && !LaunchAtStartupManager.shared.isEnabled {
+        let isCurrentlyEnabled = LaunchAtStartupManager.shared.isEnabled
+        
+        // 只有在之前没有询问过，且当前没有启用时，才显示询问
+        if !hasAskedForLaunchAtStartup && !isCurrentlyEnabled {
             DispatchQueue.main.async {
                 let alert = NSAlert()
                 alert.messageText = NSLocalizedString("是否设置为开机自动启动？", comment: "Ask user to enable launch at startup")
@@ -551,7 +570,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     // 设置开机自启动
                     LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
                 }
+                // 无论用户选择什么，都标记为已询问过
                 defaults.set(true, forKey: "HasAskedForLaunchAtStartup")
+                defaults.synchronize()
             }
         }
     }
@@ -594,6 +615,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     @MainActor private func setupMainWindow() {
+        if mainWindow != nil { return }
+
         // 创建窗口
         let windowSize = NSSize(width: 238.0, height: 604.0)
         let windowRect = NSRect(origin: .zero, size: windowSize)
@@ -728,7 +751,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 强制刷新菜单栏
         NSApp.mainMenu?.update()
-        print("🔄 菜单栏已刷新")
     }
     
     // MARK: 窗口按钮设置
@@ -758,20 +780,28 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     // 显示主窗口并显示Dock图标
+    @MainActor
     private func showMainWindowWithDockIcon() {
+        if mainWindow == nil {
+            setupMainWindow()
+        }
+        
+        guard let window = mainWindow else { return }
+        
         // 设置为常规应用（有Dock图标）
         NSApp.setActivationPolicy(.regular)
         
         // 显示主窗口
-        mainWindow.center()
-        mainWindow.makeKeyAndOrderFront(nil)
+        window.center()
+        window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
 
     // 隐藏主窗口并隐藏Dock图标
+    @MainActor
     private func hideMainWindowWithoutDockIcon() {
         // 先隐藏窗口
-        mainWindow.orderOut(nil)
+        mainWindow?.orderOut(nil)
         
         // 设置为辅助应用（无Dock图标）
         NSApp.setActivationPolicy(.accessory)

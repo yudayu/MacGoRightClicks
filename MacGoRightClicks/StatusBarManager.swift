@@ -26,8 +26,6 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     
     private override init() {
         super.init()
-        setupMenu()
-        updateStatusBarVisibility()
         
         // 监听购买状态变化，及时更新菜单显示
         NotificationCenter.default.addObserver(
@@ -48,6 +46,11 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
             // 状态变化时，更新菜单显示（下次打开菜单时会显示最新状态）
             // 注意：菜单打开时会自动调用 menuWillOpen，这里不需要手动调用
         }
+    }
+    
+    public func configure() {
+        setupMenu()
+        updateStatusBarVisibility()
     }
     
     private func setupMenu() {
@@ -170,46 +173,32 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     
     @MainActor
     private func calculateRemainingTrialTime() -> String {
-        print("🧐 [StatusBarManager] calculateRemainingTrialTime 开始检查")
-        
         // 优先检查是否有激活信息（直接检查 licenseType，不依赖可能延迟的 currentState）
         // 检查是否有终身权益
         let hasLifetime = ActivationManager.shared.hasLifetimeEntitlement()
-        print("🧐 [StatusBarManager] hasLifetimeEntitlement: \(hasLifetime)")
         if hasLifetime {
-            print("🧐 [StatusBarManager] 检测到终身权益，返回空字符串")
             return "" // 终身用户不显示试用期时间
         }
         
         // 检查是否有有效的订阅（通过检查过期时间）
         if let expirationDate = ActivationManager.shared.getSubscriptionExpirationDate() {
             let isValid = expirationDate > Date()
-            print("🧐 [StatusBarManager] 订阅过期时间: \(expirationDate), 是否有效: \(isValid)")
             if isValid {
-                print("🧐 [StatusBarManager] 检测到有效订阅，返回空字符串")
                 return "" // 有效订阅用户不显示试用期时间
             }
-        } else {
-            print("🧐 [StatusBarManager] 没有订阅过期时间")
         }
         
         // 检查 ActivationManager 的当前状态（作为备用检查）
         let activationState = ActivationManager.shared.currentState
-        print("🧐 [StatusBarManager] ActivationManager.currentState: \(activationState)")
         if activationState == .activeLifetime || activationState == .activeSubscription {
-            print("🧐 [StatusBarManager] 检测到激活状态，返回空字符串")
             return "" // 已激活用户不显示试用期时间
         }
         
         // 检查 PurchaseManager 的状态（作为备用检查）
         let currentStatus = PurchaseManager.shared.currentStatus
-        print("🧐 [StatusBarManager] PurchaseManager.currentStatus: \(currentStatus)")
         if currentStatus == .lifetime || currentStatus == .activeSubscription || currentStatus == .activeOneYear {
-            print("🧐 [StatusBarManager] 检测到购买状态，返回空字符串")
             return "" // 正式版用户不显示试用期时间
         }
-        
-        print("🧐 [StatusBarManager] 所有检查都未通过，继续计算试用期时间")
         
         // 优先使用服务器返回的试用期信息
         if let trialEndDate = ActivationManager.shared.getTrialEndDate() {
@@ -256,16 +245,13 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     
     @MainActor
     func menuWillOpen(_ menu: NSMenu) {
-        print("🧐 [StatusBarManager] menuWillOpen 被调用")
         let isContexMenuEnabled = LaunchAtStartupManager.shared.isContexMenuEnabled
         enableContexMenuItem?.title = isContexMenuEnabled ? NSLocalizedString("禁用右键菜单", comment: "Disable right-click menu") : NSLocalizedString("启用右键菜单", comment: "Enable right-click menu")
         
         // 优先检查是否有激活信息（直接检查 licenseType，不依赖可能延迟的 currentState）
         // 检查是否有终身权益
         let hasLifetime = ActivationManager.shared.hasLifetimeEntitlement()
-        print("🧐 [StatusBarManager] menuWillOpen - hasLifetimeEntitlement: \(hasLifetime)")
         if hasLifetime {
-            print("🧐 [StatusBarManager] menuWillOpen - 检测到终身权益，隐藏菜单项")
             trialMenuItem?.isHidden = true
             purchaseMenuItem?.isHidden = true
             return
@@ -274,22 +260,16 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         // 检查是否有有效的订阅（通过检查过期时间）
         if let expirationDate = ActivationManager.shared.getSubscriptionExpirationDate() {
             let isValid = expirationDate > Date()
-            print("🧐 [StatusBarManager] menuWillOpen - 订阅过期时间: \(expirationDate), 是否有效: \(isValid)")
             if isValid {
-                print("🧐 [StatusBarManager] menuWillOpen - 检测到有效订阅，隐藏菜单项")
                 trialMenuItem?.isHidden = true
                 purchaseMenuItem?.isHidden = true
                 return
             }
-        } else {
-            print("🧐 [StatusBarManager] menuWillOpen - 没有订阅过期时间")
         }
         
         // 备用检查：检查 ActivationManager 的当前状态
         let activationState = ActivationManager.shared.currentState
-        print("🧐 [StatusBarManager] menuWillOpen - ActivationManager.currentState: \(activationState)")
         if activationState == .activeLifetime || activationState == .activeSubscription {
-            print("🧐 [StatusBarManager] menuWillOpen - 检测到激活状态，隐藏菜单项")
             trialMenuItem?.isHidden = true
             purchaseMenuItem?.isHidden = true
             return
@@ -297,24 +277,19 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
         
         // 备用检查：检查 PurchaseManager 的状态
         let currentState = PurchaseManager.shared.currentStatus
-        print("🧐 [StatusBarManager] menuWillOpen - PurchaseManager.currentStatus: \(currentState)")
         switch currentState{
         case .never:
-            print("🧐 [StatusBarManager] menuWillOpen - 状态为 never，显示试用期")
             updateTrialTimeDisplay()
             trialMenuItem?.isHidden = false
             purchaseMenuItem?.isHidden = false
         case .expiredSubscription, .expiredTrial:
-            print("🧐 [StatusBarManager] menuWillOpen - 状态为过期，显示已过期")
             trialMenuItem?.title = NSLocalizedString("已经过期", comment: "Trial has expired")
             trialMenuItem?.isHidden = false
             purchaseMenuItem?.isHidden = false
         case .activeSubscription, .activeOneYear:
-            print("🧐 [StatusBarManager] menuWillOpen - 状态为有效订阅，隐藏菜单项")
             trialMenuItem?.isHidden = true
             purchaseMenuItem?.isHidden = true
         case .lifetime:
-            print("🧐 [StatusBarManager] menuWillOpen - 状态为终身，隐藏菜单项")
             trialMenuItem?.isHidden = true
             purchaseMenuItem?.isHidden = true
         }

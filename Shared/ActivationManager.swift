@@ -178,13 +178,11 @@ class ActivationManager {
     
     // MARK: - 激活管理
     func saveActivation(code: String, email: String, expireTime: String, isLifetime: Bool) {
-        print("🧐 [ActivationManager] saveActivation 被调用: code=\(code), email=\(email), expireTime=\(expireTime), isLifetime=\(isLifetime)")
         saveData(key: activationCodeKey, value: code)
         saveData(key: activationEmailKey, value: email)
         
         let licenseType = isLifetime ? LicenseType.lifetime : LicenseType.subscription
         saveData(key: licenseTypeKey, value: licenseType.rawValue)
-        print("🧐 [ActivationManager] licenseType 已保存: \(licenseType.rawValue)")
         
         if !isLifetime {
             saveData(key: expirationDateKey, value: expireTime)
@@ -194,17 +192,13 @@ class ActivationManager {
 
         // 计算最新状态并按需通知（供上层统一状态机监听）
         let newState = calculateCurrentState()
-        print("🧐 [ActivationManager] 计算后的新状态: \(newState), 旧状态: \(_currentState ?? .trialExpired)")
         if _currentState != newState {
             _currentState = newState
-            print("🧐 [ActivationManager] 状态已变化，发送通知: \(newState)")
             NotificationCenter.default.post(
                 name: ActivationManager.activationStateDidChangeNotification,
                 object: self,
                 userInfo: ["state": newState]
             )
-        } else {
-            print("🧐 [ActivationManager] 状态未变化，不发送通知")
         }
     }
     
@@ -238,11 +232,9 @@ class ActivationManager {
     // MARK: - 获取激活信息
     private func getLicenseType() -> LicenseType? {
         guard let typeString = getData(key: licenseTypeKey) else {
-            print("🧐 [ActivationManager] getLicenseType - 没有找到 licenseTypeKey 的值")
             return nil
         }
         let result = LicenseType(rawValue: typeString)
-        print("🧐 [ActivationManager] getLicenseType - typeString: \(typeString), 结果: \(result?.rawValue ?? "nil")")
         return result
     }
     
@@ -259,10 +251,8 @@ class ActivationManager {
     /// 是否拥有终身权益（独立版有效，App Store 版本恒为 false）
     public func hasLifetimeEntitlement() -> Bool {
         if let type = getLicenseType() {
-            print("🧐 [ActivationManager] hasLifetimeEntitlement - licenseType: \(type.rawValue), 结果: \(type == .lifetime)")
             return type == .lifetime
         }
-        print("🧐 [ActivationManager] hasLifetimeEntitlement - 没有 licenseType，返回 false")
         return false
     }
 
@@ -299,7 +289,6 @@ class ActivationManager {
         guard let licenseType = getLicenseType(),
               case .subscription = licenseType,
               let dateString = getData(key: expirationDateKey) else {
-            print("🧐 [ActivationManager] getExpirationDate - 没有订阅信息，返回 nil (licenseType: \(getLicenseType()?.rawValue ?? "nil"))")
             return nil
         }
         
@@ -307,10 +296,8 @@ class ActivationManager {
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         if let date = formatter.date(from: dateString) {
             let result = Calendar.current.date(byAdding: .day, value: 1, to: date)
-            print("🧐 [ActivationManager] getExpirationDate - dateString: \(dateString), 解析后的日期: \(date), 结果: \(result?.description ?? "nil")")
             return result
         }
-        print("🧐 [ActivationManager] getExpirationDate - 日期解析失败，dateString: \(dateString)")
         return nil
     }
     

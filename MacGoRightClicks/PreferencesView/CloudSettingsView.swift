@@ -69,11 +69,8 @@ struct CloudSettingsView: View {
                                     return
                                 }
                                 
-                                print("🔄 isEnabled 变更: \(!newValue) -> \(newValue)")
-                                
                                 if newValue {
                                     // 当开启时，检查所有权限
-                                    print("🔍 检查权限状态: 辅助功能=\(hasAccessibilityPermission), 自动化=\(hasAutomationPermission)")
                                     if hasAccessibilityPermission && hasAutomationPermission {
                                         // 两个权限都有，自动勾选"按住修饰键"并保存设置
                                         print("✅ 权限充足，开启功能并自动勾选'按住修饰键'")
@@ -301,7 +298,6 @@ struct CloudSettingsView: View {
         DispatchQueue.main.async {
             self.hasAccessibilityPermission = hasPermission
         }
-        print("🔍 辅助功能权限状态: \(hasPermission)")
     }
     
     /// 开始权限监控
@@ -315,7 +311,6 @@ struct CloudSettingsView: View {
             self.checkAllPermissions()
         }
         
-        print("🔍 开始权限状态监控")
     }
     
     /// 检查所有权限状态
@@ -332,7 +327,6 @@ struct CloudSettingsView: View {
             self.hasAutomationPermission = automationPermission
         }
         
-        print("🔍 权限状态 - 辅助功能: \(accessibilityPermission), 自动化: \(automationPermission)")
     }
     
     
@@ -344,7 +338,6 @@ struct CloudSettingsView: View {
         // 只有 Finder 权限才认为有完整的自动化权限
         hasAutomationPermission = finderPermission
         
-        print("🔍 自动化权限状态 - Finder: \(finderPermission), 综合: \(hasAutomationPermission)")
     }
     
     /// 请求自动化权限
@@ -393,8 +386,6 @@ struct CloudSettingsView: View {
     
     /// 尝试简单的权限脚本
     private func trySimplePermissionScript() {
-        print("🔄 尝试简单的权限脚本...")
-        
         let simpleScript = """
         tell application "Finder"
             return name

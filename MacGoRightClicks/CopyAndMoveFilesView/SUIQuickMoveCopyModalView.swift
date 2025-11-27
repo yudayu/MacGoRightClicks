@@ -510,8 +510,6 @@ struct CopyAndMoveDropDelegate: DropDelegate {
               let from = items.firstIndex(where: { $0.path == draggingItem.path }),
               let to = items.firstIndex(where: { $0.path == item.path }) else { return }
 
-        print("🔄 拖拽移动: 从 \(from) 到 \(to)")
-        
         withAnimation(.easeInOut(duration: 0.25)) {
             let itemToMove = items.remove(at: from)
             let newIndex = to > from ? to - 1 : to

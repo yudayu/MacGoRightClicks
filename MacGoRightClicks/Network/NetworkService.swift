@@ -156,49 +156,32 @@ class NetworkService {
         post(endpoint: endpoint, parameters: parameters) { (result: Result<ApiResponse<CheckActivationData>, NetworkError>) in
             switch result {
             case .success(let response):
-                print("🧐 [NetworkService] productCheck 响应: code=\(response.code)")
                 if response.code == 200 {
                     // 处理成功响应
                     if let data = response.data {
-                        print("🧐 [NetworkService] 响应数据: type=\(data.type), activeTime=\(data.activeTime ?? "nil"), expireTime=\(data.expireTime ?? "nil")")
                         // 根据type判断是激活状态还是试用期状态
                         if let activeTimeStr = data.activeTime {
-                            print("🧐 [NetworkService] activeTime 存在: \(activeTimeStr), type=\(data.type)")
                             if data.type == 0 { // 试用期状态
-                                print("🧐 [NetworkService] 检测到 type=0 (试用期状态)")
                                 if let expireTimeStr = data.expireTime {
                                     // 更新试用期信息
                                     ActivationManager.shared.updateTrialInfo(startDate: activeTimeStr, endDate: expireTimeStr)
                                 }
                             }
                             else if data.type == 1 { // 激活状态
-                                print("🧐 [NetworkService] 检测到 type=1 (激活状态)")
                                 // 对于终身版，expireTime可能为空或不存在
                                 let expireTimeStr = data.expireTime ?? ""
                                 let isLifetime = expireTimeStr.isEmpty || expireTimeStr == "2999-01-01 00:00:00"// 终身版的判断条件：为空
                                 // 保留现有的 email，不要覆盖
                                 let existingEmail = ActivationManager.shared.getActivationEmail() ?? ""
-                                print("🧐 [NetworkService] 服务器返回 type=1，准备保存激活信息: code=\(code), email=\(existingEmail), expireTime=\(expireTimeStr), isLifetime=\(isLifetime)")
                                 ActivationManager.shared.saveActivation(code: code, email: existingEmail, expireTime: expireTimeStr, isLifetime: isLifetime)
-                                print("🧐 [NetworkService] 激活信息已保存，当前状态: \(ActivationManager.shared.currentState)")
-                            } else {
-                                print("🧐 [NetworkService] 未知的 type 值: \(data.type)")
                             }
-                        } else {
-                            print("🧐 [NetworkService] activeTime 为空，跳过处理")
                         }
-                    } else {
-                        print("🧐 [NetworkService] 响应数据为空")
                     }
                 } else if response.code == 1003 || response.code == 1004 || response.code == 1005 || response.code == 1006 || response.code == 1009 {
-                    print("🧐 [NetworkService] 响应码为 \(response.code)，清除激活信息")
                     // 清除激活信息
                     ActivationManager.shared.clearActivation()
-                } else {
-                    print("🧐 [NetworkService] 响应码为 \(response.code)，未处理")
                 }
             case .failure(let error):
-                print("🧐 [NetworkService] productCheck 失败: \(error)")
                 break
             }
             completion(result)

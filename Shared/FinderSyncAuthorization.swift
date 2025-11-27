@@ -34,7 +34,6 @@ class FinderSyncAuthorization {
     
     // 重构后的权限检查方法，增加 keepAccess 参数
     func checkPermission(for url: URL, keepAccess: Bool = false, recursiveCheck: Bool = false) -> Bool {
-        NSLog("🔍 检查权限: \(url.path)")
         NSLog("参数: keepAccess = \(keepAccess), recursiveCheck = \(recursiveCheck)")
         
         // 首先检查文件系统权限
@@ -158,7 +157,6 @@ class FinderSyncAuthorization {
         
         // 如果当前目录没有权限，且允许递归检查，则尝试检查父目录
         if !recursiveCheck && folderURL.path != "/" && folderURL.pathComponents.count > 1 {
-            NSLog("🔄 开始递归检查父目录")
             let parentURL = folderURL.deletingLastPathComponent()
             NSLog("检查父目录: \(parentURL.path)")
             
@@ -664,7 +662,6 @@ class FinderSyncAuthorization {
                         
                         // 检查实际授权的路径是否包含我们需要的路径
                         let containsPath = self.isURL(actualAuthURL, containsURL: url)
-                        NSLog("🔍 检查路径包含关系: \(containsPath)")
                         NSLog("父路径: \(actualAuthURL.path)")
                         NSLog("子路径: \(url.path)")
                         
@@ -682,7 +679,6 @@ class FinderSyncAuthorization {
                                 // 等待一小段时间，确保书签生效
                                 NSLog("⏳ 等待 0.5 秒确保书签生效")
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                                    NSLog("🔄 重新尝试访问操作")
                                     self.withSecureAccess(for: url, operation: operation, completion: completion)
                                 }
                             } else {

@@ -28,6 +28,11 @@ public class LogManager {
     }
     
     private init() {
+        // 将日志文件初始化移出 init，避免递归调用
+    }
+    
+    // 公开初始化方法
+    public func initialize() {
         setupLogFile()
     }
     
@@ -41,7 +46,7 @@ public class LogManager {
         if !fileManager.fileExists(atPath: logDir.path) {
             do {
                 try fileManager.createDirectory(at: logDir, withIntermediateDirectories: true, attributes: nil)
-                logInfo("📁 创建日志目录: \(logDir.path)")
+                print("📁 创建日志目录: \(logDir.path)")
             } catch {
                 print("❌ 创建日志目录失败: \(error.localizedDescription)")
             }
@@ -51,7 +56,7 @@ public class LogManager {
         if !fileManager.fileExists(atPath: logURL.path) {
             let success = fileManager.createFile(atPath: logURL.path, contents: nil, attributes: nil)
             if success {
-//                logInfo("📝 创建日志文件: \(logURL.path)")
+//                print("📝 创建日志文件: \(logURL.path)")
             } else {
                 print("❌ 创建日志文件失败: \(logURL.path)")
             }
@@ -63,7 +68,7 @@ public class LogManager {
            fileSize > 10 * 1024 * 1024 {
             do {
                 try "".write(to: logURL, atomically: true, encoding: .utf8)
-                logInfo("🧹 日志文件过大，已清空: \(logURL.path)")
+                print("🧹 日志文件过大，已清空: \(logURL.path)")
             } catch {
                 print("❌ 清空日志文件失败: \(error.localizedDescription)")
             }
@@ -74,6 +79,10 @@ public class LogManager {
     
     /// 写入日志到文件
     public func log(_ message: String, level: LogLevel = .info, file: String = #file, function: String = #function, line: Int = #line) {
+        // 确保先初始化日志文件，使用 once 机制或 lazy var 更好，但为了修复递归，我们先简单检查
+        // 注意：这里不再调用 setupLogFile，因为它会打日志从而死循环。
+        // setupLogFile 应该在 App 启动时显式调用一次。
+        
         let timestamp = DateFormatter.logFormatter.string(from: Date())
         let fileName = URL(fileURLWithPath: file).lastPathComponent
         let logMessage = "[\(timestamp)] [\(level.rawValue)] [\(fileName):\(line)] \(function): \(message)\n"

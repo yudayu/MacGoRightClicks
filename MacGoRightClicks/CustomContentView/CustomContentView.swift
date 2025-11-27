@@ -263,7 +263,6 @@ class CustomContentView: NSView {
             
             // 发送 pageClosed 通知
             if let pageType = pageType {
-                print("🔄 主视图切换：立即关闭页面类型：\(pageType)")
                 NotificationCenter.default.post(name: .pageClosed, object: pageType)
             }
             
@@ -300,13 +299,10 @@ class CustomContentView: NSView {
     
     // 公共方法：显示设置页面
     func showPreferencesView() {
-        print("🏃 showPreferencesView 被调用，currentViewController: \(String(describing: currentViewController))")
         
         // 检查当前是否显示的是设置页面
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
-            print("🏃 当前有页面显示，pageType: \(hostingController.rootView.pageType)")
             if hostingController.rootView.pageType == "preferences" {
-                print("🏃 当前显示的是设置页面，准备隐藏")
                 // 发送隐藏通知，让动画执行
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 等待动画完成后再移除视图
@@ -331,18 +327,14 @@ class CustomContentView: NSView {
                 }
                 return
             } else {
-                print("🏃 当前显示的是其他页面，先关闭它")
                 // 如果当前有页面显示，先立即移除（不等待动画）
                 hostingController.view.removeFromSuperview()
                 hostingController.removeFromParent()
                 currentViewController = nil
             }
-        } else {
-            print("🏃 当前没有页面显示")
         }
         
         // 先显示偏好设置页面
-        print("🏃 显示设置页面")
         let hostingController = NSHostingController(rootView: SimpleAnimatedView(width: 542, pageType: "preferences") {
             SUIPreferencesView()
         })
@@ -385,9 +377,7 @@ class CustomContentView: NSView {
         
         // 检查当前是否显示的是更多应用页面
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
-            print("🏃 类型转换成功，pageType: \(hostingController.rootView.pageType)")
             if hostingController.rootView.pageType == "moreApps" {
-                print("🏃 当前显示的是更多应用页面，准备隐藏")
                 // 发送隐藏通知，让动画执行
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 等待动画完成后再移除视图
@@ -414,7 +404,6 @@ class CustomContentView: NSView {
             }
         }
         
-        print("🏃 显示更多应用页面")
         // 如果当前有页面显示，先立即移除（不等待动画）
         if let currentVC = currentViewController {
             currentVC.view.removeFromSuperview()
@@ -435,7 +424,6 @@ class CustomContentView: NSView {
         
         // 如果是打开操作，直接打开页面
         if action == "open" {
-            print("🏃 执行打开教程页面操作")
             // 如果当前有页面显示，先立即移除（不等待动画）
             if let currentVC = currentViewController {
                 currentVC.view.removeFromSuperview()
@@ -453,9 +441,7 @@ class CustomContentView: NSView {
         
         // 检查当前是否显示的是教程页面
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
-            print("🏃 类型转换成功，pageType: \(hostingController.rootView.pageType)")
             if hostingController.rootView.pageType == "tutorial" {
-                print("🏃 当前显示的是教程页面，准备隐藏")
                 // 发送隐藏通知，让动画执行
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 等待动画完成后再移除视图
@@ -482,7 +468,6 @@ class CustomContentView: NSView {
             }
         }
         
-        print("🏃 显示教程页面")
         // 如果当前有页面显示，先立即移除（不等待动画）
         if let currentVC = currentViewController {
             currentVC.view.removeFromSuperview()
@@ -522,12 +507,10 @@ class CustomContentView: NSView {
     
     // 公共方法：显示右键操作功能页面
     func showRightClickOperationsView() {
-        print("🏃 显示右键操作功能页面")
         
         // 检查当前是否显示的是右键操作功能页面
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "rightClickOperations" {
-                print("🏃 当前显示的是右键操作功能页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 发送页面关闭通知
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
@@ -561,12 +544,10 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleQuickMoveCopyClicked() {
-        print("🏃 handleQuickMoveCopyClicked")
         
         // 检查当前是否显示的是快速移动/复制页面
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "quickMoveCopy" {
-                print("🏃 当前显示的是快速移动/复制页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 发送页面关闭通知
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
@@ -600,12 +581,10 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleCustomIconsClicked() {
-        print("🏃 handleCustomIconsClicked")
         
         // 检查当前是否显示的是自定义图标页面
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "customIcons" {
-                print("🏃 当前显示的是自定义图标页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 发送页面关闭通知
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
@@ -640,11 +619,9 @@ class CustomContentView: NSView {
     
     // MARK: - 环境菜单功能处理方法
     @objc private func handleCreateBlankFileClicked() {
-        print("🏃 handleCreateBlankFileClicked")
         
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "createBlankFile" {
-                print("🏃 当前显示的是新建空白文件页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     if let currentVC = self.currentViewController {
@@ -684,7 +661,6 @@ class CustomContentView: NSView {
         
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "duplicateFileCleanup" {
-                print("🏃 当前显示的是重复文件清理页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     if let currentVC = self.currentViewController {
@@ -717,11 +693,9 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleLaunchSwitchAppClicked() {
-        print("🏃 handleLaunchSwitchAppClicked")
         
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "launchSwitchApp" {
-                print("🏃 当前显示的是启动/切换应用页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     if let currentVC = self.currentViewController {
@@ -754,11 +728,9 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleExecuteScriptClicked() {
-        print("🏃 handleExecuteScriptClicked")
         
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "executeScript" {
-                print("🏃 当前显示的是执行脚本页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     if let currentVC = self.currentViewController {
@@ -791,11 +763,9 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleAccessFolderWebClicked() {
-        print("🏃 handleAccessFolderWebClicked")
         
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "accessFolderWeb" {
-                print("🏃 当前显示的是访问文件夹/网页页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     if let currentVC = self.currentViewController {
@@ -828,11 +798,9 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleScreenRecordScreenshotClicked() {
-        print("🏃 handleScreenRecordScreenshotClicked")
         
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "screenRecordScreenshot" {
-                print("🏃 当前显示的是录屏/截屏页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     if let currentVC = self.currentViewController {
@@ -865,12 +833,10 @@ class CustomContentView: NSView {
     }
     
     @objc private func handleOpenWithClicked() {
-        print("🏃 handleOpenWithClicked")
         
         // 检查当前是否显示的是打开方式页面
         if let hostingController = currentViewController as? NSHostingController<SimpleAnimatedView> {
             if hostingController.rootView.pageType == "openWith" {
-                print("🏃 当前显示的是打开方式页面，准备隐藏")
                 NotificationCenter.default.post(name: .hideSecondaryView, object: nil)
                 // 发送页面关闭通知
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {

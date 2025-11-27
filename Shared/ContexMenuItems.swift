@@ -61,6 +61,9 @@ public struct ScreenCaptureItem: Codable, Equatable, Identifiable {
 
 class ContexMenuItems {
     
+    // 添加通知抑制标志
+    public static var suppressNotifications = false
+    
     // MARK: NewFile
     public static func defaultNewFileItems() -> [NewFileItem] {
         return [
@@ -107,10 +110,12 @@ class ContexMenuItems {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.newFileItems)
                 sharedDefaults.synchronize() // 确保立即写入
                 
-                DistributedNotificationCenter.default().postNotificationName(
-                    .newFileItemsUpdated,
-                    object: nil
-                )
+                if !suppressNotifications {
+                    DistributedNotificationCenter.default().postNotificationName(
+                        .newFileItemsUpdated,
+                        object: nil
+                    )
+                }
             }
         } catch {
             print(NSLocalizedString("保存菜单项失败: %@", comment: "Save menu items failed"), error)
@@ -190,10 +195,12 @@ class ContexMenuItems {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.copyAndMoveItems)
                 sharedDefaults.synchronize() // 确保立即写入
                 
-                DistributedNotificationCenter.default().postNotificationName(
-                    .copyAndMoveItemsUpdated,
-                    object: nil
-                )
+                if !suppressNotifications {
+                    DistributedNotificationCenter.default().postNotificationName(
+                        .copyAndMoveItemsUpdated,
+                        object: nil
+                    )
+                }
             }
         } catch {
             print(NSLocalizedString("保存菜单项失败: %@", comment: "Save menu items failed"), error)
@@ -276,10 +283,12 @@ class ContexMenuItems {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.quickAccessItems)
                 sharedDefaults.synchronize() // 确保立即写入
                 
-                DistributedNotificationCenter.default().postNotificationName(
-                    .quickAccessItemsUpdated,
-                    object: nil
-                )
+                if !suppressNotifications {
+                    DistributedNotificationCenter.default().postNotificationName(
+                        .quickAccessItemsUpdated,
+                        object: nil
+                    )
+                }
             }
         } catch {
             print(NSLocalizedString("保存菜单项失败: %@", comment: "Save menu items failed"), error)
@@ -989,10 +998,12 @@ class ContexMenuItems {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.menuItems)
                 sharedDefaults.synchronize() // 确保立即写入
                 
-                DistributedNotificationCenter.default().postNotificationName(
-                    .menuItemsUpdated,
-                    object: nil
-                )
+                if !suppressNotifications {
+                    DistributedNotificationCenter.default().postNotificationName(
+                        .menuItemsUpdated,
+                        object: nil
+                    )
+                }
                 
             }
         } catch {
@@ -1051,10 +1062,12 @@ class ContexMenuItems {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.screenCaptureItems)
                 sharedDefaults.synchronize() // 确保立即写入
                 
-                DistributedNotificationCenter.default().postNotificationName(
-                    .screenCaptureItemsUpdated,
-                    object: nil
-                )
+                if !suppressNotifications {
+                    DistributedNotificationCenter.default().postNotificationName(
+                        .screenCaptureItemsUpdated,
+                        object: nil
+                    )
+                }
             }
         } catch {
             print(NSLocalizedString("保存录屏/截屏菜单项失败: %@", comment: "Save screen capture menu items failed"), error)
@@ -1151,10 +1164,12 @@ class ContexMenuItems {
                 sharedDefaults.set(data, forKey: UserDefaultsKeys.quickLauchItems)
                 sharedDefaults.synchronize() // 确保立即写入
                 
-                DistributedNotificationCenter.default().postNotificationName(
-                    .quickLaunchItemsUpdated,
-                    object: nil
-                )
+                if !suppressNotifications {
+                    DistributedNotificationCenter.default().postNotificationName(
+                        .quickLaunchItemsUpdated,
+                        object: nil
+                    )
+                }
             }
         } catch {
             print("保存菜单项失败: \(error)")
@@ -1702,10 +1717,12 @@ extension ContexMenuItems {
         if let data = try? JSONEncoder().encode(items) {
             sharedDefaults.set(data, forKey: UserDefaultsKeys.customIcons)
             // 通知 FinderSync 刷新自定义图标菜单
-            DistributedNotificationCenter.default().postNotificationName(
-                .customIconsUpdated,
-                object: nil
-            )
+            if !suppressNotifications {
+                DistributedNotificationCenter.default().postNotificationName(
+                    .customIconsUpdated,
+                    object: nil
+                )
+            }
         }
     }
 

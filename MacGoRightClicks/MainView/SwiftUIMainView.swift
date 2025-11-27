@@ -720,12 +720,10 @@ struct MainContentView: View {
                 PreferenceCardView(isSelected: selectedCard == "preferences", onTap: {
                     print("🎯 偏好设置按钮被点击，当前 selectedCard: \(selectedCard ?? "nil")")
                     if selectedCard == "preferences" {
-                        print("🔄 关闭偏好设置页面")
                         // 发送通知让 CustomContentView 处理隐藏逻辑
                         // selectedCard 将在收到 pageClosed 通知时更新
                         NotificationCenter.default.post(name: .preferencesClicked, object: nil)
                     } else {
-                        print("🔄 打开偏好设置页面")
                         selectedCard = "preferences"
                         // 显示偏好设置页面
                         NotificationCenter.default.post(name: .preferencesClicked, object: nil)
@@ -734,12 +732,10 @@ struct MainContentView: View {
                 TutorialCardView(isSelected: selectedCard == "tutorial", onTap: {
                     print("🎯 教程按钮被点击，当前 selectedCard: \(selectedCard ?? "nil")")
                     if selectedCard == "tutorial" {
-                        print("🔄 关闭教程页面")
                         // 发送通知让 CustomContentView 处理隐藏逻辑
                         // selectedCard 将在收到 pageClosed 通知时更新
                         NotificationCenter.default.post(name: .tutorialClicked, object: "close")
                     } else {
-                        print("🔄 打开教程页面")
                         selectedCard = "tutorial"
                         // 显示使用教程页面，传递操作类型
                         NotificationCenter.default.post(name: .tutorialClicked, object: "open")
@@ -752,12 +748,10 @@ struct MainContentView: View {
                 MoreAppsCardView(isSelected: selectedCard == "moreApps", onTap: {
                     print("🎯 更多Apps按钮被点击，当前 selectedCard: \(selectedCard ?? "nil")")
                     if selectedCard == "moreApps" {
-                        print("🔄 关闭更多Apps页面")
                         // 发送通知让 CustomContentView 处理隐藏逻辑
                         // selectedCard 将在收到 pageClosed 通知时更新
                         NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
                     } else {
-                        print("🔄 打开更多Apps页面")
                         selectedCard = "moreApps"
                         // 显示更多Apps页面
                         NotificationCenter.default.post(name: .moreAppsClicked, object: nil)
@@ -774,7 +768,6 @@ struct MainContentView: View {
                 if (pageType == "preferences" && selectedCard == "preferences") ||
                    (pageType == "moreApps" && selectedCard == "moreApps") ||
                    (pageType == "tutorial" && selectedCard == "tutorial") {
-                    print("🔄 更新 selectedCard 为 nil")
                     selectedCard = nil
                 }
             }

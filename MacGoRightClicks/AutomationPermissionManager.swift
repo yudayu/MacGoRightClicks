@@ -47,7 +47,6 @@ public class AutomationPermissionManager {
     
     /// 沙盒环境下的权限检查（不触发弹窗）
     private func checkPermissionInSandbox(for bundleID: String) -> Bool {
-        logger.info("🔍 沙盒环境：权限检查(系统API)...")
         return systemAutomationPermission(bundleID: bundleID, askIfNeeded: false)
     }
     
@@ -189,12 +188,10 @@ public class AutomationPermissionManager {
     
     /// 沙盒环境下的权限请求（优先系统API，失败回退 AppleScript by bundle id）
     private func executeSandboxPermissionScript() {
-        logger.info("🔍 沙盒环境：尝试请求自动化权限(系统API)...")
         let granted = systemAutomationPermission(bundleID: "com.apple.finder", askIfNeeded: true)
         if granted {
             return
         }
-        logger.info("🔄 系统API触发失败，回退 AppleScript (by bundle id)")
         executeSimplePermissionScriptByBundleID("com.apple.finder")
     }
     
@@ -222,7 +219,6 @@ public class AutomationPermissionManager {
     
     /// 非沙盒环境下的权限请求（系统API触发TCC弹窗）
     private func executeStandardPermissionScript() {
-        logger.info("🔍 非沙盒：尝试请求自动化权限(系统API)...")
         let granted = systemAutomationPermission(bundleID: "com.apple.finder", askIfNeeded: true)
         if !granted {
             // 无法触发或被拒绝，则打开系统设置

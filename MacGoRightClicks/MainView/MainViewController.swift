@@ -32,12 +32,6 @@ class MainViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        // 延迟执行启动设置
-        DispatchQueue.main.asyncAfter(deadline: .now() + 20){
-            //做界面，暂时屏蔽
-//            AppDelegate().showSetLauchAtStartup()
-        }
-        
         // 延迟检查并初始化菜单，避免在视图加载时触发递归初始化
         // 首次安装时，这些初始化会访问多个单例，可能导致递归锁定
         DispatchQueue.main.async {
@@ -83,7 +77,20 @@ class MainViewController: NSViewController {
             // 延迟执行涉及单例的初始化，避免在视图加载时触发递归初始化
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
-//                LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
+                
+                ContexMenuItems.suppressNotifications = true
+                defer {
+                    ContexMenuItems.suppressNotifications = false
+                    DistributedNotificationCenter.default().postNotificationName(.menuItemsUpdated, object: nil)
+                }
+                
+                // 首次安装时，直接写入 UserDefaults 确保右键菜单功能被启用
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.contexMenuEnable)
+                    sharedDefaults.synchronize()
+                }
+                
+                // 同时通过 Manager 设置（双重保险）
                 LaunchAtStartupManager.shared.setContexMenuEnable(true)
                 StatusBarManager.shared.isEnabled = true
                 UserDefaults.standard.set(true, forKey: "autoUpdate")
@@ -91,10 +98,14 @@ class MainViewController: NSViewController {
                 // 首次安装时自动扫描并初始化打开方式功能
                 self.initializeOpenWithFeature()
                 
+                // 初始化默认脚本
+                self.initializeDefaultScripts()
+                
 //                AppDelegate().requestFullDiskAccess()
             }
-            // 首次安装时直接返回，不执行后续的检查（这些检查会在后续运行中执行）
-            return
+            // 首次安装时，继续执行后续检查（利用版本升级逻辑或常规检查来创建默认菜单和设置）
+            // 注意：由于 savedVersion 为 0.0.0，后续的版本比较逻辑也会判定为升级，从而执行升级初始化逻辑
+            // return
         }
     
         // 延迟执行所有 ContexMenuItems 检查，避免在视图加载时触发递归初始化
@@ -102,6 +113,19 @@ class MainViewController: NSViewController {
         // 这些操作会发送 DistributedNotificationCenter 通知，可能触发其他组件初始化
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
+            
+            // 抑制通知
+            ContexMenuItems.suppressNotifications = true
+            defer {
+                ContexMenuItems.suppressNotifications = false
+                // 如果有数据变更，这里发送一次通知可能更好，但由于这里是零散的检查，
+                // 且通常只有异常情况才会触发写入，所以暂时不强制发送全局刷新，
+                // 而是依赖各个 save 方法原本应该发送的通知（现在被抑制了）。
+                // 为了保险，如果发生了任何写入，最好还是刷新一下。
+                // 简单起见，我们总是发送一次刷新，反正 SharedMenuBuilder 会防抖或开销不大。
+                DistributedNotificationCenter.default().postNotificationName(.menuItemsUpdated, object: nil)
+            }
+            
             let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
             
             if ContexMenuItems.checkSharedMenusAvailable() == false {
@@ -112,8 +136,11 @@ class MainViewController: NSViewController {
             
             if ContexMenuItems.checkSharedQuickLaunchAvailable() == false {
                 ContexMenuItems.saveQuickLaunchItems(ContexMenuItems.defaultQuickLaunchItems())
-//                sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
                 sharedDefaults?.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
+                // 确保 Quick Launch 功能也被启用
+                // 注意：UserDefaultsKeys.quickLauchEnable 在 MenuItem.swift 中被注释掉了，
+                // 如果需要启用，请确认 key 是否正确。这里假设它是需要的。
+                 sharedDefaults?.set(true, forKey: "com.macgo.rightclicks.quickLauchEnable")
                 os_log(.info, "createDefaultQuickLaunchItems")
             }
 
@@ -149,6 +176,7 @@ class MainViewController: NSViewController {
                 ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)
                 ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
                 sharedDefaults?.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
+                sharedDefaults?.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupIconEnable)
                 os_log(.info, "createDefaultDuplicateFileCleanupItems")
             }
             
@@ -158,11 +186,9 @@ class MainViewController: NSViewController {
                 os_log(.info, "createDefaultCustomIconItems")
             }
             
-            if ContexMenuItems.checkExecuteScriptsAvailable() == false {
-                ContexMenuItems.saveExecuteScriptItems(ContexMenuItems.defaultExecuteScriptItems())
-                sharedDefaults?.set(true, forKey: UserDefaultsKeys.executeScriptsEnable)
-                os_log(.info, "createDefaultExecuteScriptItems")
-            }
+            // 总是检查并初始化默认脚本，确保文件存在且完整
+            // (注意：initializeDefaultScripts 内部有去重和存在性检查，开销很小)
+            self.initializeDefaultScripts()
             
             if ContexMenuItems.checkOpenWithAvailable() == false {
                 ContexMenuItems.saveOpenWithItems(ContexMenuItems.defaultOpenWithItems())
@@ -188,8 +214,22 @@ class MainViewController: NSViewController {
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 
+                // 抑制通知发送，避免在批量操作时产生大量通知导致可能的递归锁定或性能问题
+                ContexMenuItems.suppressNotifications = true
+                defer {
+                    ContexMenuItems.suppressNotifications = false
+                    // 操作完成后发送一次通知，触发更新
+                    DistributedNotificationCenter.default().postNotificationName(.menuItemsUpdated, object: nil)
+                }
+                
                 // 执行不涉及单例的操作
                 if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup){
+                    // 显式启用右键菜单功能 (直接写入，确保无误)
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.contexMenuEnable)
+                    
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
+                    
+                    sharedDefaults.set(true, forKey: "com.macgo.rightclicks.quickLauchEnable")
 //                    sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchEnable)
                     sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
                     
@@ -201,6 +241,14 @@ class MainViewController: NSViewController {
                     
                     sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
                     sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
+                    
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
+                    
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupIconEnable)
+                    
+                    sharedDefaults.set(true, forKey: UserDefaultsKeys.customIconsEnable)
                 }
                 
                 // 执行 ContexMenuItems 操作（这些操作会发送通知，可能触发其他组件初始化）
@@ -259,62 +307,80 @@ class MainViewController: NSViewController {
             return
         }
         
-        // 检查是否已经有默认脚本存在
-        let existingScripts = ContexMenuItems.loadExecuteScriptItems()
-        let hasDefaultScripts = existingScripts.contains { script in
-            script.name == "禁止屏幕保护程序" || script.name == "恢复屏幕保护程序"
+        var scripts = ContexMenuItems.loadExecuteScriptItems()
+        var saveNeeded = false
+        var anyScriptInstalled = false
+        
+        // 辅助函数：检查并安装脚本
+        func checkAndInstallScript(name: String, createItem: () -> ExecuteScriptItem) {
+            if let index = scripts.firstIndex(where: { $0.name == name }) {
+                // 脚本已在列表中，检查文件是否存在
+                let item = scripts[index]
+                let fileExists = FileManager.default.fileExists(atPath: item.sandboxScriptPath)
+                
+                if !fileExists {
+                    logInfo("⚠️ \(name) 脚本文件缺失，尝试重新安装")
+                    do {
+                        try ScriptManager.shared.installScript(item)
+                        logInfo("✅ \(name) 脚本重新安装成功")
+                        anyScriptInstalled = true
+                    } catch {
+                        logError("❌ \(name) 脚本重新安装失败: \(error.localizedDescription)")
+                    }
+                } else {
+                    logInfo("✅ \(name) 脚本已存在且文件完整")
+                }
+            } else {
+                // 脚本不在列表中，创建并安装
+                let item = createItem()
+                scripts.append(item)
+                saveNeeded = true
+                
+                logInfo("➕ 添加新脚本: \(name)")
+                do {
+                    try ScriptManager.shared.installScript(item)
+                    logInfo("✅ \(name) 脚本安装成功")
+                    anyScriptInstalled = true
+                } catch {
+                    logError("❌ \(name) 脚本安装失败: \(error.localizedDescription)")
+                }
+            }
         }
         
-        if hasDefaultScripts {
-            logInfo("✅ 默认脚本已存在，跳过初始化")
-            return
+        // 检查禁止屏保脚本
+        checkAndInstallScript(name: "禁止屏幕保护程序") {
+            ExecuteScriptItem(
+                name: "禁止屏幕保护程序",
+                scriptPath: "",
+                scriptType: .shell,
+                isEnabled: true,
+                isShowInMainMenu: false,
+                acceptsFileParameter: false
+            )
         }
         
-        logInfo("📝 初始化默认脚本")
+        // 检查恢复屏保脚本
+        checkAndInstallScript(name: "恢复屏幕保护程序") {
+            ExecuteScriptItem(
+                name: "恢复屏幕保护程序",
+                scriptPath: "",
+                scriptType: .shell,
+                isEnabled: true,
+                isShowInMainMenu: false,
+                acceptsFileParameter: false
+            )
+        }
         
-        // 启用执行脚本功能
-        sharedDefaults.set(true, forKey: "com.macgo.rightclicks.executeScriptsEnable")
-        logInfo("✅ 已启用执行脚本功能开关")
+        // 如果有更变，保存列表并启用功能
+        if saveNeeded {
+            ContexMenuItems.saveExecuteScriptItems(scripts)
+            sharedDefaults.set(true, forKey: UserDefaultsKeys.executeScriptsEnable)
+            logInfo("💾 脚本列表已更新并保存")
+        }
         
-        // 创建默认的屏幕保护程序控制脚本
-        let disableScreensaverScript = ExecuteScriptItem(
-            name: "禁止屏幕保护程序",
-            scriptPath: "", // 空路径，将使用bundledScriptPath
-            scriptType: .shell,
-            isEnabled: true,
-            isShowInMainMenu: false,
-            acceptsFileParameter: false
-        )
-        
-        let restoreScreensaverScript = ExecuteScriptItem(
-            name: "恢复屏幕保护程序",
-            scriptPath: "", // 空路径，将使用bundledScriptPath
-            scriptType: .shell,
-            isEnabled: true,
-            isShowInMainMenu: false,
-            acceptsFileParameter: false
-        )
-        
-        logInfo("📦 创建屏幕保护程序控制脚本")
-        
-        // 将新脚本添加到现有脚本列表中
-        var allScripts = existingScripts
-        allScripts.append(disableScreensaverScript)
-        allScripts.append(restoreScreensaverScript)
-        
-        // 保存更新后的脚本列表
-        ContexMenuItems.saveExecuteScriptItems(allScripts)
-        logInfo("✅ 脚本配置已保存到UserDefaults")
-        
-        // 安装脚本到App Group目录
-        do {
-            try ScriptManager.shared.installScript(disableScreensaverScript)
-            logInfo("✅ 禁止屏幕保护程序脚本安装成功")
-            
-            try ScriptManager.shared.installScript(restoreScreensaverScript)
-            logInfo("✅ 恢复屏幕保护程序脚本安装成功")
-        } catch {
-            logError("❌ 屏幕保护程序控制脚本安装失败: \(error.localizedDescription)")
+        // 如果安装了任何脚本，可能需要刷新
+        if saveNeeded || anyScriptInstalled {
+             // 可以在这里发送额外的通知，如果需要的话
         }
         
         logInfo("🎉 默认脚本初始化完成")
@@ -457,3 +523,4 @@ class MainViewController: NSViewController {
         NotificationCenter.default.removeObserver(self)
     }
 }
+

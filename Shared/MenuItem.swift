@@ -852,7 +852,8 @@ public struct ExecuteScriptItem: Codable, Equatable {
             return nil
         }
         
-        guard let bundlePath = Bundle.main.path(forResource: scriptFileName, ofType: "sh") else {
+        guard let bundlePath = Bundle.main.path(forResource: scriptFileName, ofType: "sh") ??
+                Bundle.main.path(forResource: scriptFileName, ofType: "sh", inDirectory: "Scripts") else {
             return nil
         }
         return bundlePath
