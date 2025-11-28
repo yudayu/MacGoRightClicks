@@ -36,7 +36,8 @@ class LaunchAtStartupManager {
     var isContexMenuEnabled: Bool {
         get {
             guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return false}
-            return sharedDefaults.bool(forKey: UserDefaultsKeys.contexMenuEnable)
+            // 如果 key 不存在，object(forKey:) 返回 nil，此时默认为 true
+            return (sharedDefaults.object(forKey: UserDefaultsKeys.contexMenuEnable) as? Bool) ?? true
         }
     }
     
