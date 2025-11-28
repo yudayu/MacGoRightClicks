@@ -23,6 +23,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     //判断是否由 url scheme 调起进程
     var isLaunchedByURLScheme = false
     var pendingURL: URL?
+    
+    // 缓存启动方式判断结果（必须在 applicationDidFinishLaunching 中尽早设置）
+    private var isLaunchedAtLogin = false
 
     // 添加全局访问 CustomContentView 的方法
     static func getCustomContentView() -> CustomContentView? {
@@ -40,11 +43,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 初始化 LogManager
         LogManager.shared.initialize()
         
-        // 检查是否通过 URL Scheme 启动
-        if let userInfo = notification.userInfo,
-           userInfo[NSApplication.LaunchOptionsKey.url] != nil {
-            self.isLaunchedByURLScheme = true
-        }
+        // 尽早检测启动方式（Apple Event 只在启动早期可用）
+        self.isLaunchedAtLogin = NSWorkspace.shared.launchedAsLogInItem
+        NSLog("AppDelegate: isLaunchedAtLogin = \(self.isLaunchedAtLogin)")
+        
+        // 注意：URL Scheme 启动会在 application(_:open:) 方法中设置 isLaunchedByURLScheme
         
         // 安装器场景：用于 PKG postinstall 静默安装 Helper（以 root 运行时）
 //        if CommandLine.arguments.contains("--install-helper") {
@@ -159,6 +162,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self.checkAndShowFinderSyncGuideIfNeeded()
         }
         
+        // 保存当前版本号到 SharedDefaults，用于首次安装检测和版本升级逻辑
+        saveCurrentVersionToSharedDefaults()
+        
         // 首次运行时提示用户是否设置开机自动运行
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             self.checkAndShowLaunchAtStartupPrompt()
@@ -169,14 +175,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func shouldShowMainWindowOnLaunch() -> Bool {
         // 如果是通过 URL Scheme 启动的，不显示主窗口
         if isLaunchedByURLScheme {
+            NSLog("AppDelegate: 不显示主窗口 - URL Scheme 启动")
             return false
         }
         
-        // 检查是否是通过登录项启动的
-        let isLaunchedAtLogin = NSWorkspace.shared.launchedAsLogInItem
+        // 使用缓存的启动方式判断结果
+        if isLaunchedAtLogin {
+            NSLog("AppDelegate: 不显示主窗口 - Launch at Login")
+            return false
+        }
         
-        // 只有用户手动启动应用时才显示主窗口
-        return !isLaunchedAtLogin
+        NSLog("AppDelegate: 显示主窗口 - 用户手动启动")
+        return true
     }
     
     // 检查 Finder 扩展是否已激活，如果未激活则显示引导面板
@@ -482,7 +492,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
+        // 标记为通过 URL Scheme 启动
+        self.isLaunchedByURLScheme = true
+        NSLog("AppDelegate: URL Scheme detected, isLaunchedByURLScheme = true")
+        
         for url in urls {
+
 
             guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
                   let command = components.host.flatMap({ MainAppCommand(rawValue: $0) }) else {
@@ -559,8 +574,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     public func showSetLauchAtStartup(){
-        let defaults = UserDefaults.standard
-        let hasAskedForLaunchAtStartup = defaults.bool(forKey: "HasAskedForLaunchAtStartup")
+        // 使用 SharedDefaults 来判断是否首次运行，因为它在卸载时会被彻底删除
+        guard let sharedDefaults = UserDefaults(suiteName: "group.32PM2B225A.MacGo.RightMenu") else {
+            NSLog("无法访问 App Group UserDefaults")
+            return
+        }
+        
+        let hasAskedForLaunchAtStartup = sharedDefaults.bool(forKey: "HasAskedForLaunchAtStartup")
         let isCurrentlyEnabled = LaunchAtStartupManager.shared.isEnabled
         
         // 只有在之前没有询问过，且当前没有启用时，才显示询问
@@ -576,11 +596,42 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     // 设置开机自启动
                     LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
                 }
-                // 无论用户选择什么，都标记为已询问过
-                defaults.set(true, forKey: "HasAskedForLaunchAtStartup")
-                defaults.synchronize()
+                // 无论用户选择什么，都标记为已询问过（保存到 SharedDefaults）
+                sharedDefaults.set(true, forKey: "HasAskedForLaunchAtStartup")
+                sharedDefaults.synchronize()
             }
         }
+    }
+    
+    // MARK: - 保存当前版本到 SharedDefaults
+    /// 保存当前应用版本号到 SharedDefaults，用于首次安装检测和版本升级逻辑
+    /// SharedDefaults 在卸载后会被彻底删除，因此可以可靠地检测首次安装
+    private func saveCurrentVersionToSharedDefaults() {
+        guard let sharedDefaults = UserDefaults(suiteName: "group.32PM2B225A.MacGo.RightMenu") else {
+            NSLog("无法访问 App Group UserDefaults")
+            return
+        }
+        
+        // 获取当前版本号
+        guard let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String else {
+            NSLog("无法获取当前应用版本号")
+            return
+        }
+        
+        // 检查是否已保存过版本号（用于判断是否首次安装）
+        let savedVersion = sharedDefaults.string(forKey: "AppVersion")
+        
+        if savedVersion == nil {
+            NSLog("首次安装检测: 这是首次安装或重新安装")
+        } else if savedVersion != currentVersion {
+            NSLog("版本升级检测: 从 \(savedVersion ?? "unknown") 升级到 \(currentVersion)")
+        }
+        
+        // 保存当前版本号
+        sharedDefaults.set(currentVersion, forKey: "AppVersion")
+        sharedDefaults.synchronize()
+        
+        NSLog("已保存应用版本号到 SharedDefaults: \(currentVersion)")
     }
     
     //MARK: 初始化主界面
@@ -833,8 +884,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func checkAndInitializeMenus() {
         let defaults = UserDefaults.standard
         let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let savedVersion = defaults.string(forKey: "LastInitializedVersion") ?? "0.0.0"
-        let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)
+        
+        // 使用 SharedDefaults 保存和读取版本号，确保卸载后能彻底清除
+        guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else {
+            NSLog("无法访问 App Group UserDefaults")
+            return
+        }
+        let savedVersion = sharedDefaults.string(forKey: "LastInitializedVersion") ?? "0.0.0"
         
         // 检查语言设置是否变更
         let previousLanguageSetting = defaults.string(forKey: "PreviousLanguageSetting") ?? "system"
@@ -849,13 +905,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 初始化新安装
         if savedVersion ==  "0.0.0" {
-            // 先保存版本号，避免重复执行
-            defaults.set(currentVersion, forKey: "LastInitializedVersion")
+            // 先保存版本号到 SharedDefaults，避免重复执行
+            sharedDefaults.set(currentVersion, forKey: "LastInitializedVersion")
             
             // 首次安装时保存当前语言设置
             defaults.set(currentLanguageSetting, forKey: "PreviousLanguageSetting")
-            sharedDefaults?.set(1, forKey: UserDefaultsKeys.cutOption)
-            sharedDefaults?.set(0, forKey: UserDefaultsKeys.deleteOption)
+            sharedDefaults.set(1, forKey: UserDefaultsKeys.cutOption)
+            sharedDefaults.set(0, forKey: UserDefaultsKeys.deleteOption)
             
             // 延迟执行涉及单例的初始化
             DispatchQueue.main.async { [weak self] in
@@ -867,16 +923,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     DistributedNotificationCenter.default().postNotificationName(.menuItemsUpdated, object: nil)
                 }
                 
-                // 首次安装时，直接写入 UserDefaults 确保右键菜单功能被启用
-                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.contexMenuEnable)
-                    sharedDefaults.synchronize()
-                }
+                // 首次安装时的必需设置
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.contexMenuEnable)
+                sharedDefaults.synchronize()
                 
-                // 同时通过 Manager 设置（双重保险）
+                // 启用右键菜单、菜单栏图标和自动更新
                 LaunchAtStartupManager.shared.setContexMenuEnable(true)
                 StatusBarManager.shared.isEnabled = true
                 UserDefaults.standard.set(true, forKey: "autoUpdate")
+                UserDefaults.standard.set(0, forKey: "updateMode") // 0 = 自动升级
                 
                 // 首次安装时自动扫描并初始化打开方式功能
                 self.initializeOpenWithFeature()
@@ -970,8 +1025,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             // 版本升级，强制初始化所有菜单
             self.logInfo("Upgrading from version \(savedVersion) to \(currentVersion)")
             
-            // 先保存新版本号
-            defaults.set(currentVersion, forKey: "LastInitializedVersion")
+            // 保存新版本号到 SharedDefaults
+            sharedDefaults.set(currentVersion, forKey: "LastInitializedVersion")
             
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
@@ -982,23 +1037,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     DistributedNotificationCenter.default().postNotificationName(.menuItemsUpdated, object: nil)
                 }
                 
-                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup){
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.contexMenuEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
-                    sharedDefaults.set(true, forKey: "com.macgo.rightclicks.quickLauchEnable")
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupIconEnable)
-                    sharedDefaults.set(true, forKey: UserDefaultsKeys.customIconsEnable)
-                }
+                // 版本升级时启用所有功能
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.contexMenuEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.menuItemIconEnable)
+                sharedDefaults.set(true, forKey: "com.macgo.rightclicks.quickLauchEnable")
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickLauchIconEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.quickAccessIconEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.copyAndMoveIconEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.newFileIconEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.screenCaptureIconEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.duplicateFileCleanupIconEnable)
+                sharedDefaults.set(true, forKey: UserDefaultsKeys.customIconsEnable)
                 
                 ContexMenuItems.createDefaultMenuItems()
                 ContexMenuItems.saveQuickAccessItems(ContexMenuItems.defaultQuickAccessItems())
@@ -1009,12 +1063,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 ContexMenuItems.saveDuplicateFileCleanupRemovalMethod(.moveToTrash)
                 ContexMenuItems.saveDuplicateFileCleanupTargetFolder("~/Desktop")
                 
-                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-                    sharedDefaults.set(1, forKey: UserDefaultsKeys.cutOption)
-                    sharedDefaults.set(0, forKey: UserDefaultsKeys.deleteOption)
-                }
+                sharedDefaults.set(1, forKey: UserDefaultsKeys.cutOption)
+                sharedDefaults.set(0, forKey: UserDefaultsKeys.deleteOption)
                 
+                // 升级时强制启用右键菜单、菜单栏图标和自动更新
                 LaunchAtStartupManager.shared.setContexMenuEnable(true)
+                StatusBarManager.shared.isEnabled = true
+                UserDefaults.standard.set(true, forKey: "autoUpdate")
+                UserDefaults.standard.set(0, forKey: "updateMode") // 0 = 自动升级
+                
                 self.initializeDefaultScripts()
                 self.initializeOpenWithFeature()
                 
@@ -1028,8 +1085,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             defaults.set(currentLanguageSetting, forKey: "PreviousLanguageSetting")
             
             if currentLanguageSetting == "system" {
-                sharedDefaults?.removeObject(forKey: UserDefaultsKeys.appsLocalizedTitle)
-                sharedDefaults?.removeObject(forKey: UserDefaultsKeys.forderLocalizedTitle)
+                sharedDefaults.removeObject(forKey: UserDefaultsKeys.appsLocalizedTitle)
+                sharedDefaults.removeObject(forKey: UserDefaultsKeys.forderLocalizedTitle)
             } else {
                 updateQuickLaunchMapping()
                 updateSystemFolderMapping()

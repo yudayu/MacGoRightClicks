@@ -85,15 +85,18 @@ struct GeneralSettingsView: View {
                         
                     }
                     
-                    // 第二行：启用右键菜单
-                    HStack {
-                        Toggle("启用右键菜单", isOn: $enableRightClickMenu)
-                            .toggleStyle(.checkbox)
-                            .onChange(of: enableRightClickMenu) { newValue in
-                                LaunchAtStartupManager.shared.setContexMenuEnable(newValue)
-                            }
-                        Spacer()
-                    }
+                    HStack {Text("")}
+                    
+                    // 注意：启用右键菜单选项已隐藏，因为该功能永久启用
+                    // 第二行：启用右键菜单 - 已注释掉
+//                    HStack {
+//                        Toggle("启用右键菜单", isOn: $enableRightClickMenu)
+//                            .toggleStyle(.checkbox)
+//                            .onChange(of: enableRightClickMenu) { newValue in
+//                                LaunchAtStartupManager.shared.setContexMenuEnable(newValue)
+//                            }
+//                        Spacer()
+//                    }
                 }
                 
                 // 语言设置
@@ -104,7 +107,6 @@ struct GeneralSettingsView: View {
                     
                     Spacer()
                     
-                    
                     Picker("", selection: $selectedLanguage) {
                         Text("操作系统设置").tag(0)
                         ForEach(0..<languageMapping.count, id: \.self) { index in
@@ -112,7 +114,7 @@ struct GeneralSettingsView: View {
                         }
                     }
                     .pickerStyle(MenuPickerStyle())
-                    .frame(width: 200)
+                    .frame(minWidth: 200, maxWidth: 200, alignment: .trailing)
                     .onChange(of: selectedLanguage) { newValue in
                         handleLanguageChange(newValue)
                     }
@@ -133,7 +135,7 @@ struct GeneralSettingsView: View {
                         }
                     }
                     .pickerStyle(MenuPickerStyle())
-                    .frame(width: 200)
+                    .frame(minWidth: 200, maxWidth: 200, alignment: .trailing)
                     .onChange(of: selectedUpdateMode) { newValue in
                         handleUpdateModeChange(newValue)
                     }

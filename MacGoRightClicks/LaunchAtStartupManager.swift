@@ -35,9 +35,9 @@ class LaunchAtStartupManager {
     
     var isContexMenuEnabled: Bool {
         get {
-            guard let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) else { return false}
-            // 如果 key 不存在，object(forKey:) 返回 nil，此时默认为 true
-            return (sharedDefaults.object(forKey: UserDefaultsKeys.contexMenuEnable) as? Bool) ?? true
+            // RightFlow Menu 现在永久启用，始终返回 true
+            // 注意：虽然 UserDefaults 中可能保存了此设置，但我们忽略它
+            return true
         }
     }
     

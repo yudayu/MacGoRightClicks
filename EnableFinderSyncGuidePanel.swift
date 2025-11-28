@@ -17,17 +17,30 @@ class EnableFinderSyncGuidePanel: NSPanel {
     }()
     
     private lazy var step1Label: NSTextField = {
-        let label = NSTextField(labelWithString: "1、点下面"立即设置"按钮")
+        let label = NSTextField(labelWithString: "1、点下面\"立即设置\"按钮")
         label.font = .systemFont(ofSize: 12)
         label.textColor = NSColor(red: 0.208, green: 0.208, blue: 0.208, alpha: 1)
         return label
     }()
     
     private lazy var step2Label: NSTextField = {
-        let label = NSTextField(labelWithString: "2、在自动弹出的终端窗口，按"Command+V"粘贴，然后按"回车键"")
+        let label = NSTextField(labelWithString: "2、在自动弹出的终端窗口，按\"Command+V\"粘贴，然后按\"回车键\"")
         label.font = .systemFont(ofSize: 12)
         label.textColor = NSColor(red: 0.208, green: 0.208, blue: 0.208, alpha: 1)
         return label
+    }()
+    
+    private lazy var laterButton: NSButton = {
+        let button = NSButton(title: NSLocalizedString("稍后", comment: "Later"), target: self, action: #selector(laterButtonTapped))
+        button.bezelStyle = .rounded
+        button.isBordered = false
+        button.wantsLayer = true
+        button.layer?.cornerRadius = 8
+        button.bezelStyle = .regularSquare
+        button.layer?.backgroundColor = NSColor(red: 18/255.0, green: 18/255.0, blue: 18/255.0, alpha: 0.08).cgColor
+        button.contentTintColor = NSColor(red: 18/255.0, green: 18/255.0, blue: 18/255.0, alpha: 1.0)
+        button.font = .systemFont(ofSize: 13)
+        return button
     }()
     
     private lazy var setupButton: NSButton = {
@@ -35,11 +48,11 @@ class EnableFinderSyncGuidePanel: NSPanel {
         button.bezelStyle = .rounded
         button.isBordered = false
         button.wantsLayer = true
-        button.layer?.cornerRadius = 3
+        button.layer?.cornerRadius = 8
         button.bezelStyle = .regularSquare
-        button.layer?.backgroundColor = NSColor(red: 0.008, green: 0.337, blue: 1, alpha: 1.0).cgColor
+        button.layer?.backgroundColor = NSColor(red: 0x0c/255.0, green: 0xd2/255.0, blue: 0x65/255.0, alpha: 1.0).cgColor
         button.contentTintColor = .white
-        button.font = .systemFont(ofSize: 10)
+        button.font = .systemFont(ofSize: 13)
         return button
     }()
     
@@ -56,7 +69,7 @@ class EnableFinderSyncGuidePanel: NSPanel {
     }
     
     override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing backingStoreType: NSWindow.BackingStoreType, defer flag: Bool) {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 512, height: 354),
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 400, height: 354),
                   styleMask: [.borderless],
                   backing: .buffered,
                   defer: true)
@@ -79,7 +92,7 @@ class EnableFinderSyncGuidePanel: NSPanel {
     private var completion: (() -> Void)?
     
     static func show(completion: @escaping () -> Void) {
-        let panel = EnableFinderSyncGuidePanel(contentRect: NSRect(x: 0, y: 0, width: 512, height: 354),
+        let panel = EnableFinderSyncGuidePanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 354),
                                              styleMask: [.borderless],
                                              backing: .buffered,
                                              defer: false)
@@ -119,6 +132,7 @@ class EnableFinderSyncGuidePanel: NSPanel {
         containerView.addSubview(descriptionLabel)
         containerView.addSubview(step1Label)
         containerView.addSubview(step2Label)
+        containerView.addSubview(laterButton)
         containerView.addSubview(setupButton)
         
         // 设置约束
@@ -126,6 +140,7 @@ class EnableFinderSyncGuidePanel: NSPanel {
         descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
         step1Label.translatesAutoresizingMaskIntoConstraints = false
         step2Label.translatesAutoresizingMaskIntoConstraints = false
+        laterButton.translatesAutoresizingMaskIntoConstraints = false
         setupButton.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
@@ -145,12 +160,22 @@ class EnableFinderSyncGuidePanel: NSPanel {
             step2Label.leadingAnchor.constraint(equalTo: step1Label.leadingAnchor),
             step2Label.topAnchor.constraint(equalTo: step1Label.bottomAnchor, constant: 15),
             
-            // 设置按钮约束
-            setupButton.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
-            setupButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -45),
-            setupButton.widthAnchor.constraint(equalToConstant: 103),
-            setupButton.heightAnchor.constraint(equalToConstant: 16)
+            // 按钮容器约束 - 创建按钮容器视图
+            laterButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 32),
+            laterButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -32),
+            laterButton.widthAnchor.constraint(equalToConstant: 164),
+            laterButton.heightAnchor.constraint(equalToConstant: 36),
+            
+            setupButton.leadingAnchor.constraint(equalTo: laterButton.trailingAnchor, constant: 8),
+            setupButton.bottomAnchor.constraint(equalTo: laterButton.bottomAnchor),
+            setupButton.widthAnchor.constraint(equalToConstant: 164),
+            setupButton.heightAnchor.constraint(equalToConstant: 36)
         ])
+    }
+    
+    @objc private func laterButtonTapped() {
+        NSApp.stopModal()
+        self.close()
     }
     
     @objc private func setupButtonTapped() {

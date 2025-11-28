@@ -442,6 +442,7 @@
     },
     "1. 打开\"系统设置\"\n2. 点击\"隐私与安全性\"\n3. 选择\"扩展\" > \"Finder 扩展\"\n4. 勾选\"MacGO右键\"\n您也可以稍后在设置中手动启用。" : {
       "comment" : "Steps for enabling Finder extension in system settings",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30754,6 +30755,113 @@
         }
       }
     },
+    "点击\"立即设置\"\n或打开Macgo右键，\"偏好设置\"→\"访达扩展\"" : {
+      "comment" : "Steps for enabling Finder extension in system settings",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقر فوق \"إعداد الآن\"\nأو افتح Macgo RightFlow، \"التفضيلات\" → \"امتداد Finder\""
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicken Sie auf \"Jetzt einrichten\"\noder öffnen Sie Macgo RightFlow, \"Einstellungen\" → \"Finder-Erweiterung\""
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click \"Set Up Now\"\nor open Macgo RightFlow, \"Preferences\" → \"Finder Extension\""
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haga clic en \"Configurar ahora\"\no abra Macgo RightFlow, \"Preferencias\" → \"Extensión de Finder\""
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur \"Configurer maintenant\"\nou ouvrez Macgo RightFlow, \"Préférences\" → \"Extension Finder\""
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"अभी सेट करें\" पर क्लिक करें\nया Macgo RightFlow खोलें, \"प्राथमिकताएं\" → \"Finder एक्सटेंशन\""
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik \"Atur Sekarang\"\natau buka Macgo RightFlow, \"Preferensi\" → \"Ekstensi Finder\""
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic su \"Configura ora\"\no apri Macgo RightFlow, \"Preferenze\" → \"Estensione Finder\""
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"今すぐ設定\"をクリック\nまたはMacgo RightFlowを開き、「環境設定」→「Finder拡張機能」"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"지금 설정\" 클릭\n또는 Macgo RightFlow 열기, \"환경 설정\" → \"Finder 확장 프로그램\""
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op \"Nu instellen\"\nof open Macgo RightFlow, \"Voorkeuren\" → \"Finder-extensie\""
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em \"Configurar agora\"\nou abra Macgo RightFlow, \"Preferências\" → \"Extensão do Finder\""
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите \"Настроить сейчас\"\nили откройте Macgo RightFlow, \"Настройки\" → \"Расширение Finder\""
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"இப்போது அமைக்கவும்\" என்பதைக் கிளிக் செய்யவும்\nஅல்லது Macgo RightFlow ஐத் திறக்கவும், \"விருப்பத்தேர்வுகள்\" → \"Finder நீட்டிப்பு\""
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"Şimdi ayarla\"ya tıklayın\nveya Macgo RightFlow'u açın, \"Tercihler\" → \"Finder Uzantısı\""
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击\"立即设置\"\n或打开Macgo右键，\"偏好设置\"→\"访达扩展\""
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點擊「立即設定」\n或開啟Macgo右鍵，「偏好設定」→「Finder擴充功能」"
+          }
+        }
+      }
+    },
     "点击下方添加图标按钮开始添加" : {
       "comment" : "Click the add icon button below to start adding",
       "localizations" : {
@@ -33531,6 +33639,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除方式"
+          }
+        }
+      }
+    },
+    "稍后" : {
+      "comment" : "Later button",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لاحقًا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más tarde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाद में"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nanti"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più tardi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後で"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais tarde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Позже"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பின்னர்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha sonra"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍後"
           }
         }
       }
