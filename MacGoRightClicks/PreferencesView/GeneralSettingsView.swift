@@ -85,8 +85,6 @@ struct GeneralSettingsView: View {
                         
                     }
                     
-                    HStack {Text("")}
-                    
                     // 注意：启用右键菜单选项已隐藏，因为该功能永久启用
                     // 第二行：启用右键菜单 - 已注释掉
 //                    HStack {
@@ -119,6 +117,7 @@ struct GeneralSettingsView: View {
                         handleLanguageChange(newValue)
                     }
                 }
+                .padding(.top, 12)
                 
                 
                 // 更新设置
@@ -212,7 +211,7 @@ struct GeneralSettingsView: View {
             
             Spacer()
         }
-        .frame(width: 510, height: 292) //345
+        .frame(width: 510, height: 292 - 10) //345
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color("InnerFrame"))
