@@ -7,9 +7,11 @@
 
 
 import Cocoa
+import OSLog
 
 class FinderSyncAuthorization {
     static let shared = FinderSyncAuthorization()
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.MacGo.RightClicks", category: "FinderSyncAuthorization")
     
     // 使用 App Group 共享的 UserDefaults 存储普通书签
     private let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)!
@@ -34,29 +36,29 @@ class FinderSyncAuthorization {
     
     // 重构后的权限检查方法，增加 keepAccess 参数
     func checkPermission(for url: URL, keepAccess: Bool = false, recursiveCheck: Bool = false) -> Bool {
-        NSLog("参数: keepAccess = \(keepAccess), recursiveCheck = \(recursiveCheck)")
+        Self.logger.error("🧩 参数: keepAccess = \(keepAccess), recursiveCheck = \(recursiveCheck)")
         
         // 首先检查文件系统权限
         let manager = FileManager.default
         let hasFileSystemPermission = manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path)
-        NSLog("文件系统权限检查结果: \(hasFileSystemPermission)")
+        Self.logger.error("🧩 文件系统权限检查结果: \(hasFileSystemPermission), 路径: \(url.path)")
         
         if hasFileSystemPermission {
-            NSLog("✅ 已有文件系统权限")
+            Self.logger.error("🧩 ✅ 已有文件系统权限")
             return true
         }
         
         // 如果是文件，则获取其所在目录；如果是目录，则直接使用该目录
         let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
-        NSLog("检查目录权限: \(folderURL.path)")
+        Self.logger.error("🧩 检查目录权限: \(folderURL.path)")
         
         #if FINDER_SYNC
         // 在 FinderSync 扩展中，首先尝试使用自己的安全作用域书签
-        NSLog("在 FinderSync 扩展中检查权限")
+        Self.logger.error("🧩 在 FinderSync 扩展中检查权限")
         let securityKey = securityBookmarkKey(for: folderURL)
         
         if let bookmarkData = extensionDefaults.data(forKey: securityKey) {
-            NSLog("找到安全作用域书签")
+            Self.logger.error("🧩 找到安全作用域书签")
             do {
                 var isStale = false
                 let resolvedURL = try URL(
@@ -66,10 +68,10 @@ class FinderSyncAuthorization {
                     bookmarkDataIsStale: &isStale
                 )
                 
-                NSLog("解析书签成功，URL: \(resolvedURL.path), isStale: \(isStale)")
+                Self.logger.error("🧩 解析书签成功，URL: \(resolvedURL.path), isStale: \(isStale)")
                 
                 if isStale {
-                    NSLog("书签已过期，需要重新创建")
+                    Self.logger.error("🧩 书签已过期，需要重新创建")
                     extensionDefaults.removeObject(forKey: securityKey)
                     return createSecurityBookmarkFromMinimal(for: folderURL) && 
                            checkPermission(for: url, keepAccess: keepAccess, recursiveCheck: recursiveCheck)
@@ -77,7 +79,7 @@ class FinderSyncAuthorization {
                 
                 // 尝试访问安全作用域
                 if resolvedURL.startAccessingSecurityScopedResource() {
-                    NSLog("成功开始访问安全作用域资源")
+                    Self.logger.error("🧩 成功开始访问安全作用域资源")
                     
                     // 检查文件系统权限
                     let hasPermission = manager.isWritableFile(atPath: url.path) && 
@@ -85,23 +87,23 @@ class FinderSyncAuthorization {
                     
                     // 根据 keepAccess 参数决定是否保持访问状态
                     if !keepAccess {
-                        NSLog("仅检查权限，停止访问安全作用域资源")
+                        Self.logger.error("🧩 仅检查权限，停止访问安全作用域资源")
                         resolvedURL.stopAccessingSecurityScopedResource()
                     } else {
-                        NSLog("保持安全作用域资源访问状态")
+                        Self.logger.error("🧩 保持安全作用域资源访问状态")
                     }
                     
-                    NSLog("文件系统权限检查结果: \(hasPermission)")
+                    Self.logger.error("🧩 文件系统权限检查结果: \(hasPermission)")
                     return hasPermission
                 } else {
-                    NSLog("无法开始访问安全作用域资源")
+                    Self.logger.error("🧩 无法开始访问安全作用域资源")
                 }
             } catch let error as NSError {
-                NSLog("解析书签失败: \(error.domain), 错误码: \(error.code)")
+                Self.logger.error("🧩 解析书签失败: \(error.domain), 错误码: \(error.code)")
                 
                 // 如果是格式错误，尝试从普通书签创建安全作用域书签
                 if error.domain == NSCocoaErrorDomain && error.code == 259 {
-                    NSLog("检测到书签格式错误，尝试从普通书签创建")
+                    Self.logger.error("🧩 检测到书签格式错误，尝试从普通书签创建")
                     extensionDefaults.removeObject(forKey: securityKey)
                     return createSecurityBookmarkFromMinimal(for: folderURL) && 
                            checkPermission(for: url, keepAccess: keepAccess, recursiveCheck: recursiveCheck)
@@ -109,7 +111,7 @@ class FinderSyncAuthorization {
             }
         } else {
             // 如果没有找到安全作用域书签，尝试从普通书签创建
-            NSLog("未找到扩展自己的安全作用域书签，尝试从普通书签创建")
+            Self.logger.error("🧩 未找到扩展自己的安全作用域书签，尝试从普通书签创建")
             return createSecurityBookmarkFromMinimal(for: folderURL) && 
                    checkPermission(for: url, keepAccess: keepAccess, recursiveCheck: recursiveCheck)
         }
@@ -117,7 +119,7 @@ class FinderSyncAuthorization {
         // 在主应用中，使用常规方法检查权限
         let key = minimalBookmarkKey(for: folderURL)
         if let bookmarkData = sharedDefaults.data(forKey: key) {
-            NSLog("找到普通书签")
+            Self.logger.error("🧩 找到普通书签")
             do {
                 var isStale = false
                 let resolvedURL = try URL(
@@ -128,7 +130,7 @@ class FinderSyncAuthorization {
                 )
                 
                 if isStale {
-                    NSLog("主应用: 书签已过期")
+                    Self.logger.error("🧩 主应用: 书签已过期")
                     return false
                 }
                 
@@ -136,7 +138,7 @@ class FinderSyncAuthorization {
                 if keepAccess {
                     let success = resolvedURL.startAccessingSecurityScopedResource()
                     if !success {
-                        NSLog("主应用: 无法开始访问安全作用域资源")
+                        Self.logger.error("🧩 主应用: 无法开始访问安全作用域资源")
                         return false
                     }
                 }
@@ -146,11 +148,11 @@ class FinderSyncAuthorization {
                 return manager.isWritableFile(atPath: url.path) && 
                        manager.isReadableFile(atPath: url.path)
             } catch {
-                NSLog("主应用: 解析书签失败: \(error)")
+                Self.logger.error("🧩 主应用: 解析书签失败: \(error.localizedDescription)")
                 return false
             }
         } else {
-            NSLog("主应用: 未找到书签数据")
+            Self.logger.error("🧩 主应用: 未找到书签数据")
             return false
         }
         #endif
@@ -158,30 +160,30 @@ class FinderSyncAuthorization {
         // 如果当前目录没有权限，且允许递归检查，则尝试检查父目录
         if !recursiveCheck && folderURL.path != "/" && folderURL.pathComponents.count > 1 {
             let parentURL = folderURL.deletingLastPathComponent()
-            NSLog("检查父目录: \(parentURL.path)")
+            Self.logger.error("🧩 检查父目录: \(parentURL.path)")
             
             if checkPermission(for: parentURL, keepAccess: keepAccess, recursiveCheck: true) {
-                NSLog("父目录有权限，重新检查当前目录")
+                Self.logger.error("🧩 父目录有权限，重新检查当前目录")
                 // 如果父目录有权限，再次检查当前目录
                 let hasPermission = manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path)
-                NSLog("当前目录权限重新检查结果: \(hasPermission)")
+                Self.logger.error("🧩 当前目录权限重新检查结果: \(hasPermission)")
                 return hasPermission
             }
         }
         
-        NSLog("❌ 权限检查失败")
+        Self.logger.error("🧩 ❌ 权限检查失败")
         return false
     }
     
 //    #if FINDER_SYNC
     // 从普通书签创建安全作用域书签
     private func createSecurityBookmarkFromMinimal(for folderURL: URL) -> Bool {
-        NSLog("尝试从普通书签创建安全作用域书签: \(folderURL.path)")
+        Self.logger.error("🧩 尝试从普通书签创建安全作用域书签: \(folderURL.path)")
         
         // 查找普通书签
         let minimalKey = minimalBookmarkKey(for: folderURL)
         guard let minimalBookmarkData = sharedDefaults.data(forKey: minimalKey) else {
-            NSLog("未找到普通书签，无法创建安全作用域书签")
+            Self.logger.error("🧩 未找到普通书签，无法创建安全作用域书签")
             return false
         }
         
@@ -195,7 +197,7 @@ class FinderSyncAuthorization {
                 bookmarkDataIsStale: &isStale
             )
             
-            NSLog("成功解析普通书签: \(resolvedURL.path)")
+            Self.logger.error("🧩 成功解析普通书签: \(resolvedURL.path)")
             
             // 创建安全作用域书签
             let securityBookmarkData = try resolvedURL.bookmarkData(
@@ -204,7 +206,7 @@ class FinderSyncAuthorization {
                 relativeTo: nil
             )
             
-            NSLog("成功创建安全作用域书签")
+            Self.logger.error("🧩 成功创建安全作用域书签")
             
             // 保存到扩展自己的 UserDefaults
             let securityKey = securityBookmarkKey(for: folderURL)
@@ -213,18 +215,18 @@ class FinderSyncAuthorization {
             // 验证新创建的书签
             return verifySecurityBookmark(for: folderURL)
         } catch {
-            NSLog("创建安全作用域书签失败: \(error)")
+            Self.logger.error("🧩 创建安全作用域书签失败: \(error.localizedDescription)")
             return false
         }
     }
     
     // 验证安全作用域书签
     private func verifySecurityBookmark(for folderURL: URL) -> Bool {
-        NSLog("验证安全作用域书签: \(folderURL.path)")
+        Self.logger.error("🧩 验证安全作用域书签: \(folderURL.path)")
         
         let securityKey = securityBookmarkKey(for: folderURL)
         guard let bookmarkData = extensionDefaults.data(forKey: securityKey) else {
-            NSLog("未找到安全作用域书签")
+            Self.logger.error("🧩 未找到安全作用域书签")
             return false
         }
         
@@ -237,21 +239,21 @@ class FinderSyncAuthorization {
                 bookmarkDataIsStale: &isStale
             )
             
-            NSLog("解析安全作用域书签成功: \(resolvedURL.path)")
+            Self.logger.error("🧩 解析安全作用域书签成功: \(resolvedURL.path)")
             
             // 尝试访问安全作用域
             let success = resolvedURL.startAccessingSecurityScopedResource()
             
             if success {
-                NSLog("成功访问安全作用域资源")
+                Self.logger.error("🧩 成功访问安全作用域资源")
                 resolvedURL.stopAccessingSecurityScopedResource()
             } else {
-                NSLog("无法访问安全作用域资源")
+                Self.logger.error("🧩 无法访问安全作用域资源")
             }
             
             return success
         } catch {
-            NSLog("验证安全作用域书签失败: \(error)")
+            Self.logger.error("🧩 验证安全作用域书签失败: \(error.localizedDescription)")
             return false
         }
     }
@@ -259,20 +261,20 @@ class FinderSyncAuthorization {
     
     // 使用重构后的 checkPermission 方法实现 checkAndRestoreAccess
     func checkAndRestoreAccess(for url: URL) -> Bool {
-        NSLog("检查并尝试恢复对 \(url.path) 的访问权限")
+        Self.logger.error("🧩 检查并尝试恢复对 \(url.path) 的访问权限")
         return checkPermission(for: url, keepAccess: true)
     }
     
     // 停止访问资源
     func stopAccessing(for folderURL: URL) {
-        NSLog("停止访问资源: \(folderURL.path)")
+        Self.logger.error("🧩 停止访问资源: \(folderURL.path)")
         
         #if FINDER_SYNC
         // 在 FinderSync 扩展中，使用自己的安全作用域书签
         let securityKey = securityBookmarkKey(for: folderURL)
         
         guard let bookmarkData = extensionDefaults.data(forKey: securityKey) else {
-            NSLog("未找到安全作用域书签，无法停止访问")
+            Self.logger.error("🧩 未找到安全作用域书签，无法停止访问")
             return
         }
         
@@ -285,10 +287,10 @@ class FinderSyncAuthorization {
                 bookmarkDataIsStale: &isStale
             )
             
-            NSLog("停止访问安全作用域资源")
+            Self.logger.error("🧩 停止访问安全作用域资源")
             resolvedURL.stopAccessingSecurityScopedResource()
         } catch {
-            NSLog("停止访问资源失败: \(error)")
+            Self.logger.error("🧩 停止访问资源失败: \(error.localizedDescription)")
         }
         #else
         // 在主应用中，使用常规方法停止访问
@@ -308,7 +310,7 @@ class FinderSyncAuthorization {
             
             resolvedURL.stopAccessingSecurityScopedResource()
         } catch {
-            NSLog("主应用: 停止访问资源失败: \(error)")
+            Self.logger.error("🧩 主应用: 停止访问资源失败: \(error.localizedDescription)")
         }
         #endif
     }
@@ -341,7 +343,7 @@ class FinderSyncAuthorization {
             
             if let savedData = sharedDefaults.data(forKey: key) {
                 if savedData.count != minimalBookmarkData.count {
-                    NSLog("警告: 保存的数据大小不匹配")
+                    Self.logger.error("🧩 警告: 保存的数据大小不匹配")
                 }
             } else {
                 // 如果验证失败，再尝试一次同步
@@ -368,7 +370,7 @@ class FinderSyncAuthorization {
             
             if let savedSecurityData = UserDefaults.standard.data(forKey: securityKey) {
                 if savedSecurityData.count != bookmarkData.count {
-                    NSLog("警告: 保存的数据大小不匹配")
+                    Self.logger.error("🧩 警告: 保存的数据大小不匹配")
                 }
             } else {
                 // 如果验证失败，再尝试一次同步
@@ -397,7 +399,7 @@ class FinderSyncAuthorization {
     
     // 移除文件夹的访问权限
     func removeAccess(for folderURL: URL) {
-        NSLog("移除访问权限: \(folderURL.path)")
+        Self.logger.error("🧩 移除访问权限: \(folderURL.path)")
         
         // 移除普通书签
         let minimalKey = minimalBookmarkKey(for: folderURL)
@@ -509,7 +511,7 @@ class FinderSyncAuthorization {
         } else {
             // 如果当前目录没有书签，尝试查找有权限的父目录
             if let accessibleParent = findAccessibleParentDirectory(for: folderURL) {
-                NSLog("找到有权限的父目录: \(accessibleParent.path)")
+                Self.logger.error("🧩 找到有权限的父目录: \(accessibleParent.path)")
                 
                 // 使用父目录的权限执行操作
                 let parentSecurityKey = securityBookmarkKey(for: accessibleParent)
@@ -600,13 +602,13 @@ class FinderSyncAuthorization {
     private func requestUserAuthorization<T>(for url: URL, operation: @escaping () throws -> T, completion: @escaping (Result<T, Error>) -> Void) {
         // 生成唯一的通知名称
         let notificationName = "com.macgo.rightclicks.authorization.\(UUID().uuidString)"
-        NSLog("🔔 开始请求用户授权")
-        NSLog("📝 请求路径: \(url.path)")
-        NSLog("🏷 通知名称: \(notificationName)")
+        Self.logger.error("🧩 🔔 开始请求用户授权")
+        Self.logger.error("🧩 📝 请求路径: \(url.path)")
+        Self.logger.error("🧩 🏷 通知名称: \(notificationName)")
         
         // 设置通知观察者
         let center = DistributedNotificationCenter.default()
-        NSLog("⚡️ 设置分布式通知观察者")
+        Self.logger.error("🧩 ⚡️ 设置分布式通知观察者")
         
         // 创建观察者变量
         var observer: NSObjectProtocol?
@@ -614,99 +616,99 @@ class FinderSyncAuthorization {
             object: nil,
             queue: .main) { [weak self] notification in
             guard let self = self else {
-                NSLog("❌ self 已被释放")
+                Self.logger.error("🧩 ❌ self 已被释放")
                 return
             }
             
-            NSLog("📨 收到授权响应通知")
-            NSLog("📦 通知详情: \(notification)")
+            Self.logger.error("🧩 📨 收到授权响应通知")
+            Self.logger.error("🧩 📦 通知详情: \(notification.description)")
             
             // 移除观察者
             if let observer = observer {
                 center.removeObserver(observer)
-                NSLog("🗑 已移除通知观察者")
+                Self.logger.error("🧩 🗑 已移除通知观察者")
             }
             
             // 从 AppGroup 获取授权结果和实际授权的路径
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
-                NSLog("📱 成功访问 AppGroup UserDefaults")
+                Self.logger.error("🧩 📱 成功访问 AppGroup UserDefaults")
                 
                 let success = sharedDefaults.bool(forKey: "AuthResult_\(notificationName)")
-                NSLog("🎯 授权结果: \(success)")
+                Self.logger.error("🧩 🎯 授权结果: \(success)")
                 
                 // 获取用户实际授权的路径
                 if let actualAuthPath = sharedDefaults.string(forKey: "AuthPath_\(notificationName)") {
-                    NSLog("📍 获取到授权路径: \(actualAuthPath)")
+                    Self.logger.error("🧩 📍 获取到授权路径: \(actualAuthPath)")
                     
                     // 创建 URL 对象
                     let actualAuthURL: URL
                     if actualAuthPath.hasPrefix("file://") {
                         actualAuthURL = URL(string: actualAuthPath)!
-                        NSLog("🔗 使用 URL(string:) 创建 URL: \(actualAuthURL.path)")
+                        Self.logger.error("🧩 🔗 使用 URL(string:) 创建 URL: \(actualAuthURL.path)")
                     } else if actualAuthPath.hasPrefix("/") {
                         actualAuthURL = URL(fileURLWithPath: actualAuthPath)
-                        NSLog("🔗 使用绝对路径创建 URL: \(actualAuthURL.path)")
+                        Self.logger.error("🧩 🔗 使用绝对路径创建 URL: \(actualAuthURL.path)")
                     } else {
                         actualAuthURL = URL(fileURLWithPath: "/\(actualAuthPath)")
-                        NSLog("🔗 使用添加根路径创建 URL: \(actualAuthURL.path)")
+                        Self.logger.error("🧩 🔗 使用添加根路径创建 URL: \(actualAuthURL.path)")
                     }
                     
                     // 清理临时键
                     sharedDefaults.removeObject(forKey: "AuthResult_\(notificationName)")
                     sharedDefaults.removeObject(forKey: "AuthPath_\(notificationName)")
-                    NSLog("🧹 清理临时存储的授权信息")
+                    Self.logger.error("🧩 🧹 清理临时存储的授权信息")
                     
                     if success {
-                        NSLog("✅ 用户授权成功")
-                        NSLog("📂 授权路径: \(actualAuthURL.path)")
+                        Self.logger.error("🧩 ✅ 用户授权成功")
+                        Self.logger.error("🧩 📂 授权路径: \(actualAuthURL.path)")
                         
                         // 检查实际授权的路径是否包含我们需要的路径
                         let containsPath = self.isURL(actualAuthURL, containsURL: url)
-                        NSLog("父路径: \(actualAuthURL.path)")
-                        NSLog("子路径: \(url.path)")
+                        Self.logger.error("🧩 父路径: \(actualAuthURL.path)")
+                        Self.logger.error("🧩 子路径: \(url.path)")
                         
                         if containsPath {
-                            NSLog("✅ 授权路径包含请求路径")
+                            Self.logger.error("🧩 ✅ 授权路径包含请求路径")
                             
                             // 确保为授权的目录创建安全作用域书签
                             let folderURL = actualAuthURL.hasDirectoryPath ? actualAuthURL : actualAuthURL.deletingLastPathComponent()
-                            NSLog("📁 准备创建书签的目录: \(folderURL.path)")
+                            Self.logger.error("🧩 📁 准备创建书签的目录: \(folderURL.path)")
                             
                             // 尝试从共享的普通书签创建安全作用域书签
                             if self.createSecurityBookmarkFromMinimal(for: folderURL) {
-                                NSLog("✅ 成功创建安全作用域书签")
+                                Self.logger.error("🧩 ✅ 成功创建安全作用域书签")
                                 
                                 // 等待一小段时间，确保书签生效
-                                NSLog("⏳ 等待 0.5 秒确保书签生效")
+                                Self.logger.error("🧩 ⏳ 等待 0.5 秒确保书签生效")
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                                     self.withSecureAccess(for: url, operation: operation, completion: completion)
                                 }
                             } else {
-                                NSLog("❌ 无法创建安全作用域书签")
+                                Self.logger.error("🧩 ❌ 无法创建安全作用域书签")
                                 completion(.failure(NSError(domain: "AuthorizationError",
                                                           code: 5,
                                                           userInfo: [NSLocalizedDescriptionKey: "无法创建安全作用域书签"])))
                             }
                         } else {
-                            NSLog("❌ 授权路径不包含请求路径")
+                            Self.logger.error("🧩 ❌ 授权路径不包含请求路径")
                             completion(.failure(NSError(domain: "AuthorizationError",
                                                       code: 2,
                                                       userInfo: [NSLocalizedDescriptionKey: "授权的路径与请求的路径不匹配"])))
                         }
                     } else {
-                        NSLog("❌ 用户取消了授权")
+                        Self.logger.error("🧩 ❌ 用户取消了授权")
                         completion(.failure(NSError(domain: "AuthorizationError",
                                                   code: 1,
                                                   userInfo: [NSLocalizedDescriptionKey: "用户取消了授权"])))
                     }
                 } else {
-                    NSLog("❌ 无法获取授权路径")
+                    Self.logger.error("🧩 ❌ 无法获取授权路径")
                     completion(.failure(NSError(domain: "AuthorizationError",
                                               code: 3,
                                               userInfo: [NSLocalizedDescriptionKey: "无法获取授权路径"])))
                 }
             } else {
-                NSLog("❌ 无法访问 AppGroup UserDefaults")
+                Self.logger.error("🧩 ❌ 无法访问 AppGroup UserDefaults")
                 completion(.failure(NSError(domain: "AuthorizationError",
                                           code: 1, 
                                           userInfo: [NSLocalizedDescriptionKey: "无法访问共享用户默认值"])))
@@ -714,9 +716,9 @@ class FinderSyncAuthorization {
         }
         
         // 启动主应用并请求授权
-        NSLog("🚀 启动主应用并请求授权")
-        NSLog("📝 请求路径: \(url.path)")
-        NSLog("🏷 通知名称: \(notificationName)")
+        Self.logger.error("🧩 🚀 启动主应用并请求授权")
+        Self.logger.error("🧩 📝 请求路径: \(url.path)")
+        Self.logger.error("🧩 🏷 通知名称: \(notificationName)")
         // 通过共享的 ensureMainAppRunning 触发主应用显示授权面板（FinderSync 环境使用 URL Scheme）
         SharedMenuBuilder.ensureMainAppRunning(withCommand: .requestAuthorization, urls: [url], notificationName: notificationName)
     }
@@ -749,39 +751,38 @@ class FinderSyncAuthorization {
     
     // 添加一个递归检查父目录权限的方法
     private func findAccessibleParentDirectory(for url: URL) -> URL? {
-        NSLog("=== 开始递归检查目录权限 ===")
-        NSLog("检查目录: \(url.path)")
+        Self.logger.error("🧩 === 开始递归检查目录权限 ===")
+        Self.logger.error("🧩 检查目录: \(url.path)")
         
         // 检查当前目录是否有权限
         let hasPermission = checkPermission(for: url)
-        NSLog("当前目录权限检查结果: \(hasPermission)")
+        Self.logger.error("🧩 当前目录权限检查结果: \(hasPermission)")
         
         if hasPermission {
-            NSLog("✅ 找到有权限的目录: \(url.path)")
+            Self.logger.error("🧩 ✅ 找到有权限的目录: \(url.path)")
             return url
         }
         
         // 如果已经到达根目录，则返回 nil
         if url.path == "/" || url.pathComponents.count <= 1 {
-            NSLog("❌ 已到达根目录，未找到有权限的父目录")
+            Self.logger.error("🧩 ❌ 已到达根目录，未找到有权限的父目录")
             return nil
         }
         
         // 递归检查父目录
         let parentURL = url.deletingLastPathComponent()
-        NSLog("👆 向上检查父目录: \(parentURL.path)")
+        Self.logger.error("🧩 👆 向上检查父目录: \(parentURL.path)")
         
         // 打印目录层级结构
         let level = url.pathComponents.count
-        let indent = String(repeating: "  ", count: level)
-        NSLog("\(indent)当前层级: \(level), 路径: \(url.path)")
+        Self.logger.error("🧩 当前层级: \(level), 路径: \(url.path)")
         
         let result = findAccessibleParentDirectory(for: parentURL)
         
         if let foundURL = result {
-            NSLog("⭐️ 在父目录中找到有权限的目录: \(foundURL.path)")
+            Self.logger.error("🧩 ⭐️ 在父目录中找到有权限的目录: \(foundURL.path)")
         } else {
-            NSLog("❌ 在父目录中未找到有权限的目录")
+            Self.logger.error("🧩 ❌ 在父目录中未找到有权限的目录")
         }
         
         return result

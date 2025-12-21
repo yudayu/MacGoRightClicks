@@ -4,6 +4,7 @@ import OSLog
 
 class ActionManager {
     static let shared = ActionManager()
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.MacGo.RightClicks.FinderSyncExt", category: "ActionManager")
     
     private var cutFiles: [URL] = [] // 记录被剪切的文件
         
@@ -215,84 +216,115 @@ class ActionManager {
         actionHandlers[.cut] = { [weak self] _, urls, _ in
             guard let self = self else { return }
             
+            Self.logger.error("🧩 开始剪切操作，文件数量: \(urls.count)")
+            
             var cutOption = 0
             if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
                 cutOption = sharedDefaults.integer(forKey: UserDefaultsKeys.cutOption)
             }
             
+            Self.logger.error("🧩 剪切选项: \(cutOption == 0 ? "隐藏文件" : "不隐藏文件")")
+            
             // 如果有之前剪切的文件，现在恢复它们的可见性
             if !self.cutFiles.isEmpty {
+                Self.logger.error("🧩 恢复之前剪切文件的可见性，数量: \(self.cutFiles.count)")
                 self.showFiles(self.cutFiles)
             }
             
             // 记录新的剪切文件
             self.cutFiles = urls
+            Self.logger.error("🧩 已记录剪切文件: \(urls.map { $0.path }.joined(separator: ", "))")
             
             // 如果需要隐藏文件，则隐藏它们
             if cutOption == 0 {
+                Self.logger.error("🧩 开始隐藏文件")
                 self.hideFiles(urls)
             }
             
-            NSLog("已将 \(urls.count) 个文件添加到剪切板")
+            Self.logger.error("🧩 ✅ 剪切操作完成，已将 \(urls.count) 个文件添加到剪切板")
         }
 
         actionHandlers[.paste] = { [weak self] _, urls, _ in
             guard let self = self else { return }
-            guard let targetDirectory = urls.first else { return }
-            
-            // 确保有被剪切的文件
-            guard !self.cutFiles.isEmpty else {
-                NSLog("没有要粘贴的文件")
+            guard let targetDirectory = urls.first else {
+                Self.logger.error("🧩 ❌ 粘贴操作失败：目标目录为空")
                 return
             }
             
-            let fileManager = FileManager.default
-            var movedFiles: [URL] = [] // 记录成功移动的文件
+            Self.logger.error("🧩 开始粘贴操作，目标目录: \(targetDirectory.path)")
             
-            // 移动所有剪切的文件到目标目录
-            for sourceURL in self.cutFiles {
-                let fileName = sourceURL.originalLastPathComponent
-                let destinationURL = targetDirectory.appendingPathComponent(fileName)
-                
-                // 检查目标位置是否已存在同名文件
-                var finalDestinationURL = destinationURL
-                var counter = 1
-                while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
-                    let fileNameWithoutExt = sourceURL.originalLastPathComponentWithoutExtension
-                    let fileExt = sourceURL.originalPathExtension
-                    let newName = "\(fileNameWithoutExt) (\(counter))\(fileExt.isEmpty ? "" : ".\(fileExt)")"
-                    finalDestinationURL = targetDirectory.appendingPathComponent(newName)
-                    counter += 1
-                }
-                
-                do {
-                    // 检查源文件是否存在
-                    guard fileManager.fileExists(atPath: sourceURL.originalPath) else {
-                        NSLog("源文件不存在：\(sourceURL.originalPath)")
-                        continue
-                    }
-                    
-                    // 检查目标目录是否有写入权限
-                    guard fileManager.isWritableFile(atPath: targetDirectory.originalPath) else {
-                        NSLog("目标目录没有写入权限：\(targetDirectory.originalPath)")
-                        continue
-                    }
-                    
-                    try fileManager.moveItem(at: sourceURL, to: finalDestinationURL)
-                    movedFiles.append(finalDestinationURL)
-                    NSLog("成功移动文件到：\(finalDestinationURL.originalPath)")
-                } catch {
-                    NSLog("移动文件失败：\(error.localizedDescription)")
-                }
+            // 确保有被剪切的文件
+            guard !self.cutFiles.isEmpty else {
+                Self.logger.error("🧩 ❌ 没有要粘贴的文件")
+                return
             }
             
-            // 确保移动后的文件可见
-            if !movedFiles.isEmpty {
-                self.showFiles(movedFiles)
-            }
+            Self.logger.error("🧩 准备粘贴 \(self.cutFiles.count) 个文件")
             
-            // 清空剪切文件记录
-            self.cutFiles.removeAll()
+            // 使用 withSecureAccess 获取权限后执行粘贴操作
+            FinderSyncAuthorization.shared.withSecureAccess(for: targetDirectory) {
+                let fileManager = FileManager.default
+                var movedFiles: [URL] = [] // 记录成功移动的文件
+                
+                // 移动所有剪切的文件到目标目录
+                for sourceURL in self.cutFiles {
+                    Self.logger.error("🧩 处理文件: \(sourceURL.path)")
+                    
+                    let fileName = sourceURL.originalLastPathComponent
+                    let destinationURL = targetDirectory.appendingPathComponent(fileName)
+                    
+                    // 检查目标位置是否已存在同名文件
+                    var finalDestinationURL = destinationURL
+                    var counter = 1
+                    while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
+                        let fileNameWithoutExt = sourceURL.originalLastPathComponentWithoutExtension
+                        let fileExt = sourceURL.originalPathExtension
+                        let newName = "\(fileNameWithoutExt) (\(counter))\(fileExt.isEmpty ? "" : ".\(fileExt)")"
+                        finalDestinationURL = targetDirectory.appendingPathComponent(newName)
+                        counter += 1
+                    }
+                    
+                    do {
+                        // 检查源文件是否存在
+                        guard fileManager.fileExists(atPath: sourceURL.originalPath) else {
+                            Self.logger.error("🧩 ❌ 源文件不存在：\(sourceURL.originalPath)")
+                            continue
+                        }
+                        
+                        // 检查目标目录是否有写入权限
+                        guard fileManager.isWritableFile(atPath: targetDirectory.originalPath) else {
+                            Self.logger.error("🧩 ❌ 目标目录没有写入权限：\(targetDirectory.originalPath)")
+                            continue
+                        }
+                        
+                        Self.logger.error("🧩 移动文件: \(sourceURL.path) -> \(finalDestinationURL.path)")
+                        try fileManager.moveItem(at: sourceURL, to: finalDestinationURL)
+                        movedFiles.append(finalDestinationURL)
+                        Self.logger.error("🧩 ✅ 成功移动文件到：\(finalDestinationURL.originalPath)")
+                    } catch {
+                        Self.logger.error("🧩 ❌ 移动文件失败：\(error.localizedDescription)")
+                    }
+                }
+                
+                // 确保移动后的文件可见
+                if !movedFiles.isEmpty {
+                    Self.logger.error("🧩 确保移动后的文件可见，数量: \(movedFiles.count)")
+                    self.showFiles(movedFiles)
+                }
+                
+                // 清空剪切文件记录
+                self.cutFiles.removeAll()
+                Self.logger.error("🧩 ✅ 粘贴操作完成，成功移动 \(movedFiles.count) 个文件")
+                
+                return movedFiles
+            } completion: { result in
+                switch result {
+                case .success:
+                    Self.logger.error("🧩 ✅ 粘贴操作成功完成")
+                case .failure(let error):
+                    Self.logger.error("🧩 ❌ 粘贴操作失败: \(error.localizedDescription)")
+                }
+            }
         }
         
         // 压缩为ZIP
@@ -1675,7 +1707,9 @@ class ActionManager {
     }
     
     private func hideFiles(_ urls: [URL]) {
+        Self.logger.error("🧩 开始隐藏文件，数量: \(urls.count)")
         for url in urls {
+            Self.logger.error("🧩 隐藏文件: \(url.path)")
             // 获取文件所在目录
             let parentDirectory = url.deletingLastPathComponent()
             
@@ -1694,32 +1728,34 @@ class ActionManager {
                     process.waitUntilExit()
                     
                     if process.terminationStatus == 0 {
-                        NSLog("成功隐藏文件：\(url.originalPath)")
+                        Self.logger.error("🧩 ✅ 成功隐藏文件：\(url.originalPath)")
                         return true
                     } else {
                         let data = pipe.fileHandleForReading.readDataToEndOfFile()
                         let errorMessage = String(data: data, encoding: .utf8) ?? "未知错误"
-                        NSLog("隐藏文件失败：\(url.originalPath)，错误：\(errorMessage)")
+                        Self.logger.error("🧩 ❌ 隐藏文件失败：\(url.originalPath)，错误：\(errorMessage)")
                         throw NSError(domain: "HideFileError", code: Int(process.terminationStatus), 
                                      userInfo: [NSLocalizedDescriptionKey: "隐藏文件失败：\(errorMessage)"])
                     }
                 } catch {
-                    NSLog("执行隐藏命令失败: \(error.localizedDescription)")
+                    Self.logger.error("🧩 ❌ 执行隐藏命令失败: \(error.localizedDescription)")
                     throw error
                 }
             } completion: { result in
                 switch result {
                 case .success:
-                    NSLog("FinderSync: 隐藏文件操作成功完成")
+                    Self.logger.error("🧩 ✅ FinderSync: 隐藏文件操作成功完成")
                 case .failure(let error):
-                    NSLog("FinderSync: 隐藏文件操作失败: \(error.localizedDescription)")
+                    Self.logger.error("🧩 ❌ FinderSync: 隐藏文件操作失败: \(error.localizedDescription)")
                 }
             }
         }
     }
     
     private func showFiles(_ urls: [URL]) {
+        Self.logger.error("🧩 开始显示文件，数量: \(urls.count)")
         for url in urls {
+            Self.logger.error("🧩 显示文件: \(url.path)")
             // 获取文件所在目录
             let parentDirectory = url.deletingLastPathComponent()
             
@@ -1738,25 +1774,25 @@ class ActionManager {
                     process.waitUntilExit()
                     
                     if process.terminationStatus == 0 {
-                        NSLog("成功显示文件：\(url.originalPath)")
+                        Self.logger.error("🧩 ✅ 成功显示文件：\(url.originalPath)")
                         return true
                     } else {
                         let data = pipe.fileHandleForReading.readDataToEndOfFile()
                         let errorMessage = String(data: data, encoding: .utf8) ?? "未知错误"
-                        NSLog("显示文件失败：\(url.originalPath)，错误：\(errorMessage)")
+                        Self.logger.error("🧩 ❌ 显示文件失败：\(url.originalPath)，错误：\(errorMessage)")
                         throw NSError(domain: "ShowFileError", code: Int(process.terminationStatus), 
                                      userInfo: [NSLocalizedDescriptionKey: "显示文件失败：\(errorMessage)"])
                     }
                 } catch {
-                    NSLog("执行显示命令失败: \(error.localizedDescription)")
+                    Self.logger.error("🧩 ❌ 执行显示命令失败: \(error.localizedDescription)")
                     throw error
                 }
             } completion: { result in
                 switch result {
                 case .success:
-                    NSLog("FinderSync: 显示文件操作成功完成")
+                    Self.logger.error("🧩 ✅ FinderSync: 显示文件操作成功完成")
                 case .failure(let error):
-                    NSLog("FinderSync: 显示文件操作失败: \(error.localizedDescription)")
+                    Self.logger.error("🧩 ❌ FinderSync: 显示文件操作失败: \(error.localizedDescription)")
                 }
             }
         }

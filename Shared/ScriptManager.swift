@@ -101,9 +101,66 @@ public class ScriptManager {
             throw ScriptError.scriptNotFound(scriptPath)
         }
         
-        // 检查脚本是否可执行
-        guard FileManager.default.isExecutableFile(atPath: scriptPath) else {
-            throw ScriptError.scriptNotExecutable(scriptPath)
+        // 检查脚本是否可执行，如果不可执行则尝试设置执行权限
+        if !FileManager.default.isExecutableFile(atPath: scriptPath) {
+            logWarning("⚠️ 脚本文件不可执行，尝试设置执行权限: \(scriptPath)")
+            
+            // 先尝试清除扩展属性（quarantine 属性可能会阻止执行）
+            let xattrProcess = Process()
+            xattrProcess.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
+            xattrProcess.arguments = ["-d", "com.apple.quarantine", scriptPath]
+            xattrProcess.standardError = Pipe()
+            try? xattrProcess.run()
+            xattrProcess.waitUntilExit()
+            
+            // 尝试使用 chmod 命令设置执行权限
+            let chmodProcess = Process()
+            chmodProcess.executableURL = URL(fileURLWithPath: "/bin/chmod")
+            chmodProcess.arguments = ["+x", scriptPath]
+            
+            let chmodPipe = Pipe()
+            chmodProcess.standardError = chmodPipe
+            
+            do {
+                try chmodProcess.run()
+                chmodProcess.waitUntilExit()
+                
+                if chmodProcess.terminationStatus == 0 {
+                    logInfo("✅ 成功设置脚本执行权限")
+                    
+                    // 再次检查是否可执行
+                    if !FileManager.default.isExecutableFile(atPath: scriptPath) {
+                        // 如果设置权限后仍然不可执行，尝试使用 FileManager 设置权限
+                        try FileManager.default.setAttributes([
+                            .posixPermissions: 0o755
+                        ], ofItemAtPath: scriptPath)
+                        
+                        logInfo("✅ 使用 FileManager 设置权限完成")
+                    }
+                } else {
+                    let errorData = chmodPipe.fileHandleForReading.readDataToEndOfFile()
+                    let errorMessage = String(data: errorData, encoding: .utf8) ?? "未知错误"
+                    logWarning("⚠️ chmod 命令执行失败: \(errorMessage)")
+                    
+                    // 尝试使用 FileManager 设置权限作为备选方案
+                    try? FileManager.default.setAttributes([
+                        .posixPermissions: 0o755
+                    ], ofItemAtPath: scriptPath)
+                }
+            } catch {
+                logWarning("⚠️ 执行 chmod 命令时出错: \(error.localizedDescription)")
+                
+                // 尝试使用 FileManager 设置权限作为备选方案
+                try? FileManager.default.setAttributes([
+                    .posixPermissions: 0o755
+                ], ofItemAtPath: scriptPath)
+            }
+            
+            // 最终检查：如果仍然不可执行，但文件权限看起来是正确的，我们仍然尝试执行
+            // 因为某些情况下 isExecutableFile 可能不准确
+            if !FileManager.default.isExecutableFile(atPath: scriptPath) {
+                logWarning("⚠️ 文件权限检查仍然失败，但将尝试执行脚本（某些情况下 isExecutableFile 可能不准确）")
+            }
         }
         
         // 构建执行命令

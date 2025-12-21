@@ -61,6 +61,7 @@ public protocol MenuActionHandler: AnyObject {
 
 /// 公用的菜单构建器和动作分发器
 public class SharedMenuBuilder: NSObject, MenuActionHandler {
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.MacGo.RightClicks", category: "SharedMenuBuilder")
     
     // MARK: - 私有属性
     private var menuItems: [MenuItem] = []
@@ -1002,11 +1003,18 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleNewFileAction(_ sender: NSMenuItem) {
+        Self.logger.error("🧩 handleNewFileAction 被调用，tag: \(sender.tag)")
         let fileType = NewFileType(rawValue: sender.tag)
-        guard let fileType = fileType else { return }
+        guard let fileType = fileType else {
+            Self.logger.error("🧩 ❌ 无法解析文件类型，tag: \(sender.tag)")
+            return
+        }
+        
+        Self.logger.error("🧩 文件类型: \(String(describing: fileType))")
         
         // 细粒度：按文件类型检查权限（例如 TXT/RTF 可在过期后使用）
         if !FeatureGate.canUse(feature: .newFileType(fileType)) {
+            Self.logger.error("🧩 功能不可用，显示试用过期面板")
             let targetURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: [targetURL])
             return
@@ -1015,7 +1023,10 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         // 找到对应的NewFileItem
         if let item = newFileItems.first(where: { $0.fileType == fileType }) {
             let targetURL = currentContext?.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            Self.logger.error("🧩 找到 NewFileItem，准备创建文件，目标目录: \(targetURL.path)")
             handleNewFileAction(item: item, targetURL: targetURL)
+        } else {
+            Self.logger.error("🧩 ❌ 未找到对应的 NewFileItem，文件类型: \(String(describing: fileType))")
         }
     }
     
@@ -1411,9 +1422,9 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             } completion: { result in
                 switch result {
                 case .success:
-                    NSLog("快速访问: 成功打开文件夹: \(folderURL.path)")
+                    Self.logger.error("🧩 快速访问: 成功打开文件夹: \(folderURL.path)")
                 case .failure(let error):
-                    NSLog("快速访问: 打开文件夹失败: \(error.localizedDescription)")
+                    Self.logger.error("🧩 快速访问: 打开文件夹失败: \(error.localizedDescription)")
                 }
             }
         case .webLink:
@@ -1462,7 +1473,9 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     public func handleNewFileAction(item: NewFileItem, targetURL: URL) {
+        Self.logger.error("🧩 开始创建新文件，目标目录: \(targetURL.path)")
         FinderSyncAuthorization.shared.withSecureAccess(for: targetURL) {
+            Self.logger.error("🧩 已获取权限，开始创建文件")
             var templateURL: URL
             var ext = "txt"
             
@@ -1471,6 +1484,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                 templateURL = URL(fileURLWithPath: templatePath)
                 // 从模板文件路径获取扩展名
                 ext = templateURL.pathExtension
+                Self.logger.error("🧩 使用自定义模板: \(templatePath)")
             } else {
                 // 处理系统内置模板
                 var templateFile = "EmptyTemplate"
@@ -1494,15 +1508,18 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                 default: break
                 }
                 guard let bundleTemplateURL = Bundle.main.url(forResource: templateFile, withExtension: ext) else {
+                    Self.logger.error("🧩 ❌ 未找到模板文件: \(templateFile).\(ext)")
                     throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "未找到模板文件"])
                 }
                 templateURL = bundleTemplateURL
+                Self.logger.error("🧩 使用系统模板: \(templateFile).\(ext)")
             }
             
             let fm = FileManager.default
             let untitledName = NSLocalizedString("未命名", comment: "Default filename for newly created files")
             var targetFileURL = targetURL.appendingPathComponent("\(untitledName).\(ext)")
             if fm.fileExists(atPath: targetFileURL.path) {
+                Self.logger.error("🧩 文件已存在，生成新文件名")
                 let base = untitledName
                 var n = 1
                 while true {
@@ -1511,13 +1528,79 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                     n += 1
                 }
             }
+            Self.logger.error("🧩 准备创建文件: \(targetFileURL.path)")
             try fm.copyItem(at: templateURL, to: targetFileURL)
+            Self.logger.error("🧩 ✅ 文件创建成功: \(targetFileURL.path)")
             return targetFileURL
         } completion: { result in
-            if case let .success(fileURLAny) = result, let fileURL = fileURLAny as? URL {
-                if let shared = UserDefaults(suiteName: UserDefaultsKeys.appGroup), shared.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) {
-                    NSWorkspace.shared.open(fileURL)
+            Self.logger.error("🧩 文件创建操作完成回调")
+            switch result {
+            case .success(let fileURLAny):
+                if let fileURL = fileURLAny as? URL {
+                    Self.logger.error("🧩 文件创建成功，文件路径: \(fileURL.path)")
+                    if let shared = UserDefaults(suiteName: UserDefaultsKeys.appGroup), shared.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) {
+                        Self.logger.error("🧩 自动打开已启用，准备打开文件")
+                        #if FINDER_SYNC
+                        // FinderSync 环境：需要先获取安全作用域访问权限才能打开文件
+                        let folderURL = fileURL.deletingLastPathComponent()
+                        
+                        Self.logger.error("🧩 FinderSync: 准备打开文件: \(fileURL.path)")
+                        Self.logger.error("🧩 FinderSync: 文件所在目录: \(folderURL.path)")
+                        
+                        // 先尝试获取权限
+                        if FinderSyncAuthorization.shared.checkAndRestoreAccess(for: folderURL) {
+                            Self.logger.error("🧩 FinderSync: 已获取权限，开始打开文件")
+                            // 在主线程中打开文件
+                            DispatchQueue.main.async {
+                                Self.logger.error("🧩 FinderSync: 在主线程中调用 NSWorkspace.shared.open()")
+                                let success = NSWorkspace.shared.open(fileURL)
+                                if success {
+                                    Self.logger.error("🧩 FinderSync: ✅ 文件打开成功")
+                                    // 延迟释放权限，确保文件打开完成
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                        FinderSyncAuthorization.shared.stopAccessing(for: folderURL)
+                                        Self.logger.error("🧩 FinderSync: 已释放权限")
+                                    }
+                                } else {
+                                    Self.logger.error("🧩 FinderSync: ❌ NSWorkspace.shared.open() 返回 false")
+                                }
+                            }
+                        } else {
+                            Self.logger.error("🧩 FinderSync: 无法获取权限，尝试使用 withSecureAccess")
+                            // 如果直接获取权限失败，尝试使用 withSecureAccess
+                            FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
+                                Self.logger.error("🧩 FinderSync: withSecureAccess 已获取权限，开始打开文件")
+                                let success = NSWorkspace.shared.open(fileURL)
+                                if !success {
+                                    Self.logger.error("🧩 FinderSync: NSWorkspace.shared.open() 返回 false")
+                                    throw NSError(domain: "SharedMenuBuilder", code: 500, userInfo: [NSLocalizedDescriptionKey: "无法打开文件: \(fileURL.path)"])
+                                }
+                                Self.logger.error("🧩 FinderSync: 文件打开成功")
+                                return true
+                            } completion: { result in
+                                switch result {
+                                case .success:
+                                    Self.logger.error("🧩 FinderSync: 文件打开操作完成")
+                                case .failure(let error):
+                                    Self.logger.error("🧩 FinderSync: 文件打开失败: \(error.localizedDescription)")
+                                }
+                            }
+                        }
+                        #else
+                        // 主应用环境：直接打开文件
+                        let success = NSWorkspace.shared.open(fileURL)
+                        if !success {
+                            Self.logger.error("🧩 主应用: 无法打开文件: \(fileURL.path)")
+                        }
+                        #endif
+                    } else {
+                        Self.logger.error("🧩 自动打开未启用")
+                    }
+                } else {
+                    Self.logger.error("🧩 ❌ 文件URL类型转换失败")
                 }
+            case .failure(let error):
+                Self.logger.error("🧩 ❌ 文件创建失败: \(error.localizedDescription)")
             }
         }
     }
@@ -1534,8 +1617,17 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                 task.arguments = ["-c", "-i"]
                 try? task.run()
             } else {
-                // 先保存到临时文件，然后移动到目标位置（因为 screencapture 无法直接写入受保护的位置）
-                let tempDir = FileManager.default.temporaryDirectory
+                // 先保存到沙盒内的临时文件，然后移动到目标位置（因为 screencapture 无法直接写入受保护的位置）
+                let fm = FileManager.default
+                guard let containerURL = fm.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup) else {
+                    NSLog("无法获取 App Group 容器目录")
+                    return
+                }
+                let tempDir = containerURL.appendingPathComponent("Temp")
+                // 确保临时目录存在
+                if !fm.fileExists(atPath: tempDir.path) {
+                    try? fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
+                }
                 let dateFormatter = DateFormatter()
                 dateFormatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
                 let tempFileName = "Screenshot_\(dateFormatter.string(from: Date())).png"
@@ -1582,8 +1674,17 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     private func screenshotToTempAndNotifyMainApp() {
-        // 创建临时文件路径
-        let tempDir = FileManager.default.temporaryDirectory
+        // 创建沙盒内的临时文件路径
+        let fm = FileManager.default
+        guard let containerURL = fm.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup) else {
+            NSLog("无法获取 App Group 容器目录")
+            return
+        }
+        let tempDir = containerURL.appendingPathComponent("Temp")
+        // 确保临时目录存在
+        if !fm.fileExists(atPath: tempDir.path) {
+            try? fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        }
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
         let fileName = "Screenshot_\(dateFormatter.string(from: Date())).png"
