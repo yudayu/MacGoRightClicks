@@ -1523,202 +1523,90 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     public func handleScreenCaptureAction(item: ScreenCaptureItem, targetURL: URL?) {
-        let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.MacGo.RightClicks", category: "Screenshot")
-        let startMessage = "✂️ [SharedMenuBuilder] 开始执行截屏操作，类型: \(item.actionType)"
-        logger.error("\(startMessage)")
-        NSLog("%@", startMessage)
-        
         switch item.actionType {
         case .screenRecording:
-            let recordMessage = "✂️ [SharedMenuBuilder] 打开录屏应用"
-            logger.error("\(recordMessage)")
-            NSLog("%@", recordMessage)
             let appURL = URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app")
-            if FileManager.default.fileExists(atPath: appURL.path) {
-                NSWorkspace.shared.open(appURL)
-                let successMessage = "✂️ [SharedMenuBuilder] ✅ 录屏应用已打开"
-                logger.error("\(successMessage)")
-                NSLog("%@", successMessage)
-            } else {
-                let failMessage = "✂️ [SharedMenuBuilder] ❌ 录屏应用不存在"
-                logger.error("\(failMessage)")
-                NSLog("%@", failMessage)
-            }
+            if FileManager.default.fileExists(atPath: appURL.path) { NSWorkspace.shared.open(appURL) }
         case .screenshot:
-            let screenshotMessage = "✂️ [SharedMenuBuilder] 开始截图操作，保存路径: \(item.storagePath)"
-            logger.error("\(screenshotMessage)")
-            NSLog("%@", screenshotMessage)
-            
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
             if item.storagePath.isEmpty {
-                let clipboardMessage = "✂️ [SharedMenuBuilder] 截图保存到剪贴板"
-                logger.error("\(clipboardMessage)")
-                NSLog("%@", clipboardMessage)
                 task.arguments = ["-c", "-i"]
-                do {
-                    try task.run()
-                    let successMessage = "✂️ [SharedMenuBuilder] ✅ 截图命令已启动（剪贴板）"
-                    logger.error("\(successMessage)")
-                    NSLog("%@", successMessage)
-                } catch {
-                    let errorMessage = "✂️ [SharedMenuBuilder] ❌ 截图命令失败: \(error.localizedDescription)"
-                    logger.error("\(errorMessage)")
-                    NSLog("%@", errorMessage)
-                }
+                try? task.run()
             } else {
-                var savePath = item.storagePath
-                if savePath.hasPrefix("~/"), let pw = getpwuid(getuid()) {
-                    let homeDir = String(cString: pw.pointee.pw_dir)
-                    let relative = String(savePath.dropFirst(2))
-                    savePath = (homeDir as NSString).appendingPathComponent(relative)
-                }
-                let pathMessage = "✂️ [SharedMenuBuilder] 保存目录: \(savePath)"
-                logger.error("\(pathMessage)")
-                NSLog("%@", pathMessage)
+                // 先保存到临时文件，然后移动到目标位置（因为 screencapture 无法直接写入受保护的位置）
+                let tempDir = FileManager.default.temporaryDirectory
+                let dateFormatter = DateFormatter()
+                dateFormatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
+                let tempFileName = "Screenshot_\(dateFormatter.string(from: Date())).png"
+                let tempFilePath = tempDir.appendingPathComponent(tempFileName)
                 
-                let saveDirectoryURL = URL(fileURLWithPath: savePath)
+                // 执行截图到临时文件
+                task.arguments = ["-i", "-t", "png", tempFilePath.path]
+                try? task.run()
+                task.waitUntilExit()
                 
-                // 使用 FinderSyncAuthorization 获取权限后再执行截图
-                let permissionMessage = "✂️ [SharedMenuBuilder] 开始获取目录访问权限: \(savePath)"
-                logger.error("\(permissionMessage)")
-                NSLog("%@", permissionMessage)
-                
-                FinderSyncAuthorization.shared.withSecureAccess(for: saveDirectoryURL) {
-                    let fm = FileManager.default
-                    // 确保目标文件夹存在
-                    if !fm.fileExists(atPath: savePath) {
-                        let createMessage = "✂️ [SharedMenuBuilder] 目录不存在，正在创建: \(savePath)"
-                        logger.error("\(createMessage)")
-                        NSLog("%@", createMessage)
-                        try fm.createDirectory(atPath: savePath, withIntermediateDirectories: true, attributes: nil)
-                        let successMessage = "✂️ [SharedMenuBuilder] ✅ 目录创建成功"
-                        logger.error("\(successMessage)")
-                        NSLog("%@", successMessage)
-                    } else {
-                        let existsMessage = "✂️ [SharedMenuBuilder] 目录已存在"
-                        logger.error("\(existsMessage)")
-                        NSLog("%@", existsMessage)
+                // 如果截图成功，移动到目标位置
+                if task.terminationStatus == 0 && FileManager.default.fileExists(atPath: tempFilePath.path) {
+                    var savePath = item.storagePath
+                    if savePath.hasPrefix("~/"), let pw = getpwuid(getuid()) {
+                        let homeDir = String(cString: pw.pointee.pw_dir)
+                        let relative = String(savePath.dropFirst(2))
+                        savePath = (homeDir as NSString).appendingPathComponent(relative)
                     }
-                    return true
-                } completion: { _ in
-                    let completeMessage = "✂️ [SharedMenuBuilder] 权限获取完成，开始执行截图命令"
-                    logger.error("\(completeMessage)")
-                    NSLog("%@", completeMessage)
-                    
-                    // 在权限作用域外执行 screencapture 命令（screencapture 有系统权限）
+                    let fm = FileManager.default
+                    if !fm.fileExists(atPath: savePath) {
+                        try? fm.createDirectory(atPath: savePath, withIntermediateDirectories: true)
+                    }
                     let df = DateFormatter()
                     df.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
                     let fileName = "Screenshot \(df.string(from: Date())).png"
                     let fullPath = (savePath as NSString).appendingPathComponent(fileName)
-                    let fullPathMessage = "✂️ [SharedMenuBuilder] 完整保存路径: \(fullPath)"
-                    logger.error("\(fullPathMessage)")
-                    NSLog("%@", fullPathMessage)
                     
-                    let task = Process()
-                    task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-                    task.arguments = ["-i", "-t", "png", fullPath]
-                    let argsMessage = "✂️ [SharedMenuBuilder] 截图参数: -i -t png \(fullPath)"
-                    logger.error("\(argsMessage)")
-                    NSLog("%@", argsMessage)
-                    
-                    do {
-                        let runMessage = "✂️ [SharedMenuBuilder] 开始执行 screencapture 命令"
-                        logger.error("\(runMessage)")
-                        NSLog("%@", runMessage)
-                        try task.run()
-                        task.waitUntilExit()
-                        let statusMessage = "✂️ [SharedMenuBuilder] 截图命令执行完成，退出状态: \(task.terminationStatus)"
-                        logger.error("\(statusMessage)")
-                        NSLog("%@", statusMessage)
-                        
-                        // 检查文件是否存在
-                        let fileExists = FileManager.default.fileExists(atPath: fullPath)
-                        let fileCheckMessage = "✂️ [SharedMenuBuilder] 文件是否存在: \(fileExists ? "是" : "否")"
-                        logger.error("\(fileCheckMessage)")
-                        NSLog("%@", fileCheckMessage)
-                        
-                        if task.terminationStatus == 0 {
-                            if fileExists {
-                                let successMessage = "✂️ [SharedMenuBuilder] ✅ 截图保存成功: \(fullPath)"
-                                logger.error("\(successMessage)")
-                                NSLog("%@", successMessage)
-                            } else {
-                                let noFileMessage = "✂️ [SharedMenuBuilder] ⚠️ 命令成功但文件不存在: \(fullPath)"
-                                logger.error("\(noFileMessage)")
-                                NSLog("%@", noFileMessage)
-                            }
-                        } else {
-                            let failMessage = "✂️ [SharedMenuBuilder] ❌ 截图保存失败，退出状态: \(task.terminationStatus)"
-                            logger.error("\(failMessage)")
-                            NSLog("%@", failMessage)
+                    // 使用权限移动文件
+                    let saveDirectoryURL = URL(fileURLWithPath: savePath)
+                    FinderSyncAuthorization.shared.withSecureAccess(for: saveDirectoryURL) {
+                        try FileManager.default.moveItem(at: tempFilePath, to: URL(fileURLWithPath: fullPath))
+                        return true
+                    } completion: { result in
+                        if case .failure(let error) = result {
+                            NSLog("移动截图文件失败: %@", error.localizedDescription)
                         }
-                    } catch {
-                        let errorMessage = "✂️ [SharedMenuBuilder] ❌ 执行截图命令失败: \(error.localizedDescription)"
-                        logger.error("\(errorMessage)")
-                        NSLog("%@", errorMessage)
                     }
                 }
             }
         case .screenshotSaveAs:
-            let saveAsMessage = "✂️ [SharedMenuBuilder] 开始截图另存为操作"
-            logger.error("\(saveAsMessage)")
-            NSLog("%@", saveAsMessage)
             // 截图到临时文件，然后通知主app显示保存面板
             screenshotToTempAndNotifyMainApp()
         }
     }
     
     private func screenshotToTempAndNotifyMainApp() {
-        let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.MacGo.RightClicks", category: "Screenshot")
-        let startMessage = "✂️ [SharedMenuBuilder] 开始截图保存为操作（保存到临时文件）"
-        logger.error("\(startMessage)")
-        NSLog("%@", startMessage)
-        
         // 创建临时文件路径
         let tempDir = FileManager.default.temporaryDirectory
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
         let fileName = "Screenshot_\(dateFormatter.string(from: Date())).png"
         let tempFilePath = tempDir.appendingPathComponent(fileName)
-        let tempPathMessage = "✂️ [SharedMenuBuilder] 临时文件路径: \(tempFilePath.path)"
-        logger.error("\(tempPathMessage)")
-        NSLog("%@", tempPathMessage)
         
         // 执行截图到临时文件
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
         task.arguments = ["-i", "-t", "png", tempFilePath.path]
-        let argsMessage = "✂️ [SharedMenuBuilder] 截图参数: -i -t png \(tempFilePath.path)"
-        logger.error("\(argsMessage)")
-        NSLog("%@", argsMessage)
         
         do {
-            let runMessage = "✂️ [SharedMenuBuilder] 开始执行 screencapture 命令"
-            logger.error("\(runMessage)")
-            NSLog("%@", runMessage)
             try task.run()
             task.waitUntilExit()
-            let statusMessage = "✂️ [SharedMenuBuilder] 截图命令执行完成，退出状态: \(task.terminationStatus)"
-            logger.error("\(statusMessage)")
-            NSLog("%@", statusMessage)
             
             // 检查截图是否成功
             if task.terminationStatus == 0 && FileManager.default.fileExists(atPath: tempFilePath.path) {
-                let successMessage = "✂️ [SharedMenuBuilder] ✅ 截图保存到临时文件成功，通知主应用显示保存面板"
-                logger.error("\(successMessage)")
-                NSLog("%@", successMessage)
                 // 通知主app显示保存面板
                 SharedMenuBuilder.ensureMainAppRunning(withCommand: .screenshotSaveAs, urls: [tempFilePath])
             } else {
-                let failMessage = "✂️ [SharedMenuBuilder] ❌ 截图失败，退出状态: \(task.terminationStatus)，文件存在: \(FileManager.default.fileExists(atPath: tempFilePath.path))"
-                logger.error("\(failMessage)")
-                NSLog("%@", failMessage)
+                NSLog("截图失败，退出状态: %d", task.terminationStatus)
             }
         } catch {
-            let errorMessage = "✂️ [SharedMenuBuilder] ❌ 执行截图命令失败: \(error.localizedDescription)"
-            logger.error("\(errorMessage)")
-            NSLog("%@", errorMessage)
+            NSLog("执行截图命令失败: %@", error.localizedDescription)
         }
     }
     
