@@ -235,7 +235,7 @@ struct SUIPreferencesView: View {
                                 Spacer()
                             }
                             .padding(.horizontal, 16)
-                            .padding(.top, -12)
+                            .padding(.top, -2)
                             .id("title")
                             
                             // 设置内容

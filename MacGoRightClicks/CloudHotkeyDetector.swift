@@ -746,69 +746,91 @@ class CloudStorageDetector {
     
     /// 检查鼠标是否在桌面上
     func isMouseOnDesktop(at location: CGPoint) -> Bool {
+        NSLog("🖱️ [桌面检测] 开始检测 - 位置: (%.1f, %.1f)", location.x, location.y)
+        
         // 首先排除 Dock 区域
-        if isMouseInDockArea(at: location) {
+        let inDock = isMouseInDockArea(at: location)
+        if inDock {
+            NSLog("🖱️ [桌面检测] ❌ 在 Dock 区域，返回 false")
             return false
         }
         
         // 检查是否在 Finder 窗口中（优先检测，避免重复检测）
-        if isMouseInFinderWindow(at: location) {
+        let inFinder = isMouseInFinderWindow(at: location)
+        if inFinder {
+            NSLog("🖱️ [桌面检测] ❌ 在 Finder 窗口中，返回 false")
             return false
         }
         
         // 方法1：通过窗口编号检测
         let windowNumber = NSWindow.windowNumber(at: location, belowWindowWithWindowNumber: 0)
+        NSLog("🖱️ [桌面检测] 窗口编号: %d", windowNumber)
         
         // 窗口编号为 0 可能表示在桌面，但需要进一步验证
         if windowNumber == 0 {
             // 检查是否有真实的应用窗口在这个位置
-            if hasRealApplicationWindowAt(location: location) {
+            let hasRealWindow = hasRealApplicationWindowAt(location: location)
+            NSLog("🖱️ [桌面检测] 窗口编号为0，检查真实应用窗口: %@", hasRealWindow ? "有" : "无")
+            
+            if hasRealWindow {
+                NSLog("🖱️ [桌面检测] ❌ 有真实应用窗口，返回 false")
                 return false
             }
             
+            NSLog("🖱️ [桌面检测] ✅ 窗口编号为0且无真实应用窗口，返回 true")
             return true
         }
         
         // 方法2：通过检查鼠标位置是否在所有窗口之外
         let screens = NSScreen.screens
+        NSLog("🖱️ [桌面检测] 屏幕数量: %d", screens.count)
         
         for (index, screen) in screens.enumerated() {
             let screenFrame = screen.frame
+            NSLog("🖱️ [桌面检测] 屏幕 %d: frame=(%.1f, %.1f, %.1f, %.1f)", index, screenFrame.origin.x, screenFrame.origin.y, screenFrame.width, screenFrame.height)
             
             if screenFrame.contains(location) {
+                NSLog("🖱️ [桌面检测] 位置在屏幕 %d 内", index)
                 
                 // 改进的窗口检测：检查是否有真正的应用窗口覆盖
-                if !hasRealApplicationWindowAt(location: location) {
-                    print("✅ 桌面检测成功 - 无真实应用窗口覆盖")
+                let hasRealWindow = hasRealApplicationWindowAt(location: location)
+                NSLog("🖱️ [桌面检测] 检查真实应用窗口: %@", hasRealWindow ? "有" : "无")
+                
+                if !hasRealWindow {
+                    NSLog("🖱️ [桌面检测] ✅ 无真实应用窗口覆盖，返回 true")
                     return true
                 }
             }
         }
         
-        print("❌ 桌面检测失败")
+        NSLog("🖱️ [桌面检测] ❌ 所有检测方法都失败，返回 false")
         return false
     }
     
     /// 检查鼠标是否在云存储桌面中
     func isMouseInCloudStorageDesktop(at location: CGPoint) -> Bool {
-        print("☁️ 云存储桌面检测开始 - 位置: \(location)")
+        NSLog("🖱️ [iCloud桌面检测] 开始检测 - 位置: (%.1f, %.1f)", location.x, location.y)
         
         // 首先检查是否在桌面
-        guard isMouseOnDesktop(at: location) else {
-            print("❌ 不在桌面上")
+        let onDesktop = isMouseOnDesktop(at: location)
+        NSLog("🖱️ [iCloud桌面检测] 桌面检测结果: %@", onDesktop ? "在桌面" : "不在桌面")
+        
+        guard onDesktop else {
+            NSLog("🖱️ [iCloud桌面检测] ❌ 不在桌面上，返回 false")
             return false
         }
         
-        print("✅ 在桌面上，检查是否为云存储")
+        NSLog("🖱️ [iCloud桌面检测] ✅ 确认在桌面上，开始检查是否为云存储")
         
         // 检查桌面路径是否为云存储
         if let desktopPath = getDesktopPath() {
+            NSLog("🖱️ [iCloud桌面检测] 获取到桌面路径: %@", desktopPath)
             let isCloud = isCloudStoragePath(desktopPath)
-            print("☁️ 是否为云存储: \(isCloud)")
+            NSLog("🖱️ [iCloud桌面检测] 云存储检测结果: %@ (路径: %@)", isCloud ? "是云存储" : "不是云存储", desktopPath)
             return isCloud
         }
         
-        print("❌ 无法获取桌面路径")
+        NSLog("🖱️ [iCloud桌面检测] ❌ 无法获取桌面路径，返回 false")
         return false
     }
     
@@ -1272,12 +1294,15 @@ class CloudStorageDetector {
     
     /// 检查路径是否为云存储
     private func isCloudStoragePath(_ path: String) -> Bool {
+        NSLog("🖱️ [云存储路径检测] 开始检测路径: %@", path)
+        
         // 检查缓存
         if let cachedResult = pathCache[path] {
+            NSLog("🖱️ [云存储路径检测] 使用缓存结果: %@", cachedResult ? "是云存储" : "不是云存储")
             return cachedResult
         }
         
-        print("☁️ 云存储路径检测: \(path)")
+        NSLog("🖱️ [云存储路径检测] 缓存未命中，开始完整检测")
         
         // 方法1：通过路径标识检测（最快）
         let cloudIdentifiers = [
@@ -1294,103 +1319,152 @@ class CloudStorageDetector {
             "Mobile Documents"
         ]
         
+        NSLog("🖱️ [云存储路径检测] 方法1: 路径标识检测，检查 %d 个标识符", cloudIdentifiers.count)
         for identifier in cloudIdentifiers {
             if path.contains(identifier) {
-                print("✅ 通过路径标识检测到云存储: \(identifier)")
+                NSLog("🖱️ [云存储路径检测] ✅ 方法1成功: 通过路径标识检测到云存储 - %@", identifier)
                 pathCache[path] = true
                 return true
             }
         }
+        NSLog("🖱️ [云存储路径检测] 方法1失败: 未找到匹配的路径标识")
         
         // 方法2：通过文件系统属性检测
+        NSLog("🖱️ [云存储路径检测] 方法2: 文件系统属性检测")
         if isCloudStorageByFileSystem(path) {
-            print("✅ 通过文件系统属性检测到云存储")
+            NSLog("🖱️ [云存储路径检测] ✅ 方法2成功: 通过文件系统属性检测到云存储")
             pathCache[path] = true
             return true
         }
+        NSLog("🖱️ [云存储路径检测] 方法2失败: 文件系统属性检测未发现云存储")
         
         // 方法3：通过检查父目录
+        NSLog("🖱️ [云存储路径检测] 方法3: 父目录检测")
         if isCloudStorageByParentDirectory(path) {
-            print("✅ 通过父目录检测到云存储")
+            NSLog("🖱️ [云存储路径检测] ✅ 方法3成功: 通过父目录检测到云存储")
             pathCache[path] = true
             return true
         }
+        NSLog("🖱️ [云存储路径检测] 方法3失败: 父目录检测未发现云存储")
         
         // 方法4：检查是否为 iCloud 同步的桌面
+        NSLog("🖱️ [云存储路径检测] 方法4: iCloud 桌面专用检测")
         if isICloudDesktop(path) {
-            print("✅ 检测到 iCloud 同步桌面")
+            NSLog("🖱️ [云存储路径检测] ✅ 方法4成功: 检测到 iCloud 同步桌面")
             pathCache[path] = true
             return true
         }
+        NSLog("🖱️ [云存储路径检测] 方法4失败: 不是 iCloud 同步桌面")
         
-        print("❌ 不是云存储路径")
+        NSLog("🖱️ [云存储路径检测] ❌ 所有方法都失败，不是云存储路径")
         pathCache[path] = false
         return false
     }
     
     /// 检查是否为 iCloud 同步的桌面
     private func isICloudDesktop(_ path: String) -> Bool {
+        NSLog("🖱️ [iCloud桌面检测] 开始检测路径: %@", path)
         
         // 检查路径是否包含桌面相关标识
         let desktopIdentifiers = ["Desktop", "桌面"]
-        let hasDesktopIdentifier = desktopIdentifiers.contains { path.contains($0) }
+        NSLog("🖱️ [iCloud桌面检测] 检查桌面标识符: %@", desktopIdentifiers.joined(separator: ", "))
         
-        if hasDesktopIdentifier {
-            
-            // 检查父目录是否为 iCloud 相关
-            let parentPath = URL(fileURLWithPath: path).deletingLastPathComponent().path
-            
-            let iCloudIdentifiers = [
-                "com~apple~CloudDocs",
-                "Mobile Documents",
-                "iCloud Drive",
-                "iCloud"
-            ]
-            
-            for identifier in iCloudIdentifiers {
-                if parentPath.contains(identifier) {
-                    return true
-                }
+        var matchedDesktopIdentifier: String? = nil
+        for identifier in desktopIdentifiers {
+            if path.contains(identifier) {
+                matchedDesktopIdentifier = identifier
+                NSLog("🖱️ [iCloud桌面检测] ✅ 找到桌面标识符: %@", identifier)
+                break
             }
         }
         
+        guard let matchedIdentifier = matchedDesktopIdentifier else {
+            NSLog("🖱️ [iCloud桌面检测] ❌ 路径中未包含桌面标识符")
+            return false
+        }
+        
+        // 检查父目录是否为 iCloud 相关
+        let parentPath = URL(fileURLWithPath: path).deletingLastPathComponent().path
+        NSLog("🖱️ [iCloud桌面检测] 父目录路径: %@", parentPath)
+        
+        let iCloudIdentifiers = [
+            "com~apple~CloudDocs",
+            "Mobile Documents",
+            "iCloud Drive",
+            "iCloud"
+        ]
+        
+        NSLog("🖱️ [iCloud桌面检测] 检查 iCloud 标识符: %@", iCloudIdentifiers.joined(separator: ", "))
+        for identifier in iCloudIdentifiers {
+            if parentPath.contains(identifier) {
+                NSLog("🖱️ [iCloud桌面检测] ✅ 在父目录中找到 iCloud 标识符: %@", identifier)
+                NSLog("🖱️ [iCloud桌面检测] 完整路径分析: 路径包含'%@'，父目录包含'%@'", matchedIdentifier, identifier)
+                return true
+            }
+        }
+        
+        NSLog("🖱️ [iCloud桌面检测] ❌ 父目录中未找到 iCloud 标识符")
+        NSLog("🖱️ [iCloud桌面检测] 路径详情: 完整路径=%@, 父目录=%@", path, parentPath)
         return false
     }
     
     /// 通过文件系统属性检测云存储
     private func isCloudStorageByFileSystem(_ path: String) -> Bool {
+        NSLog("🖱️ [文件系统属性检测] 开始检测路径: %@", path)
         
         let url = URL(fileURLWithPath: path)
         
+        // 检查路径是否存在
+        let fileManager = FileManager.default
+        var isDirectory: ObjCBool = false
+        let exists = fileManager.fileExists(atPath: path, isDirectory: &isDirectory)
+        NSLog("🖱️ [文件系统属性检测] 路径存在: %@, 是目录: %@", exists ? "是" : "否", isDirectory.boolValue ? "是" : "否")
+        
+        if !exists {
+            NSLog("🖱️ [文件系统属性检测] ❌ 路径不存在，返回 false")
+            return false
+        }
+        
         // 检查是否为 iCloud 同步的文件夹
         do {
+            NSLog("🖱️ [文件系统属性检测] 获取资源值: isUbiquitousItemKey")
             let resourceValues = try url.resourceValues(forKeys: [
                 .isUbiquitousItemKey
             ])
             
-            if let isUbiquitous = resourceValues.isUbiquitousItem, isUbiquitous {
-                return true
+            if let isUbiquitous = resourceValues.isUbiquitousItem {
+                NSLog("🖱️ [文件系统属性检测] isUbiquitousItem 值: %@", isUbiquitous ? "true" : "false")
+                if isUbiquitous {
+                    NSLog("🖱️ [文件系统属性检测] ✅ 检测到 iCloud 同步项")
+                    return true
+                }
+            } else {
+                NSLog("🖱️ [文件系统属性检测] isUbiquitousItem 值为 nil")
             }
             
         } catch {
+            NSLog("🖱️ [文件系统属性检测] ❌ 获取资源值失败: %@", error.localizedDescription)
         }
         
-            return false
-        }
+        NSLog("🖱️ [文件系统属性检测] ❌ 不是 iCloud 同步项，返回 false")
+        return false
+    }
     
     /// 通过检查父目录检测云存储
     private func isCloudStorageByParentDirectory(_ path: String) -> Bool {
+        NSLog("🖱️ [父目录检测] 开始检测路径: %@", path)
         
         var currentPath = path
         
         // 向上检查最多 5 层父目录
-        for _ in 0..<5 {
+        for level in 0..<5 {
             let parentPath = URL(fileURLWithPath: currentPath).deletingLastPathComponent().path
+            NSLog("🖱️ [父目录检测] 第 %d 层: 当前路径=%@, 父路径=%@", level + 1, currentPath, parentPath)
             
             if parentPath == currentPath || parentPath == "/" {
+                NSLog("🖱️ [父目录检测] 到达根目录或路径未变化，停止检测")
                 break
             }
-            
             
             let cloudIdentifiers = [
                 "iCloud",
@@ -1403,8 +1477,11 @@ class CloudStorageDetector {
                 "Mobile Documents"
             ]
             
+            NSLog("🖱️ [父目录检测] 检查父路径中的云存储标识符")
             for identifier in cloudIdentifiers {
                 if parentPath.contains(identifier) {
+                    NSLog("🖱️ [父目录检测] ✅ 在第 %d 层父目录中找到云存储标识符: %@", level + 1, identifier)
+                    NSLog("🖱️ [父目录检测] 匹配详情: 父路径=%@, 标识符=%@", parentPath, identifier)
                     return true
                 }
             }
@@ -1412,6 +1489,7 @@ class CloudStorageDetector {
             currentPath = parentPath
         }
         
+        NSLog("🖱️ [父目录检测] ❌ 向上检查 5 层父目录都未找到云存储标识符")
         return false
     }
     
@@ -1449,26 +1527,47 @@ class CloudStorageDetector {
     
     /// 检查指定位置是否有真正的应用窗口（排除系统窗口）
     private func hasRealApplicationWindowAt(location: CGPoint) -> Bool {
-        let key = "\(location.x),\(location.y)"
+        // 在多显示器环境下，使用更精确的缓存键（包含屏幕信息）
+        // 因为不同显示器可能有不同的窗口列表
+        let screens = NSScreen.screens
+        var locationScreenIndex: Int = -1
+        for (index, screen) in screens.enumerated() {
+            if screen.frame.contains(location) {
+                locationScreenIndex = index
+                NSLog("🖱️ [真实窗口检测] 位置在屏幕 %d 内: frame=(%.1f, %.1f, %.1f, %.1f)", 
+                      index, screen.frame.origin.x, screen.frame.origin.y, screen.frame.width, screen.frame.height)
+                break
+            }
+        }
+        
+        // 使用屏幕索引和位置作为缓存键，确保不同显示器的缓存不冲突
+        let key = "\(locationScreenIndex)_\(location.x),\(location.y)"
+        NSLog("🖱️ [真实窗口检测] 开始检测位置: (%.1f, %.1f), 屏幕索引: %d", location.x, location.y, locationScreenIndex)
         
         // 检查缓存
         if let cached = windowDetectionCache[key] {
+            NSLog("🖱️ [真实窗口检测] 使用缓存结果: %@", cached.hasRealWindow ? "有真实窗口" : "无真实窗口")
             if cached.hasRealWindow {
-                print("🚀 使用缓存的窗口检测结果: \(cached.windowName ?? "未知") (\(cached.windowOwner ?? "未知"))")
+                NSLog("🖱️ [真实窗口检测] 缓存窗口信息: %@ (%@)", cached.windowName ?? "未知", cached.windowOwner ?? "未知")
             }
             return cached.hasRealWindow
         }
         
         // 获取所有窗口（前到后顺序）
+        // 注意：CGWindowInfo 返回的坐标是全局坐标（屏幕坐标），和 CGEvent.location 一致
         let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID)
         
         guard let windows = windowList as? [[String: Any]] else {
+            NSLog("🖱️ [真实窗口检测] ❌ 无法获取窗口列表")
             let emptyResult = (hasRealWindow: false, windowName: nil as String?, windowOwner: nil as String?)
             windowDetectionCache[key] = emptyResult
             return false
         }
         
+        NSLog("🖱️ [真实窗口检测] 获取到 %d 个窗口，开始遍历", windows.count)
+        
         // 只检查可能覆盖鼠标位置的窗口，按系统返回的前后顺序遍历
+        var checkedCount = 0
         for (idx, window) in windows.enumerated() {
             guard let bounds = window[kCGWindowBounds as String] as? [String: Any],
                   let x = bounds["X"] as? CGFloat,
@@ -1478,30 +1577,82 @@ class CloudStorageDetector {
                 continue
             }
             
+            // CGWindowInfo 返回的坐标是全局坐标（屏幕坐标）
+            // 注意：macOS 的坐标系统是左下角为原点，Y 轴向上
+            // 但 CGWindowInfo 返回的坐标可能使用不同的坐标系统
+            // 需要确保和 CGEvent.location 的坐标系统一致
             let windowFrame = CGRect(x: x, y: y, width: width, height: height)
+            
+            // 调试：记录窗口 frame 和鼠标位置的关系
+            let containsLocation = windowFrame.contains(location)
+            if containsLocation || (abs(x - location.x) < 50 && abs(y - location.y) < 50) {
+                NSLog("🖱️ [真实窗口检测] 窗口[%d] frame=(%.1f, %.1f, %.1f, %.1f), 鼠标位置=(%.1f, %.1f), 包含: %@", 
+                      idx, x, y, width, height, location.x, location.y, containsLocation ? "是" : "否")
+            }
             
             // 只检查覆盖鼠标位置的窗口（前->后第一个命中作为候选）
             if windowFrame.contains(location) {
+                checkedCount += 1
                 let windowName = window[kCGWindowName as String] as? String ?? ""
                 let windowOwner = window[kCGWindowOwnerName as String] as? String ?? ""
                 let layer = window[kCGWindowLayer as String] as? Int ?? 0
                 let alpha = window[kCGWindowAlpha as String] as? CGFloat ?? 1.0
-                print("🔎 覆盖位置的候选窗口[\(idx)]: name=\(windowName), owner=\(windowOwner), layer=\(layer), alpha=\(alpha)")
+                let windowNumber = window[kCGWindowNumber as String] as? Int ?? -1
+                
+                // 尝试获取进程 ID（用于调试）
+                var ownerPID: Int32? = nil
+                if let pid = window[kCGWindowOwnerPID as String] as? Int32 {
+                    ownerPID = pid
+                } else if let pid = window["kCGWindowOwnerPID"] as? Int32 {
+                    ownerPID = pid
+                } else if let pid = window["OwnerPID"] as? Int32 {
+                    ownerPID = pid
+                }
+                
+                if let pid = ownerPID {
+                    NSLog("🖱️ [真实窗口检测] 覆盖位置的窗口[%d/%d]: name='%@', owner='%@', layer=%d, alpha=%.2f, number=%d, PID=%d, frame=(%.1f, %.1f, %.1f, %.1f)",
+                          idx, windows.count, windowName, windowOwner, layer, alpha, windowNumber, pid, x, y, width, height)
+                } else {
+                    NSLog("🖱️ [真实窗口检测] 覆盖位置的窗口[%d/%d]: name='%@', owner='%@', layer=%d, alpha=%.2f, number=%d, PID=未知, frame=(%.1f, %.1f, %.1f, %.1f)",
+                          idx, windows.count, windowName, windowOwner, layer, alpha, windowNumber, x, y, width, height)
+                    // 调试：打印窗口字典的所有键
+                    let allKeys = Array(window.keys)
+                    NSLog("🖱️ [真实窗口检测] 窗口字典的所有键: %@", allKeys.joined(separator: ", "))
+                }
 
-                if isRealApplicationWindow(window: window) {
+                let isReal = isRealApplicationWindow(window: window)
+                NSLog("🖱️ [真实窗口检测] 窗口[%d] 是否为真实应用窗口: %@", idx, isReal ? "是" : "否")
+                
+                if isReal {
+                    // 特殊处理：如果窗口是 Window Server 且尺寸很小，可能是系统 UI 元素，继续检查下一层
+                    if windowOwner.localizedCaseInsensitiveContains("Window Server") {
+                        // 检查窗口尺寸
+                        if let bounds = window[kCGWindowBounds as String] as? [String: Any],
+                           let width = bounds["Width"] as? CGFloat,
+                           let height = bounds["Height"] as? CGFloat {
+                            // 如果窗口很小（可能是鼠标指针、菜单阴影等系统 UI），继续检查下一层
+                            if width < 100 && height < 100 {
+                                NSLog("🖱️ [真实窗口检测] 窗口[%d] 是 Window Server 且尺寸很小 (%.1f x %.1f)，可能是系统 UI，继续检查下一层", idx, width, height)
+                                continue
+                            }
+                        }
+                    }
+                    
                     let visibleName = windowName.isEmpty ? "(无标题窗口)" : windowName
                     let visibleOwner = windowOwner.isEmpty ? "(未知应用)" : windowOwner
-                    print("✅ 找到覆盖鼠标位置的真实应用窗口: \(visibleName) (\(visibleOwner))")
+                    NSLog("🖱️ [真实窗口检测] ✅ 找到覆盖鼠标位置的真实应用窗口: %@ (%@)", visibleName, visibleOwner)
                     let result = (hasRealWindow: true, windowName: visibleName, windowOwner: visibleOwner)
                     windowDetectionCache[key] = result
                     return true
                 } else {
                     // 继续寻找下一层（例如系统 UI 或透明窗口）
+                    NSLog("🖱️ [真实窗口检测] 窗口[%d] 不是真实应用窗口，继续检查下一层", idx)
                     continue
                 }
             }
         }
         
+        NSLog("🖱️ [真实窗口检测] 检查了 %d 个覆盖位置的窗口，未找到真实应用窗口", checkedCount)
         // 缓存结果
         let result = (hasRealWindow: false, windowName: nil as String?, windowOwner: nil as String?)
         windowDetectionCache[key] = result
@@ -1603,72 +1754,229 @@ class CloudStorageDetector {
         let windowLayer = window[kCGWindowLayer as String] as? Int ?? 0
         let windowAlpha = window[kCGWindowAlpha as String] as? CGFloat ?? 1.0
         
-        // 排除系统窗口
-        let systemWindowOwners = [
-            "Window Server",
-            "Dock",
-            "SystemUIServer",
-            "Control Center",
-            "NotificationCenter",
-            "Spotlight"
-        ]
+        NSLog("🖱️ [窗口判断] 开始判断窗口: name='%@', owner='%@', layer=%d, alpha=%.2f", windowName, windowOwner, windowLayer, windowAlpha)
         
-        // 排除系统窗口名称
-        let systemWindowNames = [
-            "Menubar",
-            "Desktop",
-            "Desktop Window",
-            "Desktop Picture"
-        ]
+        // 方法1：通过进程 ID 和 Bundle ID 判断（最可靠，不依赖语言）
+        // CGWindowInfo 字典中的键可能是 kCGWindowOwnerPID 或 "kCGWindowOwnerPID"
+        var ownerPID: Int32? = nil
+        if let pid = window[kCGWindowOwnerPID as String] as? Int32 {
+            ownerPID = pid
+        } else if let pid = window["kCGWindowOwnerPID"] as? Int32 {
+            ownerPID = pid
+        } else if let pid = window["OwnerPID"] as? Int32 {
+            ownerPID = pid
+        }
         
-        // 排除低层级或完全透明窗口
+        if let pid = ownerPID {
+            NSLog("🖱️ [窗口判断] 窗口进程 ID: %d", pid)
+            
+            if let runningApp = NSRunningApplication(processIdentifier: pid) {
+                let bundleID = runningApp.bundleIdentifier ?? ""
+                let processName = runningApp.localizedName ?? ""
+                NSLog("🖱️ [窗口判断] 窗口 Bundle ID: %@, 进程名: %@", bundleID, processName)
+                
+                // 排除所有系统应用（com.apple.*）
+                if bundleID.hasPrefix("com.apple.") {
+                    NSLog("🖱️ [窗口判断] ❌ 是系统应用 (Bundle ID: %@)，排除", bundleID)
+                    return false
+                }
+                
+                // 排除常见的系统进程（即使没有 bundle ID）
+                // 注意：这些是进程名，不是窗口所有者名，所以不受语言影响
+                let systemProcessNames = [
+                    "Window Server",
+                    "Dock",
+                    "SystemUIServer",
+                    "ControlCenter",
+                    "NotificationCenter",
+                    "Spotlight"
+                ]
+                
+                for sysName in systemProcessNames {
+                    if processName.localizedCaseInsensitiveContains(sysName) {
+                        NSLog("🖱️ [窗口判断] ❌ 是系统进程 (进程名: %@)，排除", processName)
+                        return false
+                    }
+                }
+            } else {
+                NSLog("🖱️ [窗口判断] ⚠️ 无法获取进程信息 (PID: %d)", pid)
+                // 无法获取进程信息时，检查窗口所有者是否为系统窗口
+                let systemWindowOwners = [
+                    "Window Server",
+                    "Dock",
+                    "SystemUIServer",
+                    "Control Center",
+                    "NotificationCenter",
+                    "Spotlight",
+                    "Finder"
+                ]
+                for sysOwner in systemWindowOwners {
+                    if windowOwner.localizedCaseInsensitiveContains(sysOwner) {
+                        NSLog("🖱️ [窗口判断] ❌ 无法获取进程信息但窗口所有者是系统窗口 (%@)，排除", windowOwner)
+                        return false
+                    }
+                }
+            }
+        } else {
+            NSLog("🖱️ [窗口判断] ⚠️ 无法获取窗口进程 ID，使用备用检测方法")
+            // 即使无法获取进程 ID，也检查窗口所有者是否为系统窗口
+            let systemWindowOwners = [
+                "Window Server",
+                "Dock",
+                "SystemUIServer",
+                "Control Center",
+                "NotificationCenter",
+                "Spotlight",
+                "Finder"
+            ]
+            for sysOwner in systemWindowOwners {
+                if windowOwner.localizedCaseInsensitiveContains(sysOwner) {
+                    NSLog("🖱️ [窗口判断] ❌ 无法获取进程 ID 但窗口所有者是系统窗口 (%@)，排除", windowOwner)
+                    return false
+                }
+            }
+        }
+        
+        // 方法2：排除低层级或异常高层级的窗口
+        // 系统窗口通常在负层级，但有些系统窗口在异常高的正层级（如 2147483630）
         if windowLayer < 0 {
+            NSLog("🖱️ [窗口判断] ❌ 层级 < 0 (layer=%d)，排除", windowLayer)
+            return false
+        }
+        // 排除异常高的正层级（通常是系统窗口的特殊层级）
+        // macOS 窗口层级范围通常是 -2147483648 到 2147483647
+        // 如果层级接近最大值（如 > 2000000000），很可能是系统窗口
+        if windowLayer > 2000000000 {
+            NSLog("🖱️ [窗口判断] ❌ 层级异常高 (layer=%d > 2000000000)，排除（可能是系统窗口）", windowLayer)
             return false
         }
         if windowAlpha <= 0.01 {
+            NSLog("🖱️ [窗口判断] ❌ 透明度太低 (alpha=%.2f)，排除", windowAlpha)
             return false
         }
         
-        // 排除系统应用
-        if systemWindowOwners.contains(windowOwner) {
-            return false
+        // 方法3：排除 Window Server 的小窗口（可能是系统 UI 元素，如鼠标指针、菜单阴影等）
+        if windowOwner.localizedCaseInsensitiveContains("Window Server") {
+            if let bounds = window[kCGWindowBounds as String] as? [String: Any],
+               let width = bounds["Width"] as? CGFloat,
+               let height = bounds["Height"] as? CGFloat {
+                // Window Server 的小窗口（< 100x100）通常是系统 UI 元素，应该排除
+                if width < 100 && height < 100 {
+                    NSLog("🖱️ [窗口判断] ❌ Window Server 的小窗口 (%.1f x %.1f)，排除（可能是系统 UI 元素）", width, height)
+                    return false
+                }
+            }
         }
         
-        // 排除系统窗口名称
-        if systemWindowNames.contains(windowName) {
-        return false
-    }
-    
-        // 排除全屏但无名称的窗口（可能是桌面背景）
+        // 方法4：排除全屏但无名称的窗口（可能是桌面背景）
         if windowName.isEmpty && windowOwner.isEmpty {
+            NSLog("🖱️ [窗口判断] ❌ 窗口名称和所有者都为空，排除（可能是桌面背景）")
             return false
         }
         
-        // 排除过大的窗口（可能是桌面背景）
+        // 方法4：排除过大的窗口（可能是桌面背景或 Dock）
         if let bounds = window[kCGWindowBounds as String] as? [String: Any],
+           let x = bounds["X"] as? CGFloat,
+           let y = bounds["Y"] as? CGFloat,
            let width = bounds["Width"] as? CGFloat,
            let height = bounds["Height"] as? CGFloat {
-            // 如果窗口覆盖整个屏幕且没有名称，可能是桌面背景
-            if width > 2000 && height > 1000 && windowName.isEmpty {
+            NSLog("🖱️ [窗口判断] 窗口尺寸和位置: (%.1f, %.1f) %.1f x %.1f", x, y, width, height)
+            
+            // 获取屏幕尺寸
+            let screens = NSScreen.screens
+            var isFullScreen = false
+            var matchedScreen: NSScreen?
+            for screen in screens {
+                let screenFrame = screen.frame
+                // 检查窗口是否覆盖整个屏幕（允许小的误差）
+                if abs(x - screenFrame.origin.x) < 1.0 &&
+                   abs(y - screenFrame.origin.y) < 1.0 &&
+                   abs(width - screenFrame.width) < 1.0 &&
+                   abs(height - screenFrame.height) < 1.0 {
+                    isFullScreen = true
+                    matchedScreen = screen
+                    NSLog("🖱️ [窗口判断] 窗口覆盖整个屏幕: (%.1f, %.1f) %.1f x %.1f", screenFrame.origin.x, screenFrame.origin.y, screenFrame.width, screenFrame.height)
+                    break
+                }
+            }
+            
+            // 如果窗口覆盖整个屏幕，很可能是桌面背景或 Dock
+            if isFullScreen {
+                // 如果窗口名称或所有者为空，排除
+                if windowName.isEmpty || windowOwner.isEmpty {
+                    NSLog("🖱️ [窗口判断] ❌ 全屏窗口且名称或所有者为空 (%.1f x %.1f)，排除（可能是桌面背景）", width, height)
+                    return false
+                }
+                
+                // 如果窗口很大且层级较高，可能是 Dock 或系统 UI
+                // Dock 通常层级较高（layer >= 20），且覆盖整个屏幕
+                if windowLayer >= 20 && width >= 1000 && height >= 600 {
+                    NSLog("🖱️ [窗口判断] ❌ 全屏窗口且层级较高 (layer=%d, %.1f x %.1f)，排除（可能是 Dock 或系统 UI）", windowLayer, width, height)
+                    return false
+                }
+            }
+            
+            // 排除异常大的窗口（可能是桌面背景）
+            // 如果窗口尺寸远大于任何屏幕，可能是系统窗口
+            var maxScreenSize: CGFloat = 0
+            for screen in screens {
+                let screenSize = screen.frame.width * screen.frame.height
+                maxScreenSize = max(maxScreenSize, screenSize)
+            }
+            let windowSize = width * height
+            if windowSize > maxScreenSize * 1.1 {  // 允许 10% 误差
+                NSLog("🖱️ [窗口判断] ❌ 窗口尺寸异常大 (%.1f x %.1f, 屏幕最大: %.1f)，排除", width, height, maxScreenSize)
                 return false
             }
         }
         
+        NSLog("🖱️ [窗口判断] ✅ 通过所有检查，判定为真实应用窗口")
         return true
     }
     
     /// 获取桌面路径
     private func getDesktopPath() -> String? {
+        NSLog("🖱️ [获取桌面路径] 开始获取桌面路径")
         
         // 统一使用 getpwuid(getuid()) 获取真实用户目录
-        if let pw = getpwuid(getuid()) {
+        let uid = getuid()
+        NSLog("🖱️ [获取桌面路径] 当前用户 UID: %d", uid)
+        
+        if let pw = getpwuid(uid) {
             let homeDir = String(cString: pw.pointee.pw_dir)
+            NSLog("🖱️ [获取桌面路径] 用户主目录: %@", homeDir)
+            
             let desktopPath = (homeDir as NSString).appendingPathComponent("Desktop")
-            print("✅ 通过 getpwuid 获取桌面路径: \(desktopPath)")
+            NSLog("🖱️ [获取桌面路径] ✅ 计算得到桌面路径: %@", desktopPath)
+            
+            // 检查路径是否存在
+            let fileManager = FileManager.default
+            var isDirectory: ObjCBool = false
+            let exists = fileManager.fileExists(atPath: desktopPath, isDirectory: &isDirectory)
+            NSLog("🖱️ [获取桌面路径] 路径存在: %@, 是目录: %@", exists ? "是" : "否", isDirectory.boolValue ? "是" : "否")
+            
+            if exists {
+                // 尝试获取真实路径（处理符号链接）
+                if let resolvedPath = try? fileManager.destinationOfSymbolicLink(atPath: desktopPath) {
+                    NSLog("🖱️ [获取桌面路径] 发现符号链接，真实路径: %@", resolvedPath)
+                } else {
+                    // 检查是否是符号链接
+                    let attributes = try? fileManager.attributesOfItem(atPath: desktopPath)
+                    if let type = attributes?[.type] as? FileAttributeType, type == .typeSymbolicLink {
+                        NSLog("🖱️ [获取桌面路径] 是符号链接，尝试解析")
+                        if let realPath = try? fileManager.destinationOfSymbolicLink(atPath: desktopPath) {
+                            let fullPath = (realPath as NSString).isAbsolutePath ? realPath : (homeDir as NSString).appendingPathComponent(realPath)
+                            NSLog("🖱️ [获取桌面路径] 解析后的真实路径: %@", fullPath)
+                            return fullPath
+                        }
+                    }
+                }
+            }
+            
             return desktopPath
         }
         
-        print("❌ 无法获取桌面路径")
+        NSLog("🖱️ [获取桌面路径] ❌ 无法通过 getpwuid 获取用户信息")
         return nil
     }
     

@@ -17,7 +17,13 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
     private var updateWindow: NSWindow?
     
     var isEnabled: Bool {
-        get { defaults.bool(forKey: showMenuBarIconKey) }
+        get {
+            // 如果键不存在，返回 true（默认启用）
+            if defaults.object(forKey: showMenuBarIconKey) == nil {
+                return true
+            }
+            return defaults.bool(forKey: showMenuBarIconKey)
+        }
         set {
             defaults.set(newValue, forKey: showMenuBarIconKey)
             updateStatusBarVisibility()

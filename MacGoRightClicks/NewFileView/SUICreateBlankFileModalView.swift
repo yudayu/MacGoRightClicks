@@ -441,6 +441,8 @@ struct CreateBlankFileItemRow: View {
             return "psd"
         case .XML:
             return "xml"
+        case .MD:
+            return "md"
         case .Custom:
             return item.templatePath?.components(separatedBy: ".").last ?? ""
         }

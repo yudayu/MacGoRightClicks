@@ -40,7 +40,7 @@ public enum ScreenCaptureActionType: String, Codable, CaseIterable {
 
 // MARK: - 录屏/截屏菜单项
 public struct ScreenCaptureItem: Codable, Equatable, Identifiable {
-    public let id = UUID()
+    public var id: UUID
     var isEnabled: Bool
     let titleKey: String  // 存储本地化键而不是本地化后的字符串
     var actionType: ScreenCaptureActionType
@@ -48,14 +48,69 @@ public struct ScreenCaptureItem: Codable, Equatable, Identifiable {
     
     // 计算属性：动态获取本地化标题
     public var title: String {
-        return LocalizationManager.shared.localizedString(titleKey, comment: "")
+        let localized = LocalizationManager.shared.localizedString(titleKey, comment: "")
+        // 支持“截图并保存到 %@”这类格式化文案：当有 storagePath 时，用文件夹名称替换 %@
+        if localized.contains("%@"), !storagePath.isEmpty {
+            let folderName = ScreenCaptureItem.displayFolderName(for: storagePath)
+            // 不依赖 String(format:)（避免格式化资源/locale 异常时仍显示 %@）
+            return localized.replacingOccurrences(of: "%@", with: folderName)
+        }
+        return localized
     }
     
-    init(isEnabled: Bool = true, title: String, actionType: ScreenCaptureActionType, storagePath: String = "") {
+    init(id: UUID = UUID(), isEnabled: Bool = true, title: String, actionType: ScreenCaptureActionType, storagePath: String = "") {
+        self.id = id
         self.isEnabled = isEnabled
         self.titleKey = title  // 存储原始键，不进行本地化
         self.actionType = actionType
         self.storagePath = storagePath
+    }
+    
+    // 兼容历史数据：旧版本没有持久化 id，这里做向后兼容
+    enum CodingKeys: String, CodingKey {
+        case id, isEnabled, titleKey, actionType, storagePath
+    }
+    
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = (try? container.decode(UUID.self, forKey: .id)) ?? UUID()
+        self.isEnabled = try container.decode(Bool.self, forKey: .isEnabled)
+        self.titleKey = try container.decode(String.self, forKey: .titleKey)
+        self.actionType = try container.decode(ScreenCaptureActionType.self, forKey: .actionType)
+        self.storagePath = try container.decode(String.self, forKey: .storagePath)
+    }
+    
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(isEnabled, forKey: .isEnabled)
+        try container.encode(titleKey, forKey: .titleKey)
+        try container.encode(actionType, forKey: .actionType)
+        try container.encode(storagePath, forKey: .storagePath)
+    }
+    
+    private static func displayFolderName(for rawPath: String) -> String {
+        var path = rawPath
+        // 展开 ~/
+        if path.hasPrefix("~/"), let pw = getpwuid(getuid()) {
+            let homeDir = String(cString: pw.pointee.pw_dir)
+            let relative = String(path.dropFirst(2))
+            path = (homeDir as NSString).appendingPathComponent(relative)
+        }
+        
+        let url = URL(fileURLWithPath: path)
+        do {
+            let values = try url.resourceValues(forKeys: [.localizedNameKey])
+            if let localizedName = values.localizedName, !localizedName.isEmpty {
+                return localizedName
+            }
+        } catch {
+            // ignore
+        }
+        
+        // fallback：最后一级目录名
+        let last = url.lastPathComponent
+        return last.isEmpty ? path : last
     }
 }
 
@@ -82,6 +137,7 @@ class ContexMenuItems {
             NewFileItem(fileType: .AI),
             NewFileItem(fileType: .PSD),
             NewFileItem(fileType: .XML),
+            NewFileItem(fileType: .MD),
         ]
     }
     

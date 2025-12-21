@@ -1,18 +1,8 @@
 {
   "images" : [
     {
-      "filename" : "icon_excel@1x.png",
-      "idiom" : "universal",
-      "scale" : "1x"
-    },
-    {
-      "filename" : "icon_excel@2x.png",
-      "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "idiom" : "universal",
-      "scale" : "3x"
+      "filename" : "excel.pdf",
+      "idiom" : "universal"
     }
   ],
   "info" : {

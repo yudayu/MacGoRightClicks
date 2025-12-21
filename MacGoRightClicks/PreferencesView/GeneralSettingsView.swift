@@ -12,7 +12,7 @@ import Cocoa
 
 struct GeneralSettingsView: View {
     @State private var launchAtStartup = false
-    @State private var showMenuBarIcon = false
+    @State private var showMenuBarIcon = true
     @State private var enableRightClickMenu = false
     @State private var selectedLanguage = 0
     @State private var selectedUpdateMode = 0
@@ -211,7 +211,7 @@ struct GeneralSettingsView: View {
             
             Spacer()
         }
-        .frame(width: 510, height: 292 - 10) //345
+        .frame(width: 510, height: 292 - 10)
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color("InnerFrame"))
@@ -550,6 +550,53 @@ struct GeneralSettingsView: View {
         // 获取当前应用的路径
         let appPath = Bundle.main.bundlePath
         
+#if APP_STORE
+        // APP_STORE 版本（沙盒环境）：使用脚本方式重启，脚本保存在 App Group 目录
+        NSLog("GeneralSettingsView: APP_STORE 版本，使用脚本重启（保存在 App Group 目录）")
+        
+        // 获取 App Group 目录
+        guard let appGroupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: UserDefaultsKeys.appGroup) else {
+            NSLog("GeneralSettingsView: 无法获取 App Group 目录")
+            return
+        }
+        
+        // 创建重启脚本
+        let script = """
+        #!/bin/bash
+        sleep 1
+        open "\(appPath)"
+        """
+        
+        // 将脚本写入 App Group 目录
+        let scriptPath = appGroupURL.appendingPathComponent("restart_app.sh")
+        do {
+            try script.write(toFile: scriptPath.path, atomically: true, encoding: .utf8)
+            
+            // 设置脚本执行权限
+            let process = Process()
+            process.launchPath = "/bin/chmod"
+            process.arguments = ["+x", scriptPath.path]
+            process.launch()
+            process.waitUntilExit()
+            
+            // 执行重启脚本
+            let restartProcess = Process()
+            restartProcess.launchPath = "/bin/bash"
+            restartProcess.arguments = [scriptPath.path]
+            restartProcess.launch()
+            
+            // 退出当前应用
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                NSApplication.shared.terminate(nil)
+            }
+            
+        } catch {
+            NSLog("GeneralSettingsView: 重启脚本创建失败: \(error)")
+        }
+#else
+        // 非 APP_STORE 版本：使用脚本方式重启
+        NSLog("GeneralSettingsView: 非 APP_STORE 版本，使用脚本重启")
+        
         // 创建重启脚本
         let script = """
         #!/bin/bash
@@ -583,6 +630,7 @@ struct GeneralSettingsView: View {
         } catch {
             NSLog("GeneralSettingsView: 重启脚本创建失败: \(error)")
         }
+#endif
     }
     
     // MARK: - 测试 LocalizationManager 功能

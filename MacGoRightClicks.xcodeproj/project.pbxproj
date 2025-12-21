@@ -120,6 +120,7 @@
 		6950E4592D9817B900CE8758 /* Exceptions for "FinderSync" folder in "FinderSyncExt" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"/Localized: Template/EmptyTemplate.md",
 				ActionManager.swift,
 				FinderSync.swift,
 				Template/EmptyTemplate.ai,
@@ -127,6 +128,7 @@
 				Template/EmptyTemplate.numbers,
 				Template/EmptyTemplate.pages,
 				Template/EmptyTemplate.psd,
+				Template/EmptyTemplate.rtf,
 				Template/EmptyTemplate.txt,
 				Template/EmptyTemplate.xml,
 				Template/Office.docx,
@@ -141,12 +143,14 @@
 		69FD337F2E8AAC0500348541 /* Exceptions for "FinderSync" folder in "RightFlow" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"/Localized: Template/EmptyTemplate.md",
 				ActionManager.swift,
 				Template/EmptyTemplate.ai,
 				Template/EmptyTemplate.key,
 				Template/EmptyTemplate.numbers,
 				Template/EmptyTemplate.pages,
 				Template/EmptyTemplate.psd,
+				Template/EmptyTemplate.rtf,
 				Template/EmptyTemplate.txt,
 				Template/EmptyTemplate.xml,
 				Template/Office.docx,
@@ -508,7 +512,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251201;
+				CURRENT_PROJECT_VERSION = 20251219;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -533,7 +537,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 2.1.6;
+				MARKETING_VERSION = 2.1.8;
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -585,7 +589,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20251201;
+				CURRENT_PROJECT_VERSION = 20251219;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -619,7 +623,7 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 2.1.6;
+				MARKETING_VERSION = 2.1.8;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = NO;
@@ -673,7 +677,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20251201;
+				CURRENT_PROJECT_VERSION = 20251219;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -704,7 +708,7 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 2.1.6;
+				MARKETING_VERSION = 2.1.8;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = NO;
@@ -758,7 +762,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20251201;
+				CURRENT_PROJECT_VERSION = 20251219;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -789,7 +793,7 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 2.1.6;
+				MARKETING_VERSION = 2.1.8;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -843,7 +847,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20251201;
+				CURRENT_PROJECT_VERSION = 20251219;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -874,7 +878,7 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 2.1.6;
+				MARKETING_VERSION = 2.1.8;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -959,7 +963,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251201;
+				CURRENT_PROJECT_VERSION = 20251219;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -979,7 +983,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 2.1.6;
+				MARKETING_VERSION = 2.1.8;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1062,7 +1066,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251201;
+				CURRENT_PROJECT_VERSION = 20251219;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1082,7 +1086,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 2.1.6;
+				MARKETING_VERSION = 2.1.8;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1171,7 +1175,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251201;
+				CURRENT_PROJECT_VERSION = 20251219;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -1195,7 +1199,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 2.1.6;
+				MARKETING_VERSION = 2.1.8;
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.MacGo.RightClicks;
 				PRODUCT_NAME = "$(TARGET_NAME)";

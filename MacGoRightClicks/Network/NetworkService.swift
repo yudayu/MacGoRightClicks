@@ -22,12 +22,12 @@ class NetworkService {
     #endif
     
     // 固定的认证信息
-#if DEBUG
+#if APP_STORE
 //    private let appId = "114538025189"
 //    private let appSecret = "si1DBXTs8vMpBYIN5rpPTvAQlRcJmQms"
     //改成和 正式版 一样
-    private let appId = "718961214580"
-    private let appSecret = "6XqjgB5cM7jeXpDGuu0PSVolJDRKOLEF"
+    private let appId = "106153306770"
+    private let appSecret = "exiAHcJnJrpwpBScSYbkH8cjYgTgkonP"
 #else
     private let appId = "718961214580"
     private let appSecret = "6XqjgB5cM7jeXpDGuu0PSVolJDRKOLEF"

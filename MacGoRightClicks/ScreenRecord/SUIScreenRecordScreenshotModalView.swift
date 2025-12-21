@@ -12,7 +12,7 @@ struct SUIScreenRecordScreenshotModalView: View {
     @State private var isEnabled = true
     @State private var showIcons = true
     @State private var screenCaptureItems: [ScreenCaptureItem] = []
-    @State private var selectedRowIndex: Int? = nil
+    @State private var selectedItemID: UUID? = nil
     @State private var showingLocationDialog = false
     @State private var showDeleteConfirmation = false
     @State private var draggingItem: ScreenCaptureItem?
@@ -36,33 +36,31 @@ struct SUIScreenRecordScreenshotModalView: View {
                 
                 ScrollView {
                     VStack(spacing: 0) {
-                        ForEach(screenCaptureItems, id: \.title) { item in
+                        ForEach(screenCaptureItems, id: \.id) { item in
                             ScreenCaptureItemRow(
                                 item: Binding(
                                     get: { item },
                                     set: { newValue in
-                                        if let index = screenCaptureItems.firstIndex(where: { $0.title == item.title }) {
+                                        if let index = screenCaptureItems.firstIndex(where: { $0.id == item.id }) {
                                             screenCaptureItems[index] = newValue
                                         }
                                     }
                                 ),
-                                isSelected: selectedRowIndex == screenCaptureItems.firstIndex(where: { $0.title == item.title }),
-                                isDragging: isDragging && draggingItem?.title == item.title,
+                                isSelected: selectedItemID == item.id,
+                                isDragging: isDragging && draggingItem?.id == item.id,
                                 onToggle: { enabled in
-                                    if let index = screenCaptureItems.firstIndex(where: { $0.title == item.title }) {
+                                    if let index = screenCaptureItems.firstIndex(where: { $0.id == item.id }) {
                                         screenCaptureItems[index].isEnabled = enabled
                                     }
                                 },
                                 onSelect: {
-                                    if let index = screenCaptureItems.firstIndex(where: { $0.title == item.title }) {
-                                        selectedRowIndex = index
-                                    }
+                                    selectedItemID = item.id
                                 }
                             )
                             .onDrag {
                                 draggingItem = item
                                 isDragging = true
-                                return NSItemProvider(object: item.title as NSString)
+                                return NSItemProvider(object: item.id.uuidString as NSString)
                             }
                             .onDrop(of: [.text], delegate: ScreenCaptureDropDelegate(
                                 item: item,
@@ -239,19 +237,19 @@ struct SUIScreenRecordScreenshotModalView: View {
     }
     
     private func deleteSelectedItem() {
-        guard selectedRowIndex != nil else { return }
+        guard selectedItemID != nil else { return }
         showDeleteConfirmation = true
     }
     
     private func performDelete() {
-        guard let selectedIndex = selectedRowIndex,
-              selectedIndex >= 0 && selectedIndex < screenCaptureItems.count else {
+        guard let id = selectedItemID,
+              let selectedIndex = screenCaptureItems.firstIndex(where: { $0.id == id }) else {
             return
         }
         
         // 删除选中的项目
         screenCaptureItems.remove(at: selectedIndex)
-        selectedRowIndex = nil
+        selectedItemID = nil
         
         // 保存更改
         saveScreenCaptureItems()
@@ -484,9 +482,9 @@ struct ScreenCaptureDropDelegate: DropDelegate {
 
     func dropEntered(info: DropInfo) {
         guard let draggingItem = draggingItem,
-              draggingItem.title != item.title,
-              let from = items.firstIndex(where: { $0.title == draggingItem.title }),
-              let to = items.firstIndex(where: { $0.title == item.title }) else { return }
+              draggingItem.id != item.id,
+              let from = items.firstIndex(where: { $0.id == draggingItem.id }),
+              let to = items.firstIndex(where: { $0.id == item.id }) else { return }
 
         withAnimation(.easeInOut(duration: 0.25)) {
             let itemToMove = items.remove(at: from)

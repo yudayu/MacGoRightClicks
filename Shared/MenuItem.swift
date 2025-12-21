@@ -480,6 +480,7 @@ public enum NewFileType: Int, Codable {
     case AI
     case PSD
     case XML
+    case MD
     case Custom
 }
 
@@ -545,6 +546,9 @@ public struct NewFileItem : Codable, Equatable {
         case .XML:
             self.icon = "icon_xml"
             self.title = "XML"
+        case .MD:
+            self.icon = "icon_md"
+            self.title = "Markdown"
         case .Custom:
             self.icon = "empty_file"
             self.title = title

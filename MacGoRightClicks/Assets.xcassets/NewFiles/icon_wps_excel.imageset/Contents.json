@@ -1,18 +1,8 @@
 {
   "images" : [
     {
-      "filename" : "icon_wps_excel@1x.png",
-      "idiom" : "universal",
-      "scale" : "1x"
-    },
-    {
-      "filename" : "icon_wps_excel@2x.png",
-      "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "idiom" : "universal",
-      "scale" : "3x"
+      "filename" : "wp_s.pdf",
+      "idiom" : "universal"
     }
   ],
   "info" : {

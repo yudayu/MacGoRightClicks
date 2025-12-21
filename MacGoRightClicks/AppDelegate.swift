@@ -704,17 +704,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 延迟检查购买状态，避免在视图加载时触发递归初始化
         Task { @MainActor in
             // 在显示主窗口之前，先显示试用提醒面板
-            var appStoreVer = false
-            
-    #if APP_STORE
-            appStoreVer = true
-    #endif
-            
             let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
             if shouldShowMainWindow {
                 let currentStatus = PurchaseManager.shared.currentStatus
-                if (currentStatus == .expiredSubscription ||
-                    currentStatus == .never || currentStatus == .expiredTrial) && !appStoreVer  {
+                if currentStatus == .expiredSubscription ||
+                    currentStatus == .never || currentStatus == .expiredTrial {
                     // 显示试用提醒面板，并在用户点击继续后显示主窗口
                     TrialReminderPanel.show { [weak self] in
                         self?.showMainWindowWithDockIcon()
