@@ -121,8 +121,9 @@ struct AddFolderDialog: View {
         // 设置默认位置为用户主目录
         openPanel.directoryURL = FileManager.default.homeDirectoryForCurrentUser
         
-        openPanel.begin { response in
-            if response == .OK, let url = openPanel.url {
+        // 使用扩展方法自动保存访问书签
+        openPanel.beginWithAutoBookmarkSingle { url in
+            if let url = url {
                 selectedPath = url.path
                 // 自动填充文件夹名称
                 if folderName.isEmpty {

@@ -836,8 +836,11 @@ struct RemovalMethodOption: View {
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = false
-        let response = panel.runModal()
-        if response == .OK, let url = panel.url { return url.path }
+        
+        // 使用扩展方法自动保存访问书签
+        if let url = panel.runModalWithAutoBookmarkSingle() {
+            return url.path
+        }
         return nil
     }
 }

@@ -294,9 +294,9 @@ class FileSelectionPanel: NSPanel {
         // 将 FileSelectionPanel 设置为非 key window
         self.resignKey()
         
-        // 以 sheet 的形式显示 NSOpenPanel
-        openPanel.beginSheetModal(for: self) { response in
-            if response == .OK, let url = openPanel.url {
+        // 使用扩展方法自动保存访问书签（sheet 形式）
+        openPanel.beginWithAutoBookmarkSingle(parentWindow: self) { url in
+            if let url = url {
                 completion(url.path)
             }
             // 操作完成后重新让 FileSelectionPanel 成为 key window

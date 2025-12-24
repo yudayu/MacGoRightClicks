@@ -22,6 +22,11 @@ class ActionManager {
     private func setupActionHandlers() {
         //创建快捷方式
         actionHandlers[.sendToDesktop] = { [weak self] _, urls, _ in
+            Self.logger.error("🧩 📤 sendToDesktop 开始，文件数量: \(urls.count)")
+            for (index, url) in urls.enumerated() {
+                Self.logger.error("🧩 📄 文件 \(index + 1): \(url.path)")
+            }
+            
             let fileManager = FileManager.default
             
             #if STANDALONE
@@ -50,12 +55,17 @@ class ActionManager {
             NSLog("🏠 主目录: \(homeDir)")
             #endif
             
+            Self.logger.error("🧩 🖥 桌面路径: \(realDesktopURL.path)")
+            
             // 按源目录分组文件
             let filesBySourceDirectory = Dictionary(grouping: urls) { url -> URL in
                 return url.deletingLastPathComponent()
             }
             
             Self.logger.error("🧩 开始创建快捷方式，源文件分布在 \(filesBySourceDirectory.count) 个目录中")
+            for (sourceDir, files) in filesBySourceDirectory {
+                Self.logger.error("🧩 📂 源目录: \(sourceDir.path), 文件数量: \(files.count)")
+            }
             
             // 为每个源目录单独处理，使用 withSecureAccess 自动处理权限申请
             for (sourceDirectory, filesInDirectory) in filesBySourceDirectory {
@@ -217,7 +227,8 @@ class ActionManager {
                 return
             }
             
-            Self.logger.error("🧩 开始粘贴操作，目标目录: \(targetDirectory.path)")
+            Self.logger.error("🧩 📋 开始粘贴操作，目标目录: \(targetDirectory.path)")
+            Self.logger.error("🧩 📋 目标目录（完整）: \(targetDirectory.absoluteString)")
             
             // 确保有被剪切的文件
             guard !self.cutFiles.isEmpty else {
@@ -226,6 +237,9 @@ class ActionManager {
             }
             
             Self.logger.error("🧩 准备粘贴 \(self.cutFiles.count) 个文件")
+            for (index, fileURL) in self.cutFiles.enumerated() {
+                Self.logger.error("🧩 📄 待粘贴文件 \(index + 1): \(fileURL.path)")
+            }
             
             // 按目录分组源文件，为每个目录单独获取权限
             let filesBySourceDirectory = Dictionary(grouping: self.cutFiles) { url -> URL in
@@ -233,6 +247,9 @@ class ActionManager {
             }
             
             Self.logger.error("🧩 源文件分布在 \(filesBySourceDirectory.count) 个目录中")
+            for (sourceDir, files) in filesBySourceDirectory {
+                Self.logger.error("🧩 📂 源目录: \(sourceDir.path), 文件数量: \(files.count)")
+            }
             
             // 先获取目标目录的权限
             FinderSyncAuthorization.shared.withSecureAccess(for: targetDirectory) {
@@ -261,10 +278,12 @@ class ActionManager {
                     
                     // 移动该目录下的所有文件
                     for sourceURL in filesInDirectory {
-                        Self.logger.error("🧩 处理文件: \(sourceURL.path)")
+                        Self.logger.error("🧩 📄 处理文件，源路径: \(sourceURL.path)")
+                        Self.logger.error("🧩 📄 源路径（完整）: \(sourceURL.absoluteString)")
                         
                 let fileName = sourceURL.originalLastPathComponent
                 let destinationURL = targetDirectory.appendingPathComponent(fileName)
+                Self.logger.error("🧩 🎯 目标路径: \(destinationURL.path)")
                 
                 // 检查目标位置是否已存在同名文件
                 var finalDestinationURL = destinationURL
@@ -274,11 +293,15 @@ class ActionManager {
                     let fileExt = sourceURL.originalPathExtension
                     let newName = "\(fileNameWithoutExt) (\(counter))\(fileExt.isEmpty ? "" : ".\(fileExt)")"
                     finalDestinationURL = targetDirectory.appendingPathComponent(newName)
+                    Self.logger.error("🧩 🔄 目标文件已存在，使用新名称: \(finalDestinationURL.path)")
                     counter += 1
                 }
                 
+                Self.logger.error("🧩 🎯 最终目标路径: \(finalDestinationURL.path)")
+                
                 do {
                     // 检查源文件是否存在
+                    Self.logger.error("🧩 🔍 检查源文件是否存在: \(sourceURL.originalPath)")
                     guard fileManager.fileExists(atPath: sourceURL.originalPath) else {
                                 Self.logger.error("🧩 ❌ 源文件不存在：\(sourceURL.originalPath)")
                         continue

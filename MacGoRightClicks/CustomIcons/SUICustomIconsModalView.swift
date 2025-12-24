@@ -460,7 +460,8 @@ struct AddIconSheetView: View {
         panel.allowedContentTypes = [.image]
         panel.title = NSLocalizedString("选择图标文件", comment: "")
         panel.message = NSLocalizedString("请选择一个图片文件作为自定义图标", comment: "")
-        if panel.runModal() == .OK, let url = panel.url {
+        // 使用扩展方法自动保存访问书签
+        if let url = panel.runModalWithAutoBookmarkSingle() {
             selectedFileURL = url
             fileDisplayName = url.lastPathComponent
             if iconName.isEmpty {
@@ -477,7 +478,8 @@ struct AddIconSheetView: View {
         panel.allowedContentTypes = [.image]
         panel.title = NSLocalizedString("选择图片", comment: "Select image")
         panel.message = NSLocalizedString("请选择一张图片作为图标", comment: "Please select an image as icon")
-        if panel.runModal() == .OK, let url = panel.url {
+        // 使用扩展方法自动保存访问书签
+        if let url = panel.runModalWithAutoBookmarkSingle() {
             fileSelectedLocalImageURL = url
             // 清除 emoji 和 SF Symbol 选择
             fileSelectedEmoji = nil
@@ -493,7 +495,9 @@ struct AddIconSheetView: View {
         panel.allowedContentTypes = [.image]
         panel.title = NSLocalizedString("选择图片", comment: "Select image")
         panel.message = NSLocalizedString("请选择一张图片作为图标", comment: "Please select an image as icon")
-        if panel.runModal() == .OK, let url = panel.url {
+        
+        // 使用扩展方法自动保存访问书签
+        if let url = panel.runModalWithAutoBookmarkSingle() {
             folderSelectedLocalImageURL = url
             // 清除 emoji 和 SF Symbol 选择
             folderSelectedEmoji = nil

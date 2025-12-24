@@ -215,9 +215,9 @@ struct SUILaunchSwitchAppModalView: View {
         panel.showsHiddenFiles = false
         panel.treatsFilePackagesAsDirectories = false
         
-        panel.begin { response in
-            guard response == .OK,
-                  let appURL = panel.url else { return }
+        // 使用扩展方法自动保存访问书签
+        panel.beginWithAutoBookmarkSingle { appURL in
+            guard let appURL = appURL else { return }
             
             // 获取应用程序信息
             if let bundle = Bundle(url: appURL) {

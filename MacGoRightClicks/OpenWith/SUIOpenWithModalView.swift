@@ -210,8 +210,9 @@ struct SUIOpenWithModalView: View {
         // 设置文件过滤器，只显示 .app 文件
         panel.allowedFileTypes = ["app"]
         
-        panel.begin { response in
-            if response == .OK, let selectedURL = panel.url {
+        // 使用扩展方法自动保存访问书签
+        panel.beginWithAutoBookmarkSingle { selectedURL in
+            if let selectedURL = selectedURL {
                 self.addSelectedApp(url: selectedURL)
             }
         }

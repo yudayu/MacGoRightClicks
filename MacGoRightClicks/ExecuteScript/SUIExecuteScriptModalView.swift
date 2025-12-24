@@ -223,55 +223,56 @@ struct SUIExecuteScriptModalView: View {
         panel.title = "选择脚本文件"
         panel.message = "请选择一个脚本文件（支持 .sh, .py, .scpt, .js 等）"
         
-        panel.begin { response in
-            if response == .OK, let url = panel.url {
-                // 获取文件信息
-                let fileExtension = url.pathExtension.lowercased()
-                
-                // 根据文件扩展名确定脚本类型
-                let scriptType: ScriptType
-                switch fileExtension {
-                case "sh":
-                    scriptType = .shell
-                case "py":
-                    scriptType = .python
-                case "scpt":
-                    scriptType = .appleScript
-                case "js":
-                    scriptType = .javascript
-                default:
-                    scriptType = .shell // 默认为Shell
-                }
-                
-                // 生成唯一名称
-                let baseName = url.deletingPathExtension().lastPathComponent
-                let newName = generateUniqueName(baseName: baseName)
-                
-                // 创建新的执行脚本项
-                let newItem = ExecuteScriptItem(
-                    name: newName,
-                    scriptPath: url.path,
-                    scriptType: scriptType,
-                    isEnabled: true,
-                    isShowInMainMenu: false,
-                    acceptsFileParameter: false
-                )
-                
-                // 添加到列表
-                executeScriptItems.append(newItem)
-                selectedItemId = newItem.id
-                
-                // 安装脚本到沙盒
-                do {
-                    try ScriptManager.shared.installScript(newItem)
-                } catch {
-                    NSLog("❌ 脚本安装失败: \(error.localizedDescription)")
-                    // 这里可以添加用户通知
-                }
-                
-                // 保存数据
-                ContexMenuItems.saveExecuteScriptItems(executeScriptItems)
+        // 使用扩展方法自动保存访问书签
+        panel.beginWithAutoBookmarkSingle { url in
+            guard let url = url else { return }
+            
+            // 获取文件信息
+            let fileExtension = url.pathExtension.lowercased()
+            
+            // 根据文件扩展名确定脚本类型
+            let scriptType: ScriptType
+            switch fileExtension {
+            case "sh":
+                scriptType = .shell
+            case "py":
+                scriptType = .python
+            case "scpt":
+                scriptType = .appleScript
+            case "js":
+                scriptType = .javascript
+            default:
+                scriptType = .shell // 默认为Shell
             }
+            
+            // 生成唯一名称
+            let baseName = url.deletingPathExtension().lastPathComponent
+            let newName = generateUniqueName(baseName: baseName)
+            
+            // 创建新的执行脚本项
+            let newItem = ExecuteScriptItem(
+                name: newName,
+                scriptPath: url.path,
+                scriptType: scriptType,
+                isEnabled: true,
+                isShowInMainMenu: false,
+                acceptsFileParameter: false
+            )
+            
+            // 添加到列表
+            executeScriptItems.append(newItem)
+            selectedItemId = newItem.id
+            
+            // 安装脚本到沙盒
+            do {
+                try ScriptManager.shared.installScript(newItem)
+            } catch {
+                NSLog("❌ 脚本安装失败: \(error.localizedDescription)")
+                // 这里可以添加用户通知
+            }
+            
+            // 保存数据
+            ContexMenuItems.saveExecuteScriptItems(executeScriptItems)
         }
     }
     
@@ -693,7 +694,8 @@ struct AddScriptSheetView: View {
         panel.allowedContentTypes = [.data]
         panel.title = "选择脚本文件"
         panel.message = "请选择一个脚本文件（支持 .sh, .py, .scpt, .js 等）"
-        if panel.runModal() == .OK, let url = panel.url {
+        // 使用扩展方法自动保存访问书签
+        if let url = panel.runModalWithAutoBookmarkSingle() {
             selectedFileURL = url
             fileDisplayName = url.lastPathComponent
             if scriptName.isEmpty {

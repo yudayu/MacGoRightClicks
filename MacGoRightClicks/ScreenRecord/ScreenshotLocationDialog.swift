@@ -96,8 +96,9 @@ struct ScreenshotLocationDialog: View {
             openPanel.directoryURL = desktopURL
         }
         
-        openPanel.begin { response in
-            if response == .OK, let url = openPanel.url {
+        // 使用扩展方法自动保存访问书签
+        openPanel.beginWithAutoBookmarkSingle { url in
+            if let url = url {
                 selectedPath = url.path
             }
         }

@@ -8,9 +8,11 @@
 
 import Cocoa
 import Foundation
+import OSLog
 
 class AuthorizationManager {
     static let shared = AuthorizationManager()
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.MacGo.RightClicks", category: "AuthorizationManager")
     
     private let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)!
     private let bookmarkKey = "FolderAccessBookmark"
@@ -73,54 +75,66 @@ class AuthorizationManager {
             }
         }
         
-        // 创建安全作用域书签
-        let bookmarkData: Data
+        // 尝试创建安全作用域书签
+        var bookmarkData: Data?
+        var securityScopeError: Error?
+        
         do {
             bookmarkData = try folderURL.bookmarkData(
                 options: .withSecurityScope,
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
+            Self.logger.error("🧩 ✅ 成功创建安全作用域书签: \(folderURL.path)")
         } catch let error as NSError {
-            // 提供更详细的错误信息
-            var errorMessage = "无法创建安全作用域书签"
-            if error.domain == NSCocoaErrorDomain {
-                switch error.code {
-                case 256:
-                    errorMessage = "无法打开文件或文件夹。可能的原因：\n1. 文件权限不足，请确保已通过系统授权对话框授予访问权限\n2. 文件被其他程序占用\n3. 系统安全设置阻止访问\n4. 对于根目录，可能需要完整磁盘访问权限"
-                case 257:
-                    errorMessage = "没有读取权限，请确保已通过系统授权对话框授予访问权限"
-                case 260:
-                    errorMessage = "文件或文件夹不存在"
-                default:
-                    errorMessage = "系统错误 (错误码: \(error.code)): \(error.localizedDescription)"
-                }
-            } else if error.domain == NSPOSIXErrorDomain {
-                switch error.code {
-                case 1:
-                    errorMessage = "操作不被允许。请检查系统权限设置"
-                case 2:
-                    errorMessage = "文件或目录不存在"
-                case 13:
-                    errorMessage = "权限被拒绝。请确保已授予必要的访问权限"
-                default:
-                    errorMessage = "系统错误 (POSIX 错误码: \(error.code)): \(error.localizedDescription)"
-                }
-            }
+            securityScopeError = error
+            Self.logger.error("🧩 ⚠️ 创建安全作用域书签失败: \(folderURL.path), 错误码: \(error.code)")
             
-            let detailedError = NSError(domain: error.domain,
-                                      code: error.code,
-                                      userInfo: [
-                                        NSLocalizedDescriptionKey: errorMessage,
-                                        NSUnderlyingErrorKey: error
-                                      ])
-            throw detailedError
+            // 尝试创建普通书签作为备选方案
+            do {
+                let minimalBookmarkData = try folderURL.bookmarkData(
+                    options: .minimalBookmark,
+                    includingResourceValuesForKeys: nil,
+                    relativeTo: nil
+                )
+                // 使用普通书签数据作为安全作用域书签的替代
+                bookmarkData = minimalBookmarkData
+                Self.logger.error("🧩 ✅ 成功创建普通书签作为替代: \(folderURL.path)")
+            } catch {
+                // 如果普通书签也创建失败，记录错误但继续尝试保存
+                Self.logger.error("🧩 ⚠️ 创建普通书签也失败: \(folderURL.path), 错误: \(error.localizedDescription)")
+            }
         }
         
-        // 使用 FinderSyncAuthorization 保存权限
-        do {
-            try FinderSyncAuthorization.shared.saveAccess(for: folderURL, bookmarkData: bookmarkData)
-        } catch {
+        // 如果有书签数据（无论是安全作用域还是普通书签），尝试保存
+        if let bookmarkData = bookmarkData {
+            // 使用 FinderSyncAuthorization 保存权限
+            do {
+                try FinderSyncAuthorization.shared.saveAccess(for: folderURL, bookmarkData: bookmarkData)
+                Self.logger.error("🧩 ✅ 成功保存访问书签: \(folderURL.path)")
+                
+                // 如果之前创建安全作用域书签失败，但普通书签保存成功，记录警告但不抛出错误
+                if securityScopeError != nil {
+                    Self.logger.error("🧩 ⚠️ 注意: 使用普通书签保存权限（安全作用域书签创建失败，但普通书签已成功保存）")
+                }
+            } catch {
+                // 保存失败，抛出错误
+                Self.logger.error("🧩 ❌ 保存访问书签失败: \(folderURL.path), 错误: \(error.localizedDescription)")
+                throw error
+            }
+        } else {
+            // 如果两种书签都创建失败，抛出错误
+            let errorMessage = securityScopeError != nil ? 
+                "无法创建安全作用域书签和普通书签" : 
+                "无法创建书签"
+            
+            let error = NSError(domain: "AuthorizationError",
+                              code: 2005,
+                              userInfo: [
+                                NSLocalizedDescriptionKey: errorMessage,
+                                NSUnderlyingErrorKey: securityScopeError as Any
+                              ])
+            Self.logger.error("🧩 ❌ 无法创建任何类型的书签: \(folderURL.path)")
             throw error
         }
     }
@@ -209,18 +223,47 @@ class AuthorizationManager {
     }
     
     // 添加递归查找有权限的父目录的方法
+    // 注意：这个方法只检查已有的权限，不会触发权限申请
     private func findAccessibleParentDirectory(for url: URL) -> URL? {
-        if checkPermission(for: url) {
-            return url
+        Self.logger.error("🧩 🔍 findAccessibleParentDirectory 开始，检查路径: \(url.path)")
+        
+        // 只检查是否已有书签，不触发权限申请
+        let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
+        let manager = FileManager.default
+        
+        // 首先检查文件系统权限
+        if manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path) {
+            Self.logger.error("🧩 ✅ 找到有文件系统权限的目录: \(folderURL.path)")
+            return folderURL
+        }
+        
+        // 检查是否有书签（不触发权限申请）
+        let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup)!
+        let minimalKey = "MinimalBookmark_" + folderURL.path.replacingOccurrences(of: "/", with: "_")
+        
+        if let bookmarkData = sharedDefaults.data(forKey: minimalKey) {
+            Self.logger.error("🧩 📖 找到书签: \(folderURL.path)")
+            // 有书签，尝试解析并检查权限（不触发权限申请）
+            // 在主应用中，checkPermission 不会触发权限申请，只是检查书签
+            if checkPermission(for: url) {
+                Self.logger.error("🧩 ✅ 找到有权限的目录: \(folderURL.path)")
+                return folderURL
+            } else {
+                Self.logger.error("🧩 ❌ 有书签但权限检查失败: \(folderURL.path)")
+            }
+        } else {
+            Self.logger.error("🧩 📭 未找到书签: \(folderURL.path)")
         }
         
         // 如果已经到达根目录，则返回 nil
-        if url.path == "/" || url.pathComponents.count <= 1 {
+        if folderURL.path == "/" || folderURL.pathComponents.count <= 1 {
+            Self.logger.error("🧩 ❌ 已到达根目录，未找到有权限的父目录")
             return nil
         }
         
         // 递归检查父目录
-        let parentURL = url.deletingLastPathComponent()
+        let parentURL = folderURL.deletingLastPathComponent()
+        Self.logger.error("🧩 👆 向上检查父目录: \(parentURL.path)")
         return findAccessibleParentDirectory(for: parentURL)
     }
     
@@ -228,21 +271,55 @@ class AuthorizationManager {
     private func showAuthorizationPanel<T>(for url: URL, 
                                          operation: @escaping () throws -> T, 
                                          completion: @escaping (Result<T, Error>) -> Void) {
+        Self.logger.error("🧩 🔔 showAuthorizationPanel 开始，路径: \(url.path)")
         DispatchQueue.main.async {
             let authPanel = AuthorizationPanel(for: url)
             authPanel.requestAccess { [weak self] success in
                 guard let self = self, success else {
+                    Self.logger.error("🧩 ❌ 用户拒绝授权")
                     completion(.failure(NSError(domain: "AuthorizationError", 
                                              code: 1, 
                                              userInfo: [NSLocalizedDescriptionKey: "用户拒绝授权"])))
                     return
                 }
                 
+                Self.logger.error("🧩 ✅ 用户已授权，保存权限并执行操作")
+                
                 // 用户已授权，尝试保存访问权限并执行操作
                 do {
                     try self.saveAccess(for: url)
-                    self.withSecureAccess(for: url, operation: operation, completion: completion)
+                    Self.logger.error("🧩 ✅ 权限已保存: \(url.path)")
+                    
+                    // 权限已保存，直接执行操作（不再调用 withSecureAccess，避免重复检查和反复弹出弹窗）
+                    let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
+                    
+                    // 尝试开始访问安全作用域资源
+                    if self.startAccessingSecurityScopedResource(for: folderURL) {
+                        Self.logger.error("🧩 ✅ 成功开始访问安全作用域资源: \(folderURL.path)")
+                        do {
+                            let result = try operation()
+                            self.stopAccessingSecurityScopedResource(for: folderURL)
+                            Self.logger.error("🧩 ✅ 操作执行成功")
+                            completion(.success(result))
+                        } catch {
+                            self.stopAccessingSecurityScopedResource(for: folderURL)
+                            Self.logger.error("🧩 ❌ 操作执行失败: \(error.localizedDescription)")
+                            completion(.failure(error))
+                        }
+                    } else {
+                        Self.logger.error("🧩 ⚠️ 无法访问安全作用域资源，尝试直接执行操作")
+                        // 无法访问安全作用域资源，直接执行操作（可能权限已足够）
+                        do {
+                            let result = try operation()
+                            Self.logger.error("🧩 ✅ 操作执行成功（无安全作用域）")
+                            completion(.success(result))
+                        } catch {
+                            Self.logger.error("🧩 ❌ 操作执行失败: \(error.localizedDescription)")
+                            completion(.failure(error))
+                        }
+                    }
                 } catch {
+                    Self.logger.error("🧩 ❌ 保存权限失败: \(error.localizedDescription)")
                     completion(.failure(error))
                 }
             }

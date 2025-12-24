@@ -7,8 +7,10 @@
 
 
 import Cocoa
+import OSLog
 
 class AuthorizationPanel: NSOpenPanel {
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.MacGo.RightClicks", category: "AuthorizationPanel")
     
     private var targetURL: URL?
     var notificationName: String?
@@ -24,7 +26,16 @@ class AuthorizationPanel: NSOpenPanel {
         self.allowsMultipleSelection = false
         self.canCreateDirectories = false
         
+        // 检查是否为外接文件系统
+        let pathComponents = url.pathComponents
+        if pathComponents.count > 2 && pathComponents[0] == "/" && pathComponents[1] == "Volumes" {
+            Self.logger.error("🧩 💾 授权面板：检测到外接文件系统路径: \(url.path)")
+        } else {
+            Self.logger.error("🧩 💿 授权面板：内置文件系统路径: \(url.path)")
+        }
+        
         // 设置初始目录为目标URL
+        // 注意：NSOpenPanel 默认能够显示所有挂载的卷，包括外接磁盘
         self.directoryURL = url
         
         // 自定义标题和按钮
@@ -162,11 +173,21 @@ class AuthorizationPanel: NSOpenPanel {
     private func handleFolderSelection(_ url: URL) -> Bool {
         var success = false
         
+        // 检查是否为外接文件系统
+        let pathComponents = url.pathComponents
+        if pathComponents.count > 2 && pathComponents[0] == "/" && pathComponents[1] == "Volumes" {
+            Self.logger.error("🧩 💾 授权面板：用户选择了外接文件系统: \(url.path)")
+        } else {
+            Self.logger.error("🧩 💿 授权面板：用户选择了内置文件系统: \(url.path)")
+        }
+        
         do {
+            Self.logger.error("🧩 📝 授权面板：开始保存访问权限: \(url.path)")
             try AuthorizationManager.shared.saveAccess(for: url)
+            Self.logger.error("🧩 ✅ 授权面板：成功保存访问权限: \(url.path)")
             success = true
         } catch {
-            NSLog("保存访问权限失败: \(error.localizedDescription)")
+            Self.logger.error("🧩 ❌ 授权面板：保存访问权限失败: \(error.localizedDescription)")
             let alert = NSAlert()
             alert.messageText = NSLocalizedString("授权失败", comment: "Authorization failure alert title")
             alert.informativeText = String(format: NSLocalizedString("无法保存文件夹访问权限：%@", comment: "Authorization failure alert message"), error.localizedDescription)

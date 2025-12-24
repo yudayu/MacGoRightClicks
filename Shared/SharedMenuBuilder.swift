@@ -973,32 +973,50 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     @objc public func handleCopyToAction(_ sender: NSMenuItem) {
+        Self.logger.error("🧩 📋 handleCopyToAction 被调用")
+        
         // 检查应用是否可用（试用期/购买状态检查）
         if !FeatureGate.canUse(feature: .copyMove) {
+            Self.logger.error("🧩 ⚠️ 功能不可用（试用期/购买状态检查失败）")
             let urls = currentContext?.selectedURLs ?? []
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: urls)
             return
         }
         
         let index = sender.tag
-        guard index >= 0 && index < copyAndMoveItems.count else { return }
-        let item = copyAndMoveItems[index]
+        Self.logger.error("🧩 📋 菜单项索引: \(index)")
+        guard index >= 0 && index < self.copyAndMoveItems.count else {
+            Self.logger.error("🧩 ❌ 无效的菜单项索引: \(index), 总数: \(self.copyAndMoveItems.count)")
+            return
+        }
+        
+        let item = self.copyAndMoveItems[index]
         let urls = currentContext?.selectedURLs ?? []
+        Self.logger.error("🧩 📋 选中的文件数量: \(urls.count)")
         handleCopyToAction(item: item, urls: urls)
     }
     
     @objc public func handleMoveToAction(_ sender: NSMenuItem) {
+        Self.logger.error("🧩 📦 handleMoveToAction 被调用")
+        
         // 检查应用是否可用（试用期/购买状态检查）
         if !FeatureGate.canUse(feature: .copyMove) {
+            Self.logger.error("🧩 ⚠️ 功能不可用（试用期/购买状态检查失败）")
             let urls = currentContext?.selectedURLs ?? []
             SharedMenuBuilder.ensureMainAppRunning(withCommand: .showTrialExpiredPanel, urls: urls)
             return
         }
         
         let index = sender.tag
-        guard index >= 0 && index < copyAndMoveItems.count else { return }
-        let item = copyAndMoveItems[index]
+        Self.logger.error("🧩 📦 菜单项索引: \(index)")
+        guard index >= 0 && index < self.copyAndMoveItems.count else {
+            Self.logger.error("🧩 ❌ 无效的菜单项索引: \(index), 总数: \(self.copyAndMoveItems.count)")
+            return
+        }
+        
+        let item = self.copyAndMoveItems[index]
         let urls = currentContext?.selectedURLs ?? []
+        Self.logger.error("🧩 📦 选中的文件数量: \(urls.count)")
         handleMoveToAction(item: item, urls: urls)
     }
     
@@ -1433,43 +1451,452 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
     }
     
     public func handleCopyToAction(item: CopyAndMoveItem, urls: [URL]) {
+        Self.logger.error("🧩 📋 handleCopyToAction 开始")
+        Self.logger.error("🧩 📋 目标路径（原始）: \(item.path)")
+        
         let destPath: String = Self.absolutePath(forTildePath: item.path)
         let destinationURL = URL(fileURLWithPath: destPath)
+        Self.logger.error("🧩 📋 目标路径（绝对）: \(destPath)")
+        Self.logger.error("🧩 📋 目标路径（URL）: \(destinationURL.path)")
+        Self.logger.error("🧩 📋 要复制的文件数量: \(urls.count)")
+        
+        for (index, url) in urls.enumerated() {
+            Self.logger.error("🧩 📄 源文件 \(index + 1): \(url.path)")
+        }
+        
         FinderSyncAuthorization.shared.withSecureAccess(for: destinationURL) {
+            Self.logger.error("🧩 ✅ 已获取目标目录权限: \(destinationURL.path)")
+            
             let fm = FileManager.default
             var isDirectory: ObjCBool = false
             if !fm.fileExists(atPath: destPath, isDirectory: &isDirectory) || !isDirectory.boolValue {
+                Self.logger.error("🧩 ❌ 目标路径不存在或不是目录: \(destPath)")
                 throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "目标路径不存在或不是目录"])
             }
+            
             var copied: [URL] = []
             var errors: [Error] = []
-            for src in urls {
-                let toURL = destinationURL.appendingPathComponent(src.lastPathComponent)
-                do { try fm.copyItem(at: src, to: toURL); copied.append(toURL) } catch { errors.append(error) }
+            
+            // 按源目录分组文件，为每个源目录获取权限
+            let filesBySourceDirectory = Dictionary(grouping: urls) { url -> URL in
+                return url.deletingLastPathComponent()
             }
-            if !errors.isEmpty && copied.isEmpty { throw errors.first! }
+            
+            Self.logger.error("🧩 📂 源文件分布在 \(filesBySourceDirectory.count) 个目录中")
+            
+            for (sourceDirectory, filesInDirectory) in filesBySourceDirectory {
+                Self.logger.error("🧩 📂 处理源目录: \(sourceDirectory.path)，文件数量: \(filesInDirectory.count)")
+                
+                // 如果源目录和目标目录不同，需要在目标目录权限内嵌套获取源目录权限
+                if sourceDirectory.path != destinationURL.path {
+                    #if FINDER_SYNC
+                    // 在 FinderSync 中，需要在目标目录权限内嵌套获取源目录权限
+                    // 使用信号量同步等待内层异步操作完成
+                    let semaphore = DispatchSemaphore(value: 0)
+                    var copyResult: Result<[URL], Error>!
+                    
+                    FinderSyncAuthorization.shared.withSecureAccess(for: sourceDirectory) {
+                        Self.logger.error("🧩 ✅ 已获取源目录权限: \(sourceDirectory.path)")
+                        
+                        // 在源目录权限内执行复制操作
+                        var copiedInSource: [URL] = []
+                        var errorsInSource: [Error] = []
+                        
+                        for src in filesInDirectory {
+                            Self.logger.error("🧩 📄 复制文件，源路径: \(src.path)")
+                            
+                            // 检查源文件是否存在
+                            guard fm.fileExists(atPath: src.path) else {
+                                Self.logger.error("🧩 ❌ 源文件不存在: \(src.path)")
+                                errorsInSource.append(NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "源文件不存在: \(src.path)"]))
+                                continue
+                            }
+                            
+                            let fileName = src.lastPathComponent
+                            var toURL = destinationURL.appendingPathComponent(fileName)
+                            
+                            // 处理文件名冲突
+                            var counter = 1
+                            while fm.fileExists(atPath: toURL.path) {
+                                Self.logger.error("🧩 🔄 目标文件已存在: \(toURL.path)，尝试添加数字后缀")
+                                let fileNameWithoutExt = (fileName as NSString).deletingPathExtension
+                                let fileExt = (fileName as NSString).pathExtension
+                                let newName = fileExt.isEmpty ? "\(fileNameWithoutExt) (\(counter))" : "\(fileNameWithoutExt) (\(counter)).\(fileExt)"
+                                toURL = destinationURL.appendingPathComponent(newName)
+                                counter += 1
+                            }
+                            
+                            Self.logger.error("🧩 🎯 目标路径: \(toURL.path)")
+                            
+                            do {
+                                try fm.copyItem(at: src, to: toURL)
+                                copiedInSource.append(toURL)
+                                Self.logger.error("🧩 ✅ 成功复制文件: \(src.path) -> \(toURL.path)")
+                            } catch let error as NSError {
+                                let errorDescription = "错误域: \(error.domain), 错误码: \(error.code), 描述: \(error.localizedDescription)"
+                                Self.logger.error("🧩 ❌ 复制文件失败: \(src.path) -> \(toURL.path)")
+                                Self.logger.error("🧩 ❌ 错误详情: \(errorDescription)")
+                                if let underlyingError = error.userInfo[NSUnderlyingErrorKey] as? NSError {
+                                    Self.logger.error("🧩 ❌ 底层错误: \(underlyingError.localizedDescription)")
+                                }
+                                errorsInSource.append(error)
+                            }
+                        }
+                        
+                        if !errorsInSource.isEmpty && copiedInSource.isEmpty {
+                            throw errorsInSource.first!
+                        }
+                        
+                        return copiedInSource
+                    } completion: { result in
+                        copyResult = result
+                        semaphore.signal()
+                    }
+                    
+                    // 等待内层操作完成（最多等待30秒）
+                    if semaphore.wait(timeout: .now() + 30) == .timedOut {
+                        Self.logger.error("🧩 ❌ 等待源目录权限超时: \(sourceDirectory.path)")
+                        for src in filesInDirectory {
+                            errors.append(NSError(domain: "SharedMenuBuilder", code: -1, userInfo: [NSLocalizedDescriptionKey: "获取源目录权限超时"]))
+                        }
+                        continue
+                    }
+                    
+                    // 根据结果处理
+                    switch copyResult! {
+                    case .success(let copiedInSource):
+                        copied.append(contentsOf: copiedInSource)
+                    case .failure(let error):
+                        Self.logger.error("🧩 ❌ 源目录操作失败: \(sourceDirectory.path) - \(error.localizedDescription)")
+                        if let nsError = error as? NSError {
+                            Self.logger.error("🧩 ❌ 错误域: \(nsError.domain), 错误码: \(nsError.code)")
+                        }
+                        errors.append(error)
+                    }
+                    #else
+                    // 主应用环境：直接执行复制操作
+                    for src in filesInDirectory {
+                        Self.logger.error("🧩 📄 复制文件，源路径: \(src.path)")
+                        
+                        let fileName = src.lastPathComponent
+                        var toURL = destinationURL.appendingPathComponent(fileName)
+                        
+                        // 处理文件名冲突
+                        var counter = 1
+                        while fm.fileExists(atPath: toURL.path) {
+                            Self.logger.error("🧩 🔄 目标文件已存在: \(toURL.path)，尝试添加数字后缀")
+                            let fileNameWithoutExt = (fileName as NSString).deletingPathExtension
+                            let fileExt = (fileName as NSString).pathExtension
+                            let newName = fileExt.isEmpty ? "\(fileNameWithoutExt) (\(counter))" : "\(fileNameWithoutExt) (\(counter)).\(fileExt)"
+                            toURL = destinationURL.appendingPathComponent(newName)
+                            counter += 1
+                        }
+                        
+                        Self.logger.error("🧩 🎯 目标路径: \(toURL.path)")
+                        
+                        do {
+                            try fm.copyItem(at: src, to: toURL)
+                            copied.append(toURL)
+                            Self.logger.error("🧩 ✅ 成功复制文件: \(src.path) -> \(toURL.path)")
+                        } catch {
+                            Self.logger.error("🧩 ❌ 复制文件失败: \(src.path) -> \(toURL.path), 错误: \(error.localizedDescription)")
+                            errors.append(error)
+                        }
+                    }
+                    #endif
+                } else {
+                    // 源目录和目标目录相同，直接执行复制操作
+                    for src in filesInDirectory {
+                        Self.logger.error("🧩 📄 复制文件，源路径: \(src.path)")
+                        
+                        let fileName = src.lastPathComponent
+                        var toURL = destinationURL.appendingPathComponent(fileName)
+                        
+                        // 处理文件名冲突
+                        var counter = 1
+                        while fm.fileExists(atPath: toURL.path) {
+                            Self.logger.error("🧩 🔄 目标文件已存在: \(toURL.path)，尝试添加数字后缀")
+                            let fileNameWithoutExt = (fileName as NSString).deletingPathExtension
+                            let fileExt = (fileName as NSString).pathExtension
+                            let newName = fileExt.isEmpty ? "\(fileNameWithoutExt) (\(counter))" : "\(fileNameWithoutExt) (\(counter)).\(fileExt)"
+                            toURL = destinationURL.appendingPathComponent(newName)
+                            counter += 1
+                        }
+                        
+                        Self.logger.error("🧩 🎯 目标路径: \(toURL.path)")
+                        
+                        do {
+                            try fm.copyItem(at: src, to: toURL)
+                            copied.append(toURL)
+                            Self.logger.error("🧩 ✅ 成功复制文件: \(src.path) -> \(toURL.path)")
+                        } catch let error as NSError {
+                            let errorDescription = "错误域: \(error.domain), 错误码: \(error.code), 描述: \(error.localizedDescription)"
+                            Self.logger.error("🧩 ❌ 复制文件失败: \(src.path) -> \(toURL.path)")
+                            Self.logger.error("🧩 ❌ 错误详情: \(errorDescription)")
+                            if let underlyingError = error.userInfo[NSUnderlyingErrorKey] as? NSError {
+                                Self.logger.error("🧩 ❌ 底层错误: \(underlyingError.localizedDescription)")
+                            }
+                            errors.append(error)
+                        }
+                    }
+                }
+            }
+            
+            if !errors.isEmpty && copied.isEmpty {
+                Self.logger.error("🧩 ❌ 所有文件复制失败")
+                throw errors.first!
+            }
+            
+            Self.logger.error("🧩 ✅ 复制操作完成，成功: \(copied.count), 失败: \(errors.count)")
             return copied
-        } completion: { _ in }
+        } completion: { result in
+            switch result {
+            case .success(let copiedURLs):
+                Self.logger.error("🧩 ✅ 复制操作成功完成，共复制 \(copiedURLs.count) 个文件")
+                #if FINDER_SYNC
+                // 确保复制的文件可见
+                if !copiedURLs.isEmpty {
+                    DispatchQueue.main.async {
+                        // 可以在这里添加选中文件的逻辑
+                    }
+                }
+                #endif
+            case .failure(let error):
+                Self.logger.error("🧩 ❌ 复制操作失败: \(error.localizedDescription)")
+            }
+        }
     }
     
     public func handleMoveToAction(item: CopyAndMoveItem, urls: [URL]) {
+        Self.logger.error("🧩 📦 handleMoveToAction 开始")
+        Self.logger.error("🧩 📦 目标路径（原始）: \(item.path)")
+        
         let destPath: String = Self.absolutePath(forTildePath: item.path)
         let destinationURL = URL(fileURLWithPath: destPath)
+        Self.logger.error("🧩 📦 目标路径（绝对）: \(destPath)")
+        Self.logger.error("🧩 📦 目标路径（URL）: \(destinationURL.path)")
+        Self.logger.error("🧩 📦 要移动的文件数量: \(urls.count)")
+        
+        for (index, url) in urls.enumerated() {
+            Self.logger.error("🧩 📄 源文件 \(index + 1): \(url.path)")
+        }
+        
+        // 先获取目标目录权限
         FinderSyncAuthorization.shared.withSecureAccess(for: destinationURL) {
+            Self.logger.error("🧩 ✅ 已获取目标目录权限: \(destinationURL.path)")
+            
             let fm = FileManager.default
             var isDirectory: ObjCBool = false
             if !fm.fileExists(atPath: destPath, isDirectory: &isDirectory) || !isDirectory.boolValue {
+                Self.logger.error("🧩 ❌ 目标路径不存在或不是目录: \(destPath)")
                 throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "目标路径不存在或不是目录"])
             }
+            
             var moved: [URL] = []
             var errors: [Error] = []
-            for src in urls {
-                let toURL = destinationURL.appendingPathComponent(src.lastPathComponent)
-                do { try fm.moveItem(at: src, to: toURL); moved.append(toURL) } catch { errors.append(error) }
+            
+            // 按源目录分组文件，为每个源目录获取权限
+            let filesBySourceDirectory = Dictionary(grouping: urls) { url -> URL in
+                return url.deletingLastPathComponent()
             }
-            if !errors.isEmpty && moved.isEmpty { throw errors.first! }
+            
+            Self.logger.error("🧩 📂 源文件分布在 \(filesBySourceDirectory.count) 个目录中")
+            
+            for (sourceDirectory, filesInDirectory) in filesBySourceDirectory {
+                Self.logger.error("🧩 📂 处理源目录: \(sourceDirectory.path)，文件数量: \(filesInDirectory.count)")
+                
+                // 如果源目录和目标目录不同，需要在目标目录权限内嵌套获取源目录权限
+                if sourceDirectory.path != destinationURL.path {
+                    #if FINDER_SYNC
+                    // 在 FinderSync 中，需要在目标目录权限内嵌套获取源目录权限
+                    // 使用信号量同步等待内层异步操作完成
+                    let semaphore = DispatchSemaphore(value: 0)
+                    var moveResult: Result<[URL], Error>!
+                    
+                    FinderSyncAuthorization.shared.withSecureAccess(for: sourceDirectory) {
+                        Self.logger.error("🧩 ✅ 已获取源目录权限: \(sourceDirectory.path)")
+                        
+                        // 在源目录权限内执行移动操作
+                        var movedInSource: [URL] = []
+                        var errorsInSource: [Error] = []
+                        
+                        for src in filesInDirectory {
+                            Self.logger.error("🧩 📄 移动文件，源路径: \(src.path)")
+                            
+                            // 检查源文件是否存在
+                            guard fm.fileExists(atPath: src.path) else {
+                                Self.logger.error("🧩 ❌ 源文件不存在: \(src.path)")
+                                errorsInSource.append(NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "源文件不存在: \(src.path)"]))
+                                continue
+                            }
+                            
+                            let fileName = src.lastPathComponent
+                            var toURL = destinationURL.appendingPathComponent(fileName)
+                            
+                            // 处理文件名冲突
+                            var counter = 1
+                            while fm.fileExists(atPath: toURL.path) {
+                                Self.logger.error("🧩 🔄 目标文件已存在: \(toURL.path)，尝试添加数字后缀")
+                                let fileNameWithoutExt = (fileName as NSString).deletingPathExtension
+                                let fileExt = (fileName as NSString).pathExtension
+                                let newName = fileExt.isEmpty ? "\(fileNameWithoutExt) (\(counter))" : "\(fileNameWithoutExt) (\(counter)).\(fileExt)"
+                                toURL = destinationURL.appendingPathComponent(newName)
+                                counter += 1
+                            }
+                            
+                            Self.logger.error("🧩 🎯 目标路径: \(toURL.path)")
+                            
+                            do {
+                                try fm.moveItem(at: src, to: toURL)
+                                movedInSource.append(toURL)
+                                Self.logger.error("🧩 ✅ 成功移动文件: \(src.path) -> \(toURL.path)")
+                            } catch let error as NSError {
+                                let errorDescription = "错误域: \(error.domain), 错误码: \(error.code), 描述: \(error.localizedDescription)"
+                                Self.logger.error("🧩 ❌ 移动文件失败: \(src.path) -> \(toURL.path)")
+                                Self.logger.error("🧩 ❌ 错误详情: \(errorDescription)")
+                                if let underlyingError = error.userInfo[NSUnderlyingErrorKey] as? NSError {
+                                    Self.logger.error("🧩 ❌ 底层错误: \(underlyingError.localizedDescription)")
+                                }
+                                errorsInSource.append(error)
+                            }
+                        }
+                        
+                        if !errorsInSource.isEmpty && movedInSource.isEmpty {
+                            throw errorsInSource.first!
+                        }
+                        
+                        return movedInSource
+                    } completion: { result in
+                        moveResult = result
+                        semaphore.signal()
+                    }
+                    
+                    // 等待内层操作完成（最多等待30秒）
+                    if semaphore.wait(timeout: .now() + 30) == .timedOut {
+                        Self.logger.error("🧩 ❌ 等待源目录权限超时: \(sourceDirectory.path)")
+                        for src in filesInDirectory {
+                            errors.append(NSError(domain: "SharedMenuBuilder", code: -1, userInfo: [NSLocalizedDescriptionKey: "获取源目录权限超时"]))
+                        }
+                        continue
+                    }
+                    
+                    // 根据结果处理
+                    switch moveResult! {
+                    case .success(let movedInSource):
+                        moved.append(contentsOf: movedInSource)
+                    case .failure(let error):
+                        Self.logger.error("🧩 ❌ 源目录操作失败: \(sourceDirectory.path) - \(error.localizedDescription)")
+                        if let nsError = error as? NSError {
+                            Self.logger.error("🧩 ❌ 错误域: \(nsError.domain), 错误码: \(nsError.code)")
+                        }
+                        errors.append(error)
+                    }
+                    #else
+                    // 主应用环境：直接执行移动操作
+                    for src in filesInDirectory {
+                        Self.logger.error("🧩 📄 移动文件，源路径: \(src.path)")
+                        
+                        let fileName = src.lastPathComponent
+                        var toURL = destinationURL.appendingPathComponent(fileName)
+                        
+                        // 处理文件名冲突
+                        var counter = 1
+                        while fm.fileExists(atPath: toURL.path) {
+                            Self.logger.error("🧩 🔄 目标文件已存在: \(toURL.path)，尝试添加数字后缀")
+                            let fileNameWithoutExt = (fileName as NSString).deletingPathExtension
+                            let fileExt = (fileName as NSString).pathExtension
+                            let newName = fileExt.isEmpty ? "\(fileNameWithoutExt) (\(counter))" : "\(fileNameWithoutExt) (\(counter)).\(fileExt)"
+                            toURL = destinationURL.appendingPathComponent(newName)
+                            counter += 1
+                        }
+                        
+                        Self.logger.error("🧩 🎯 目标路径: \(toURL.path)")
+                        
+                        // 检查源文件是否存在
+                        guard fm.fileExists(atPath: src.path) else {
+                            Self.logger.error("🧩 ❌ 源文件不存在: \(src.path)")
+                            errors.append(NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "源文件不存在"]))
+                            continue
+                        }
+                        
+                        do {
+                            try fm.moveItem(at: src, to: toURL)
+                            moved.append(toURL)
+                            Self.logger.error("🧩 ✅ 成功移动文件: \(src.path) -> \(toURL.path)")
+                        } catch {
+                            Self.logger.error("🧩 ❌ 移动文件失败: \(src.path) -> \(toURL.path), 错误: \(error.localizedDescription)")
+                            errors.append(error)
+                        }
+                    }
+                    #endif
+                } else {
+                    // 源目录和目标目录相同，直接执行移动操作
+                    for src in filesInDirectory {
+                        Self.logger.error("🧩 📄 移动文件，源路径: \(src.path)")
+                        
+                        let fileName = src.lastPathComponent
+                        var toURL = destinationURL.appendingPathComponent(fileName)
+                        
+                        // 处理文件名冲突
+                        var counter = 1
+                        while fm.fileExists(atPath: toURL.path) {
+                            Self.logger.error("🧩 🔄 目标文件已存在: \(toURL.path)，尝试添加数字后缀")
+                            let fileNameWithoutExt = (fileName as NSString).deletingPathExtension
+                            let fileExt = (fileName as NSString).pathExtension
+                            let newName = fileExt.isEmpty ? "\(fileNameWithoutExt) (\(counter))" : "\(fileNameWithoutExt) (\(counter)).\(fileExt)"
+                            toURL = destinationURL.appendingPathComponent(newName)
+                            counter += 1
+                        }
+                        
+                        Self.logger.error("🧩 🎯 目标路径: \(toURL.path)")
+                        
+                        // 检查源文件是否存在
+                        guard fm.fileExists(atPath: src.path) else {
+                            Self.logger.error("🧩 ❌ 源文件不存在: \(src.path)")
+                            errors.append(NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "源文件不存在"]))
+                            continue
+                        }
+                        
+                        do {
+                            try fm.moveItem(at: src, to: toURL)
+                            moved.append(toURL)
+                            Self.logger.error("🧩 ✅ 成功移动文件: \(src.path) -> \(toURL.path)")
+                        } catch let error as NSError {
+                            let errorDescription = "错误域: \(error.domain), 错误码: \(error.code), 描述: \(error.localizedDescription)"
+                            Self.logger.error("🧩 ❌ 移动文件失败: \(src.path) -> \(toURL.path)")
+                            Self.logger.error("🧩 ❌ 错误详情: \(errorDescription)")
+                            if let underlyingError = error.userInfo[NSUnderlyingErrorKey] as? NSError {
+                                Self.logger.error("🧩 ❌ 底层错误: \(underlyingError.localizedDescription)")
+                            }
+                            errors.append(error)
+                        }
+                    }
+                }
+            }
+            
+            if !errors.isEmpty && moved.isEmpty {
+                Self.logger.error("🧩 ❌ 所有文件移动失败")
+                throw errors.first!
+            }
+            
+            Self.logger.error("🧩 ✅ 移动操作完成，成功: \(moved.count), 失败: \(errors.count)")
             return moved
-        } completion: { _ in }
+        } completion: { result in
+            switch result {
+            case .success(let movedURLs):
+                Self.logger.error("🧩 ✅ 移动操作成功完成，共移动 \(movedURLs.count) 个文件")
+                #if FINDER_SYNC
+                // 确保移动后的文件可见
+                if !movedURLs.isEmpty {
+                    DispatchQueue.main.async {
+                        // 可以在这里添加选中文件的逻辑
+                    }
+                }
+                #endif
+            case .failure(let error):
+                Self.logger.error("🧩 ❌ 移动操作失败: \(error.localizedDescription)")
+            }
+        }
     }
     
     public func handleNewFileAction(item: NewFileItem, targetURL: URL) {
@@ -1538,7 +1965,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             case .success(let fileURLAny):
                 if let fileURL = fileURLAny as? URL {
                     Self.logger.error("🧩 文件创建成功，文件路径: \(fileURL.path)")
-                    if let shared = UserDefaults(suiteName: UserDefaultsKeys.appGroup), shared.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) {
+                if let shared = UserDefaults(suiteName: UserDefaultsKeys.appGroup), shared.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable) {
                         Self.logger.error("🧩 自动打开已启用，准备打开文件")
                         #if FINDER_SYNC
                         // FinderSync 环境：需要先获取安全作用域访问权限才能打开文件

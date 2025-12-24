@@ -36,6 +36,8 @@ class FinderSyncAuthorization {
     
     // 重构后的权限检查方法，增加 keepAccess 参数
     func checkPermission(for url: URL, keepAccess: Bool = false, recursiveCheck: Bool = false) -> Bool {
+        Self.logger.error("🧩 🔍 checkPermission 开始，检查路径: \(url.path)")
+        Self.logger.error("🧩 🔍 检查路径（完整）: \(url.absoluteString)")
         Self.logger.error("🧩 参数: keepAccess = \(keepAccess), recursiveCheck = \(recursiveCheck)")
         
         // 首先检查文件系统权限
@@ -361,6 +363,8 @@ class FinderSyncAuthorization {
             }
             
             // 同时保存安全作用域书签供主应用使用
+            // 注意：如果传入的是普通书签数据（而不是安全作用域书签），仍然尝试保存
+            // 因为普通书签已经成功保存到 App Group，这对于 FinderSync 扩展来说已经足够了
             let securityKey = securityBookmarkKey(for: folderURL)
             UserDefaults.standard.set(bookmarkData, forKey: securityKey)
             UserDefaults.standard.synchronize()
@@ -371,6 +375,8 @@ class FinderSyncAuthorization {
             if let savedSecurityData = UserDefaults.standard.data(forKey: securityKey) {
                 if savedSecurityData.count != bookmarkData.count {
                     Self.logger.error("🧩 警告: 保存的数据大小不匹配")
+                } else {
+                    Self.logger.error("🧩 ✅ 成功保存安全作用域书签到 UserDefaults: \(folderURL.path)")
                 }
             } else {
                 // 如果验证失败，再尝试一次同步
@@ -378,12 +384,13 @@ class FinderSyncAuthorization {
                 
                 // 再次验证
                 if let retryData = UserDefaults.standard.data(forKey: securityKey) {
-                    // 重试成功
+                    Self.logger.error("🧩 ✅ 重试后成功保存安全作用域书签: \(folderURL.path)")
                 } else {
-                    let error = NSError(domain: "AuthorizationError",
-                                      code: 2003,
-                                      userInfo: [NSLocalizedDescriptionKey: "无法保存安全作用域书签到 UserDefaults，验证失败"])
-                    throw error
+                    // 如果安全作用域书签保存失败，但普通书签已经成功保存，记录警告但不抛出错误
+                    // 因为普通书签已经足够让 FinderSync 扩展访问文件了
+                    Self.logger.error("🧩 ⚠️ 无法保存安全作用域书签到 UserDefaults，但普通书签已成功保存: \(folderURL.path)")
+                    Self.logger.error("🧩 ⚠️ 普通书签已足够使用，不会影响文件访问功能")
+                    // 不抛出错误，因为普通书签已经成功保存
                 }
             }
         } catch let error as NSError {
@@ -419,6 +426,8 @@ class FinderSyncAuthorization {
 //#if FINDER_SYNC
     // 安全地执行需要文件访问权限的操作
     func withSecureAccess<T>(for url: URL, operation: @escaping () throws -> T, completion: @escaping (Result<T, Error>) -> Void) {
+        Self.logger.error("🧩 🔐 withSecureAccess 开始，请求访问路径: \(url.path)")
+        Self.logger.error("🧩 📂 请求访问路径（完整）: \(url.absoluteString)")
         
         #if STANDALONE
         do {
@@ -432,10 +441,13 @@ class FinderSyncAuthorization {
         
         // 如果是文件，则获取其所在目录；如果是目录，则直接使用该目录
         let folderURL = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
+        Self.logger.error("🧩 📁 计算出的目录路径: \(folderURL.path)")
         
         // 如果已有直接权限，直接执行操作
         let manager = FileManager.default
-        if manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path) {
+        let hasDirectPermission = manager.isWritableFile(atPath: url.path) && manager.isReadableFile(atPath: url.path)
+        Self.logger.error("🧩 ✅ 直接权限检查结果: \(hasDirectPermission), 路径: \(url.path)")
+        if hasDirectPermission {
             do {
                 let result = try operation()
                 completion(.success(result))
@@ -447,9 +459,11 @@ class FinderSyncAuthorization {
         
         // 在 FinderSync 扩展中处理
         let securityKey = securityBookmarkKey(for: folderURL)
+        Self.logger.error("🧩 🔑 安全作用域书签键: \(securityKey)")
         
         // 尝试使用现有书签
         if let bookmarkData = extensionDefaults.data(forKey: securityKey) {
+            Self.logger.error("🧩 📖 找到现有安全作用域书签，目录: \(folderURL.path)")
             do {
                 var isStale = false
                 let resolvedURL = try URL(
@@ -458,6 +472,10 @@ class FinderSyncAuthorization {
                     relativeTo: nil,
                     bookmarkDataIsStale: &isStale
                 )
+                
+                Self.logger.error("🧩 🔗 解析书签成功，解析后的路径: \(resolvedURL.path)")
+                Self.logger.error("🧩 🔗 解析后的路径（完整）: \(resolvedURL.absoluteString)")
+                Self.logger.error("🧩 ⏰ 书签是否过期: \(isStale)")
                 
                 if isStale {
                     // 书签过期，尝试重新创建
@@ -473,20 +491,28 @@ class FinderSyncAuthorization {
                 }
                 
                 // 尝试开始访问安全作用域资源
+                Self.logger.error("🧩 🚪 尝试开始访问安全作用域资源，路径: \(resolvedURL.path)")
                 if resolvedURL.startAccessingSecurityScopedResource() {
+                    Self.logger.error("🧩 ✅ 成功开始访问安全作用域资源，路径: \(resolvedURL.path)")
+                    Self.logger.error("🧩 🎯 准备执行操作，目标路径: \(url.path)")
                     do {
                         // 执行操作
                         let result = try operation()
+                        Self.logger.error("🧩 ✅ 操作执行成功，目标路径: \(url.path)")
                         // 操作完成后停止访问
                         resolvedURL.stopAccessingSecurityScopedResource()
+                        Self.logger.error("🧩 🔒 已停止访问安全作用域资源，路径: \(resolvedURL.path)")
                         // 返回结果
                         completion(.success(result))
                     } catch {
+                        Self.logger.error("🧩 ❌ 操作执行失败，目标路径: \(url.path), 错误: \(error.localizedDescription)")
                         // 确保在出错时也停止访问
                         resolvedURL.stopAccessingSecurityScopedResource()
+                        Self.logger.error("🧩 🔒 已停止访问安全作用域资源（错误情况），路径: \(resolvedURL.path)")
                         completion(.failure(error))
                     }
                 } else {
+                    Self.logger.error("🧩 ❌ 无法开始访问安全作用域资源，路径: \(resolvedURL.path)")
                     // 无法开始访问，尝试重新创建书签
                     extensionDefaults.removeObject(forKey: securityKey)
                     if createSecurityBookmarkFromMinimal(for: folderURL) {
@@ -494,6 +520,7 @@ class FinderSyncAuthorization {
                         withSecureAccess(for: url, operation: operation, completion: completion)
                     } else {
                         // 无法创建新书签，请求用户授权
+                        Self.logger.error("🧩 🔔 无法创建新书签，请求用户授权，路径: \(url.path)")
                         requestUserAuthorization(for: url, operation: operation, completion: completion)
                     }
                 }
@@ -509,92 +536,19 @@ class FinderSyncAuthorization {
                 }
             }
         } else {
-            // 如果当前目录没有书签，尝试查找有权限的父目录
-            if let accessibleParent = findAccessibleParentDirectory(for: folderURL) {
-                Self.logger.error("🧩 找到有权限的父目录: \(accessibleParent.path)")
-                
-                // 使用父目录的权限执行操作
-                let parentSecurityKey = securityBookmarkKey(for: accessibleParent)
-                
-                if let parentBookmarkData = extensionDefaults.data(forKey: parentSecurityKey) {
-                    do {
-                        var isStale = false
-                        let resolvedURL = try URL(
-                            resolvingBookmarkData: parentBookmarkData,
-                            options: .withSecurityScope,
-                            relativeTo: nil,
-                            bookmarkDataIsStale: &isStale
-                        )
-                        
-                        if isStale {
-                            // 书签过期，尝试重新创建
-                            extensionDefaults.removeObject(forKey: parentSecurityKey)
-                            if createSecurityBookmarkFromMinimal(for: accessibleParent) {
-                                // 递归调用自身，使用新创建的书签
-                                withSecureAccess(for: url, operation: operation, completion: completion)
-                            } else {
-                                // 无法创建新书签，请求用户授权
-                                requestUserAuthorization(for: url, operation: operation, completion: completion)
-                            }
-                            return
-                        }
-                        
-                        // 尝试开始访问安全作用域资源
-                        if resolvedURL.startAccessingSecurityScopedResource() {
-                            do {
-                                // 执行操作
-                                let result = try operation()
-                                // 操作完成后停止访问
-                                resolvedURL.stopAccessingSecurityScopedResource()
-                                // 返回结果
-                                completion(.success(result))
-                            } catch {
-                                // 确保在出错时也停止访问
-                                resolvedURL.stopAccessingSecurityScopedResource()
-                                completion(.failure(error))
-                            }
-                        } else {
-                            // 无法开始访问，尝试重新创建书签
-                            extensionDefaults.removeObject(forKey: parentSecurityKey)
-                            if createSecurityBookmarkFromMinimal(for: accessibleParent) {
-                                // 递归调用自身，使用新创建的书签
-                                withSecureAccess(for: url, operation: operation, completion: completion)
-                            } else {
-                                // 无法创建新书签，请求用户授权
-                                requestUserAuthorization(for: url, operation: operation, completion: completion)
-                            }
-                        }
-                    } catch {
-                        // 解析书签失败，尝试重新创建
-                        extensionDefaults.removeObject(forKey: parentSecurityKey)
-                        if createSecurityBookmarkFromMinimal(for: accessibleParent) {
-                            // 递归调用自身，使用新创建的书签
-                            withSecureAccess(for: url, operation: operation, completion: completion)
-                        } else {
-                            // 无法创建新书签，请求用户授权
-                            requestUserAuthorization(for: url, operation: operation, completion: completion)
-                        }
-                    }
-                } else {
-                    // 没有找到父目录的书签，尝试创建
-                    if createSecurityBookmarkFromMinimal(for: accessibleParent) {
-                        // 递归调用自身，使用新创建的书签
-                        withSecureAccess(for: url, operation: operation, completion: completion)
-                    } else {
-                        // 无法创建书签，请求用户授权
-                        requestUserAuthorization(for: url, operation: operation, completion: completion)
-                    }
-                }
-            } else {
-                // 没有找到有权限的父目录，尝试创建当前目录的书签
-                if createSecurityBookmarkFromMinimal(for: folderURL) {
-                    // 递归调用自身，使用新创建的书签
-                    withSecureAccess(for: url, operation: operation, completion: completion)
-                } else {
-                    // 无法创建书签，请求用户授权
-                    requestUserAuthorization(for: url, operation: operation, completion: completion)
-                }
+            // 如果当前目录没有书签，先尝试从普通书签创建
+            Self.logger.error("🧩 源目录没有安全作用域书签，尝试从普通书签创建: \(folderURL.path)")
+            if createSecurityBookmarkFromMinimal(for: folderURL) {
+                // 递归调用自身，使用新创建的书签
+                Self.logger.error("🧩 成功从普通书签创建安全作用域书签，递归调用")
+                withSecureAccess(for: url, operation: operation, completion: completion)
+                return
             }
+            
+            // 无法从普通书签创建，直接请求用户授权
+            Self.logger.error("🧩 无法从普通书签创建安全作用域书签，直接请求用户授权: \(folderURL.path)")
+            requestUserAuthorization(for: url, operation: operation, completion: completion)
+            return
         }
     }
     
@@ -605,6 +559,37 @@ class FinderSyncAuthorization {
         Self.logger.error("🧩 🔔 开始请求用户授权")
         Self.logger.error("🧩 📝 请求路径: \(url.path)")
         Self.logger.error("🧩 🏷 通知名称: \(notificationName)")
+        
+        // 检查是否为外接文件系统（如 USB 磁盘）
+        let fileManager = FileManager.default
+        let pathComponents = url.pathComponents
+        if pathComponents.count > 1 {
+            // 检查路径是否在 /Volumes 下（外接磁盘通常挂载在这里）
+            if pathComponents[0] == "/" && pathComponents.count > 1 {
+                let firstComponent = pathComponents[1]
+                if firstComponent == "Volumes" && pathComponents.count > 2 {
+                    // 这是外接文件系统
+                    let volumeName = pathComponents[2]
+                    let volumePath = "/Volumes/\(volumeName)"
+                    Self.logger.error("🧩 💾 检测到外接文件系统")
+                    Self.logger.error("🧩 💾 卷路径: \(volumePath)")
+                    Self.logger.error("🧩 💾 卷名称: \(volumeName)")
+                    
+                    // 检查卷是否可访问
+                    if fileManager.fileExists(atPath: volumePath) {
+                        Self.logger.error("🧩 ✅ 外接文件系统可访问")
+                    } else {
+                        Self.logger.error("🧩 ⚠️ 外接文件系统可能已移除")
+                    }
+                } else {
+                    Self.logger.error("🧩 💿 内置文件系统")
+                }
+            } else {
+                Self.logger.error("🧩 💿 内置文件系统")
+            }
+        } else {
+            Self.logger.error("🧩 💿 内置文件系统")
+        }
         
         // 设置通知观察者
         let center = DistributedNotificationCenter.default()
