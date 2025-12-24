@@ -50,108 +50,74 @@ class ActionManager {
             NSLog("🏠 主目录: \(homeDir)")
             #endif
             
-            // 使用 FinderSyncAuthorization 执行需要权限的操作
-            FinderSyncAuthorization.shared.withSecureAccess(for: realDesktopURL) {
-                var createdLinks: [URL] = []
-                var errors: [Error] = []
+            // 按源目录分组文件
+            let filesBySourceDirectory = Dictionary(grouping: urls) { url -> URL in
+                return url.deletingLastPathComponent()
+            }
+            
+            Self.logger.error("🧩 开始创建快捷方式，源文件分布在 \(filesBySourceDirectory.count) 个目录中")
+            
+            // 为每个源目录单独处理，使用 withSecureAccess 自动处理权限申请
+            for (sourceDirectory, filesInDirectory) in filesBySourceDirectory {
+                Self.logger.error("🧩 处理源目录: \(sourceDirectory.path)，文件数量: \(filesInDirectory.count)")
                 
-                for url in urls {
-                    do {
-                        // 为源文件所在目录请求权限
-                        let sourceDirectory = url.deletingLastPathComponent()
-                       
-                        let destinationURL = realDesktopURL.appendingPathComponent(url.originalLastPathComponent)
+                // 如果源目录和桌面目录相同，只需要获取一次权限
+                if sourceDirectory.path == realDesktopURL.path {
+                    Self.logger.error("🧩 源目录和桌面目录相同，只需获取一次权限")
+                    FinderSyncAuthorization.shared.withSecureAccess(for: realDesktopURL) {
+                        guard let strongSelf = self else {
+                            throw NSError(domain: "com.macgo.rightclicks", code: -1, userInfo: [NSLocalizedDescriptionKey: "ActionManager 已被释放"])
+                        }
+                        return try strongSelf.createSymbolicLinks(filesInDirectory: filesInDirectory, targetDirectory: realDesktopURL, fileManager: fileManager)
+                    } completion: { result in
+                        guard let strongSelf = self else { return }
+                        strongSelf.handleCreateSymbolicLinksResult(result: result)
+                    }
+                } else {
+                    // 源目录和桌面目录不同，需要分别获取权限
+                    // 先获取桌面目录权限（会自动触发权限申请）
+                    FinderSyncAuthorization.shared.withSecureAccess(for: realDesktopURL) {
+                        Self.logger.error("🧩 ✅ 已获取桌面目录权限")
                         
-                        // 如果目标位置已存在同名文件，生成新的文件名
-                        var finalDestinationURL = destinationURL
-                        var counter = 1
-                        while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
-                            let newName = "\(url.originalLastPathComponentWithoutExtension) (\(counter))\(url.originalPathExtension.isEmpty ? "" : ".\(url.originalPathExtension)")"
-                            finalDestinationURL = realDesktopURL.appendingPathComponent(newName)
-                            counter += 1
+                        guard let strongSelf = self else {
+                            throw NSError(domain: "com.macgo.rightclicks", code: -1, userInfo: [NSLocalizedDescriptionKey: "ActionManager 已被释放"])
                         }
                         
-                        // 直接使用 FileManager 创建符号链接
-                        try fileManager.createSymbolicLink(at: finalDestinationURL, withDestinationURL: url)
-                        NSLog("成功创建快捷方式：\(finalDestinationURL.originalPath)")
-                        createdLinks.append(finalDestinationURL)
+                        // 在桌面目录权限内，获取源目录权限并创建快捷方式
+                        // 使用信号量同步等待内层异步操作完成
+                        let semaphore = DispatchSemaphore(value: 0)
+                        var result: Result<[URL], Error>!
                         
-                    } catch {
-                        NSLog("使用 FileManager 创建快捷方式失败，尝试使用命令行方式: \(error.localizedDescription)")
-                        
-                        do {
-                            let destinationURL = realDesktopURL.appendingPathComponent(url.originalLastPathComponent)
-                            
-                            // 如果目标位置已存在同名文件，生成新的文件名
-                            var finalDestinationURL = destinationURL
-                            var counter = 1
-                            while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
-                                let newName = "\(url.originalLastPathComponentWithoutExtension) (\(counter))\(url.originalPathExtension.isEmpty ? "" : ".\(url.originalPathExtension)")"
-                                finalDestinationURL = realDesktopURL.appendingPathComponent(newName)
-                                counter += 1
-                            }
-                            
-                            // 尝试使用命令行方式创建符号链接
-                            let task = Process()
-                            task.executableURL = URL(fileURLWithPath: "/bin/ln")
-                            task.arguments = ["-s", url.originalPath.escapedPath(), finalDestinationURL.originalPath.escapedPath()]
-                            
-                            let pipe = Pipe()
-                            task.standardError = pipe
-                            
-                            try task.run()
-                            task.waitUntilExit()
-                            
-                            if task.terminationStatus == 0 {
-                                NSLog("成功创建快捷方式（使用命令行）：\(finalDestinationURL.originalPath)")
-                                createdLinks.append(finalDestinationURL)
-                            } else {
-                                let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                                let errorMessage = String(data: data, encoding: .utf8) ?? "未知错误"
-                                let error = NSError(domain: "com.macgo.rightclicks",
-                                                  code: Int(task.terminationStatus),
-                                                  userInfo: [NSLocalizedDescriptionKey: errorMessage])
-                                errors.append(error)
-                                NSLog("命令行创建快捷方式失败：\(errorMessage)")
-                            }
+                        FinderSyncAuthorization.shared.withSecureAccess(for: sourceDirectory) {
+                            Self.logger.error("🧩 ✅ 已获取源目录权限: \(sourceDirectory.path)")
+                            do {
+                                let links = try strongSelf.createSymbolicLinks(filesInDirectory: filesInDirectory, targetDirectory: realDesktopURL, fileManager: fileManager)
+                                return links
                         } catch {
-                            errors.append(error)
-                            NSLog("创建快捷方式失败：\(error.localizedDescription)")
+                                throw error
+                            }
+                        } completion: { innerResult in
+                            result = innerResult
+                            semaphore.signal()
                         }
-                    }
-                }
-                
-                // 如果有错误但也有成功创建的链接，返回成功创建的链接
-                if !errors.isEmpty {
-                    if createdLinks.isEmpty {
-                        // 如果没有成功创建任何链接，抛出第一个错误
-                        throw errors.first!
-                    } else {
-                        // 如果有部分链接创建成功，记录警告但返回成功创建的链接
-                        NSLog("FinderSync: 部分快捷方式创建失败，共 \(errors.count) 个错误")
-                    }
-                }
-                
-                return createdLinks
+                        
+                        // 等待内层操作完成（最多等待30秒）
+                        if semaphore.wait(timeout: .now() + 30) == .timedOut {
+                            Self.logger.error("🧩 ❌ 等待源目录权限超时")
+                            throw NSError(domain: "com.macgo.rightclicks", code: -1, userInfo: [NSLocalizedDescriptionKey: "获取源目录权限超时"])
+                        }
+                        
+                        // 根据结果抛出错误或返回成功
+                        switch result! {
+                        case .success(let links):
+                            return links
+                        case .failure(let error):
+                            throw error
+                        }
             } completion: { result in
-                switch result {
-                case .success(let createdURLs):
-                    if let urls = createdURLs as? [URL], !urls.isEmpty {
-                        NSLog("FinderSync: 创建快捷方式操作成功完成，共创建 \(urls.count) 个快捷方式")
-                        // 可以在这里添加成功后的操作，如选中创建的快捷方式
-                        // self?.selectItemsInFinder(urls: urls)
+                        guard let strongSelf = self else { return }
+                        strongSelf.handleCreateSymbolicLinksResult(result: result)
                     }
-                case .failure(let error):
-                    NSLog("FinderSync: 创建快捷方式操作失败: \(error.localizedDescription)")
-                    // 显示错误提示
-//                    DispatchQueue.main.async {
-//                        let alert = NSAlert()
-//                        alert.messageText = "创建快捷方式失败"
-//                        alert.informativeText = error.localizedDescription
-//                        alert.alertStyle = .warning
-//                        alert.addButton(withTitle: "确定")
-//                        alert.runModal()
-//                    }
                 }
             }
         }
@@ -261,61 +227,100 @@ class ActionManager {
             
             Self.logger.error("🧩 准备粘贴 \(self.cutFiles.count) 个文件")
             
-            // 使用 withSecureAccess 获取权限后执行粘贴操作
+            // 按目录分组源文件，为每个目录单独获取权限
+            let filesBySourceDirectory = Dictionary(grouping: self.cutFiles) { url -> URL in
+                return url.deletingLastPathComponent()
+            }
+            
+            Self.logger.error("🧩 源文件分布在 \(filesBySourceDirectory.count) 个目录中")
+            
+            // 先获取目标目录的权限
             FinderSyncAuthorization.shared.withSecureAccess(for: targetDirectory) {
-                let fileManager = FileManager.default
-                var movedFiles: [URL] = [] // 记录成功移动的文件
+            let fileManager = FileManager.default
+            var movedFiles: [URL] = [] // 记录成功移动的文件
+                var errors: [Error] = []
                 
-                // 移动所有剪切的文件到目标目录
-                for sourceURL in self.cutFiles {
-                    Self.logger.error("🧩 处理文件: \(sourceURL.path)")
+                // 为每个源目录获取权限并移动文件
+                for (sourceDirectory, filesInDirectory) in filesBySourceDirectory {
+                    Self.logger.error("🧩 处理源目录: \(sourceDirectory.path)，文件数量: \(filesInDirectory.count)")
                     
-                    let fileName = sourceURL.originalLastPathComponent
-                    let destinationURL = targetDirectory.appendingPathComponent(fileName)
-                    
-                    // 检查目标位置是否已存在同名文件
-                    var finalDestinationURL = destinationURL
-                    var counter = 1
-                    while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
-                        let fileNameWithoutExt = sourceURL.originalLastPathComponentWithoutExtension
-                        let fileExt = sourceURL.originalPathExtension
-                        let newName = "\(fileNameWithoutExt) (\(counter))\(fileExt.isEmpty ? "" : ".\(fileExt)")"
-                        finalDestinationURL = targetDirectory.appendingPathComponent(newName)
-                        counter += 1
-                    }
-                    
-                    do {
-                        // 检查源文件是否存在
-                        guard fileManager.fileExists(atPath: sourceURL.originalPath) else {
-                            Self.logger.error("🧩 ❌ 源文件不存在：\(sourceURL.originalPath)")
+                    // 如果源目录和目标目录相同，已经获取了权限
+                    if sourceDirectory.path == targetDirectory.path {
+                        Self.logger.error("🧩 源目录和目标目录相同，已获取权限")
+                    } else {
+                        // 获取源目录的权限
+                        guard FinderSyncAuthorization.shared.checkAndRestoreAccess(for: sourceDirectory) else {
+                            Self.logger.error("🧩 ❌ 无法获取源目录权限: \(sourceDirectory.path)")
+                            for sourceURL in filesInDirectory {
+                                errors.append(NSError(domain: "ActionManager", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法获取源目录权限: \(sourceDirectory.path)"]))
+                            }
                             continue
                         }
-                        
-                        // 检查目标目录是否有写入权限
-                        guard fileManager.isWritableFile(atPath: targetDirectory.originalPath) else {
-                            Self.logger.error("🧩 ❌ 目标目录没有写入权限：\(targetDirectory.originalPath)")
-                            continue
-                        }
-                        
-                        Self.logger.error("🧩 移动文件: \(sourceURL.path) -> \(finalDestinationURL.path)")
-                        try fileManager.moveItem(at: sourceURL, to: finalDestinationURL)
-                        movedFiles.append(finalDestinationURL)
-                        Self.logger.error("🧩 ✅ 成功移动文件到：\(finalDestinationURL.originalPath)")
-                    } catch {
-                        Self.logger.error("🧩 ❌ 移动文件失败：\(error.localizedDescription)")
+                        Self.logger.error("🧩 ✅ 已获取源目录权限: \(sourceDirectory.path)")
                     }
+                    
+                    // 移动该目录下的所有文件
+                    for sourceURL in filesInDirectory {
+                        Self.logger.error("🧩 处理文件: \(sourceURL.path)")
+                        
+                let fileName = sourceURL.originalLastPathComponent
+                let destinationURL = targetDirectory.appendingPathComponent(fileName)
+                
+                // 检查目标位置是否已存在同名文件
+                var finalDestinationURL = destinationURL
+                var counter = 1
+                while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
+                    let fileNameWithoutExt = sourceURL.originalLastPathComponentWithoutExtension
+                    let fileExt = sourceURL.originalPathExtension
+                    let newName = "\(fileNameWithoutExt) (\(counter))\(fileExt.isEmpty ? "" : ".\(fileExt)")"
+                    finalDestinationURL = targetDirectory.appendingPathComponent(newName)
+                    counter += 1
                 }
                 
-                // 确保移动后的文件可见
-                if !movedFiles.isEmpty {
+                do {
+                    // 检查源文件是否存在
+                    guard fileManager.fileExists(atPath: sourceURL.originalPath) else {
+                                Self.logger.error("🧩 ❌ 源文件不存在：\(sourceURL.originalPath)")
+                        continue
+                    }
+                    
+                    // 检查目标目录是否有写入权限
+                    guard fileManager.isWritableFile(atPath: targetDirectory.originalPath) else {
+                                Self.logger.error("🧩 ❌ 目标目录没有写入权限：\(targetDirectory.originalPath)")
+                        continue
+                    }
+                    
+                            Self.logger.error("🧩 移动文件: \(sourceURL.path) -> \(finalDestinationURL.path)")
+                    try fileManager.moveItem(at: sourceURL, to: finalDestinationURL)
+                    movedFiles.append(finalDestinationURL)
+                            Self.logger.error("🧩 ✅ 成功移动文件到：\(finalDestinationURL.originalPath)")
+                } catch {
+                            Self.logger.error("🧩 ❌ 移动文件失败：\(error.localizedDescription)")
+                            errors.append(error)
+                        }
+                    }
+                    
+                    // 释放源目录权限（如果与目标目录不同）
+                    if sourceDirectory.path != targetDirectory.path {
+                        FinderSyncAuthorization.shared.stopAccessing(for: sourceDirectory)
+                }
+            }
+            
+            // 确保移动后的文件可见
+            if !movedFiles.isEmpty {
                     Self.logger.error("🧩 确保移动后的文件可见，数量: \(movedFiles.count)")
-                    self.showFiles(movedFiles)
+                self.showFiles(movedFiles)
+            }
+            
+            // 清空剪切文件记录
+            self.cutFiles.removeAll()
+                
+                if !errors.isEmpty && movedFiles.isEmpty {
+                    // 如果所有操作都失败，抛出第一个错误
+                    throw errors.first!
                 }
                 
-                // 清空剪切文件记录
-                self.cutFiles.removeAll()
                 Self.logger.error("🧩 ✅ 粘贴操作完成，成功移动 \(movedFiles.count) 个文件")
-                
                 return movedFiles
             } completion: { result in
                 switch result {
@@ -331,6 +336,8 @@ class ActionManager {
         actionHandlers[.compressToZip] = { [weak self] _, urls, _ in
             guard let self = self, let firstURL = urls.first else { return }
             
+            Self.logger.error("🧩 开始压缩操作，文件数量: \(urls.count)")
+            
             // 获取目标文件夹（始终使用父文件夹）
             let destinationFolder = firstURL.deletingLastPathComponent()
             
@@ -338,38 +345,73 @@ class ActionManager {
             let zipFileName = self.generateZipFileName(for: urls)
             let zipFileURL = destinationFolder.appendingPathComponent(zipFileName)
             
+            Self.logger.error("🧩 目标目录: \(destinationFolder.path)")
+            Self.logger.error("🧩 压缩文件名: \(zipFileName)")
+            
+            // 按目录分组源文件
+            let filesByDirectory = Dictionary(grouping: urls) { url -> URL in
+                return url.deletingLastPathComponent()
+            }
+            
+            Self.logger.error("🧩 源文件分布在 \(filesByDirectory.count) 个目录中")
+            
             // 使用 FinderSyncAuthorization 执行需要权限的操作
             FinderSyncAuthorization.shared.withSecureAccess(for: destinationFolder) {
-                NSLog("FinderSync: 开始压缩文件: \(urls)")
+                Self.logger.error("🧩 已获取目标目录权限，开始压缩文件")
                 
                 // 创建临时目录
                 let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
                 try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+                Self.logger.error("🧩 创建临时目录: \(tempDir.path)")
                 
-                // 复制文件到临时目录
-                for url in urls {
+                // 为每个源目录获取权限并复制文件
+                for (sourceDirectory, filesInDirectory) in filesByDirectory {
+                    Self.logger.error("🧩 处理源目录: \(sourceDirectory.path)，文件数量: \(filesInDirectory.count)")
+                    
+                    // 如果源目录和目标目录不同，需要获取源目录权限
+                    if sourceDirectory.path != destinationFolder.path {
+                        guard FinderSyncAuthorization.shared.checkAndRestoreAccess(for: sourceDirectory) else {
+                            Self.logger.error("🧩 ❌ 无法获取源目录权限: \(sourceDirectory.path)")
+                            throw NSError(domain: "ActionManager", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法获取源目录权限: \(sourceDirectory.path)"])
+                        }
+                        Self.logger.error("🧩 ✅ 已获取源目录权限: \(sourceDirectory.path)")
+                    }
+                    
+                    // 复制该目录下的所有文件到临时目录
+                    for url in filesInDirectory {
                     let fileName = url.lastPathComponent
                     let destURL = tempDir.appendingPathComponent(fileName)
                     
+                        Self.logger.error("🧩 复制文件: \(url.path) -> \(destURL.path)")
                     try FileManager.default.copyItem(at: url, to: destURL)
                 }
+                    
+                    // 释放源目录权限（如果与目标目录不同）
+                    if sourceDirectory.path != destinationFolder.path {
+                        FinderSyncAuthorization.shared.stopAccessing(for: sourceDirectory)
+                    }
+                }
+                
+                Self.logger.error("🧩 所有文件已复制到临时目录，开始压缩")
                 
                 // 执行压缩
                 try self.compressFolder(tempDir, to: zipFileURL)
                 
+                Self.logger.error("🧩 压缩完成，清理临时目录")
+                
                 // 清理临时目录
                 try FileManager.default.removeItem(at: tempDir)
                 
-                NSLog("FinderSync: 压缩完成: \(zipFileURL.path)")
+                Self.logger.error("🧩 ✅ 压缩完成: \(zipFileURL.path)")
                 return zipFileURL
             } completion: { result in
                 switch result {
                 case .success(let zipURL):
-                    NSLog("FinderSync: 压缩操作成功完成: \(zipURL.path)")
+                    Self.logger.error("🧩 ✅ 压缩操作成功完成: \(zipURL.path)")
                     // 可以在这里添加成功后的操作，如选中新创建的 zip 文件
                     self.selectItemsInFinder(urls: [zipURL])
                 case .failure(let error):
-                    NSLog("FinderSync: 压缩操作失败: \(error.localizedDescription)")
+                    Self.logger.error("🧩 ❌ 压缩操作失败: \(error.localizedDescription)")
                     // 显示错误提示
                     DispatchQueue.main.async {
                         let alert = NSAlert()
@@ -1456,6 +1498,104 @@ class ActionManager {
             self?.executeScript(target: target, selectedURLs: urls, menuItem: menuItem)
         }
         
+    }
+    
+    // 提取创建符号链接的逻辑到单独方法
+    private func createSymbolicLinks(filesInDirectory: [URL], targetDirectory: URL, fileManager: FileManager) throws -> [URL] {
+        var createdLinks: [URL] = []
+        var errors: [Error] = []
+        
+        for url in filesInDirectory {
+            do {
+                let destinationURL = targetDirectory.appendingPathComponent(url.originalLastPathComponent)
+                
+                // 如果目标位置已存在同名文件，生成新的文件名
+                var finalDestinationURL = destinationURL
+                var counter = 1
+                while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
+                    let newName = "\(url.originalLastPathComponentWithoutExtension) (\(counter))\(url.originalPathExtension.isEmpty ? "" : ".\(url.originalPathExtension)")"
+                    finalDestinationURL = targetDirectory.appendingPathComponent(newName)
+                    counter += 1
+                }
+                
+                Self.logger.error("🧩 创建快捷方式: \(url.path) -> \(finalDestinationURL.path)")
+                
+                // 直接使用 FileManager 创建符号链接
+                try fileManager.createSymbolicLink(at: finalDestinationURL, withDestinationURL: url)
+                Self.logger.error("🧩 ✅ 成功创建快捷方式：\(finalDestinationURL.originalPath)")
+                createdLinks.append(finalDestinationURL)
+                
+            } catch {
+                Self.logger.error("🧩 ❌ 使用 FileManager 创建快捷方式失败，尝试使用命令行方式: \(error.localizedDescription)")
+                
+                do {
+                    let destinationURL = targetDirectory.appendingPathComponent(url.originalLastPathComponent)
+                    
+                    // 如果目标位置已存在同名文件，生成新的文件名
+                    var finalDestinationURL = destinationURL
+                    var counter = 1
+                    while fileManager.fileExists(atPath: finalDestinationURL.originalPath) {
+                        let newName = "\(url.originalLastPathComponentWithoutExtension) (\(counter))\(url.originalPathExtension.isEmpty ? "" : ".\(url.originalPathExtension)")"
+                        finalDestinationURL = targetDirectory.appendingPathComponent(newName)
+                        counter += 1
+                    }
+                    
+                    // 尝试使用命令行方式创建符号链接
+                    let task = Process()
+                    task.executableURL = URL(fileURLWithPath: "/bin/ln")
+                    task.arguments = ["-s", url.originalPath.escapedPath(), finalDestinationURL.originalPath.escapedPath()]
+                    
+                    let pipe = Pipe()
+                    task.standardError = pipe
+                    
+                    try task.run()
+                    task.waitUntilExit()
+                    
+                    if task.terminationStatus == 0 {
+                        Self.logger.error("🧩 ✅ 成功创建快捷方式（使用命令行）：\(finalDestinationURL.originalPath)")
+                        createdLinks.append(finalDestinationURL)
+                    } else {
+                        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                        let errorMessage = String(data: data, encoding: .utf8) ?? "未知错误"
+                        let error = NSError(domain: "com.macgo.rightclicks",
+                                          code: Int(task.terminationStatus),
+                                          userInfo: [NSLocalizedDescriptionKey: errorMessage])
+                        errors.append(error)
+                        Self.logger.error("🧩 ❌ 命令行创建快捷方式失败：\(errorMessage)")
+                    }
+                } catch {
+                    errors.append(error)
+                    Self.logger.error("🧩 ❌ 创建快捷方式失败：\(error.localizedDescription)")
+                }
+            }
+        }
+        
+        // 如果有错误但也有成功创建的链接，返回成功创建的链接
+        if !errors.isEmpty {
+            if createdLinks.isEmpty {
+                // 如果没有成功创建任何链接，抛出第一个错误
+                throw errors.first!
+            } else {
+                // 如果有部分链接创建成功，记录警告但返回成功创建的链接
+                Self.logger.error("🧩 ⚠️ 部分快捷方式创建失败，共 \(errors.count) 个错误")
+            }
+        }
+        
+        return createdLinks
+    }
+    
+    // 处理创建符号链接的结果
+    private func handleCreateSymbolicLinksResult(result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            if !urls.isEmpty {
+                Self.logger.error("🧩 ✅ 创建快捷方式操作成功完成，共创建 \(urls.count) 个快捷方式")
+                // 可以在这里添加成功后的操作，如选中创建的快捷方式
+                // self?.selectItemsInFinder(urls: urls)
+            }
+        case .failure(let error):
+            Self.logger.error("🧩 ❌ 创建快捷方式操作失败: \(error.localizedDescription)")
+        }
     }
     
     func handle(actionType: MenuItemActionType, target:URL, urls: [URL], menuItem: MenuItemProtocol?) {
