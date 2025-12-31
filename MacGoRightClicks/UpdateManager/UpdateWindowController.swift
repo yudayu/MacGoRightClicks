@@ -8,9 +8,23 @@
 import SwiftUI
 import AppKit
 
+// MARK: - 本地化扩展
+extension Text {
+    init(localized key: String, comment: String = "") {
+        self.init(LocalizationManager.shared.localizedString(key, comment: comment))
+    }
+}
+
+extension String {
+    func localized(comment: String = "") -> String {
+        return LocalizationManager.shared.localizedString(self, comment: comment)
+    }
+}
+
 // MARK: - 更新窗口控制器
 class UpdateWindowController: NSWindowController, NSWindowDelegate {
     private let onClose: () -> Void
+    private let initialFileURL: URL?
     
     override func windowDidLoad() {
         super.windowDidLoad()
@@ -18,8 +32,9 @@ class UpdateWindowController: NSWindowController, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
     }
     
-    init(onClose: @escaping () -> Void) {
+    init(onClose: @escaping () -> Void, initialFileURL: URL? = nil) {
         self.onClose = onClose
+        self.initialFileURL = initialFileURL
         
         // 创建窗口
         let window = NSWindow(
@@ -55,7 +70,8 @@ class UpdateWindowController: NSWindowController, NSWindowDelegate {
         
         // 设置内容视图
         let contentView = UpdateDialogView(
-            onClose: onClose
+            onClose: onClose,
+            initialFileURL: initialFileURL
         )
         
         let hostingView = NSHostingView(rootView: contentView)
@@ -98,6 +114,7 @@ class UpdateWindowController: NSWindowController, NSWindowDelegate {
 // MARK: - 更新对话框视图
 struct UpdateDialogView: View {
     let onClose: () -> Void
+    let initialFileURL: URL?
     @State private var windowController: UpdateWindowController?
     
     @StateObject private var updateManager = UpdateManager.shared
@@ -106,51 +123,76 @@ struct UpdateDialogView: View {
     @State private var updateRemark: String?
     @State private var newVersion: String = ""
     
+    init(onClose: @escaping () -> Void, initialFileURL: URL? = nil) {
+        self.onClose = onClose
+        self.initialFileURL = initialFileURL
+    }
+    
     var body: some View {
         Group {
-            switch updateManager.currentStatus {
-            case .checking:
-                UpdateCheckingView(onClose: onClose)
-            case .available(let version, let url, let remark):
-                UpdateAvailableView(
-                    version: version,
-                    downloadURL: url,
-                    remark: remark,
-                    onDownload: { url in
-                        updateManager.downloadUpdate(from: url)
-                    },
-                    onSkip: {
-                        onClose()
-                    }
-                )
-            case .notAvailable:
-                UpdateNotAvailableView(
-                    onClose: onClose
-                )
-            case .error(let message):
-                UpdateErrorView(
-                    message: message,
-                    onRetry: {
-                        updateManager.checkForUpdates()
-                    },
-                    onClose: onClose
-                )
-            case .downloading(let progress):
-                UpdateDownloadingView(
-                    progress: progress,
-                    onCancel: {
-                        updateManager.cancelDownload()
-                        onClose()
-                    }
-                )
-            case .readyToInstall(let fileURL):
+            // 如果有初始文件URL，直接显示安装提示界面
+            if let fileURL = initialFileURL {
                 UpdateReadyToInstallView(
                     fileURL: fileURL,
                     onInstall: { url in
                         updateManager.installUpdate(from: url)
                     },
+                    onLater: {
+                        // 用户选择稍后安装，不清除待安装记录，下次启动时还会提示
+                        onClose()
+                    },
                     onClose: onClose
                 )
+            } else {
+                // 正常流程：根据状态显示不同界面
+                switch updateManager.currentStatus {
+                case .checking:
+                    UpdateCheckingView(onClose: onClose)
+                case .available(let version, let url, let remark):
+                    UpdateAvailableView(
+                        version: version,
+                        downloadURL: url,
+                        remark: remark,
+                        onDownload: { url in
+                            updateManager.downloadUpdate(from: url)
+                        },
+                        onSkip: {
+                            onClose()
+                        }
+                    )
+                case .notAvailable:
+                    UpdateNotAvailableView(
+                        onClose: onClose
+                    )
+                case .error(let message):
+                    UpdateErrorView(
+                        message: message,
+                        onRetry: {
+                            updateManager.checkForUpdates()
+                        },
+                        onClose: onClose
+                    )
+                case .downloading(let progress):
+                    UpdateDownloadingView(
+                        progress: progress,
+                        onCancel: {
+                            updateManager.cancelDownload()
+                            onClose()
+                        }
+                    )
+                case .readyToInstall(let fileURL):
+                    UpdateReadyToInstallView(
+                        fileURL: fileURL,
+                        onInstall: { url in
+                            updateManager.installUpdate(from: url)
+                        },
+                        onLater: {
+                            // 用户选择稍后安装，不清除待安装记录，下次启动时还会提示
+                            onClose()
+                        },
+                        onClose: onClose
+                    )
+                }
             }
         }
         .overlay(
@@ -171,7 +213,10 @@ struct UpdateDialogView: View {
             alignment: .topTrailing
         )
         .onAppear {
-            updateManager.checkForUpdates()
+            // 如果有初始文件URL，不需要检查更新
+            if initialFileURL == nil {
+                updateManager.checkForUpdates()
+            }
         }
     }
 }
@@ -187,13 +232,13 @@ struct UpdateCheckingView: View {
                 .padding(.top, 40)
             
             // 主标题
-            Text("软件更新")
+            Text(localized: "软件更新", comment: "Software update window title")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundColor(.primary)
                 .padding(.top, 20)
             
             // 状态标签
-            Text("正在检查更新…")
+            Text(localized: "正在检查更新…", comment: "Checking for updates status")
                 .font(.system(size: 14, weight: .regular))
                 .foregroundColor(.secondary)
                 .padding(.top, 8)
@@ -209,7 +254,7 @@ struct UpdateCheckingView: View {
             Spacer()
             
             // 取消按钮
-            Button("取消") {
+            Button("取消".localized(comment: "Cancel button")) {
                 print("SwiftUI: 取消按钮被点击")
                 // 直接关闭当前窗口
                 NSApp.keyWindow?.close()
@@ -243,13 +288,13 @@ struct UpdateAvailableView: View {
                 .padding(.top, 40)
             
             // 主标题
-            Text("发现RightFlow新版本")
+            Text(localized: "发现RightFlow新版本", comment: "New version found title")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundColor(.primary)
                 .padding(.top, 20)
             
             // 版本信息
-            Text("新版本: \(version)")
+            Text(String(format: "新版本: %@".localized(comment: "New version info"), version))
                 .font(.system(size: 14, weight: .regular))
                 .foregroundColor(.secondary)
                 .padding(.top, 8)
@@ -269,7 +314,7 @@ struct UpdateAvailableView: View {
             // 按钮区域
             HStack(spacing: 8) {
                 // 跳过该版本按钮
-                Button("跳过该版本") {
+                Button("跳过该版本".localized(comment: "Skip this version button")) {
                     print("SwiftUI: 跳过该版本按钮被点击")
                     // 直接关闭当前窗口
                     NSApp.keyWindow?.close()
@@ -279,7 +324,7 @@ struct UpdateAvailableView: View {
                 .frame(maxWidth: .infinity)
                 
                 // 立即更新按钮
-                Button("立即更新") {
+                Button("立即更新".localized(comment: "Update now button")) {
                     onDownload(downloadURL)
                 }
                 .buttonStyle(UpdateConfirmButtonStyle())
@@ -308,13 +353,13 @@ struct UpdateNotAvailableView: View {
                 .padding(.top, 40)
             
             // 主标题
-            Text("软件更新")
+            Text(localized: "软件更新", comment: "Software update window title")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundColor(.primary)
                 .padding(.top, 20)
             
             // 状态标签
-            Text("您的应用已是最新版本")
+            Text(localized: "您的应用已是最新版本", comment: "App is up to date status")
                 .font(.system(size: 14, weight: .regular))
                 .foregroundColor(.secondary)
                 .padding(.top, 8)
@@ -322,7 +367,7 @@ struct UpdateNotAvailableView: View {
             Spacer()
             
             // 关闭按钮
-            Button("关闭") {
+            Button("关闭".localized(comment: "Close button")) {
                 print("SwiftUI: 关闭按钮被点击")
                 // 直接关闭当前窗口
                 NSApp.keyWindow?.close()
@@ -354,13 +399,13 @@ struct UpdateErrorView: View {
                 .padding(.top, 40)
             
             // 主标题
-            Text("软件更新")
+            Text(localized: "软件更新", comment: "Software update window title")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundColor(.primary)
                 .padding(.top, 20)
             
             // 错误信息
-            Text("错误: \(message)")
+            Text(String(format: "错误: %@".localized(comment: "Error status"), message))
                 .font(.system(size: 14, weight: .regular))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -372,14 +417,14 @@ struct UpdateErrorView: View {
             // 按钮区域
             HStack(spacing: 8) {
                 // 重试按钮
-                Button("重试") {
+                Button("重试".localized(comment: "Retry button")) {
                     onRetry()
                 }
                 .buttonStyle(UpdateConfirmButtonStyle())
                 .frame(maxWidth: .infinity)
                 
                 // 取消按钮
-                Button("取消") {
+                Button("取消".localized(comment: "Cancel button")) {
                     print("SwiftUI: 错误界面取消按钮被点击")
                     // 直接关闭当前窗口
                     NSApp.keyWindow?.close()
@@ -412,14 +457,14 @@ struct UpdateDownloadingView: View {
                 .padding(.top, 40)
             
             // 主标题
-            Text("软件更新")
+            Text(localized: "软件更新", comment: "Software update window title")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundColor(.primary)
                 .padding(.top, 20)
             
             // 下载进度
             let percentage = Int(progress * 100)
-            Text("正在下载更新… \(percentage)%")
+            Text(String(format: "正在下载更新… %d%%".localized(comment: "Downloading update status"), percentage))
                 .font(.system(size: 14, weight: .regular))
                 .foregroundColor(.secondary)
                 .padding(.top, 8)
@@ -433,7 +478,7 @@ struct UpdateDownloadingView: View {
             Spacer()
             
             // 取消按钮
-            Button("取消") {
+            Button("取消".localized(comment: "Cancel button")) {
                 print("SwiftUI: 下载界面取消按钮被点击")
                 // 直接关闭当前窗口
                 NSApp.keyWindow?.close()
@@ -456,7 +501,15 @@ struct UpdateDownloadingView: View {
 struct UpdateReadyToInstallView: View {
     let fileURL: URL
     let onInstall: (URL) -> Void
+    let onLater: (() -> Void)?
     let onClose: () -> Void
+    
+    init(fileURL: URL, onInstall: @escaping (URL) -> Void, onLater: (() -> Void)? = nil, onClose: @escaping () -> Void) {
+        self.fileURL = fileURL
+        self.onInstall = onInstall
+        self.onLater = onLater
+        self.onClose = onClose
+    }
     
     var body: some View {
         VStack(spacing: 0) {
@@ -465,40 +518,83 @@ struct UpdateReadyToInstallView: View {
                 .padding(.top, 40)
             
             // 主标题
-            Text("软件更新")
+            Text(localized: "软件更新", comment: "Software update window title")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundColor(.primary)
                 .padding(.top, 20)
             
             // 状态标签
-            Text("更新已下载，准备安装")
+            Text(localized: "更新已下载，准备安装", comment: "Update ready to install status")
                 .font(.system(size: 14, weight: .regular))
                 .foregroundColor(.secondary)
                 .padding(.top, 8)
             
+            // 提示信息
+            Text(localized: "安装更新需要重启应用", comment: "Install update requires restart message")
+                .font(.system(size: 12, weight: .regular))
+                .foregroundColor(.secondary)
+                .padding(.top, 4)
+            
             Spacer()
             
             // 按钮区域
-            HStack(spacing: 8) {
-                // 立即安装按钮
-                Button("立即安装") {
-                    onInstall(fileURL)
+            if onLater != nil {
+                // 有"稍后安装"选项（自动升级模式）
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) {
+                        // 立即安装按钮
+                        Button("立即安装".localized(comment: "Install now button")) {
+                            print("UpdateWindowController: '立即安装' 按钮被点击")
+                            print("UpdateWindowController: 文件 URL: \(fileURL.path)")
+                            // 清除待安装记录
+                            UpdateManager.shared.clearPendingUpdate()
+                            print("UpdateWindowController: 调用 onInstall")
+                            onInstall(fileURL)
+                            print("UpdateWindowController: onInstall 调用完成")
+                        }
+                        .buttonStyle(UpdateConfirmButtonStyle())
+                        .frame(maxWidth: .infinity)
+                        
+                        // 稍后安装按钮
+                        Button("稍后安装".localized(comment: "Install later button")) {
+                            // 不清除待安装记录，下次启动时还会提示
+                            // 先关闭窗口
+                            NSApp.keyWindow?.close()
+                            onLater?()
+                        }
+                        .buttonStyle(UpdateCancelButtonStyle())
+                        .frame(maxWidth: .infinity)
+                    }
                 }
-                .buttonStyle(UpdateConfirmButtonStyle())
-                .frame(maxWidth: .infinity)
-                
-                // 取消按钮
-                Button("取消") {
-                    print("SwiftUI: 安装界面取消按钮被点击")
-                    // 直接关闭当前窗口
-                    NSApp.keyWindow?.close()
-                    onClose()
+                .padding(.horizontal, 32)
+                .padding(.bottom, 40)
+            } else {
+                // 没有"稍后安装"选项（手动升级模式）
+                HStack(spacing: 8) {
+                    // 立即安装按钮
+                    Button("立即安装".localized(comment: "Install now button")) {
+                        print("UpdateWindowController: '立即安装' 按钮被点击（无稍后选项）")
+                        print("UpdateWindowController: 文件 URL: \(fileURL.path)")
+                        print("UpdateWindowController: 调用 onInstall")
+                        onInstall(fileURL)
+                        print("UpdateWindowController: onInstall 调用完成")
+                    }
+                    .buttonStyle(UpdateConfirmButtonStyle())
+                    .frame(maxWidth: .infinity)
+                    
+                    // 取消按钮
+                    Button("取消".localized(comment: "Cancel button")) {
+                        print("SwiftUI: 安装界面取消按钮被点击")
+                        // 直接关闭当前窗口
+                        NSApp.keyWindow?.close()
+                        onClose()
+                    }
+                    .buttonStyle(UpdateCancelButtonStyle())
+                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(UpdateCancelButtonStyle())
-                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 32)
+                .padding(.bottom, 40)
             }
-            .padding(.horizontal, 32)
-            .padding(.bottom, 40)
         }
         .frame(width: 400, height: 358)
         .background(

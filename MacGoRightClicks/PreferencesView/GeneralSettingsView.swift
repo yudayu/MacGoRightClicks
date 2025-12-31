@@ -505,6 +505,13 @@ struct GeneralSettingsView: View {
     }
     
     private func openFullDiskAccessSettings() {
+#if APP_STORE
+        // APP_STORE 版本：临时测试 - 显示 EnableFinderSyncGuidePanel
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            FullDiskAccessGuidePanel.show()
+        }
+#else
+        // STANDALONE 版本：保持原有逻辑，直接打开系统设置
         let osVersion = ProcessInfo.processInfo.operatingSystemVersion
         if osVersion.majorVersion >= 13 {
             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
@@ -515,6 +522,7 @@ struct GeneralSettingsView: View {
                 NSWorkspace.shared.open(url)
             }
         }
+#endif
     }
     
     private func openScreenRecordingSettings() {

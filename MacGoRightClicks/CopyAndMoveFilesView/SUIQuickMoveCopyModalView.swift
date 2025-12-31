@@ -191,12 +191,28 @@ struct SUIQuickMoveCopyModalView: View {
     }
     
     private func addMoveCopyItem(path: String, name: String, autoSync: Bool) {
-        // 获取系统文件夹图标
-        let folderIcon = getSystemFolderIcon(for: path)
+        // 将路径转换为绝对路径
+        let absolutePath: String
+        if path.hasPrefix("~/") {
+            if let pw = getpwuid(getuid()) {
+                let homeDir = String(cString: pw.pointee.pw_dir)
+                let relativePath = String(path.dropFirst(2))
+                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
+            } else {
+                absolutePath = path
+            }
+        } else {
+            absolutePath = path
+        }
         
-        // 创建 CopyAndMoveItem
+        // 获取系统文件夹图标并保存到沙盒
+        let folderIcon = NSWorkspace.shared.icon(forFile: absolutePath)
+        let resizedIcon = ContexMenuItems.resizeIcon(folderIcon, to: NSSize(width: 64, height: 64))
+        let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: name)
+        
+        // 创建 CopyAndMoveItem，使用用户自定义的名称和系统文件夹图标
         let newItem = CopyAndMoveItem(
-            icon: folderIcon,
+            icon: iconPath,
             title: name,
             path: path
         )
@@ -210,39 +226,11 @@ struct SUIQuickMoveCopyModalView: View {
         }
     }
     
-    private func getSystemFolderIcon(for path: String) -> String {
-        // 将带波浪号的路径转换为绝对路径
-        let absolutePath: String
-        
-        if path.hasPrefix("~/") {
-            // 使用 getpwuid 获取真实的用户主目录
-            if let pw = getpwuid(getuid()) {
-                let homeDir = String(cString: pw.pointee.pw_dir)
-                let relativePath = String(path.dropFirst(2)) // 移除 "~/"
-                absolutePath = (homeDir as NSString).appendingPathComponent(relativePath)
-            } else {
-                absolutePath = path
-                print("无法获取用户主目录")
-            }
-        } else {
-            absolutePath = path
-        }
-        
-        // 获取系统文件夹图标（暂时不使用，直接返回通用图标名称）
-        _ = NSWorkspace.shared.icon(forFile: absolutePath)
-        
-        // 返回通用的文件夹图标名称
-        return "folder"
-    }
-    
     private func syncToQuickAccess(path: String, name: String) {
-        // 创建 QuickAccessItem
-        let quickAccessItem = QuickAccessItem(
-            icon: getSystemFolderIcon(for: path),
-            title: name,
-            path: path,
-            type: .folder
-        )
+        // 使用 QuickAccessItem(path:) 初始化方法，它会自动获取系统文件夹图标
+        var quickAccessItem = QuickAccessItem(path: path)
+        // 更新用户自定义的名称
+        quickAccessItem.title = name
         
         // 加载现有的快速访问项目
         var existingItems = ContexMenuItems.loadQuickAccessItems()

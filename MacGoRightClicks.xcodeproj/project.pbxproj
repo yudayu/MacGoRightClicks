@@ -51,6 +51,16 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		695DF6F22F03C188000E4CE1 /* Copy UpdateHelper */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+			);
+			name = "Copy UpdateHelper";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		698B77DD2D618EA200298FA7 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -81,6 +91,7 @@
 		69117A782EA3B0CC00405D40 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		69117A792EA3B0CC00405D40 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		69117A7C2EA3BF7A00405D40 /* FDAHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FDAHelper.swift; sourceTree = "<group>"; };
+		69117A802EA3C00000405D40 /* UpdateHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateHelper.swift; sourceTree = "<group>"; };
 		6914A9222D66ADAF00A4A8BA /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
 		692E9C9E2E7BB07A007F0AF4 /* LogManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogManager.swift; sourceTree = "<group>"; };
 		6950E43D2D98168700CE8758 /* FinderSyncExt.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinderSyncExt.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -174,6 +185,11 @@
 			path = FinderSync;
 			sourceTree = "<group>";
 		};
+		695DF6E92F03C113000E4CE1 /* UpdateHelper */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UpdateHelper;
+			sourceTree = "<group>";
+		};
 		698B778C2D5F24A200298FA7 /* MacGoRightClicks */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -181,6 +197,11 @@
 				692E27AC2E5875AC0092E782 /* Exceptions for "MacGoRightClicks" folder in "FinderSyncExt" target */,
 			);
 			path = MacGoRightClicks;
+			sourceTree = "<group>";
+		};
+		69E8A4A32F04C0AB00D14D41 /* UpdateHelperGUI */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UpdateHelperGUI;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -224,6 +245,7 @@
 			children = (
 				69117A782EA3B0CC00405D40 /* Info.plist */,
 				69117A792EA3B0CC00405D40 /* main.swift */,
+				69117A802EA3C00000405D40 /* UpdateHelper.swift */,
 			);
 			path = PrivilegedHelper;
 			sourceTree = "<group>";
@@ -259,6 +281,8 @@
 				69820EC72D7D8FA7006E9ED9 /* AppStore.xcconfig */,
 				6914A9212D66AD5F00A4A8BA /* Shared */,
 				6914A9132D66119400A4A8BA /* FinderSync */,
+				695DF6E92F03C113000E4CE1 /* UpdateHelper */,
+				69E8A4A32F04C0AB00D14D41 /* UpdateHelperGUI */,
 				6901D1972D7EF4E100FFF392 /* Frameworks */,
 				698B778B2D5F24A200298FA7 /* Products */,
 			);
@@ -304,6 +328,7 @@
 				698B77882D5F24A200298FA7 /* Resources */,
 				698B77DD2D618EA200298FA7 /* Embed Foundation Extensions */,
 				69FDE0AA2D6C3DBA00C19EE3 /* Embed XPC Services */,
+				695DF6F22F03C188000E4CE1 /* Copy UpdateHelper */,
 			);
 			buildRules = (
 			);
@@ -331,7 +356,7 @@
 				KnownAssetTags = (
 					New,
 				);
-				LastSwiftUpdateCheck = 1640;
+				LastSwiftUpdateCheck = 2620;
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
 					6950E43C2D98168700CE8758 = {
@@ -512,7 +537,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251224;
+				CURRENT_PROJECT_VERSION = 20251231;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -589,7 +614,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20251224;
+				CURRENT_PROJECT_VERSION = 20251231;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -677,7 +702,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20251224;
+				CURRENT_PROJECT_VERSION = 20251231;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -762,7 +787,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20251224;
+				CURRENT_PROJECT_VERSION = 20251231;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -847,7 +872,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20251224;
+				CURRENT_PROJECT_VERSION = 20251231;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -963,7 +988,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251224;
+				CURRENT_PROJECT_VERSION = 20251231;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1066,7 +1091,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251224;
+				CURRENT_PROJECT_VERSION = 20251231;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1175,7 +1200,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20251224;
+				CURRENT_PROJECT_VERSION = 20251231;
 				DEVELOPMENT_TEAM = 32PM2B225A;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (

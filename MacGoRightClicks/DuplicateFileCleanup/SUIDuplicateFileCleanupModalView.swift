@@ -18,6 +18,7 @@ struct SUIDuplicateFileCleanupModalView: View {
     @State private var hasFullDiskAccessPermission = false
     @State private var draggingItem: DuplicateFileCleanupItem?
     @State private var isDragging = false
+    @State private var showIcons = false
     
     var body: some View {
         let threeStateToggleState = calculateThreeStateToggleState()
@@ -87,6 +88,19 @@ struct SUIDuplicateFileCleanupModalView: View {
             )
             .padding(.horizontal, 16)
             .padding(.top, 14)
+            
+            // Show Icons checkbox - 与表格中的勾选框对齐
+            HStack {
+                Toggle("显示图标", isOn: $showIcons)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 12))
+                    .onChange(of: showIcons) { newValue in
+                        saveShowIconsSetting(newValue)
+                    }
+                Spacer()
+            }
+            .padding(.horizontal, 32)
+            .padding(.top, 12)
 
         }
         
@@ -136,6 +150,11 @@ struct SUIDuplicateFileCleanupModalView: View {
         targetFolder = ContexMenuItems.loadDuplicateFileCleanupTargetFolder()
         // 初始化启用状态
         updateDuplicateFileCleanupEnableState()
+        
+        // 加载显示图标设置
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.duplicateFileCleanupIconEnable)
+        }
     }
     
     private func toggleAllItems(enabled: Bool) {
@@ -208,6 +227,14 @@ struct SUIDuplicateFileCleanupModalView: View {
     // 更新权限状态
     private func updatePermissionStatus() {
         hasFullDiskAccessPermission = hasFullDiskAccess()
+    }
+    
+    // 保存显示图标设置
+    private func saveShowIconsSetting(_ value: Bool) {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(value, forKey: UserDefaultsKeys.duplicateFileCleanupIconEnable)
+            sharedDefaults.synchronize()
+        }
     }
 }
 

@@ -4,6 +4,113 @@
     "" : {
       "shouldTranslate" : false
     },
+    "    1、在屏幕左上角苹果图标，点击【系统设置】，点击【隐私与安全性】\n    2、在右侧【完全磁盘访问权限】中，点击左下角的加号。在弹窗中找到MacGO右键，点击右下角【打开】\n    3、在系统提示中点击【退出并重新打开】，即可完成设置。" : {
+      "comment" : "Steps for enabling full disk access",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "    1. في أيقونة Apple في الزاوية اليسرى العلوية من الشاشة، انقر فوق [إعدادات النظام]، ثم انقر فوق [الخصوصية والأمان]\n    2. في [صلاحية الوصول الكامل للقرص] على اليمين، انقر فوق علامة الجمع في الزاوية اليسرى السفلية. في النافذة المنبثقة، ابحث عن MacGO RightClicks وانقر فوق [فتح] في الزاوية اليمنى السفلية\n    3. في المطالبة النظام، انقر فوق [إنهاء وإعادة فتح] لإكمال الإعداد."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. Klicken Sie auf das Apple-Symbol in der oberen linken Ecke des Bildschirms, klicken Sie auf [Systemeinstellungen] und dann auf [Datenschutz & Sicherheit]\n    2. Klicken Sie in [Vollzugriff auf Datenträger] rechts auf das Pluszeichen unten links. Suchen Sie im Popup-Fenster nach MacGO RightClicks und klicken Sie unten rechts auf [+]\n    3. Klicken Sie in der Systemaufforderung auf [Beenden und erneut öffnen], um die Einrichtung abzuschließen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "    1. Click the Apple icon in the top-left corner of the screen, click [System Settings], then click [Privacy & Security]\n    2. In [Full Disk Access] on the right, click the plus sign in the bottom-left corner. In the popup window, find MacGO RightClicks and click [+] in the bottom-right corner\n    3. In the system prompt, click [Quit and Reopen] to complete the setup."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. Haga clic en el icono de Apple en la esquina superior izquierda de la pantalla, haga clic en [Configuración del sistema] y luego en [Privacidad y seguridad]\n    2. En [Acceso completo al disco] a la derecha, haga clic en el signo más en la esquina inferior izquierda. En la ventana emergente, busque MacGO RightClicks y haga clic en [+] en la esquina inferior derecha\n    3. En la solicitud del sistema, haga clic en [Salir y volver a abrir] para completar la configuración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. Cliquez sur l'icône Apple dans le coin supérieur gauche de l'écran, cliquez sur [Réglages Système], puis sur [Confidentialité et sécurité]\n    2. Dans [Accès complet au disque] à droite, cliquez sur le signe plus en bas à gauche. Dans la fenêtre contextuelle, trouvez MacGO RightClicks et cliquez sur [+] en bas à droite\n    3. Dans l'invite système, cliquez sur [Quitter et rouvrir] pour terminer la configuration."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "    1. स्क्रीन के ऊपरी बाएं कोने में Apple आइकन पर क्लिक करें, [सिस्टम सेटिंग्स] पर क्लिक करें, फिर [गोपनीयता और सुरक्षा] पर क्लिक करें\n    2. दाईं ओर [पूर्ण डिस्क एक्सेस] में, नीचे बाएं कोने में प्लस चिह्न पर क्लिक करें। पॉपअप विंडो में, MacGO RightClicks खोजें और नीचे दाएं कोने में [खोलें] पर क्लिक करें\n    3. सिस्टम प्रॉम्प्ट में, सेटअप पूरा करने के लिए [बाहर निकलें और पुनः खोलें] पर क्लिक करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. Klik ikon Apple di sudut kiri atas layar, klik [Pengaturan Sistem], lalu klik [Privasi & Keamanan]\n    2. Di [Akses Disk Penuh] di sebelah kanan, klik tanda plus di sudut kiri bawah. Di jendela popup, temukan MacGO RightClicks dan klik [+] di sudut kanan bawah\n    3. Di prompt sistem, klik [Keluar dan Buka Kembali] untuk menyelesaikan pengaturan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. Fare clic sull'icona Apple nell'angolo superiore sinistro dello schermo, fare clic su [Impostazioni di sistema], quindi su [Privacy e sicurezza]\n    2. In [Accesso completo al disco] a destra, fare clic sul segno più nell'angolo in basso a sinistra. Nella finestra popup, trovare MacGO RightClicks e fare clic su [+] nell'angolo in basso a destra\n    3. Nella richiesta del sistema, fare clic su [Esci e riapri] per completare la configurazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. 画面左上のAppleアイコンをクリックし、【システム設定】をクリックして、【プライバシーとセキュリティ】をクリックします\n    2. 右側の【フルディスクアクセス】で、左下のプラス記号をクリックします。ポップアップウィンドウでMacGO RightClicksを見つけて、右下の【+】をクリックします\n    3. システムプロンプトで【終了して再度開く】をクリックして、設定を完了します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. 화면 왼쪽 상단의 Apple 아이콘을 클릭하고 [시스템 설정]을 클릭한 다음 [개인정보 보호 및 보안]을 클릭합니다\n    2. 오른쪽의 [전체 디스크 액세스]에서 왼쪽 하단의 더하기 기호를 클릭합니다. 팝업 창에서 MacGO RightClicks를 찾아 오른쪽 하단의 [+]를 클릭합니다\n    3. 시스템 프롬프트에서 [종료하고 다시 열기]를 클릭하여 설정을 완료합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. Klik op het Apple-pictogram in de linkerbovenhoek van het scherm, klik op [Systeeminstellingen] en klik vervolgens op [Privacy en beveiliging]\n    2. Klik in [Volledige schijftoegang] rechts op het plusteken linksonder. Zoek in het pop-upvenster MacGO RightClicks en klik rechtsonder op [+]\n    3. Klik in de systeemprompt op [Afsluiten en opnieuw openen] om de installatie te voltooien."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. Clique no ícone da Apple no canto superior esquerdo da tela, clique em [Configurações do Sistema] e depois em [Privacidade e Segurança]\n    2. Em [Acesso Completo ao Disco] à direita, clique no sinal de mais no canto inferior esquerdo. Na janela pop-up, encontre MacGO RightClicks e clique em [+] no canto inferior direito\n    3. No prompt do sistema, clique em [Sair e Reabrir] para concluir a configuração."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. Нажмите на значок Apple в левом верхнем углу экрана, нажмите [Настройки системы], затем [Конфиденциальность и безопасность]\n    2. В [Полный доступ к диску] справа нажмите на знак плюс в левом нижнем углу. Во всплывающем окне найдите MacGO RightClicks и нажмите [+] в правом нижнем углу\n    3. В системном запросе нажмите [Выйти и открыть снова], чтобы завершить настройку."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. திரையின் மேல் இடது மூலையில் உள்ள Apple ஐகானைக் கிளிக் செய்யவும், [கணினி அமைப்புகள்] என்பதைக் கிளிக் செய்யவும், பின்னர் [தனியுரிமை மற்றும் பாதுகாப்பு] என்பதைக் கிளிக் செய்யவும்\n    2. வலதுபுறத்தில் [முழு வட்டு அணுகல்] இல், கீழ் இடது மூலையில் உள்ள பிளஸ் அடையாளத்தைக் கிளிக் செய்யவும். பாப்அப் சாளரத்தில், MacGO RightClicks ஐக் கண்டுபிடித்து கீழ் வலது மூலையில் [+] என்பதைக் கிளிக் செய்யவும்\n    3. கணினி அறிவுறுத்தலில், அமைப்பை முடிக்க [வெளியேறி மீண்டும் திற] என்பதைக் கிளிக் செய்யவும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1. Ekranın sol üst köşesindeki Apple simgesine tıklayın, [Sistem Ayarları]'na tıklayın, ardından [Gizlilik ve Güvenlik]'e tıklayın\n    2. Sağdaki [Tam Disk Erişimi]'nde sol alt köşedeki artı işaretine tıklayın. Açılan pencerede MacGO RightClicks'ı bulun ve sağ alt köşedeki [+]’a tıklayın\n    3. Sistem isteminde kurulumu tamamlamak için [Çık ve Yeniden Aç]'a tıklayın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1、在屏幕左上角苹果图标，点击【系统设置】，点击【隐私与安全性】\n    2、在右侧【完全磁盘访问权限】中，点击左下角的加号。在弹窗中找到MacGO右键，点击右下角【+】\n    3、在系统提示中点击【退出并重新打开】，即可完成设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "    1、在螢幕左上角蘋果圖示，點擊【系統設定】，點擊【隱私與安全性】\n    2、在右側【完整磁碟存取權限】中，點擊左下角的加號。在彈窗中找到MacGO右鍵，點擊右下角【+】\n    3、在系統提示中點擊【結束並重新開啟】，即可完成設定。"
+          }
+        }
+      }
+    },
     "%" : {
       "shouldTranslate" : false
     },
@@ -6808,7 +6915,7 @@
       }
     },
     "删除" : {
-      "comment" : "Delete button",
+      "comment" : "Delete\nDelete button",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9269,6 +9376,7 @@
     },
     "发现RightFlow新版本" : {
       "comment" : "New version found title",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9589,7 +9697,7 @@
       }
     },
     "取消" : {
-      "comment" : "Cancel button\nCancel button title",
+      "comment" : "Cancel\nCancel button\nCancel button title",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11725,6 +11833,113 @@
         }
       }
     },
+    "图文步骤演示 >>>" : {
+      "comment" : "Graphic step demonstration",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض خطوات مصورة >>>"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafische Schrittanleitung >>>"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphic Step Tutorial >>>"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutorial gráfico paso a paso >>>"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutoriel graphique étape par étape >>>"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ग्राफिक चरण ट्यूटोरियल >>>"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutorial Langkah Grafis >>>"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutorial grafico passo passo >>>"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グラフィックステップチュートリアル >>>"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래픽 단계 튜토리얼 >>>"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafische stapsgewijze handleiding >>>"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutorial gráfico passo a passo >>>"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Графическое пошаговое руководство >>>"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கிராஃபிக் படிப்படியான டுடோரியல் >>>"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafik Adım Adım Öğretici >>>"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图文步骤演示 >>>"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖文步驟演示 >>>"
+          }
+        }
+      }
+    },
     "图标" : {
       "comment" : "Icon column header",
       "localizations" : {
@@ -12789,6 +13004,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "基礎右鍵功能"
+          }
+        }
+      }
+    },
+    "复制到的目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？" : {
+      "comment" : "Copy to target path not found, ask to delete",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The target path for copying does not exist:\n%@\n\nDo you want to delete this item from the right-click menu?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制到的目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複製到的目標路徑不存在：\n%@\n\n是否要從右鍵選單中刪除此項？"
           }
         }
       }
@@ -13967,6 +14205,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安裝更新"
+          }
+        }
+      }
+    },
+    "安装更新需要重启应用" : {
+      "comment" : "Install update requires restart message",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installing update requires restarting the application"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装更新需要重启应用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安裝更新需要重啟應用"
           }
         }
       }
@@ -17063,6 +17325,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速存取常用資料夾和網址，支援自訂配置，提升存取效率"
+          }
+        }
+      }
+    },
+    "快速访问的目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？" : {
+      "comment" : "Quick Access target path not found, ask to delete",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Quick Access target path does not exist:\n%@\n\nDo you want to delete this item from the right-click menu?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速访问的目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速存取的目标路徑不存在：\n%@\n\n是否要從右鍵選單中刪除此項？"
           }
         }
       }
@@ -23178,6 +23463,114 @@
         }
       }
     },
+    "新建 %@" : {
+      "comment" : "Create new file type format",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملف جديد %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File %@ Baru"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規 %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "புதிய %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建 %@"
+          }
+        }
+      }
+    },
     "新建后自动打开文件" : {
       "localizations" : {
         "ar" : {
@@ -23714,6 +24107,7 @@
     },
     "新版本: %@" : {
       "comment" : "New version info",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -28090,8 +28484,33 @@
         }
       }
     },
+    "正在下载更新… %d%%" : {
+      "comment" : "Downloading update status",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading update… %d%%"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载更新… %d%%"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下載更新… %d%%"
+          }
+        }
+      }
+    },
     "正在下载更新… %lld%%" : {
       "comment" : "Downloading update progress",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -28628,7 +29047,8 @@
       }
     },
     "正在检查更新…" : {
-      "comment" : "Checking for updates",
+      "comment" : "Checking for updates status",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31930,6 +32350,114 @@
         }
       }
     },
+    "用 %@ 打开" : {
+      "comment" : "Open with app format",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح باستخدام %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit %@ öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open with %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir con %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir avec %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के साथ खोलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka dengan %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri con %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ で開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@(으)로 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Openen met %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir com %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть с помощью %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ உடன் திற"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ile aç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 %@ 打开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 %@ 開啟"
+          }
+        }
+      }
+    },
     "用户交流" : {
       "comment" : "User Communication",
       "localizations" : {
@@ -32140,6 +32668,136 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用者支援"
+          }
+        }
+      }
+    },
+    "由于系统限制，需要您手动开启权限。" : {
+      "comment" : "Due to system limitations, you need to manually enable permissions.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بسبب قيود النظام، تحتاج إلى تمكين الأذونات يدويًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgrund von Systembeschränkungen müssen Sie die Berechtigungen manuell aktivieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due to system limitations, you need to manually enable permissions."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debido a las limitaciones del sistema, debe habilitar los permisos manualmente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En raison des limitations du système, vous devez activer manuellement les autorisations."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिस्टम सीमाओं के कारण, आपको मैन्युअल रूप से अनुमतियां सक्षम करनी होंगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karena keterbatasan sistem, Anda perlu mengaktifkan izin secara manual."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A causa delle limitazioni del sistema, è necessario abilitare manualmente le autorizzazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムの制限により、手動で権限を有効にする必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 제한으로 인해 권한을 수동으로 활성화해야 합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanwege systeembeperkingen moet u de machtigingen handmatig inschakelen."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devido às limitações do sistema, você precisa habilitar as permissões manualmente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из-за ограничений системы вам необходимо вручную включить разрешения."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கணினி வரம்புகள் காரணமாக, நீங்கள் கைமுறையாக அனுமதிகளை இயக்க வேண்டும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem sınırlamaları nedeniyle izinleri manuel olarak etkinleştirmeniz gerekir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由于系统限制，需要您手动开启权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由於系統限制，需要您手動開啟權限。"
+          }
+        }
+      }
+    },
+    "目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？" : {
+      "comment" : "Target path not found, ask to delete",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The target path does not exist:\n%@\n\nDo you want to delete this item from the right-click menu?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標路徑不存在：\n%@\n\n是否要從右鍵選單中刪除此項？"
           }
         }
       }
@@ -33322,6 +33980,29 @@
         }
       }
     },
+    "移动到的目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？" : {
+      "comment" : "Move to target path not found, ask to delete",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The target path for moving does not exist:\n%@\n\nDo you want to delete this item from the right-click menu?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动到的目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動到的目標路徑不存在：\n%@\n\n是否要從右鍵選單中刪除此項？"
+          }
+        }
+      }
+    },
     "移动文件到..." : {
       "comment" : "Move files to destination",
       "localizations" : {
@@ -33750,6 +34431,30 @@
         }
       }
     },
+    "稍后安装" : {
+      "comment" : "Install later button",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install Later"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后安装"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍後安裝"
+          }
+        }
+      }
+    },
     "稍后重启" : {
       "comment" : "Delayed system restart",
       "localizations" : {
@@ -34073,6 +34778,7 @@
     },
     "立即更新" : {
       "comment" : "Update now button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -37268,6 +37974,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定最小掃描檔案大小"
+          }
+        }
+      }
+    },
+    "设置完全磁盘访问权限" : {
+      "comment" : "Set Full Disk Access Permission",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعيين صلاحية الوصول الكامل للقرص"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollzugriff auf Datenträger einrichten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Full Disk Access Permission"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar permiso de acceso completo al disco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir l'autorisation d'accès complet au disque"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्ण डिस्क एक्सेस अनुमति सेट करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atur Izin Akses Disk Penuh"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta autorizzazione accesso completo al disco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フルディスクアクセス権限を設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 디스크 액세스 권한 설정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volledige schijftoegangsmachtiging instellen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir permissão de acesso completo ao disco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить разрешение полного доступа к диску"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "முழு வட்டு அணுகல் அனுமதியை அமைக்கவும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam Disk Erişim İzni Ayarla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置完全磁盘访问权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定完整磁碟存取權限"
           }
         }
       }
@@ -41435,8 +42248,116 @@
         }
       }
     },
+    "路径不存在" : {
+      "comment" : "Path not found",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المسار غير موجود"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad nicht gefunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path not found"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta no encontrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chemin introuvable"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पथ नहीं मिला"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path tidak ditemukan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorso non trovato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスが見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경로를 찾을 수 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pad niet gevonden"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminho não encontrado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь не найден"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பாதை காணப்படவில்லை"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yol bulunamadı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路径不存在"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路徑不存在"
+          }
+        }
+      }
+    },
     "跳过该版本" : {
       "comment" : "Skip this version button",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

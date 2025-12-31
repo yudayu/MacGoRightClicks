@@ -121,6 +121,7 @@ public enum MainAppCommand: String {
     
     case showTrialExpiredPanel = "showTrialExpiredPanel"
     case requestAuthorization = "requestAuthorization"
+    case showPathNotFoundAlert = "showPathNotFoundAlert"
 }
 
 enum MenuItemType: String, Codable {
@@ -550,7 +551,32 @@ public struct NewFileItem : Codable, Equatable {
             self.icon = "icon_md"
             self.title = "Markdown"
         case .Custom:
-            self.icon = "empty_file"
+            // 根据文件类型获取系统默认图标
+            if let templatePath = templatePath {
+                // 从模板路径获取文件扩展名
+                let fileURL = URL(fileURLWithPath: templatePath)
+                let fileExtension = fileURL.pathExtension.lowercased()
+                
+                // 获取系统默认图标
+                let systemIcon: NSImage
+                if !fileExtension.isEmpty {
+                    // 直接使用文件扩展名获取系统图标（NSWorkspace 支持直接使用扩展名）
+                    systemIcon = NSWorkspace.shared.icon(forFileType: fileExtension)
+                } else {
+                    // 如果没有扩展名，使用通用文档图标
+                    systemIcon = NSWorkspace.shared.icon(forFileType: "public.data")
+                }
+                
+                // 调整图标大小并保存到沙盒
+                let resizedIcon = ContexMenuItems.resizeIcon(systemIcon, to: NSSize(width: 64, height: 64))
+                let iconName = "custom_file_\(fileExtension.isEmpty ? "unknown" : fileExtension)"
+                let iconPath = ContexMenuItems.saveIconToSandbox(resizedIcon, withName: iconName)
+                
+                // 如果保存成功，使用保存的路径；否则使用默认图标名称
+                self.icon = iconPath.isEmpty ? "empty_file" : iconPath
+            } else {
+                self.icon = "empty_file"
+            }
             self.title = title
         }
     }

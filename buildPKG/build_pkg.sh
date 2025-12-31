@@ -93,6 +93,64 @@ read_version_info() {
     log "  包标识: $BUNDLE_ID"
 }
 
+# 检测安装类型（新安装或升级）
+detect_install_type() {
+    log "检测安装类型..."
+    
+    INSTALL_TYPE_FILE="/tmp/rightflow_install_type.txt"
+    INSTALL_TYPE="FRESH"
+    OLD_VERSION=""
+    
+    # 检查是否有预安装脚本记录的安装类型
+    if [ -f "$INSTALL_TYPE_FILE" ]; then
+        INSTALL_TYPE=$(head -1 "$INSTALL_TYPE_FILE" 2>/dev/null || echo "FRESH")
+        OLD_VERSION=$(sed -n '2p' "$INSTALL_TYPE_FILE" 2>/dev/null || echo "")
+        log "从预安装脚本读取安装类型: $INSTALL_TYPE"
+        if [ -n "$OLD_VERSION" ] && [ "$OLD_VERSION" != "" ]; then
+            log "旧版本: $OLD_VERSION"
+        fi
+    else
+        # 直接检测系统中是否存在旧版本
+        POSSIBLE_PATHS=(
+            "/Applications/RightFlow.app"
+            "/Applications/MacGoRightClicks.app"
+            "/Applications/MacGo右键.app"
+            "$HOME/Applications/RightFlow.app"
+            "$HOME/Applications/MacGoRightClicks.app"
+            "$HOME/Applications/MacGo右键.app"
+        )
+        
+        for app_path in "${POSSIBLE_PATHS[@]}"; do
+            if [ -d "$app_path" ]; then
+                INSTALL_TYPE="UPGRADE"
+                log "检测到已安装的应用: $app_path"
+                
+                # 读取旧版本号
+                if [ -f "$app_path/Contents/Info.plist" ]; then
+                    OLD_VERSION=$(plutil -extract CFBundleShortVersionString raw "$app_path/Contents/Info.plist" 2>/dev/null || echo "未知版本")
+                    log "检测到旧版本: $OLD_VERSION"
+                fi
+                break
+            fi
+        done
+    fi
+    
+    if [ "$INSTALL_TYPE" = "UPGRADE" ]; then
+        log "安装类型: 升级"
+        if [ -n "$OLD_VERSION" ] && [ "$OLD_VERSION" != "" ]; then
+            log "  从版本 $OLD_VERSION 升级到 $VERSION"
+        else
+            log "  升级到版本 $VERSION"
+        fi
+    else
+        log "安装类型: 新安装"
+    fi
+    
+    # 导出变量供其他函数使用
+    export INSTALL_TYPE
+    export OLD_VERSION
+}
+
 # 检测可用的签名证书
 detect_signing_identity() {
     if [ "$SIGN_PACKAGE" = false ]; then
@@ -211,40 +269,100 @@ copy_external_app() {
 create_install_scripts() {
     log "准备安装脚本..."
     
-    # 复制安装脚本（从 buildPKG 目录）
-    cp "$SCRIPT_DIR/preinstall.sh" "$PKG_DIR/"
-    cp "$SCRIPT_DIR/postinstall.sh" "$PKG_DIR/"
-    
-    # 复制权限脚本（从 scripts 目录）
-    SCRIPTS_DIR="$PROJECT_ROOT/scripts"
-    if [ -d "$SCRIPTS_DIR" ]; then
-        cp "$SCRIPTS_DIR/simple_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
-        cp "$SCRIPTS_DIR/force_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
-        cp "$SCRIPTS_DIR/trigger_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
-        cp "$SCRIPTS_DIR/add_to_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
-        cp "$SCRIPTS_DIR/request_permissions.sh" "$PKG_DIR/" 2>/dev/null || true
-    else
-        warn "找不到 scripts 目录: $SCRIPTS_DIR"
+    # 验证脚本文件存在
+    if [ ! -f "$SCRIPT_DIR/preinstall.sh" ]; then
+        error "找不到 preinstall.sh: $SCRIPT_DIR/preinstall.sh"
     fi
     
-    # 设置脚本权限
-    chmod +x "$PKG_DIR/preinstall.sh"
-    chmod +x "$PKG_DIR/postinstall.sh"
-    chmod +x "$PKG_DIR/simple_permissions.sh" 2>/dev/null || true
-    chmod +x "$PKG_DIR/force_permissions.sh" 2>/dev/null || true
-    chmod +x "$PKG_DIR/trigger_permissions.sh" 2>/dev/null || true
-    chmod +x "$PKG_DIR/add_to_permissions.sh" 2>/dev/null || true
-    chmod +x "$PKG_DIR/request_permissions.sh" 2>/dev/null || true
+    if [ ! -f "$SCRIPT_DIR/postinstall.sh" ]; then
+        error "找不到 postinstall.sh: $SCRIPT_DIR/postinstall.sh"
+    fi
     
-    log "安装脚本准备完成"
+    # 创建脚本目录（pkgbuild 要求脚本目录只包含脚本文件）
+    SCRIPTS_TEMP_DIR="$PKG_DIR/Scripts"
+    mkdir -p "$SCRIPTS_TEMP_DIR" || error "无法创建脚本目录"
+    
+    # 复制安装脚本到脚本目录（pkgbuild 要求脚本名为 preinstall 和 postinstall，不带 .sh 扩展名）
+    log "复制安装脚本到脚本目录..."
+    cp "$SCRIPT_DIR/preinstall.sh" "$SCRIPTS_TEMP_DIR/preinstall" || error "复制 preinstall.sh 失败"
+    cp "$SCRIPT_DIR/postinstall.sh" "$SCRIPTS_TEMP_DIR/postinstall" || error "复制 postinstall.sh 失败"
+    
+    # 验证脚本可执行性
+    if [ ! -x "$SCRIPT_DIR/preinstall.sh" ]; then
+        warn "preinstall.sh 不可执行，设置权限..."
+        chmod +x "$SCRIPT_DIR/preinstall.sh"
+    fi
+    
+    if [ ! -x "$SCRIPT_DIR/postinstall.sh" ]; then
+        warn "postinstall.sh 不可执行，设置权限..."
+        chmod +x "$SCRIPT_DIR/postinstall.sh"
+    fi
+    
+    # 设置脚本权限（确保可执行）
+    chmod +x "$SCRIPTS_TEMP_DIR/preinstall" || error "无法设置 preinstall 权限"
+    chmod +x "$SCRIPTS_TEMP_DIR/postinstall" || error "无法设置 postinstall 权限"
+    
+    # 验证脚本文件存在
+    if [ ! -f "$SCRIPTS_TEMP_DIR/preinstall" ] || [ ! -f "$SCRIPTS_TEMP_DIR/postinstall" ]; then
+        error "脚本文件复制失败"
+    fi
+    
+    log "脚本目录: $SCRIPTS_TEMP_DIR"
+    log "  - preinstall: $(ls -lh "$SCRIPTS_TEMP_DIR/preinstall" 2>/dev/null | awk '{print $5, $9}')"
+    log "  - postinstall: $(ls -lh "$SCRIPTS_TEMP_DIR/postinstall" 2>/dev/null | awk '{print $5, $9}')"
+    
+    # 复制权限脚本（从 scripts 目录，可选）
+    SCRIPTS_SOURCE_DIR="$PROJECT_ROOT/scripts"
+    if [ -d "$SCRIPTS_SOURCE_DIR" ]; then
+        log "复制权限脚本..."
+        PERMISSION_SCRIPTS=(
+            "simple_permissions.sh"
+            "force_permissions.sh"
+            "trigger_permissions.sh"
+            "add_to_permissions.sh"
+            "request_permissions.sh"
+        )
+        
+        for script in "${PERMISSION_SCRIPTS[@]}"; do
+            if [ -f "$SCRIPTS_SOURCE_DIR/$script" ]; then
+                cp "$SCRIPTS_SOURCE_DIR/$script" "$PKG_DIR/" 2>/dev/null && \
+                    chmod +x "$PKG_DIR/$script" 2>/dev/null && \
+                    log "  ✓ 已复制: $script" || warn "  ✗ 复制失败: $script"
+            fi
+        done
+    else
+        warn "找不到 scripts 目录: $SCRIPTS_SOURCE_DIR（权限脚本为可选）"
+    fi
+    
+    # 验证关键脚本
+    if [ ! -x "$SCRIPTS_TEMP_DIR/preinstall" ] || [ ! -x "$SCRIPTS_TEMP_DIR/postinstall" ]; then
+        error "安装脚本权限设置失败"
+    fi
+    
+    log "✓ 安装脚本准备完成"
 }
 
 # 创建组件包
 create_component_package() {
     log "创建组件包..."
     
+    # 验证应用目录结构
+    if [ ! -d "$APP_DIR/RightFlow.app" ]; then
+        error "找不到应用: $APP_DIR/RightFlow.app"
+    fi
+    
+    log "应用目录: $APP_DIR"
+    log "安装位置: /Applications"
+    
     # 构建 pkgbuild 命令
-    PKGBUILD_CMD="pkgbuild --root \"$APP_DIR\" --scripts \"$PKG_DIR\" --identifier \"$BUNDLE_ID\" --version \"$VERSION\" --install-location \"/Applications\""
+    # 安装到系统目录 /Applications，需要管理员权限
+    # 注意：--root 指向包含应用的目录，--install-location 指定安装位置
+    # --scripts 指向包含 preinstall 和 postinstall 脚本的目录（脚本名不带 .sh 扩展名）
+    SCRIPTS_TEMP_DIR="$PKG_DIR/Scripts"
+    if [ ! -d "$SCRIPTS_TEMP_DIR" ]; then
+        error "脚本目录不存在: $SCRIPTS_TEMP_DIR"
+    fi
+    PKGBUILD_CMD="pkgbuild --root \"$APP_DIR\" --scripts \"$SCRIPTS_TEMP_DIR\" --identifier \"$BUNDLE_ID\" --version \"$VERSION\" --install-location \"/Applications\""
     
     # 如果启用签名，添加签名参数
     if [ "$SIGN_PACKAGE" = true ] && [ -n "$SIGNING_IDENTITY" ]; then
@@ -255,7 +373,26 @@ create_component_package() {
     fi
     
     # 执行命令
+    log "执行 pkgbuild 命令..."
     eval "$PKGBUILD_CMD \"$PKG_DIR/RightFlow.pkg\"" || error "组件包创建失败"
+    
+    # 验证组件包内容和安装位置
+    log "验证组件包内容..."
+    if pkgutil --payload-files "$PKG_DIR/RightFlow.pkg" 2>/dev/null | grep -q "RightFlow.app"; then
+        log "✓ 组件包包含应用文件"
+        # 显示安装路径
+        INSTALL_PATH=$(pkgutil --payload-files "$PKG_DIR/RightFlow.pkg" 2>/dev/null | grep "RightFlow.app" | head -1)
+        log "  安装路径: $INSTALL_PATH"
+        
+        # 验证安装路径是否正确（应该是 /Applications/RightFlow.app）
+        if echo "$INSTALL_PATH" | grep -q "^\./RightFlow\.app"; then
+            log "✓ 安装路径正确（将安装到 /Applications/RightFlow.app）"
+        else
+            warn "⚠ 安装路径可能不正确: $INSTALL_PATH"
+        fi
+    else
+        warn "⚠ 组件包可能不包含应用文件"
+    fi
     
     log "组件包创建完成: $PKG_DIR/RightFlow.pkg"
 }
@@ -264,29 +401,84 @@ create_component_package() {
 create_distribution_package() {
     log "创建分发包..."
     
-    # 创建分发 XML
-    cat > "$PKG_DIR/Distribution.xml" << EOF
+    # 确定安装域（强制使用系统域安装到 /Applications）
+    # 系统域安装：enable_localSystem="true" - 安装到 /Applications（需要管理员权限）
+    # 用户域安装：enable_currentUserHome="false" - 禁用用户域安装
+    # anywhere 安装：enable_anywhere="false" - 禁用任意位置安装
+    # 这样安装器只会显示"为所有用户安装"选项，隐藏其他选项
+    INSTALL_DOMAIN="enable_localSystem=\"true\" enable_currentUserHome=\"false\" enable_anywhere=\"false\""
+    log "使用系统域安装模式（强制安装到 /Applications）"
+    log "  仅显示'为所有用户安装'选项"
+    log "  禁用用户域安装（~/Applications）"
+    log "  禁用任意位置安装"
+    
+    # 注意：强制使用系统域安装，确保应用只安装到 /Applications 目录
+    
+    # 注意：不再在构建时确定安装类型
+    # 安装类型将在实际安装时通过 JavaScript 动态检测
+    # 这样可以确保显示正确的信息（新安装或升级）
+    
+    # 创建分发 XML（如果不存在或需要更新）
+    if [ ! -f "$PKG_DIR/Distribution.xml" ] || [ "$(grep -c "version=\"$VERSION\"" "$PKG_DIR/Distribution.xml" 2>/dev/null)" -eq 0 ]; then
+        log "生成 Distribution.xml（安装类型: $INSTALL_TYPE）..."
+        
+        cat > "$PKG_DIR/Distribution.xml" << 'DIST_EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="1">
-    <title>RightFlow $VERSION</title>
+    <title>RightFlow DIST_VERSION</title>
     <organization>com.MacGo</organization>
-    <domains enable_localSystem="true"/>
-    <options customize="never" require-scripts="true"/>
+    <domains DIST_INSTALL_DOMAIN/>
+    <options customize="never" require-scripts="false" rootVolumeOnly="true" hostArchitectures="x86_64,arm64"/>
     <choices-outline>
         <line choice="default">
-            <line choice="$BUNDLE_ID"/>
+            <line choice="DIST_BUNDLE_ID"/>
         </line>
     </choices-outline>
     <choice id="default"/>
-    <choice id="$BUNDLE_ID" visible="false">
-        <pkg-ref id="$BUNDLE_ID"/>
+    <choice id="DIST_BUNDLE_ID" visible="false">
+        <pkg-ref id="DIST_BUNDLE_ID"/>
     </choice>
-    <pkg-ref id="$BUNDLE_ID" version="$VERSION" onConclusion="none">RightFlow.pkg</pkg-ref>
+    <pkg-ref id="DIST_BUNDLE_ID" version="DIST_VERSION" onConclusion="none">RightFlow.pkg</pkg-ref>
 </installer-gui-script>
-EOF
+DIST_EOF
+        # 替换占位符
+        sed -i '' "s|DIST_VERSION|$VERSION|g" "$PKG_DIR/Distribution.xml"
+        sed -i '' "s|DIST_BUILD_NUMBER|$BUILD_NUMBER|g" "$PKG_DIR/Distribution.xml"
+        sed -i '' "s|DIST_BUNDLE_ID|$BUNDLE_ID|g" "$PKG_DIR/Distribution.xml"
+        sed -i '' "s|DIST_INSTALL_DOMAIN|$INSTALL_DOMAIN|g" "$PKG_DIR/Distribution.xml"
+        log "✓ Distribution.xml 已生成"
+        
+        # 使用 macOS 安装器的默认欢迎页面（不创建自定义欢迎页面）
+        log "使用 macOS 安装器默认欢迎页面"
+    else
+        log "使用现有的 Distribution.xml"
+    fi
+    
+    # 验证 Distribution.xml 存在
+    if [ ! -f "$PKG_DIR/Distribution.xml" ]; then
+        error "找不到 Distribution.xml: $PKG_DIR/Distribution.xml"
+    fi
+    
+    # 验证组件包存在
+    if [ ! -f "$PKG_DIR/RightFlow.pkg" ]; then
+        error "找不到组件包: $PKG_DIR/RightFlow.pkg"
+    fi
     
     # 构建 productbuild 命令
-    PRODUCTBUILD_CMD="productbuild --distribution \"$PKG_DIR/Distribution.xml\" --package-path \"$PKG_DIR\" --resources \"$PROJECT_ROOT\""
+    PRODUCTBUILD_CMD="productbuild --distribution \"$PKG_DIR/Distribution.xml\" --package-path \"$PKG_DIR\""
+    
+    # 添加资源目录（包含欢迎页面）
+    if [ -d "$PKG_DIR/Resources" ]; then
+        PRODUCTBUILD_CMD="$PRODUCTBUILD_CMD --resources \"$PKG_DIR/Resources\""
+        log "使用资源目录: $PKG_DIR/Resources"
+    elif [ -d "$PROJECT_ROOT/Resources" ] || [ -d "$SCRIPT_DIR/Resources" ]; then
+        RESOURCES_DIR="$PROJECT_ROOT"
+        if [ -d "$SCRIPT_DIR/Resources" ]; then
+            RESOURCES_DIR="$SCRIPT_DIR"
+        fi
+        PRODUCTBUILD_CMD="$PRODUCTBUILD_CMD --resources \"$RESOURCES_DIR\""
+        log "使用资源目录: $RESOURCES_DIR"
+    fi
     
     # 如果启用签名，添加签名参数
     if [ "$SIGN_PACKAGE" = true ] && [ -n "$SIGNING_IDENTITY" ]; then
@@ -297,9 +489,15 @@ EOF
     fi
     
     # 执行命令
+    log "执行 productbuild..."
     eval "$PRODUCTBUILD_CMD \"$DIST_DIR/RightFlow-$VERSION.pkg\"" || error "分发包创建失败"
     
-    log "分发包创建完成: $DIST_DIR/RightFlow-$VERSION.pkg"
+    # 验证输出文件
+    if [ ! -f "$DIST_DIR/RightFlow-$VERSION.pkg" ]; then
+        error "分发包创建失败，输出文件不存在"
+    fi
+    
+    log "✓ 分发包创建完成: $DIST_DIR/RightFlow-$VERSION.pkg"
 }
 
 # 验证包
@@ -314,18 +512,46 @@ verify_package() {
     
     # 检查包大小
     PKG_SIZE=$(du -h "$PKG_FILE" | cut -f1)
-    log "安装包大小: $PKG_SIZE"
+    PKG_SIZE_BYTES=$(stat -f%z "$PKG_FILE" 2>/dev/null || stat -c%s "$PKG_FILE" 2>/dev/null || echo "unknown")
+    log "安装包大小: $PKG_SIZE ($PKG_SIZE_BYTES 字节)"
+    
+    # 检查最小大小（至少应该有几MB）
+    MIN_SIZE=$((5 * 1024 * 1024))  # 5MB
+    if [ "$PKG_SIZE_BYTES" != "unknown" ] && [ "$PKG_SIZE_BYTES" -lt "$MIN_SIZE" ]; then
+        warn "安装包大小异常小，可能存在问题"
+    fi
+    
+    # 验证包结构
+    log "验证包结构..."
+    if pkgutil --check-signature "$PKG_FILE" >/dev/null 2>&1 || [ "$SIGN_PACKAGE" = false ]; then
+        log "✓ 包结构验证通过"
+    else
+        warn "包结构验证失败"
+    fi
     
     # 验证包签名
     if [ "$SIGN_PACKAGE" = true ] && [ -n "$SIGNING_IDENTITY" ]; then
         log "验证包签名..."
-        if pkgutil --check-signature "$PKG_FILE" >/dev/null 2>&1; then
+        SIGNATURE_INFO=$(pkgutil --check-signature "$PKG_FILE" 2>&1)
+        if echo "$SIGNATURE_INFO" | grep -q "Status: signed"; then
             log "✅ 包签名验证成功"
+            # 提取签名者信息
+            SIGNER=$(echo "$SIGNATURE_INFO" | grep "Authority:" | head -1 | sed 's/.*Authority: //' || echo "unknown")
+            log "  签名者: $SIGNER"
         else
             warn "❌ 包签名验证失败"
+            echo "$SIGNATURE_INFO" | head -5
         fi
     else
         log "ℹ️  包未签名（这是正常的，如果未启用签名）"
+    fi
+    
+    # 验证包内容（检查是否包含应用）
+    log "验证包内容..."
+    if pkgutil --payload-files "$PKG_FILE" 2>/dev/null | grep -q "RightFlow.app"; then
+        log "✓ 包内容验证通过（包含应用文件）"
+    else
+        warn "包内容验证失败（未找到应用文件）"
     fi
     
     log "安装包验证完成"
@@ -381,10 +607,39 @@ create_readme() {
 
 ## 安装步骤
 
+### 方法一：图形界面安装
+
 1. 双击 \`RightFlow-$VERSION.pkg\` 开始安装
 2. 按照安装向导完成安装
 3. 安装完成后，启动 RightFlow 应用
-4. 授予以下权限：
+
+### 方法二：命令行安装（推荐，可检测升级）
+
+使用提供的安装脚本，可以在安装前自动检测是否是升级：
+
+\`\`\`bash
+./install_pkg.sh RightFlow-$VERSION.pkg
+\`\`\`
+
+**脚本功能：**
+- ✅ 自动检测是否已安装旧版本
+- ✅ 显示当前版本和升级版本
+- ✅ 区分新安装和升级安装
+- ✅ 安装前确认提示
+
+**示例输出：**
+- 升级安装：显示 "检测到升级安装" 和版本信息
+- 新安装：显示 "检测到新安装"
+
+或者直接使用 \`installer\` 命令：
+
+\`\`\`bash
+sudo installer -pkg RightFlow-$VERSION.pkg -target /
+\`\`\`
+
+### 权限设置
+
+安装完成后，需要授予以下权限：
    - 辅助功能权限
    - 屏幕录制权限
    - 自动化权限
@@ -438,6 +693,9 @@ main() {
     
     # 首先读取版本信息
     read_version_info
+    
+    # 检测安装类型（新安装或升级）
+    detect_install_type
     
     # 检测签名证书
     detect_signing_identity

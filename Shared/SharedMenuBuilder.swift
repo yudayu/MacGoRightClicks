@@ -616,14 +616,15 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
         currentOpenWithMenuItems = enabledItems
         
         // 根据上下文确定目标路径和菜单标题
+        // 如果点击的是空白处，没有选中的文件/文件夹，则不显示打开方式菜单
+        if context.isEmptySpace {
+            return
+        }
+        
         let targetURL: URL
         let menuTitle: String
         
-        if context.isEmptySpace {
-            // 空白处点击：打开 Finder 所在的文件夹
-            targetURL = context.targetURL ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-            menuTitle = LocalizationManager.shared.localizedString("打开方式", comment: "Open current folder with app")
-        } else if let selectedURL = context.firstSelectedURL {
+        if let selectedURL = context.firstSelectedURL {
             if selectedURL.isDirectory && !selectedURL.isVolumes {
                 // 文件夹点击：打开点击的文件夹
                 targetURL = selectedURL
@@ -637,6 +638,7 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             return
         }
         
+        let isIconEnable = sharedDefaults.bool(forKey: UserDefaultsKeys.openWithIconEnable)
         let menuItem = NSMenuItem(title: menuTitle, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         
@@ -645,14 +647,22 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             let subItem = NSMenuItem(title: itemTitle, action: #selector(handleOpenWithAction(_:)), keyEquivalent: "")
             subItem.target = self
             subItem.tag = index
-            if showIcon, let image = NSImage(contentsOfFile: item.icon) {
+            if isIconEnable, let image = NSImage(contentsOfFile: item.icon) {
                 let resized = ContexMenuItems.resizeIcon(image, to: NSSize(width: 24, height: 24))
                 subItem.image = resized
             }
             
-            // 如果启用了"在主菜单显示"，直接添加到主菜单
+            // 如果启用了"在主菜单显示"，直接添加到主菜单，使用格式化的标题
             if item.isShowInMainMenu {
-                menu.addItem(subItem.copy() as! NSMenuItem)
+                let mainMenuTitle = String(format: LocalizationManager.shared.localizedString("用 %@ 打开", comment: "Open with app format"), itemTitle)
+                let mainMenuItem = NSMenuItem(title: mainMenuTitle, action: #selector(handleOpenWithAction(_:)), keyEquivalent: "")
+                mainMenuItem.target = self
+                mainMenuItem.tag = index
+                if isIconEnable, let image = NSImage(contentsOfFile: item.icon) {
+                    let resized = ContexMenuItems.resizeIcon(image, to: NSSize(width: 24, height: 24))
+                    mainMenuItem.image = resized
+                }
+                menu.addItem(mainMenuItem)
             }
             submenu.addItem(subItem)
         }
@@ -731,8 +741,44 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             menuItem.target = self
             menuItem.tag = item.fileType.rawValue
             
-            if isIconEnable, let image = NSImage(named: item.icon) {
-                menuItem.image = image
+            if isIconEnable {
+                // 支持从文件路径或资源名称加载图标
+                let image: NSImage?
+                if FileManager.default.fileExists(atPath: item.icon) {
+                    // 从文件路径加载
+                    image = NSImage(contentsOfFile: item.icon)
+                } else {
+                    // 从应用资源加载
+                    image = NSImage(named: item.icon)
+                }
+                if let image = image {
+                    menuItem.image = image
+                }
+            }
+            
+            // 如果启用了"在主菜单显示"，直接添加到主菜单，使用格式化的标题
+            if item.showInMainMenu {
+                let mainMenuTitle = String(format: LocalizationManager.shared.localizedString("新建 %@", comment: "Create new file type format"), title)
+                let mainMenuItem = NSMenuItem(title: mainMenuTitle,
+                                              action: #selector(handleNewFileAction(_:)),
+                                              keyEquivalent: "")
+                mainMenuItem.target = self
+                mainMenuItem.tag = item.fileType.rawValue
+                if isIconEnable {
+                    // 支持从文件路径或资源名称加载图标
+                    let image: NSImage?
+                    if FileManager.default.fileExists(atPath: item.icon) {
+                        // 从文件路径加载
+                        image = NSImage(contentsOfFile: item.icon)
+                    } else {
+                        // 从应用资源加载
+                        image = NSImage(named: item.icon)
+                    }
+                    if let image = image {
+                        mainMenuItem.image = image
+                    }
+                }
+                menu.addItem(mainMenuItem)
             }
             submenu.addItem(menuItem)
         }
@@ -1430,6 +1476,21 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                 folderURL = URL(fileURLWithPath: path)
             }
             
+            // 先检查路径是否存在
+            let fm = FileManager.default
+            var isDirectory: ObjCBool = false
+            if !fm.fileExists(atPath: folderURL.path, isDirectory: &isDirectory) || !isDirectory.boolValue {
+                Self.logger.error("🧩 ❌ 快速访问: 目标路径不存在或不是目录: \(folderURL.path)")
+                // 通过主app显示alert
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    sharedDefaults.set("QuickAccess", forKey: "PathNotFoundActionType")
+                    sharedDefaults.set(item.path, forKey: "PathNotFoundOriginalPath")
+                    sharedDefaults.synchronize()
+                }
+                SharedMenuBuilder.ensureMainAppRunning(withCommand: .showPathNotFoundAlert, urls: [folderURL])
+                return
+            }
+            
             // 使用 FinderSyncAuthorization 获取权限后再打开文件夹
             FinderSyncAuthorization.shared.withSecureAccess(for: folderURL) {
                 let success = NSWorkspace.shared.open(folderURL)
@@ -1471,6 +1532,12 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             var isDirectory: ObjCBool = false
             if !fm.fileExists(atPath: destPath, isDirectory: &isDirectory) || !isDirectory.boolValue {
                 Self.logger.error("🧩 ❌ 目标路径不存在或不是目录: \(destPath)")
+                // 通过主app显示alert
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    sharedDefaults.set("CopyTo", forKey: "PathNotFoundActionType")
+                    sharedDefaults.set(item.path, forKey: "PathNotFoundOriginalPath")
+                    sharedDefaults.synchronize()
+                }
                 throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "目标路径不存在或不是目录"])
             }
             
@@ -1663,6 +1730,13 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                 #endif
             case .failure(let error):
                 Self.logger.error("🧩 ❌ 复制操作失败: \(error.localizedDescription)")
+                // 如果是路径不存在的错误，通过主app显示alert
+                if let nsError = error as NSError?, nsError.code == 404 {
+                    if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+                       sharedDefaults.string(forKey: "PathNotFoundActionType") == "CopyTo" {
+                        SharedMenuBuilder.ensureMainAppRunning(withCommand: .showPathNotFoundAlert, urls: [destinationURL])
+                    }
+                }
             }
         }
     }
@@ -1689,6 +1763,12 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
             var isDirectory: ObjCBool = false
             if !fm.fileExists(atPath: destPath, isDirectory: &isDirectory) || !isDirectory.boolValue {
                 Self.logger.error("🧩 ❌ 目标路径不存在或不是目录: \(destPath)")
+                // 通过主app显示alert
+                if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+                    sharedDefaults.set("MoveTo", forKey: "PathNotFoundActionType")
+                    sharedDefaults.set(item.path, forKey: "PathNotFoundOriginalPath")
+                    sharedDefaults.synchronize()
+                }
                 throw NSError(domain: "SharedMenuBuilder", code: 404, userInfo: [NSLocalizedDescriptionKey: "目标路径不存在或不是目录"])
             }
             
@@ -1895,6 +1975,13 @@ public class SharedMenuBuilder: NSObject, MenuActionHandler {
                 #endif
             case .failure(let error):
                 Self.logger.error("🧩 ❌ 移动操作失败: \(error.localizedDescription)")
+                // 如果是路径不存在的错误，通过主app显示alert
+                if let nsError = error as NSError?, nsError.code == 404 {
+                    if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup),
+                       sharedDefaults.string(forKey: "PathNotFoundActionType") == "MoveTo" {
+                        SharedMenuBuilder.ensureMainAppRunning(withCommand: .showPathNotFoundAlert, urls: [destinationURL])
+                    }
+                }
             }
         }
     }

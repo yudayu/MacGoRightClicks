@@ -169,6 +169,27 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             self.checkAndShowLaunchAtStartupPrompt()
         }
+        
+        // 如果启用了自动更新，在启动时自动检查更新（延迟执行，避免影响启动速度）
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+            // 先检查是否有待安装的更新包
+            if let pendingUpdateURL = UpdateManager.shared.checkPendingUpdate() {
+                // 有待安装的更新包，自动安装（用户之前选择了"稍后安装"）
+                print("发现待安装的更新包，自动安装")
+                // 延迟一小段时间，确保应用完全启动后再安装
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    UpdateManager.shared.installUpdate(from: pendingUpdateURL)
+                }
+            } else {
+                // 没有待安装的更新包，检查是否有新版本
+                let autoUpdate = UserDefaults.standard.bool(forKey: "autoUpdate")
+                let updateMode = UserDefaults.standard.integer(forKey: "updateMode")
+                if autoUpdate && updateMode == 0 { // 自动升级模式
+                    // 静默检查更新（不显示窗口，如果有新版本会自动下载）
+                    UpdateManager.shared.checkForUpdatesSilently()
+                }
+            }
+        }
     }
     
     // 判断是否应该在启动时显示主窗口
@@ -316,6 +337,27 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             print("AppDelegate: 更新窗口关闭回调被调用")
             self?.updateWindowController = nil
         }
+        
+        // 显示更新窗口
+        updateWindowController?.showWindow()
+    }
+    
+    // MARK: - 显示安装提示窗口（用于自动升级模式）
+    @objc private func showUpdateInstallPrompt(_ notification: Notification) {
+        guard let fileURL = notification.object as? URL else { return }
+        
+        // 如果已有更新窗口打开，直接激活现有窗口
+        if let existingController = updateWindowController {
+            existingController.window?.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        
+        // 创建更新窗口控制器，直接显示安装提示界面
+        updateWindowController = UpdateWindowController(onClose: { [weak self] in
+            print("AppDelegate: 安装提示窗口关闭回调被调用")
+            self?.updateWindowController = nil
+        }, initialFileURL: fileURL)
         
         // 显示更新窗口
         updateWindowController?.showWindow()
@@ -661,6 +703,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NotificationCenter.default.addObserver(self,
                                                selector: #selector(showUpdateWindow),
                                                name: Notification.Name("ShowUpdateWindow"),
+                                               object: nil)
+        
+        // 监听显示安装提示的通知（用于自动升级模式）
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(showUpdateInstallPrompt(_:)),
+                                               name: Notification.Name("ShowUpdateInstallPrompt"),
                                                object: nil)
         
         DistributedNotificationCenter.default.addObserver(

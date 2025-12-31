@@ -10,6 +10,7 @@ import Cocoa
 import CommonCrypto
 import UniformTypeIdentifiers
 import CoreServices
+import Darwin
 
 class FinderSyncHelper {
     
@@ -76,6 +77,9 @@ class FinderSyncHelper {
         },
         .showTrialExpiredPanel: {_ in
             showTrialExpiredPanel()
+        },
+        .showPathNotFoundAlert: { urls in
+            showPathNotFoundAlert(forURLs: urls)
         }
     ]
     
@@ -401,22 +405,23 @@ class FinderSyncHelper {
     }
     
     static func handleCommand(_ command: MainAppCommand, forURLs urls: [URL]) {
-        if command != .showTrialExpiredPanel {
-            // 使用 AuthorizationManager 而不是直接调用 FinderSyncAuthorization
-            AuthorizationManager.shared.withSecureAccess(for: urls[0]) {
-                // 这个闭包在获得权限后执行
-                if let handler = commandHandlers[command] {
-                    handler(urls)
-                }
-                return true
-            } completion: { _ in
+        // 这些命令不需要权限检查，直接执行
+        if command == .showTrialExpiredPanel || command == .showPathNotFoundAlert {
+            if let handler = commandHandlers[command] {
+                handler(urls)
             }
             return
         }
         
-        // 如果是显示试用过期面板，直接执行命令
-        if let handler = commandHandlers[command] {
-            handler(urls)
+        // 其他命令需要权限检查
+        // 使用 AuthorizationManager 而不是直接调用 FinderSyncAuthorization
+        AuthorizationManager.shared.withSecureAccess(for: urls[0]) {
+            // 这个闭包在获得权限后执行
+            if let handler = commandHandlers[command] {
+                handler(urls)
+            }
+            return true
+        } completion: { _ in
         }
     }
     
@@ -580,6 +585,89 @@ class FinderSyncHelper {
     
     static func showTrialExpiredPanel() {
         TrialReminderPanel.show {}
+    }
+    
+    static func showPathNotFoundAlert(forURLs urls: [URL]) {
+        // 从 urls 中获取路径信息
+        // urls[0] 应该是目标路径
+        guard let targetPath = urls.first?.path else { return }
+        
+        // 从 UserDefaults 中获取操作类型和原始路径（由调用方设置）
+        let sharedDefaults = UserDefaults(suiteName: "group.32PM2B225A.MacGo.RightMenu")
+        let actionType = sharedDefaults?.string(forKey: "PathNotFoundActionType") ?? "操作"
+        let originalPath = sharedDefaults?.string(forKey: "PathNotFoundOriginalPath") ?? targetPath
+        
+        DispatchQueue.main.async {
+            let alert = NSAlert()
+            alert.messageText = NSLocalizedString("路径不存在", comment: "Path not found")
+            
+            let informativeText: String
+            switch actionType {
+            case "QuickAccess":
+                informativeText = String(format: NSLocalizedString("快速访问的目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？", comment: "Quick Access target path not found, ask to delete"), targetPath)
+            case "CopyTo":
+                informativeText = String(format: NSLocalizedString("复制到的目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？", comment: "Copy to target path not found, ask to delete"), targetPath)
+            case "MoveTo":
+                informativeText = String(format: NSLocalizedString("移动到的目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？", comment: "Move to target path not found, ask to delete"), targetPath)
+            default:
+                informativeText = String(format: NSLocalizedString("目标路径不存在：\n%@\n\n是否要从右键菜单中删除此项？", comment: "Target path not found, ask to delete"), targetPath)
+            }
+            
+            alert.informativeText = informativeText
+            alert.alertStyle = .warning
+            alert.addButton(withTitle: NSLocalizedString("删除", comment: "Delete"))
+            alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel"))
+            
+            NSApp.activate(ignoringOtherApps: true)
+            let response = alert.runModal()
+            
+            if response == .alertFirstButtonReturn {
+                // 用户点击了"删除"按钮
+                deleteMenuItem(actionType: actionType, originalPath: originalPath, absolutePath: targetPath)
+            }
+            
+            // 清理临时数据
+            sharedDefaults?.removeObject(forKey: "PathNotFoundActionType")
+            sharedDefaults?.removeObject(forKey: "PathNotFoundOriginalPath")
+        }
+    }
+    
+    private static func deleteMenuItem(actionType: String, originalPath: String, absolutePath: String) {
+        switch actionType {
+        case "QuickAccess":
+            // 删除 QuickAccessItem
+            var items = ContexMenuItems.loadQuickAccessItems()
+            items.removeAll { item in
+                // 比较路径，处理 ~/ 和绝对路径的转换
+                let itemAbsolutePath = absolutePathForTildePath(item.path)
+                return itemAbsolutePath == absolutePath || item.path == originalPath
+            }
+            ContexMenuItems.saveQuickAccessItems(items)
+            print("🦜 已从快速访问中删除路径: \(originalPath)")
+            
+        case "CopyTo", "MoveTo":
+            // 删除 CopyAndMoveItem（CopyTo 和 MoveTo 使用同一个列表）
+            var items = ContexMenuItems.loadCopyAndMoveItems()
+            items.removeAll { item in
+                // 比较路径，处理 ~/ 和绝对路径的转换
+                let itemAbsolutePath = absolutePathForTildePath(item.path)
+                return itemAbsolutePath == absolutePath || item.path == originalPath
+            }
+            ContexMenuItems.saveCopyAndMoveItems(items)
+            print("🦜 已从复制/移动列表中删除路径: \(originalPath)")
+            
+        default:
+            print("🦜 未知的操作类型: \(actionType)")
+        }
+    }
+    
+    private static func absolutePathForTildePath(_ path: String) -> String {
+        if path.hasPrefix("~/"), let pw = getpwuid(getuid()) {
+            let homeDir = String(cString: pw.pointee.pw_dir)
+            let relative = String(path.dropFirst(2))
+            return (homeDir as NSString).appendingPathComponent(relative)
+        }
+        return path
     }
     
     // MARK: - 重复文件清理相关方法

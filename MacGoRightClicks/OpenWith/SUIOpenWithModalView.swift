@@ -19,6 +19,7 @@ struct SUIOpenWithModalView: View {
     @State private var isDragging = false
     @State private var showAlert = false
     @State private var alertMessage = ""
+    @State private var showIcons = false
     
     let onBackTap: () -> Void
     
@@ -111,9 +112,13 @@ struct SUIOpenWithModalView: View {
                    
                 // 底部控制区域
                 OpenWithBottomControlArea(
+                    showIcons: $showIcons,
                     onAddApp: addNewApp,
                     onReset: resetToDefault,
-                    onDelete: deleteSelectedItem
+                    onDelete: deleteSelectedItem,
+                    onShowIconsChange: { newValue in
+                        saveShowIconsSetting(newValue)
+                    }
                 )
                 .background(Color.clear)
             }
@@ -187,6 +192,11 @@ struct SUIOpenWithModalView: View {
     // MARK: - 数据加载和保存
     private func loadOpenWithItems() {
         openWithItems = ContexMenuItems.loadOpenWithItems()
+        
+        // 加载显示图标设置
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.openWithIconEnable)
+        }
     }
     
     private func toggleAllItems(enabled: Bool) {
@@ -282,6 +292,14 @@ struct SUIOpenWithModalView: View {
     
     private func saveOpenWithItems() {
         ContexMenuItems.saveOpenWithItems(openWithItems)
+    }
+    
+    // 保存显示图标设置
+    private func saveShowIconsSetting(_ value: Bool) {
+        if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
+            sharedDefaults.set(value, forKey: UserDefaultsKeys.openWithIconEnable)
+            sharedDefaults.synchronize()
+        }
     }
     
     // MARK: - 扫描并合并（供添加应用时触发）
@@ -447,14 +465,16 @@ struct OpenWithItemIcon: View {
 
 // MARK: - 底部控制区域
 struct OpenWithBottomControlArea: View {
+    @Binding var showIcons: Bool
     let onAddApp: () -> Void
     let onReset: () -> Void
     let onDelete: () -> Void
+    let onShowIconsChange: (Bool) -> Void
     
     var body: some View {
         HStack {
-            // 左侧：添加应用按钮
-            HStack(spacing: 8) {
+            // 左侧：添加应用按钮和显示图标勾选框
+            HStack(spacing: 16) {
                 Button(action: onAddApp) {
                     HStack(spacing: 4) {
                         Image(systemName: "plus")
@@ -464,6 +484,16 @@ struct OpenWithBottomControlArea: View {
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
+                
+                Toggle("显示图标", isOn: Binding(
+                    get: { showIcons },
+                    set: { newValue in
+                        showIcons = newValue
+                        onShowIconsChange(newValue)
+                    }
+                ))
+                .toggleStyle(.checkbox)
+                .font(.system(size: 12))
             }
             
             Spacer()

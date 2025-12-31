@@ -39,7 +39,12 @@ struct SUICreateBlankFileModalView: View {
                         ForEach(newFileItems, id: \.id) { item in
                             CreateBlankFileItemRow(
                                 item: Binding(
-                                    get: { item },
+                                    get: {
+                                        if let index = newFileItems.firstIndex(where: { $0.id == item.id }) {
+                                            return newFileItems[index]
+                                        }
+                                        return item
+                                    },
                                     set: { newValue in
                                         if let index = newFileItems.firstIndex(where: { $0.id == item.id }) {
                                             newFileItems[index] = newValue
@@ -51,11 +56,13 @@ struct SUICreateBlankFileModalView: View {
                                 onToggle: { enabled in
                                     if let index = newFileItems.firstIndex(where: { $0.id == item.id }) {
                                         newFileItems[index].isEnabled = enabled
+                                        ContexMenuItems.saveNewFileItems(newFileItems)
                                     }
                                 },
                                 onMainMenuToggle: { enabled in
                                     if let index = newFileItems.firstIndex(where: { $0.id == item.id }) {
                                         newFileItems[index].showInMainMenu = enabled
+                                        ContexMenuItems.saveNewFileItems(newFileItems)
                                     }
                                 },
                                 onSelect: {
@@ -357,10 +364,7 @@ struct CreateBlankFileItemRow: View {
             // 启用列
             Toggle("", isOn: Binding(
                 get: { item.isEnabled },
-                set: { newValue in
-                    item.isEnabled = newValue
-                    onToggle(newValue)
-                }
+                set: { onToggle($0) }
             ))
             .toggleStyle(.checkbox)
             .labelsHidden()
@@ -385,10 +389,7 @@ struct CreateBlankFileItemRow: View {
             // 主菜单显示列
             Toggle("", isOn: Binding(
                 get: { item.showInMainMenu },
-                set: { newValue in
-                    item.showInMainMenu = newValue
-                    onMainMenuToggle(newValue)
-                }
+                set: { onMainMenuToggle($0) }
             ))
             .toggleStyle(.checkbox)
             .labelsHidden()
@@ -453,11 +454,25 @@ struct CreateBlankFileItemRow: View {
 struct CreateBlankFileItemIcon: View {
     let icon: String?
     
+    private var loadedIcon: NSImage? {
+        guard let iconPath = icon, !iconPath.isEmpty else {
+            return nil
+        }
+        
+        if FileManager.default.fileExists(atPath: iconPath) {
+            // 从文件路径加载
+            return NSImage(contentsOfFile: iconPath)
+        } else {
+            // 从应用资源加载
+            return NSImage(named: iconPath)
+        }
+    }
+    
     var body: some View {
         Group {
-            if let iconName = icon, !iconName.isEmpty, let icon = NSImage(named: iconName) {
-                // 使用自定义图标
-                Image(nsImage: icon)
+            if let loadedIcon = loadedIcon {
+                // 使用加载的图标
+                Image(nsImage: loadedIcon)
                     .resizable()
                     .frame(width: 24, height: 24)
                     .foregroundColor(.primary)
