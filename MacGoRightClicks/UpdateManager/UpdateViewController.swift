@@ -6,6 +6,7 @@ class UpdateViewController: NSViewController {
     private var downloadURL: URL?
     private var updateFileURL: URL?
     private var updateRemark: String?
+    private var appStoreURL: URL?
     
     // 添加关闭按钮
     private lazy var closeButton: NSButton = {
@@ -180,6 +181,23 @@ class UpdateViewController: NSViewController {
                 self.actionButton.isHidden = false
                 self.cancelButton.isHidden = false
                 
+            case .appStoreAvailable(let version, let url, let releaseNotes):
+                self.appStoreURL = url
+                self.statusLabel.stringValue = NSLocalizedString("发现新版本: %@", comment: "New version found status").replacingOccurrences(of: "%@", with: version)
+                
+                if let releaseNotes = releaseNotes, !releaseNotes.isEmpty {
+                    self.remarkLabel.stringValue = NSLocalizedString("更新说明: %@", comment: "Update notes").replacingOccurrences(of: "%@", with: releaseNotes)
+                    self.remarkLabel.isHidden = false
+                } else {
+                    self.remarkLabel.isHidden = true
+                }
+                
+                self.progressBar.isHidden = true
+                self.progressBar.stopAnimation(nil)
+                self.actionButton.title = NSLocalizedString("前往 App Store", comment: "Go to App Store button")
+                self.actionButton.isHidden = false
+                self.cancelButton.isHidden = false
+                
             case .notAvailable:
                 self.statusLabel.stringValue = NSLocalizedString("您的应用已是最新版本", comment: "App is up to date status")
                 self.remarkLabel.isHidden = true
@@ -225,6 +243,12 @@ class UpdateViewController: NSViewController {
         case NSLocalizedString("下载更新", comment: "Download update button"):
             if let url = downloadURL {
                 updateManager.downloadUpdate(from: url)
+            }
+            
+        case NSLocalizedString("前往 App Store", comment: "Go to App Store button"):
+            if let url = appStoreURL {
+                NSWorkspace.shared.open(url)
+                closeWindow()
             }
             
         case NSLocalizedString("立即安装", comment: "Install now button"):

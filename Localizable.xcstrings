@@ -7360,7 +7360,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete open with method?"
+            "value" : "Delete 'Open With' option?"
           }
         },
         "es" : {
@@ -8090,6 +8090,9 @@
           }
         }
       }
+    },
+    "前往 App Store" : {
+      "comment" : "Go to App Store button"
     },
     "前往购买" : {
       "comment" : "Go to Purchase",
@@ -18116,7 +18119,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Time left in your trial"
+            "value" : "Trial time remaining"
           }
         },
         "es" : {
@@ -19961,7 +19964,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upgrade manual"
+            "value" : "Pembaruan Manual"
           }
         },
         "it" : {
@@ -36314,7 +36317,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upgrade otomatis"
+            "value" : "Pembaruan Otomatis"
           }
         },
         "it" : {
@@ -38317,7 +38320,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d days left in trial"
+            "value" : "%d days remaining in trial"
           }
         },
         "es" : {
@@ -38425,7 +38428,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d days %d hours left in trial"
+            "value" : "%d days %d hours remaining in trial"
           }
         },
         "es" : {

@@ -172,6 +172,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 如果启用了自动更新，在启动时自动检查更新（延迟执行，避免影响启动速度）
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+            #if APP_STORE
+            // APP_STORE 版本：不检查待安装的更新包（通过 App Store 更新）
+            // 只检查是否有新版本可用
+            let autoUpdate = UserDefaults.standard.bool(forKey: "autoUpdate")
+            let updateMode = UserDefaults.standard.integer(forKey: "updateMode")
+            if autoUpdate && updateMode == 0 { // 自动升级模式
+                // 静默检查更新（如果发现新版本会显示更新窗口，跳转到 App Store）
+                UpdateManager.shared.checkForUpdatesSilently()
+            }
+            #else
+            // 非 APP_STORE 版本：原有逻辑
             // 先检查是否有待安装的更新包
             if let pendingUpdateURL = UpdateManager.shared.checkPendingUpdate() {
                 // 有待安装的更新包，自动安装（用户之前选择了"稍后安装"）
@@ -189,6 +200,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     UpdateManager.shared.checkForUpdatesSilently()
                 }
             }
+            #endif
         }
     }
     

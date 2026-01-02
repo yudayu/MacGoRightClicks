@@ -14,6 +14,7 @@ class UpdateManager: ObservableObject {
     enum UpdateStatus {
         case checking
         case available(version: String, downloadURL: URL, remark: String?)
+        case appStoreAvailable(version: String, appStoreURL: URL, releaseNotes: String?) // APP_STORE 版本：有新版本可用，跳转到 App Store
         case notAvailable
         case error(String)
         case downloading(progress: Float)
@@ -39,6 +40,11 @@ class UpdateManager: ObservableObject {
             self.onStatusChanged?(.checking)
         }
         
+        #if APP_STORE
+        // APP_STORE 版本：使用 iTunes Lookup API 检查更新
+        checkAppStoreUpdates()
+        #else
+        // 非 APP_STORE 版本：使用原有服务器接口检查更新
         NetworkService.shared.checkForUpdates(currentVersion: currentVersion) { [weak self] success, info, versionData in
             guard let self = self else { return }
             
@@ -77,10 +83,16 @@ class UpdateManager: ObservableObject {
                 }
             }
         }
+        #endif
     }
     
     // 静默检查更新（用于自动升级模式，不显示窗口）
     func checkForUpdatesSilently() {
+        #if APP_STORE
+        // APP_STORE 版本：静默检查，如果发现新版本则显示更新窗口（跳转到 App Store）
+        checkAppStoreUpdatesSilently()
+        #else
+        // 非 APP_STORE 版本：原有逻辑
         NetworkService.shared.checkForUpdates(currentVersion: currentVersion) { [weak self] success, info, versionData in
             guard let self = self else { return }
             
@@ -101,7 +113,79 @@ class UpdateManager: ObservableObject {
                 }
             }
         }
+        #endif
     }
+    
+    #if APP_STORE
+    /// APP_STORE 版本：静默检查更新，如果发现新版本则通过通知显示更新窗口
+    private func checkAppStoreUpdatesSilently() {
+        // 获取 Bundle ID
+        guard let bundleID = Bundle.main.bundleIdentifier else {
+            return
+        }
+        
+        // 构建 iTunes Lookup API URL
+        let lookupURLString = "https://itunes.apple.com/lookup?bundleId=\(bundleID)&country=cn"
+        guard let lookupURL = URL(string: lookupURLString) else {
+            return
+        }
+        
+        // 发起网络请求
+        let task = URLSession.shared.dataTask(with: lookupURL) { [weak self] data, response, error in
+            guard let self = self else { return }
+            
+            if error != nil || data == nil {
+                return // 静默失败，不显示错误
+            }
+            
+            // 解析 JSON 响应
+            do {
+                if let json = try JSONSerialization.jsonObject(with: data!) as? [String: Any],
+                   let results = json["results"] as? [[String: Any]],
+                   let appInfo = results.first {
+                    
+                    // 获取 App Store 版本号
+                    guard let appStoreVersion = appInfo["version"] as? String else {
+                        return
+                    }
+                    
+                    // 获取 App Store URL
+                    guard let trackViewUrlString = appInfo["trackViewUrl"] as? String,
+                          let appStoreURL = URL(string: trackViewUrlString) else {
+                        return
+                    }
+                    
+                    // 获取更新说明
+                    let releaseNotes = appInfo["releaseNotes"] as? String
+                    
+                    // 比较版本号
+                    let comparison = self.compareVersions(self.currentVersion, appStoreVersion)
+                    
+                    DispatchQueue.main.async {
+                        if comparison == .orderedAscending {
+                            // 有新版本可用，显示更新窗口
+                            let status = UpdateStatus.appStoreAvailable(
+                                version: appStoreVersion,
+                                appStoreURL: appStoreURL,
+                                releaseNotes: releaseNotes
+                            )
+                            self.currentStatus = status
+                            self.onStatusChanged?(status)
+                            
+                            // 通过通知显示更新窗口
+                            NotificationCenter.default.post(name: Notification.Name("ShowUpdateWindow"), object: nil)
+                        }
+                    }
+                }
+            } catch {
+                // 静默失败，不显示错误
+                return
+            }
+        }
+        
+        task.resume()
+    }
+    #endif
     
     // 下载更新
     func downloadUpdate(from url: URL) {
@@ -413,6 +497,124 @@ class UpdateManager: ObservableObject {
         }
     }
     
+    
+    // MARK: - APP_STORE 版本更新检查
+    
+    /// 使用 iTunes Lookup API 检查 App Store 版本更新
+    private func checkAppStoreUpdates() {
+        // 获取 Bundle ID
+        guard let bundleID = Bundle.main.bundleIdentifier else {
+            DispatchQueue.main.async {
+                let status = UpdateStatus.error("无法获取应用标识符")
+                self.currentStatus = status
+                self.onStatusChanged?(status)
+            }
+            return
+        }
+        
+        // 构建 iTunes Lookup API URL
+        // 使用 Bundle ID 查询（也可以使用 App Store ID，但 Bundle ID 更通用）
+        let lookupURLString = "https://itunes.apple.com/lookup?bundleId=\(bundleID)&country=cn"
+        guard let lookupURL = URL(string: lookupURLString) else {
+            DispatchQueue.main.async {
+                let status = UpdateStatus.error("无效的查询地址")
+                self.currentStatus = status
+                self.onStatusChanged?(status)
+            }
+            return
+        }
+        
+        // 发起网络请求
+        let task = URLSession.shared.dataTask(with: lookupURL) { [weak self] data, response, error in
+            guard let self = self else { return }
+            
+            if let error = error {
+                DispatchQueue.main.async {
+                    let status = UpdateStatus.error("网络错误: \(error.localizedDescription)")
+                    self.currentStatus = status
+                    self.onStatusChanged?(status)
+                }
+                return
+            }
+            
+            guard let data = data else {
+                DispatchQueue.main.async {
+                    let status = UpdateStatus.error("未收到服务器响应")
+                    self.currentStatus = status
+                    self.onStatusChanged?(status)
+                }
+                return
+            }
+            
+            // 解析 JSON 响应
+            do {
+                if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let results = json["results"] as? [[String: Any]],
+                   let appInfo = results.first {
+                    
+                    // 获取 App Store 版本号
+                    guard let appStoreVersion = appInfo["version"] as? String else {
+                        DispatchQueue.main.async {
+                            let status = UpdateStatus.error("无法获取 App Store 版本信息")
+                            self.currentStatus = status
+                            self.onStatusChanged?(status)
+                        }
+                        return
+                    }
+                    
+                    // 获取 App Store URL
+                    guard let trackViewUrlString = appInfo["trackViewUrl"] as? String,
+                          let appStoreURL = URL(string: trackViewUrlString) else {
+                        DispatchQueue.main.async {
+                            let status = UpdateStatus.error("无法获取 App Store 链接")
+                            self.currentStatus = status
+                            self.onStatusChanged?(status)
+                        }
+                        return
+                    }
+                    
+                    // 获取更新说明（releaseNotes）
+                    let releaseNotes = appInfo["releaseNotes"] as? String
+                    
+                    // 比较版本号
+                    let comparison = self.compareVersions(self.currentVersion, appStoreVersion)
+                    
+                    DispatchQueue.main.async {
+                        if comparison == .orderedAscending {
+                            // 有新版本可用
+                            let status = UpdateStatus.appStoreAvailable(
+                                version: appStoreVersion,
+                                appStoreURL: appStoreURL,
+                                releaseNotes: releaseNotes
+                            )
+                            self.currentStatus = status
+                            self.onStatusChanged?(status)
+                        } else {
+                            // 已是最新版本
+                            let status = UpdateStatus.notAvailable
+                            self.currentStatus = status
+                            self.onStatusChanged?(status)
+                        }
+                    }
+                } else {
+                    // 未找到应用信息（可能应用未上架或 Bundle ID 不匹配）
+                    DispatchQueue.main.async {
+                        let status = UpdateStatus.error("未在 App Store 找到此应用")
+                        self.currentStatus = status
+                        self.onStatusChanged?(status)
+                    }
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    let status = UpdateStatus.error("解析响应数据失败: \(error.localizedDescription)")
+                    self.currentStatus = status
+                    self.onStatusChanged?(status)
+                }
+            }
+        }
+        
+        task.resume()
+    }
     
     // 比较版本号
     private func compareVersions(_ version1: String, _ version2: String) -> ComparisonResult {

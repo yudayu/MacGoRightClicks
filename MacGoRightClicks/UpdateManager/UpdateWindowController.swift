@@ -160,6 +160,19 @@ struct UpdateDialogView: View {
                             onClose()
                         }
                     )
+                case .appStoreAvailable(let version, let appStoreURL, let releaseNotes):
+                    AppStoreUpdateAvailableView(
+                        version: version,
+                        appStoreURL: appStoreURL,
+                        releaseNotes: releaseNotes,
+                        onOpenAppStore: { url in
+                            NSWorkspace.shared.open(url)
+                            onClose()
+                        },
+                        onSkip: {
+                            onClose()
+                        }
+                    )
                 case .notAvailable:
                     UpdateNotAvailableView(
                         onClose: onClose
@@ -326,6 +339,79 @@ struct UpdateAvailableView: View {
                 // 立即更新按钮
                 Button("立即更新".localized(comment: "Update now button")) {
                     onDownload(downloadURL)
+                }
+                .buttonStyle(UpdateConfirmButtonStyle())
+                .frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, 32)
+            .padding(.bottom, 40)
+        }
+        .frame(width: 400, height: 358)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color("FrameBackColor"))
+                .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+        )
+    }
+}
+
+// MARK: - App Store 版本更新界面
+struct AppStoreUpdateAvailableView: View {
+    let version: String
+    let appStoreURL: URL
+    let releaseNotes: String?
+    let onOpenAppStore: (URL) -> Void
+    let onSkip: () -> Void
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // 更新图标
+            Image("updateLogo")
+                .padding(.top, 40)
+            
+            // 主标题
+            Text(localized: "发现RightFlow新版本", comment: "New version found title")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(.primary)
+                .padding(.top, 20)
+            
+            // 版本信息
+            Text(String(format: "新版本: %@".localized(comment: "New version info"), version))
+                .font(.system(size: 14, weight: .regular))
+                .foregroundColor(.secondary)
+                .padding(.top, 8)
+            
+            // 更新说明
+            if let releaseNotes = releaseNotes, !releaseNotes.isEmpty {
+                ScrollView {
+                    Text(releaseNotes)
+                        .font(.system(size: 12, weight: .regular))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: 100)
+                .padding(.top, 8)
+                .padding(.horizontal, 32)
+            }
+            
+            Spacer()
+            
+            // 按钮区域
+            HStack(spacing: 8) {
+                // 跳过该版本按钮
+                Button("跳过该版本".localized(comment: "Skip this version button")) {
+                    print("SwiftUI: 跳过该版本按钮被点击")
+                    // 直接关闭当前窗口
+                    NSApp.keyWindow?.close()
+                    onSkip()
+                }
+                .buttonStyle(UpdateSkipButtonStyle())
+                .frame(maxWidth: .infinity)
+                
+                // 前往 App Store 按钮
+                Button("前往 App Store".localized(comment: "Go to App Store button")) {
+                    onOpenAppStore(appStoreURL)
                 }
                 .buttonStyle(UpdateConfirmButtonStyle())
                 .frame(maxWidth: .infinity)
