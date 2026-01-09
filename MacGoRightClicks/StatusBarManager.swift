@@ -206,6 +206,11 @@ class StatusBarManager: NSObject,  NSMenuDelegate {
             return "" // 正式版用户不显示试用期时间
         }
         
+        // 如果服务器已标记试用期已过，直接返回已过期
+        if ActivationManager.shared.isTrialExpiredByServer() {
+            return NSLocalizedString("已过期", comment: "Trial has expired")
+        }
+        
         // 优先使用服务器返回的试用期信息
         if let trialEndDate = ActivationManager.shared.getTrialEndDate() {
             let now = Date()

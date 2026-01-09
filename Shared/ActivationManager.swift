@@ -38,6 +38,7 @@ class ActivationManager {
     //兼容 trialStartDateKey = firstLaunchKey
     private let trialStartDateKey = "firstLaunch"
     private let trialEndDateKey = "trialEndDate"
+    private let trialExpiredByServerKey = "trialExpiredByServer" // 服务器标记试用期已过
     
     // 试用期天数
     let trialDays = 7
@@ -53,6 +54,14 @@ class ActivationManager {
     }
     
     private init() {}
+    
+    // MARK: - App Group UserDefaults (APP_STORE 版本)
+#if APP_STORE
+    private var appGroupDefaults: UserDefaults? {
+        // 使用与项目中其他地方一致的 App Group 标识符
+        return UserDefaults(suiteName: "group.32PM2B225A.MacGo.RightMenu")
+    }
+#endif
     
     // MARK: - 许可证类型
     enum LicenseType: String {
@@ -106,6 +115,11 @@ class ActivationManager {
     
     // MARK: - 试用期状态
      public var isInTrialPeriod: Bool {
+        // 如果服务器已标记试用期已过，直接返回 false
+        if getData(key: trialExpiredByServerKey) == "true" {
+            return false
+        }
+        
         // 优先使用服务器返回的试用期信息
         if let trialEndDate = getTrialEndDate() {
             return Date() < trialEndDate
@@ -136,6 +150,8 @@ class ActivationManager {
         
         if let endDateTime = formatter.date(from: endDate) {
             saveData(key: trialEndDateKey, value: String(endDateTime.timeIntervalSince1970))
+            // 服务器重新分配试用期，清除过期标记
+            deleteData(key: trialExpiredByServerKey)
             let currentState: ActivationState
             
             if Date() < endDateTime {
@@ -163,6 +179,12 @@ class ActivationManager {
     func getTrialStartDate() -> Date? {
         guard let dateString = getData(key: trialStartDateKey) else { return nil }
         
+        // 如果存储的是时间戳（String格式的Double）
+        if let timestamp = Double(dateString) {
+            return Date(timeIntervalSince1970: timestamp)
+        }
+        
+        // 否则尝试按日期格式解析
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         return formatter.date(from: dateString)
@@ -171,9 +193,25 @@ class ActivationManager {
     func getTrialEndDate() -> Date? {
         guard let dateString = getData(key: trialEndDateKey) else { return nil }
         
+        // 如果存储的是时间戳（String格式的Double）
+        if let timestamp = Double(dateString) {
+            return Date(timeIntervalSince1970: timestamp)
+        }
+        
+        // 否则尝试按日期格式解析
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         return formatter.date(from: dateString)
+    }
+    
+    /// 检查服务器是否标记试用期已过
+    func isTrialExpiredByServer() -> Bool {
+        return getData(key: trialExpiredByServerKey) == "true"
+    }
+    
+    /// 清除试用期过期标记（用于购买/激活成功后）
+    func clearTrialExpiredFlag() {
+        deleteData(key: trialExpiredByServerKey)
     }
     
     // MARK: - 激活管理
@@ -189,6 +227,9 @@ class ActivationManager {
         } else {
             deleteData(key: expirationDateKey)
         }
+        
+        // 激活成功后，清除试用期过期标记
+        deleteData(key: trialExpiredByServerKey)
 
         // 计算最新状态并按需通知（供上层统一状态机监听）
         let newState = calculateCurrentState()
@@ -202,11 +243,22 @@ class ActivationManager {
         }
     }
     
-    func clearActivation() {
+    func clearActivation(clearTrialInfo: Bool = false) {
         deleteData(key: activationCodeKey)
         deleteData(key: activationEmailKey)
         deleteData(key: expirationDateKey)
         deleteData(key: licenseTypeKey)
+        
+        // 如果需要清除试用期信息（例如试用期已过），也清除试用期相关数据
+        if clearTrialInfo {
+            deleteData(key: trialEndDateKey)
+            // 标记服务器已确认试用期已过，防止使用本地计算的试用期
+            saveData(key: trialExpiredByServerKey, value: "true")
+            // 注意：不清除 firstLaunch，因为可能需要用于其他用途
+        } else {
+            // 如果只是清除激活（不是试用期已过），清除服务器过期标记
+            deleteData(key: trialExpiredByServerKey)
+        }
         
         // 重新计算状态并通知
         let newState = calculateCurrentState()
@@ -304,6 +356,8 @@ class ActivationManager {
     // MARK: - 存储操作
     func saveData(key: String, value: String) {
 #if APP_STORE
+    // 同时保存到 App Group 和标准 UserDefaults（兼容旧数据）
+    appGroupDefaults?.set(value, forKey: key)
     UserDefaults.standard.set(value, forKey: key)
 #else
         guard let filePath = getSharedStoragePath() else { return }
@@ -328,7 +382,16 @@ class ActivationManager {
     
     private func getData(key: String) -> String? {
 #if APP_STORE
-    return UserDefaults.standard.string(forKey: key)
+    // 优先从 App Group 读取，如果没有则从标准 UserDefaults 读取（兼容旧数据）
+    if let appGroupValue = appGroupDefaults?.string(forKey: key) {
+        return appGroupValue
+    }
+    // 如果 App Group 中没有，尝试从标准 UserDefaults 读取并迁移到 App Group
+    if let standardValue = UserDefaults.standard.string(forKey: key) {
+        appGroupDefaults?.set(standardValue, forKey: key)
+        return standardValue
+    }
+    return nil
 #else
         return loadAllData()?[key]
 #endif
@@ -336,6 +399,8 @@ class ActivationManager {
     
     private func deleteData(key: String) {
 #if APP_STORE
+    // 同时从 App Group 和标准 UserDefaults 删除
+    appGroupDefaults?.removeObject(forKey: key)
     UserDefaults.standard.removeObject(forKey: key)
 #else
         guard var dataDict = loadAllData() else { return }
@@ -351,11 +416,16 @@ class ActivationManager {
     
     private func loadAllData() -> [String: String]? {
 #if APP_STORE
-    let keys = [activationCodeKey, activationEmailKey, expirationDateKey, firstLaunchKey, licenseTypeKey]
+    let keys = [activationCodeKey, activationEmailKey, expirationDateKey, firstLaunchKey, licenseTypeKey, trialEndDateKey]
     var dataDict = [String: String]()
     for key in keys {
-        if let value = UserDefaults.standard.string(forKey: key) {
+        // 优先从 App Group 读取
+        if let value = appGroupDefaults?.string(forKey: key) {
             dataDict[key] = value
+        } else if let value = UserDefaults.standard.string(forKey: key) {
+            // 如果 App Group 中没有，从标准 UserDefaults 读取并迁移
+            dataDict[key] = value
+            appGroupDefaults?.set(value, forKey: key)
         }
     }
     return dataDict.isEmpty ? nil : dataDict

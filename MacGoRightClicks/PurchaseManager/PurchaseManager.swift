@@ -186,6 +186,12 @@ class PurchaseManager {
         let status = computeStatus()
         if force || lastBroadcastStatus != status {
             lastBroadcastStatus = status
+            
+            // 如果用户已成为高级用户（购买/恢复购买成功），清除试用期过期标记
+            if status == .lifetime || status == .activeSubscription || status == .activeOneYear {
+                ActivationManager.shared.clearTrialExpiredFlag()
+            }
+            
             // 集中副作用：根据状态开关启动项
             let canUse = (status == .lifetime || status == .activeSubscription || status == .activeOneYear || status == .never)
             LaunchAtStartupManager.shared.setAppEnable(canUse)

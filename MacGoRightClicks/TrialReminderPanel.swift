@@ -167,6 +167,23 @@ struct TrialReminderView: View {
     }
     
     private func updateRemainingTime() {
+        // 如果服务器已标记试用期已过，直接设置为0
+        if ActivationManager.shared.isTrialExpiredByServer() {
+            remainingTime = 0
+            return
+        }
+        
+        // 优先使用服务器返回的试用期结束时间
+        if let trialEndDate = ActivationManager.shared.getTrialEndDate() {
+            let now = Date()
+            remainingTime = trialEndDate.timeIntervalSince(now)
+            if remainingTime < 0 {
+                remainingTime = 0
+            }
+            return
+        }
+        
+        // 如果没有服务器数据，使用本地计算的试用期
         let trialPeriod: TimeInterval = TimeInterval(ActivationManager.shared.trialDays * 24 * 60 * 60)
         
         guard let firstLaunchDate = ActivationManager.shared.getFirstLaunchDate() else {
@@ -271,7 +288,7 @@ class TrialReminderPanel: NSPanel {
     
     private func handleActivate() {
 #if APP_STORE
-        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+        NotificationCenter.default.post(name: .showIAPPurchaseView, object: nil)
 #else
         NotificationCenter.default.post(name: .showActiveView, object: nil)
 #endif
@@ -286,7 +303,7 @@ class TrialReminderPanel: NSPanel {
         }
         
 #if APP_STORE
-        NotificationCenter.default.post(name: Notification.Name("OpenActiveView"), object: nil)
+        NotificationCenter.default.post(name: .showIAPPurchaseView, object: nil)
 #else
         if let url = URL(string: "https://www.macgopro.com/rightflow/buy") {
             NSWorkspace.shared.open(url)

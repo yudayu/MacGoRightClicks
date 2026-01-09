@@ -7,7 +7,7 @@ enum NetworkError: Error {
     case invalidURL
     case noData
     case decodingError
-    case serverError(String)
+    case serverError(code: Int, message: String)
     case networkError(Error)
 }
 
@@ -81,12 +81,16 @@ class NetworkService {
         let mainLang = langCode.components(separatedBy: CharacterSet(charactersIn: "-_")).first ?? langCode
         let xLan = langMap[langCode] ?? langMap[mainLang] ?? "en"
         
+        // 获取 app 版本号
+        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown"
+        
         return [
             "Content-Type": "application/json",
             "appId": appId,
             "timestamp": timestamp,
             "sign": sign,
-            "x-lan": xLan
+            "x-lan": xLan,
+            "appVersion": appVersion
         ]
     }
     
@@ -179,9 +183,20 @@ class NetworkService {
                     }
                 } else if response.code == 1003 || response.code == 1004 || response.code == 1005 || response.code == 1006 || response.code == 1009 {
                     // 清除激活信息
-                    ActivationManager.shared.clearActivation()
+                    // 1006 和 1009 表示试用期已过，需要同时清除试用期信息
+                    let clearTrialInfo = (response.code == 1006 || response.code == 1009)
+                    ActivationManager.shared.clearActivation(clearTrialInfo: clearTrialInfo)
                 }
             case .failure(let error):
+                // 处理试用期已过的情况（1006、1009）以及其他需要清除激活信息的情况
+                if case .serverError(let code, _) = error {
+                    if code == 1003 || code == 1004 || code == 1005 || code == 1006 || code == 1009 {
+                        // 清除激活信息
+                        // 1006 和 1009 表示试用期已过，需要同时清除试用期信息
+                        let clearTrialInfo = (code == 1006 || code == 1009)
+                        ActivationManager.shared.clearActivation(clearTrialInfo: clearTrialInfo)
+                    }
+                }
                 break
             }
             completion(result)
@@ -385,10 +400,10 @@ class NetworkService {
                 let result = try decoder.decode(ApiResponse<T>.self, from: data)
                 
                 // 统一处理响应结果
-                if result.code == 200 || result.code == 1006 || result.code == 1005 {
+                if result.code == 200 || result.code == 1005 {
                     completion(.success(result))
                 } else {
-                    completion(.failure(.serverError(result.msg)))
+                    completion(.failure(.serverError(code: result.code, message: result.msg)))
                 }
             } catch {
                 // 增强错误日志
@@ -522,7 +537,7 @@ extension NetworkService {
             return "服务器未返回数据"
         case .decodingError:
             return "数据解析错误"
-        case .serverError(let message):
+        case .serverError(_, let message):
             return message
         case .networkError(let underlyingError):
             return "网络错误: \(underlyingError.localizedDescription)"
@@ -554,7 +569,7 @@ extension NetworkService {
                 // 网络或其他错误
                 let errorMessage: String
                 switch error {
-                case .serverError(let message):
+                case .serverError(_, let message):
                     errorMessage = message
                 case .networkError:
                     errorMessage = "网络连接错误，请检查您的网络连接"
@@ -587,7 +602,7 @@ extension NetworkService {
             case .failure(let error):
                 let errorMessage: String
                 switch error {
-                case .serverError(let message):
+                case .serverError(_, let message):
                     errorMessage = message
                 case .networkError:
                     errorMessage = "网络连接错误，请检查您的网络连接"
@@ -616,7 +631,7 @@ extension NetworkService {
             case .failure(let error):
                 let errorMessage: String
                 switch error {
-                case .serverError(let message):
+                case .serverError(_, let message):
                     errorMessage = message
                 case .networkError:
                     errorMessage = "网络连接错误，请检查您的网络连接"
@@ -649,7 +664,7 @@ extension NetworkService {
             case .failure(let error):
                 let errorMessage: String
                 switch error {
-                case .serverError(let message):
+                case .serverError(_, let message):
                     errorMessage = message
                 case .networkError:
                     errorMessage = "网络连接错误，请检查您的网络连接"
@@ -678,7 +693,7 @@ extension NetworkService {
             case .failure(let error):
                 let errorMessage: String
                 switch error {
-                case .serverError(let message):
+                case .serverError(_, let message):
                     errorMessage = message
                 case .networkError:
                     errorMessage = "网络连接错误，请检查您的网络连接"
@@ -711,7 +726,7 @@ extension NetworkService {
             case .failure(let error):
                 let errorMessage: String
                 switch error {
-                case .serverError(let message):
+                case .serverError(_, let message):
                     errorMessage = message
                 case .networkError:
                     errorMessage = "网络连接错误，请检查您的网络连接"
@@ -794,7 +809,7 @@ extension NetworkService {
                     self.saveLinkListToCache(apps)
                     completion(.success(apps))
                 } else {
-                    completion(.failure(.serverError(resp.msg)))
+                    completion(.failure(.serverError(code: resp.code, message: resp.msg)))
                 }
             } catch {
                 completion(.failure(.decodingError))
