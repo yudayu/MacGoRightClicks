@@ -83,11 +83,13 @@ struct TrialReminderView: View {
                             Text("继续")
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundColor(.primary)
-                                .frame(width: 124, height: 32)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .background(Color.secondary.opacity(0.2))
                                 .cornerRadius(8)
                         }
                         .buttonStyle(PlainButtonStyle())
+                        .frame(width: 124, height: 32)
+                        .contentShape(Rectangle())
 
                     Spacer()
                     
@@ -97,11 +99,13 @@ struct TrialReminderView: View {
                             Text("激活软件")
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundColor(.white)
-                                .frame(width: 124, height: 32)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .background(Color.accentColor)
                                 .cornerRadius(8)
                         }
                         .buttonStyle(PlainButtonStyle())
+                        .frame(width: 124, height: 32)
+                        .contentShape(Rectangle())
                     }
                     
                     // 前往购买按钮
@@ -109,14 +113,17 @@ struct TrialReminderView: View {
                         Text("前往购买")
                             .font(.system(size: 14, weight: .medium))
                             .foregroundColor(.primary)
-                            .frame(width: 124, height: 32)
-                            .background(Color.clear)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .stroke(Color.primary, lineWidth: 1)
-                            )
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PlainButtonStyle())
+                    .frame(width: 124, height: 32)
+                    .background(Color.clear)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.primary, lineWidth: 1)
+                    )
+                    .contentShape(Rectangle())
                     .padding(.leading, 8)
                 }
                 
@@ -140,6 +147,8 @@ struct TrialReminderView: View {
                     Image(systemName: "xmark.circle")
                         .font(.system(size: 20))
                         .foregroundColor(.secondary)
+                        .frame(width: 30, height: 30)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PlainButtonStyle())
                 .padding(.top, 10)
@@ -149,9 +158,20 @@ struct TrialReminderView: View {
         .onAppear {
             updateRemainingTime()
             startTimer()
+            // 监听购买状态变化，动态更新显示
+            setupStatusObserver()
         }
         .onDisappear {
             stopTimer()
+            removeStatusObserver()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: PurchaseManager.purchaseStatusDidChange)) { _ in
+            // 当购买状态变化时，更新剩余时间
+            updateRemainingTime()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ActivationManager.activationStateDidChangeNotification)) { _ in
+            // 当激活状态变化时，更新剩余时间
+            updateRemainingTime()
         }
     }
     
@@ -213,6 +233,14 @@ struct TrialReminderView: View {
             format: NSLocalizedString("%ld天 : %ld小时 : %ld分", comment: "remaining time: days, hours, minutes"),
             days, hours, minutes
         )
+    }
+    
+    private func setupStatusObserver() {
+        // 使用 onReceive 已经处理了通知监听，这里可以留空或用于其他初始化
+    }
+    
+    private func removeStatusObserver() {
+        // 使用 onReceive 自动管理生命周期，这里可以留空
     }
 }
 
@@ -287,27 +315,46 @@ class TrialReminderPanel: NSPanel {
     }
     
     private func handleActivate() {
-#if APP_STORE
-        NotificationCenter.default.post(name: .showIAPPurchaseView, object: nil)
-#else
-        NotificationCenter.default.post(name: .showActiveView, object: nil)
-#endif
+        // 先停止 modal 并关闭 panel
         NSApp.stopModal()
         self.close()
+        
+        // 调用 completion，通知 AppDelegate panel 已关闭
+        // 这样 AppDelegate 可以检查是否需要等待 IAP Window 关闭
+        if let completion = completion {
+            completion()
+        }
+        
+        // 等待 panel 完全关闭后再发送通知，确保新窗口可以正常显示
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+#if APP_STORE
+            NotificationCenter.default.post(name: .showIAPPurchaseView, object: nil)
+#else
+            NotificationCenter.default.post(name: .showActiveView, object: nil)
+#endif
+        }
     }
     
     private func handlePurchase() {
-        DispatchQueue.main.async { [weak self] in
-            NSApp.stopModal()
-            self?.close()
+        // 先停止 modal 并关闭 panel
+        NSApp.stopModal()
+        self.close()
+        
+        // 调用 completion，通知 AppDelegate panel 已关闭
+        // 这样 AppDelegate 可以检查是否需要等待 IAP Window 关闭
+        if let completion = completion {
+            completion()
         }
         
+        // 等待 panel 完全关闭后再发送通知，确保 IAPPurchaseWindow 可以正常显示
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
 #if APP_STORE
-        NotificationCenter.default.post(name: .showIAPPurchaseView, object: nil)
+            NotificationCenter.default.post(name: .showIAPPurchaseView, object: nil)
 #else
-        if let url = URL(string: "https://www.macgopro.com/rightflow/buy") {
-            NSWorkspace.shared.open(url)
-        }
+            if let url = URL(string: "https://www.macgopro.com/rightflow/buy") {
+                NSWorkspace.shared.open(url)
+            }
 #endif
+        }
     }
 }

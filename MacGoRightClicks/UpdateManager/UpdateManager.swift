@@ -88,6 +88,9 @@ class UpdateManager: ObservableObject {
     
     // 静默检查更新（用于自动升级模式，不显示窗口）
     func checkForUpdatesSilently() {
+        // 记录检查时间
+        recordUpdateCheckTime()
+        
         #if APP_STORE
         // APP_STORE 版本：静默检查，如果发现新版本则显示更新窗口（跳转到 App Store）
         checkAppStoreUpdatesSilently()
@@ -670,6 +673,78 @@ class UpdateManager: ObservableObject {
         let defaults = UserDefaults.standard
         defaults.removeObject(forKey: "pendingUpdatePath")
         defaults.synchronize()
+    }
+    
+    // MARK: - 更新检查时间管理
+    
+    private let lastUpdateCheckTimeKey = "lastUpdateCheckTime"
+    private let updateCheckInterval: TimeInterval = 24 * 60 * 60 // 24小时（秒）
+    
+    /// 记录本次检查更新的时间
+    private func recordUpdateCheckTime() {
+        let defaults = UserDefaults.standard
+        defaults.set(Date(), forKey: lastUpdateCheckTimeKey)
+        defaults.synchronize()
+        print("UpdateManager: 记录更新检查时间: \(Date())")
+    }
+    
+    /// 获取上次检查更新的时间
+    func getLastUpdateCheckTime() -> Date? {
+        let defaults = UserDefaults.standard
+        return defaults.object(forKey: lastUpdateCheckTimeKey) as? Date
+    }
+    
+    /// 检查是否应该进行更新检查（距离上次检查是否超过24小时）
+    func shouldCheckForUpdates() -> Bool {
+        guard let lastCheckTime = getLastUpdateCheckTime() else {
+            // 从未检查过，应该检查
+            print("UpdateManager: 从未检查过更新，应该检查")
+            return true
+        }
+        
+        let timeSinceLastCheck = Date().timeIntervalSince(lastCheckTime)
+        let shouldCheck = timeSinceLastCheck >= updateCheckInterval
+        
+        if shouldCheck {
+            print("UpdateManager: 距离上次检查已超过24小时（\(Int(timeSinceLastCheck / 3600))小时），应该检查")
+        } else {
+            let remainingHours = Int((updateCheckInterval - timeSinceLastCheck) / 3600)
+            print("UpdateManager: 距离上次检查 \(Int(timeSinceLastCheck / 3600)) 小时，还需等待 \(remainingHours) 小时")
+        }
+        
+        return shouldCheck
+    }
+    
+    /// 静默检查更新（带时间判断）- 用于应用激活时检查
+    func checkForUpdatesSilentlyIfNeeded() {
+        // 检查是否启用了自动升级模式
+        let updateMode = UserDefaults.standard.integer(forKey: "updateMode")
+        guard updateMode == 0 else {
+            print("UpdateManager: 非自动升级模式，跳过检查")
+            return
+        }
+        
+        // 检查是否应该检查更新（超过24小时）
+        guard shouldCheckForUpdates() else {
+            print("UpdateManager: 距离上次检查未超过24小时，跳过检查")
+            return
+        }
+        
+        // 执行静默检查
+        checkForUpdatesSilently()
+    }
+    
+    /// 静默检查更新（强制检查，不判断时间）- 用于应用启动时检查
+    func checkForUpdatesSilentlyForced() {
+        // 检查是否启用了自动升级模式
+        let updateMode = UserDefaults.standard.integer(forKey: "updateMode")
+        guard updateMode == 0 else {
+            print("UpdateManager: 非自动升级模式，跳过检查")
+            return
+        }
+        
+        // 执行静默检查
+        checkForUpdatesSilently()
     }
     
 }

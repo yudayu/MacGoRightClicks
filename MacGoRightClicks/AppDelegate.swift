@@ -38,6 +38,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     // 添加属性来保存延时执行的工作项
     private var unresponsiveAlertWorkItem: DispatchWorkItem?
+    
+    // 弹窗队列管理器
+    private var startupDialogQueue: [() -> Bool] = [] // 返回 true 表示需要显示，false 表示跳过
+    private var isProcessingDialogQueue = false
+    private var isWaitingForIAPWindow = false // 是否正在等待 IAP Window 关闭
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // 初始化 LogManager
@@ -97,34 +102,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 //        defaults.synchronize()
         
         // 初始化购买状态管理（集中监听与广播）
-        Task { await PurchaseManager.shared.initialize() }
-
-        // 无论是App Store版本还是Standalone版本，都通过接口检查激活和试用状态
-        // 对于App Store版本，将同时检查IAP状态和服务器试用状态
-#if APP_STORE
+        // 注意：PurchaseManager.shared.initialize() 内部已经包含了 checkActivation() 调用
+        // 必须等待初始化完成后再显示窗口，确保状态检查完成
+        print("AppDelegate: 开始初始化 PurchaseManager")
         Task {
-            // 初始化IAP
-            do {
-                await IAPManager.shared.setup()
-                let _ = try await IAPManager.shared.loadProducts()
+            await PurchaseManager.shared.initialize()
+            print("AppDelegate: PurchaseManager 初始化完成，开始设置窗口")
+            
+            // 初始化完成后，再设置窗口和显示 TrialReminderPanel
+            await MainActor.run {
+                //处理试用期时间：
+                ActivationManager.shared.recordFirstLaunch()
                 
-                // 不管IAP状态如何，都检查服务器的激活/试用状态
-                // 这样可以确保即使没有购买也能使用服务器下发的试用期
-                ActivationManager.shared.checkActivation()
-            } catch {
-                print("IAP初始化失败: \(error)")
-                // 即使IAP初始化失败，仍然检查服务器激活状态
-                ActivationManager.shared.checkActivation()
+                setupNotificationObserver()
+                setupMainWindow()
             }
         }
-#endif
-        
-        
-        //处理试用期时间：
-        ActivationManager.shared.recordFirstLaunch()
-
-        setupNotificationObserver()
-        setupMainWindow()
         
         //如果是试用期/订阅过期 直接禁用右键功能（延迟到窗口创建后，避免递归初始化）
         Task { @MainActor in
@@ -141,11 +134,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 脚本初始化已移至版本升级逻辑中
         
 #if STANDALONE
-        // STANDALONE版本直接检查激活状态（延迟执行，避免在视图加载时触发递归初始化）
+        // STANDALONE版本：checkActivation() 已在 PurchaseManager.shared.initialize() 中调用
+        // 触发主应用加入 FDA 候选列表（静默触碰受保护路径）
         Task { @MainActor in
-            ActivationManager.shared.checkActivation()
-            // 状态监听与广播已集中在 PurchaseManager.initialize() 内部
-            // 触发主应用加入 FDA 候选列表（静默触碰受保护路径）
             FDAHelper.triggerCandidate()
         }
         
@@ -157,51 +148,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         try? task.run()
 #endif
         
-        // 延迟检查 Finder 扩展是否已激活，如果未激活则显示引导面板
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            self.checkAndShowFinderSyncGuideIfNeeded()
-        }
-        
         // 保存当前版本号到 SharedDefaults，用于首次安装检测和版本升级逻辑
         saveCurrentVersionToSharedDefaults()
         
-        // 首次运行时提示用户是否设置开机自动运行
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            self.checkAndShowLaunchAtStartupPrompt()
-        }
-        
-        // 如果启用了自动更新，在启动时自动检查更新（延迟执行，避免影响启动速度）
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-            #if APP_STORE
-            // APP_STORE 版本：不检查待安装的更新包（通过 App Store 更新）
-            // 只检查是否有新版本可用
-            let autoUpdate = UserDefaults.standard.bool(forKey: "autoUpdate")
-            let updateMode = UserDefaults.standard.integer(forKey: "updateMode")
-            if autoUpdate && updateMode == 0 { // 自动升级模式
-                // 静默检查更新（如果发现新版本会显示更新窗口，跳转到 App Store）
-                UpdateManager.shared.checkForUpdatesSilently()
-            }
-            #else
-            // 非 APP_STORE 版本：原有逻辑
-            // 先检查是否有待安装的更新包
-            if let pendingUpdateURL = UpdateManager.shared.checkPendingUpdate() {
-                // 有待安装的更新包，自动安装（用户之前选择了"稍后安装"）
-                print("发现待安装的更新包，自动安装")
-                // 延迟一小段时间，确保应用完全启动后再安装
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                    UpdateManager.shared.installUpdate(from: pendingUpdateURL)
-                }
-            } else {
-                // 没有待安装的更新包，检查是否有新版本
-                let autoUpdate = UserDefaults.standard.bool(forKey: "autoUpdate")
-                let updateMode = UserDefaults.standard.integer(forKey: "updateMode")
-                if autoUpdate && updateMode == 0 { // 自动升级模式
-                    // 静默检查更新（不显示窗口，如果有新版本会自动下载）
-                    UpdateManager.shared.checkForUpdatesSilently()
-                }
-            }
-            #endif
-        }
+        // 初始化弹窗队列（但不立即启动，等待 TrialReminderPanel 关闭后）
+        setupStartupDialogQueue()
     }
     
     // 判断是否应该在启动时显示主窗口
@@ -220,6 +171,255 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         NSLog("AppDelegate: 显示主窗口 - 用户手动启动")
         return true
+    }
+    
+    // MARK: - 弹窗队列管理
+    private func setupStartupDialogQueue() {
+        startupDialogQueue = [
+            // 1. Finder 扩展引导
+            { [weak self] in
+                guard let self = self else { return false }
+                // 如果 Finder 扩展已激活，不需要显示
+                guard !RightClickMenuKit.checkExtensionEnabled() else {
+                    return false
+                }
+                // 如果是通过登录项启动的，不显示引导面板（用户可能不在）
+                if NSWorkspace.shared.launchedAsLogInItem {
+                    return false
+                }
+                return true
+            },
+            // 2. 开机自启动提示
+            { [weak self] in
+                guard let self = self else { return false }
+                // 如果是通过登录项启动的，不显示提示（用户可能不在）
+                if NSWorkspace.shared.launchedAsLogInItem {
+                    return false
+                }
+                // 如果是通过 URL Scheme 启动的，不显示提示
+                if self.isLaunchedByURLScheme {
+                    return false
+                }
+                // 检查是否已经询问过
+                guard let sharedDefaults = UserDefaults(suiteName: "group.32PM2B225A.MacGo.RightMenu") else {
+                    return false
+                }
+                let hasAskedForLaunchAtStartup = sharedDefaults.bool(forKey: "HasAskedForLaunchAtStartup")
+                let isCurrentlyEnabled = LaunchAtStartupManager.shared.isEnabled
+                // 只有在之前没有询问过，且当前没有启用时，才显示询问
+                return !hasAskedForLaunchAtStartup && !isCurrentlyEnabled
+            },
+            // 3. 更新检查（这个不会立即显示弹窗，只是触发检查）
+            { [weak self] in
+                guard let self = self else { return false }
+                // 检查是否有待安装的更新包（非 APP_STORE 版本）
+                #if !APP_STORE
+                if let pendingUpdateURL = UpdateManager.shared.checkPendingUpdate() {
+                    // 有待安装的更新包，自动安装（用户之前选择了"稍后安装"）
+                    print("发现待安装的更新包，自动安装")
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        UpdateManager.shared.installUpdate(from: pendingUpdateURL)
+                    }
+                    return false // 这个不会显示弹窗，只是触发安装
+                }
+                #endif
+                // 检查是否启用了自动升级模式
+                let updateMode = UserDefaults.standard.integer(forKey: "updateMode")
+                if updateMode == 0 { // 自动升级模式
+                    // 启动时强制检查更新（不判断时间间隔）
+                    UpdateManager.shared.checkForUpdatesSilentlyForced()
+                }
+                return false // 更新检查不会立即显示弹窗，只是触发检查
+            }
+        ]
+    }
+    
+    private func processNextStartupDialog() {
+        // 如果正在处理队列，直接返回
+        guard !isProcessingDialogQueue else { return }
+        
+        // 如果队列为空，结束处理
+        guard !startupDialogQueue.isEmpty else { return }
+        
+        // 检查 IAP Window 是否打开，如果打开则等待关闭
+        if iapPurchaseWindowController != nil && iapPurchaseWindowController?.window?.isVisible == true {
+            // IAP Window 正在显示，等待关闭后再继续
+            if !isWaitingForIAPWindow {
+                isWaitingForIAPWindow = true
+                // 监听 IAP Window 关闭事件
+                setupIAPWindowCloseObserver()
+            }
+            return
+        }
+        
+        // 如果之前正在等待 IAP Window，现在可以继续了
+        isWaitingForIAPWindow = false
+        
+        // 标记为正在处理
+        isProcessingDialogQueue = true
+        
+        // 获取第一个任务
+        let shouldShow = startupDialogQueue.removeFirst()
+        
+        // 检查是否需要显示
+        guard shouldShow() else {
+            // 不需要显示，等待3秒后处理下一个
+            isProcessingDialogQueue = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                self.processNextStartupDialog()
+            }
+            return
+        }
+        
+        // 根据队列位置确定显示哪个弹窗
+        let dialogIndex = 3 - startupDialogQueue.count - 1
+        
+        switch dialogIndex {
+        case 0:
+            // Finder 扩展引导
+            // EnableFinderSyncGuidePanel.show() 是同步的 modal，会阻塞直到窗口关闭
+            EnableFinderSyncGuidePanel.show()
+            // show() 返回时，窗口已经关闭，等待3秒后处理下一个
+            onDialogClosed()
+        case 1:
+            // 开机自启动提示
+            showLaunchAtStartupPromptWithCallback()
+            // runModal() 返回时，窗口已经关闭，等待3秒后处理下一个
+            onDialogClosed()
+        case 2:
+            // 更新检查（这个不会显示弹窗，直接完成）
+            onDialogClosed()
+        default:
+            onDialogClosed()
+        }
+    }
+    
+    private var iapWindowCloseObserver: NSObjectProtocol?
+    
+    /// 在 TrialReminderPanel 关闭后启动弹窗队列
+    /// 如果显示了 IAP Window，则等待 IAP Window 关闭后再启动
+    private func startStartupDialogQueueAfterTrialReminder() {
+        print("AppDelegate: TrialReminderPanel 已关闭，检查是否需要等待 IAP Window")
+        
+        // 检查 IAP Window 是否打开
+        if let iapWindow = iapPurchaseWindowController?.window,
+           iapWindow.isVisible {
+            print("AppDelegate: IAP Window 正在显示，等待关闭后再启动弹窗队列")
+            // IAP Window 正在显示，设置观察者等待关闭
+            setupIAPWindowCloseObserverForStartupQueue()
+        } else {
+            print("AppDelegate: 没有 IAP Window，延迟启动弹窗队列")
+            // 没有 IAP Window，延迟启动弹窗队列（给应用一些时间完成初始化）
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                self.processNextStartupDialog()
+            }
+        }
+    }
+    
+    private func setupIAPWindowCloseObserverForStartupQueue() {
+        // 移除之前的观察者
+        if let observer = iapWindowCloseObserver {
+            NotificationCenter.default.removeObserver(observer)
+            iapWindowCloseObserver = nil
+        }
+        
+        // 如果 IAP Window 不存在或不可见，直接启动队列
+        guard let iapWindow = iapPurchaseWindowController?.window,
+              iapWindow.isVisible else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                self.processNextStartupDialog()
+            }
+            return
+        }
+        
+        // 监听 IAP Window 关闭事件
+        iapWindowCloseObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification,
+            object: iapWindow,
+            queue: .main
+        ) { [weak self] notification in
+            guard let self = self else { return }
+            // 检查是否是 IAP Window 关闭
+            if let window = notification.object as? NSWindow,
+               window == self.iapPurchaseWindowController?.window {
+                print("AppDelegate: IAP Window 已关闭，启动弹窗队列")
+                // IAP Window 已关闭，移除观察者
+                if let observer = self.iapWindowCloseObserver {
+                    NotificationCenter.default.removeObserver(observer)
+                    self.iapWindowCloseObserver = nil
+                }
+                // 等待3秒后启动弹窗队列
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                    self.processNextStartupDialog()
+                }
+            }
+        }
+    }
+    
+    private func setupIAPWindowCloseObserver() {
+        // 移除之前的观察者
+        if let observer = iapWindowCloseObserver {
+            NotificationCenter.default.removeObserver(observer)
+            iapWindowCloseObserver = nil
+        }
+        
+        // 如果 IAP Window 不存在或不可见，不需要设置观察者
+        guard let iapWindow = iapPurchaseWindowController?.window,
+              iapWindow.isVisible else {
+            return
+        }
+        
+        // 监听 IAP Window 关闭事件
+        iapWindowCloseObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification,
+            object: iapWindow,
+            queue: .main
+        ) { [weak self] notification in
+            guard let self = self else { return }
+            // 检查是否是 IAP Window 关闭
+            if let window = notification.object as? NSWindow,
+               window == self.iapPurchaseWindowController?.window {
+                // IAP Window 已关闭，移除观察者
+                if let observer = self.iapWindowCloseObserver {
+                    NotificationCenter.default.removeObserver(observer)
+                    self.iapWindowCloseObserver = nil
+                }
+                // 等待3秒后继续处理弹窗队列
+                self.isWaitingForIAPWindow = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                    self.processNextStartupDialog()
+                }
+            }
+        }
+    }
+    
+    private func onDialogClosed() {
+        // 标记为处理完成
+        isProcessingDialogQueue = false
+        
+        // 等待3秒后处理下一个
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+            self.processNextStartupDialog()
+        }
+    }
+    
+    private func showLaunchAtStartupPromptWithCallback() {
+        // 显示开机自启动提示
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("是否设置为开机自动启动？", comment: "Ask user to enable launch at startup")
+        alert.informativeText = NSLocalizedString("您可以在设置中随时更改此选项。", comment: "You can change this option in settings at any time.")
+        alert.addButton(withTitle: NSLocalizedString("是", comment: "Yes"))
+        alert.addButton(withTitle: NSLocalizedString("否", comment: "No"))
+        let response = alert.runModal()
+        if response == .alertFirstButtonReturn {
+            // 设置开机自启动
+            LaunchAtStartupManager.shared.setLaunchAtStartup(enabled: true)
+        }
+        // 无论用户选择什么，都标记为已询问过（保存到 SharedDefaults）
+        if let sharedDefaults = UserDefaults(suiteName: "group.32PM2B225A.MacGo.RightMenu") {
+            sharedDefaults.set(true, forKey: "HasAskedForLaunchAtStartup")
+            sharedDefaults.synchronize()
+        }
     }
     
     // 检查 Finder 扩展是否已激活，如果未激活则显示引导面板
@@ -297,7 +497,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var updateWindowController: UpdateWindowController?
     private var iapPurchaseWindowController: IAPPurchaseWindowController?
     
+    @MainActor
     @objc private func openActivationView() {
+        // 显示主窗口并激活应用
+        showMainWindowWithDockIcon()
+        
         // 如果已有激活码窗口打开，先关闭
         if let existingController = activationWindowController {
             existingController.close()
@@ -313,7 +517,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         activationWindowController?.showWindow()
     }
     
+    @MainActor
     @objc private func openIAPPurchaseView() {
+        // 显示主窗口并激活应用
+        showMainWindowWithDockIcon()
+        
         // 如果已有IAP购买窗口打开，先关闭
         if let existingIAPController = iapPurchaseWindowController {
             existingIAPController.close()
@@ -332,6 +540,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 显示IAP购买窗口
         iapPurchaseWindowController?.showWindow()
+        
+        // 检查是否需要为启动弹窗队列设置观察者
+        // 如果弹窗队列还没有开始（startupDialogQueue 不为空且未处理），说明可能是从 TrialReminderPanel 打开的
+        if !startupDialogQueue.isEmpty && !isProcessingDialogQueue {
+            print("AppDelegate: 从 TrialReminderPanel 打开了 IAP Window，设置观察者等待关闭")
+            setupIAPWindowCloseObserverForStartupQueue()
+        } else if isWaitingForIAPWindow || isProcessingDialogQueue {
+            // 如果弹窗队列正在等待或处理中，设置观察者
+            setupIAPWindowCloseObserver()
+        }
     }
     
     // MARK: - 统一的更新窗口显示方法
@@ -526,6 +744,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 停止云存储热键检测
         CloudHotkeyDetector.shared.stopMonitoring()
         
+        // 清理 IAP Window 关闭观察者
+        if let observer = iapWindowCloseObserver {
+            NotificationCenter.default.removeObserver(observer)
+            iapWindowCloseObserver = nil
+        }
+        
         // 清理窗口控制器
         updateWindowController?.close()
         updateWindowController = nil
@@ -593,6 +817,24 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 如果窗口存在但被隐藏了，就重新显示并显示Dock图标
         showMainWindowWithDockIcon()
         return true
+    }
+    
+    // MARK: - 应用激活时检查更新
+    func applicationDidBecomeActive(_ notification: Notification) {
+        // 应用被激活时，检查是否应该检查更新（超过24小时）
+        #if APP_STORE
+        // APP_STORE 版本：检查是否应该检查更新
+        let updateMode = UserDefaults.standard.integer(forKey: "updateMode")
+        if updateMode == 0 { // 自动升级模式
+            UpdateManager.shared.checkForUpdatesSilentlyIfNeeded()
+        }
+        #else
+        // 非 APP_STORE 版本：检查是否应该检查更新
+        let updateMode = UserDefaults.standard.integer(forKey: "updateMode")
+        if updateMode == 0 { // 自动升级模式
+            UpdateManager.shared.checkForUpdatesSilentlyIfNeeded()
+        }
+        #endif
     }
 
     @objc private func handleFinderSyncEchoResponse(_ notification: Notification) {
@@ -763,26 +1005,43 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // 延迟检查购买状态，避免在视图加载时触发递归初始化
         Task { @MainActor in
+            print("AppDelegate: 准备显示 TrialReminderPanel，当前状态: \(PurchaseManager.shared.currentStatus)")
             // 在显示主窗口之前，先显示试用提醒面板
             let shouldShowMainWindow = shouldShowMainWindowOnLaunch()
             if shouldShowMainWindow {
                 let currentStatus = PurchaseManager.shared.currentStatus
+                print("AppDelegate: 检查是否需要显示 TrialReminderPanel，状态: \(currentStatus)")
                 if currentStatus == .expiredSubscription ||
                     currentStatus == .never || currentStatus == .expiredTrial {
                     // 显示试用提醒面板，并在用户点击继续后显示主窗口
+                    print("AppDelegate: 显示 TrialReminderPanel")
                     TrialReminderPanel.show { [weak self] in
                         self?.showMainWindowWithDockIcon()
+                        // TrialReminderPanel 关闭后，检查是否需要等待 IAP Window
+                        self?.startStartupDialogQueueAfterTrialReminder()
                     }
                 } else {
                       self.showMainWindowWithDockIcon()
+                      // 不需要显示 TrialReminderPanel，直接启动弹窗队列
+                      self.startStartupDialogQueueAfterTrialReminder()
                 }
             } else {
                 if NSWorkspace.shared.launchedAsLogInItem == true {
                     let currentStatus = PurchaseManager.shared.currentStatus
                     if currentStatus == .expiredSubscription ||
                         currentStatus == .never || currentStatus == .expiredTrial  {
-                        TrialReminderPanel.show{}
+                        print("AppDelegate: 登录项启动，显示 TrialReminderPanel")
+                        TrialReminderPanel.show { [weak self] in
+                            // TrialReminderPanel 关闭后，检查是否需要等待 IAP Window
+                            self?.startStartupDialogQueueAfterTrialReminder()
+                        }
+                    } else {
+                        // 不需要显示 TrialReminderPanel，直接启动弹窗队列
+                        startStartupDialogQueueAfterTrialReminder()
                     }
+                } else {
+                    // 不需要显示 TrialReminderPanel，直接启动弹窗队列
+                    startStartupDialogQueueAfterTrialReminder()
                 }
                 // 如果不显示主窗口，则设置为辅助应用（无Dock图标）
                 NSApp.setActivationPolicy(.accessory)

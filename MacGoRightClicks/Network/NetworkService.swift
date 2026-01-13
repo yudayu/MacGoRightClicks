@@ -16,9 +16,10 @@ class NetworkService {
     
     static let shared = NetworkService()
     #if DEBUG
-    private let baseURL = "https://open.macgo.cn" //http://open.test.macgo.cn
+    private let baseURL = "https://open.macgopro.com"
+    
     #else
-    private let baseURL = "https://open.macgo.cn"
+    private let baseURL = "https://open.macgopro.com"
     #endif
     
     // 固定的认证信息
@@ -267,6 +268,12 @@ class NetworkService {
         
         // 保存到缓存
 //        UserDefaults.standard.set(deviceId, forKey: "DeviceIdentifier")
+//        #if DEBUG
+//        return "deviceId"
+//        #else
+//        return deviceId
+//        #endif
+        
         return deviceId
     }
     
@@ -354,10 +361,6 @@ class NetworkService {
             return
         }
         
-        // 日志输出请求的URL和参数
-        print("\n➡️ 请求URL: \(url.absoluteString)")
-        print("➡️ 请求参数: \(parameters)\n")
-        
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         
@@ -387,16 +390,6 @@ class NetworkService {
                 let decoder = JSONDecoder()
 //                decoder.keyDecodingStrategy = .useDefaultKeys
                 
-                // 添加日志记录原始数据
-                if let jsonString = String(data: data, encoding: .utf8) {
-                    print("🌐 API响应原始数据: \(jsonString)")
-                }
-                
-                // 尝试先解析为字典，以便检查结构
-                if let jsonDict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-                    print("📊 API响应结构: \(jsonDict)")
-                }
-                
                 let result = try decoder.decode(ApiResponse<T>.self, from: data)
                 
                 // 统一处理响应结果
@@ -406,22 +399,6 @@ class NetworkService {
                     completion(.failure(.serverError(code: result.code, message: result.msg)))
                 }
             } catch {
-                // 增强错误日志
-                print("解码错误: \(error)")
-                if let decodingError = error as? DecodingError {
-                    switch decodingError {
-                    case .typeMismatch(let type, let context):
-                        print("类型不匹配: 期望 \(type) 在路径: \(context.codingPath)")
-                    case .valueNotFound(let type, let context):
-                        print("未找到值: 期望 \(type) 在路径: \(context.codingPath)")
-                    case .keyNotFound(let key, let context):
-                        print("未找到键: \(key) 在路径: \(context.codingPath)")
-                    case .dataCorrupted(let context):
-                        print("数据损坏: \(context)")
-                    @unknown default:
-                        print("未知解码错误")
-                    }
-                }
                 completion(.failure(.decodingError))
             }
         }
@@ -786,8 +763,7 @@ extension NetworkService {
             completion(.failure(.invalidURL))
             return
         }
-        // 日志输出GET请求的URL
-        print("\n➡️ 请求URL: \(url.absoluteString) [GET]\n")
+        
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         let headers = generateHeaders()

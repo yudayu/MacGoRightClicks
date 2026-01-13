@@ -36,6 +36,61 @@ class PurchaseManager {
         }
         #endif
         
+        // 检查激活状态（无论是 APP_STORE 还是 STANDALONE 版本都需要）
+        // 这会触发网络请求，完成后会更新 ActivationManager 的状态
+        print("PurchaseManager: 开始调用 checkActivation()")
+        ActivationManager.shared.checkActivation()
+        print("PurchaseManager: checkActivation() 调用完成（网络请求异步进行中）")
+        
+        // 等待激活检查完成（给网络请求一些时间完成）
+        // 使用一个合理的等待时间，让网络请求有机会完成
+        // 同时监听状态变化通知，如果提前完成就继续
+        await withTaskGroup(of: Void.self) { group in
+            // 任务1：等待状态变化通知（如果状态发生变化）
+            group.addTask {
+                await withCheckedContinuation { continuation in
+                    var observer: NSObjectProtocol?
+                    var hasResumed = false
+                    let lock = NSLock()
+                    
+                    let safeResume: () -> Void = {
+                        lock.lock()
+                        defer { lock.unlock() }
+                        guard !hasResumed else { return }
+                        hasResumed = true
+                        if let obs = observer {
+                            NotificationCenter.default.removeObserver(obs)
+                            observer = nil
+                        }
+                        continuation.resume()
+                    }
+                    
+                    observer = NotificationCenter.default.addObserver(
+                        forName: ActivationManager.activationStateDidChangeNotification,
+                        object: nil,
+                        queue: .main
+                    ) { _ in
+                        safeResume()
+                    }
+                    
+                    // 设置超时，避免无限等待
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 3_000_000_000) // 3秒超时
+                        safeResume()
+                    }
+                }
+            }
+            
+            // 任务2：固定等待时间（确保网络请求有时间完成）
+            group.addTask {
+                try? await Task.sleep(nanoseconds: 2_000_000_000) // 2秒
+            }
+            
+            // 等待任一任务完成
+            await group.next()
+            group.cancelAll()
+        }
+        
         isInitialized = true
 
         // 监听底层权益变动，统一重算并广播

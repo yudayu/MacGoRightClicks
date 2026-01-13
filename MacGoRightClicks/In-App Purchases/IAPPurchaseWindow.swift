@@ -8,6 +8,7 @@
 import SwiftUI
 import AppKit
 import StoreKit
+import Combine
 
 // MARK: - IAP 购买窗口控制器
 class IAPPurchaseWindowController: NSWindowController {
@@ -199,12 +200,37 @@ struct IAPPurchaseView: View {
             alignment: .bottomTrailing
         )
         .onAppear {
+            // 检查是否已经有产品数据（可能在其他地方已经加载过）
+            checkExistingProducts()
+            // 开始加载产品
             loadProducts()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: IAPManager.productsDidLoadNotification)) { notification in
+            // 当 IAPManager 加载到产品时，自动更新窗口显示
+            if let userInfo = notification.userInfo,
+               let loadedProducts = userInfo["products"] as? [SKProduct] {
+                // 更新产品列表（即使为空也要更新，以停止加载状态）
+                self.products = loadedProducts
+                // 停止加载状态
+                self.isLoading = false
+                if !loadedProducts.isEmpty {
+                    print("IAPPurchaseWindow: 收到产品加载完成通知，已更新产品列表（\(loadedProducts.count) 个产品）")
+                    // 打印产品详情以便调试
+                    for product in loadedProducts {
+                        print("  - 产品ID: \(product.productIdentifier), 价格: \(IAPManager.shared.formattedPrice(for: product))")
+                    }
+                } else {
+                    print("IAPPurchaseWindow: 收到产品加载完成通知，但产品列表为空")
+                }
+            }
         }
     }
     
     // MARK: - 购买选项数据
+    // 注意：这个计算属性依赖于 products 状态变量，当 products 更新时会自动重新计算
     private var purchaseOptions: [PurchaseOption] {
+        // 明确依赖 products，确保当 products 更新时重新计算
+        let _ = products.count
         // 免费版功能列表
         var freeFeatures = [
             FeatureItem(name: NSLocalizedString("基础右键功能", comment: "Basic right-click features"), isIncluded: true),
@@ -288,27 +314,107 @@ struct IAPPurchaseView: View {
     
     // MARK: - 获取产品价格
     private func getPriceForProduct(_ product: IAPProduct) -> String {
-        if let skProduct = IAPManager.shared.product(for: product) {
-            return IAPManager.shared.formattedPrice(for: skProduct)
+        // 优先使用本地 products 状态变量（从 IAPManager 加载的产品数据）
+        if let skProduct = products.first(where: { $0.productIdentifier == product.rawValue }) {
+            let price = IAPManager.shared.formattedPrice(for: skProduct)
+            print("IAPPurchaseWindow: getPriceForProduct(\(product.rawValue)) = \(price) (来自本地 products)")
+            return price
         }
+        // 如果本地没有，尝试从 IAPManager 获取（可能在其他地方已经加载）
+        if let skProduct = IAPManager.shared.product(for: product) {
+            let price = IAPManager.shared.formattedPrice(for: skProduct)
+            print("IAPPurchaseWindow: getPriceForProduct(\(product.rawValue)) = \(price) (来自 IAPManager)")
+            return price
+        }
+        print("IAPPurchaseWindow: getPriceForProduct(\(product.rawValue)) = ¥0 (未找到产品，本地 products 数量: \(products.count))")
         return "¥0"
+    }
+    
+    // MARK: - 检查已有产品
+    private func checkExistingProducts() {
+        // 检查 IAPManager 是否已经有产品数据
+        // 通过尝试获取所有已知的产品类型来判断
+        var existingProducts: [SKProduct] = []
+        
+        // 检查年度订阅产品
+        if let annualProduct = IAPManager.shared.product(for: .annualSubscription) {
+            existingProducts.append(annualProduct)
+        }
+        
+        // 检查终身会员产品
+        if let lifetimeProduct = IAPManager.shared.product(for: .lifetimeAccess) {
+            existingProducts.append(lifetimeProduct)
+        }
+        
+        // 检查一年会员产品（如果存在）
+        if let oneYearProduct = IAPManager.shared.product(for: .oneYear) {
+            existingProducts.append(oneYearProduct)
+        }
+        
+        // 如果已经有产品数据，直接使用
+        if !existingProducts.isEmpty {
+            self.products = existingProducts
+            self.isLoading = false
+            print("IAPPurchaseWindow: 检测到已有产品数据，直接使用（\(existingProducts.count) 个产品）")
+            // 打印产品详情以便调试
+            for product in existingProducts {
+                print("  - 产品ID: \(product.productIdentifier), 价格: \(IAPManager.shared.formattedPrice(for: product))")
+            }
+        }
     }
     
     // MARK: - 加载产品信息
     private func loadProducts() {
         Task {
             do {
-                let products = try await IAPManager.shared.loadProducts()
+                // 添加超时处理，避免一直显示加载状态
+                let products = try await withTimeout(seconds: 30) {
+                    try await IAPManager.shared.loadProducts()
+                }
                 await MainActor.run {
                     self.products = products
                     self.isLoading = false
+                    print("IAPPurchaseWindow: loadProducts 完成，已更新产品列表（\(products.count) 个产品）")
+                    // 打印产品详情以便调试
+                    for product in products {
+                        print("  - 产品ID: \(product.productIdentifier), 价格: \(IAPManager.shared.formattedPrice(for: product))")
+                    }
                 }
             } catch {
                 await MainActor.run {
                     self.isLoading = false
-                    showError(NSLocalizedString("加载产品信息失败: \(error.localizedDescription)", comment: "Failed to load product information"))
+                    let errorMessage = error is TimeoutError 
+                        ? NSLocalizedString("加载产品信息超时，请检查网络连接后重试", comment: "Load product information timeout")
+                        : NSLocalizedString("加载产品信息失败: \(error.localizedDescription)", comment: "Failed to load product information")
+                    showError(errorMessage)
                 }
             }
+        }
+    }
+    
+    // MARK: - 超时辅助函数
+    private func withTimeout<T>(seconds: TimeInterval, operation: @escaping () async throws -> T) async throws -> T {
+        return try await withThrowingTaskGroup(of: T.self) { group in
+            // 添加超时任务
+            group.addTask {
+                try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                throw TimeoutError()
+            }
+            // 添加实际操作任务
+            group.addTask {
+                try await operation()
+            }
+            
+            // 返回第一个完成的结果，并取消其他任务
+            defer { group.cancelAll() }
+            return try await group.next()!
+        }
+    }
+    
+    // MARK: - 超时错误类型
+    private struct TimeoutError: Error {
+        var localizedDescription: String {
+            return NSLocalizedString("操作超时", comment: "Operation timeout")
         }
     }
     
@@ -331,7 +437,33 @@ struct IAPPurchaseView: View {
                     isPurchasing = false
                     switch result {
                     case .success:
+                        // 购买成功后，显式触发状态重新计算，确保立即更新Pro状态
+                        // IAPManager 已经通过 notifyStateChanged() 发送了通知
+                        // PurchaseManager 会监听并更新状态，但为了确保立即生效，我们显式触发一次
+                        Task { @MainActor in
+                            // 等待一小段时间，确保 IAPManager 的状态已经更新
+                            try? await Task.sleep(nanoseconds: 100_000_000) // 0.1秒
+                            // 触发 PurchaseManager 重新计算状态（如果还没有自动更新）
+                            // 实际上 PurchaseManager 应该已经通过监听 IAPManager.iapStateDidChangeNotification 自动更新了
+                            // 这里只是确保状态同步
+                            let _ = PurchaseManager.shared.currentStatus
+                            print("IAPPurchaseWindow: 购买成功，当前状态: \(PurchaseManager.shared.currentStatus), isPremiumUser: \(PurchaseManager.shared.isPremiumUser)")
+                        }
                         showSuccess(NSLocalizedString("购买成功！感谢您的支持！", comment: "Purchase successful"))
+                        onPurchaseCompleted(true)
+                        onClose()
+                    case .alreadyOwned:
+                        // 已拥有该商品，显示提示并更新状态
+                        Task { @MainActor in
+                            // 触发状态重新计算，确保所有UI都能刷新
+                            // IAPManager 已经通过 notifyStateChanged() 发送了通知
+                            // 这里显式触发一次，确保状态同步
+                            try? await Task.sleep(nanoseconds: 100_000_000) // 0.1秒
+                            let _ = PurchaseManager.shared.currentStatus
+                            print("IAPPurchaseWindow: 已拥有商品，当前状态: \(PurchaseManager.shared.currentStatus), isPremiumUser: \(PurchaseManager.shared.isPremiumUser)")
+                        }
+                        showSuccess(NSLocalizedString("您已经是会员", comment: "You are already a member"))
+                        // 即使已拥有，也调用 onPurchaseCompleted 确保UI更新
                         onPurchaseCompleted(true)
                         onClose()
                     case .failure(let error):
@@ -356,26 +488,92 @@ struct IAPPurchaseView: View {
     
     // MARK: - 处理恢复购买
     private func handleRestorePurchases() {
+        print("💲 恢复购买: IAPPurchaseWindow.handleRestorePurchases() - 用户点击恢复购买按钮")
         isPurchasing = true
         
         Task {
             do {
+                print("💲 恢复购买: 调用 IAPManager.restorePurchases()")
                 let result = try await IAPManager.shared.restorePurchases()
+                print("💲 恢复购买: IAPManager.restorePurchases() 返回结果: \(result)")
                 await MainActor.run {
                     isPurchasing = false
                     switch result {
                     case .success, .restored:
+                        print("💲 恢复购买: 恢复成功，开始验证收据和更新状态")
+                        // 恢复购买成功后，显式触发状态重新计算，确保立即更新Pro状态
+                        Task { @MainActor in
+                            // 打印恢复购买后的当前状态
+                            let purchasedProducts = IAPManager.shared.purchasedProducts
+                            print("💲 恢复购买: 恢复后的已购买产品: \(purchasedProducts)")
+                            
+                            // 对于订阅产品，主动触发收据验证以获取过期时间
+                            // 这样可以确保 annualSubscription 的过期时间被正确设置
+                            do {
+                                print("💲 恢复购买: 开始收据验证")
+                                let status = try await IAPManager.shared.checkSubscriptionStatus()
+                                print("💲 恢复购买: 收据验证完成，订阅状态: \(status)")
+                                
+                                // 打印订阅过期日期（如果可用）
+                                if let expirationDate = IAPManager.shared.currentSubscriptionExpirationDate {
+                                    let formatter = DateFormatter()
+                                    formatter.dateStyle = .medium
+                                    formatter.timeStyle = .short
+                                    formatter.locale = Locale(identifier: "zh_CN")
+                                    print("💲 恢复购买: 订阅过期日期: \(formatter.string(from: expirationDate))")
+                                    let isActive = expirationDate > Date()
+                                    print("💲 恢复购买: 订阅是否有效: \(isActive ? "是" : "否")")
+                                } else {
+                                    print("💲 恢复购买: 订阅过期日期: 未设置")
+                                }
+                                
+                                // 打印一年会员过期日期（如果可用）
+                                if let oneYearExpiration = IAPManager.shared.getOneYearExpirationDate() {
+                                    let formatter = DateFormatter()
+                                    formatter.dateStyle = .medium
+                                    formatter.timeStyle = .short
+                                    formatter.locale = Locale(identifier: "zh_CN")
+                                    print("💲 恢复购买: 一年会员过期日期: \(formatter.string(from: oneYearExpiration))")
+                                    let isActive = oneYearExpiration > Date()
+                                    print("💲 恢复购买: 一年会员是否有效: \(isActive ? "是" : "否")")
+                                }
+                            } catch {
+                                print("💲 恢复购买: 收据验证失败（使用本地状态）: \(error.localizedDescription)")
+                            }
+                            
+                            // 等待一小段时间，确保状态已经更新
+                            try? await Task.sleep(nanoseconds: 200_000_000) // 0.2秒，给收据验证更多时间
+                            
+                            // 触发 PurchaseManager 重新计算状态
+                            let _ = PurchaseManager.shared.currentStatus
+                            print("💲 恢复购买: 状态更新完成，当前状态: \(PurchaseManager.shared.currentStatus), isPremiumUser: \(PurchaseManager.shared.isPremiumUser)")
+                        }
                         showSuccess(NSLocalizedString("购买已恢复！感谢您的支持！", comment: "Purchase restored"))
+                        onPurchaseCompleted(true)
+                        onClose()
+                    case .alreadyOwned:
+                        print("💲 恢复购买: 已拥有商品")
+                        // 恢复购买时如果已拥有，显示提示并更新状态
+                        Task { @MainActor in
+                            // 触发状态重新计算，确保所有UI都能刷新
+                            try? await Task.sleep(nanoseconds: 100_000_000) // 0.1秒
+                            let _ = PurchaseManager.shared.currentStatus
+                            print("💲 恢复购买: 已拥有商品，当前状态: \(PurchaseManager.shared.currentStatus), isPremiumUser: \(PurchaseManager.shared.isPremiumUser)")
+                        }
+                        showSuccess(NSLocalizedString("您已经是会员", comment: "You are already a member"))
                         onPurchaseCompleted(true)
                         onClose()
                     case .failure(let error):
                         let errorMessage = error?.localizedDescription ?? NSLocalizedString("未知错误", comment: "Unknown error")
+                        print("💲 恢复购买: 恢复失败，错误: \(errorMessage)")
                         showError(String.localizedStringWithFormat(NSLocalizedString("恢复购买失败: %@", comment: "Restore purchases failed with error message"), errorMessage))
                     case .deferred:
+                        print("💲 恢复购买: 恢复已提交，等待批准")
                         showError(NSLocalizedString("恢复购买已提交，等待批准", comment: "Restore purchases submitted for approval"))
                     }
                 }
             } catch {
+                print("💲 恢复购买: 调用 restorePurchases() 抛出异常: \(error.localizedDescription)")
                 await MainActor.run {
                     isPurchasing = false
                     showError(NSLocalizedString("恢复购买失败: \(error.localizedDescription)", comment: "Restore purchases failed"))
@@ -462,7 +660,7 @@ struct PurchaseOptionCard: View {
                 .padding(.horizontal, 16)
             
             // 购买按钮
-            Button(option.buttonText) {
+            Button(action: {
                 if option.isFree {
                     onPurchase(nil)
                 } else {
@@ -472,8 +670,13 @@ struct PurchaseOptionCard: View {
                         onPurchase(product)
                     }
                 }
+            }) {
+                Text(option.buttonText)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .buttonStyle(PurchaseButtonStyle(isFree: option.isFree))
+            .frame(height: 30)
+            .contentShape(Rectangle())
             .disabled(isPurchasing)
             .padding(.top, 8)
             .padding(.horizontal, 16)
@@ -576,8 +779,7 @@ struct PurchaseButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(size: 13, weight: .medium))
             .foregroundColor(.white)
-            .frame(height: 30)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 8)
                     .fill(isFree ? Color.gray.opacity(0.6) : Color("AccentColor"))

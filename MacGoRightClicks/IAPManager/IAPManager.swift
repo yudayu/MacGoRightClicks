@@ -26,6 +26,7 @@ enum IAPPurchaseResult {
     case failure(Error?)
     case restored
     case deferred
+    case alreadyOwned  // 已拥有该商品
 }
 
 // MARK: - 错误类型
@@ -78,6 +79,8 @@ final class IAPManager: NSObject {
     static let shared = IAPManager()
     // 统一对外的 IAP 内部状态变更通知（供上层汇总器监听）
     static let iapStateDidChangeNotification = Notification.Name("IAPStateDidChange")
+    // 产品加载完成通知（当产品信息从服务器加载完成时发送）
+    static let productsDidLoadNotification = Notification.Name("IAPProductsDidLoad")
     
     private var products: [SKProduct] = []
     private var purchaseHandler: ((IAPPurchaseResult) -> Void)?
@@ -201,8 +204,11 @@ final class IAPManager: NSObject {
             throw IAPError.paymentNotAllowed
         }
         
+        // 如果已经购买，返回已拥有状态，并触发状态更新以确保UI刷新
         if isPurchased(productIdentifier: product.productIdentifier) {
-            return .success
+            // 触发状态更新，确保所有UI都能刷新
+            notifyStateChanged()
+            return .alreadyOwned
         }
         
         guard !isProcessingPurchase else {
@@ -220,9 +226,11 @@ final class IAPManager: NSObject {
     
     /// 恢复购买
     func restorePurchases() async throws -> IAPPurchaseResult {
+        print("💲 恢复购买: 开始调用 restorePurchases()")
         return try await withCheckedThrowingContinuation { continuation in
             self.purchaseHandler = continuation.resume
             self.isProcessingPurchase = true
+            print("💲 恢复购买: 调用 SKPaymentQueue.restoreCompletedTransactions()")
             SKPaymentQueue.default().restoreCompletedTransactions()
         }
     }
@@ -247,6 +255,28 @@ final class IAPManager: NSObject {
     
     // MARK: - 私有方法
     
+    /// 获取产品名称（用于日志）
+    private func getProductName(for productId: String) -> String {
+        // 首先尝试从已加载的产品中获取
+        if let product = products.first(where: { $0.productIdentifier == productId }) {
+            return product.localizedTitle
+        }
+        // 如果产品未加载，使用 IAPProduct 的本地化描述
+        if let iapProduct = IAPProduct(rawValue: productId) {
+            return iapProduct.localizedDescription
+        }
+        return productId
+    }
+    
+    /// 格式化日期（用于日志）
+    private func formatDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        formatter.locale = Locale(identifier: "zh_CN")
+        return formatter.string(from: date)
+    }
+    
     private func loadPurchasedProducts() {
         if let savedProducts = UserDefaults.standard.array(forKey: "IAPPurchasedProducts") as? [String] {
             purchasedProducts = Set(savedProducts)
@@ -260,6 +290,7 @@ final class IAPManager: NSObject {
     }
     
     private func handlePurchaseResult(_ result: IAPPurchaseResult) {
+        print("💲 恢复购买: handlePurchaseResult() - 结果: \(result)")
         isProcessingPurchase = false
         purchaseHandler?(result)
         purchaseHandler = nil
@@ -338,27 +369,27 @@ final class IAPManager: NSObject {
     }
     
     private func processValidReceipt(_ receiptInfo: [String: Any]) async throws {
-        // 清除之前的购买记录，重新处理
-        purchasedProducts.removeAll()
+        // 从收据中提取的产品ID集合（而不是直接清空）
+        var receiptProducts = Set<String>()
         
         // 处理非订阅类型的购买（比如终身会员）
         if let receipts = receiptInfo["receipt"] as? [String: Any],
            let inApp = receipts["in_app"] as? [[String: Any]] {
             for purchase in inApp {
                 if let productId = purchase["product_id"] as? String {
-                    // 如果是终身会员产品，直接添加
+                    // 如果是终身会员产品，添加到收据产品集合
                     if productId == IAPProduct.lifetimeAccess.rawValue {
-                        purchasedProducts.insert(productId)
+                        receiptProducts.insert(productId)
                     }
                 }
             }
         }
         
         // 处理订阅类型的购买
+        var latestExpirationDate: Date?
+        var hasActiveSubscription = false
+        
         if let latestReceiptInfo = receiptInfo["latest_receipt_info"] as? [[String: Any]] {
-            var latestExpirationDate: Date?
-            var hasActiveSubscription = false
-            
             for subscription in latestReceiptInfo {
                 if let productId = subscription["product_id"] as? String,
                    productId == IAPProduct.annualSubscription.rawValue,  // 确保是我们的订阅产品
@@ -375,23 +406,29 @@ final class IAPManager: NSObject {
                     // 检查订阅是否仍然有效
                     if expiresDate > Date() {
                         hasActiveSubscription = true
-                        purchasedProducts.insert(productId)
+                        receiptProducts.insert(productId)
                     }
                 }
             }
-            
-            // 保存订阅过期时间
-            subscriptionExpirationDate = latestExpirationDate
-            
-            // 更新过期状态记录
-            if hasActiveSubscription {
-                // 如果有活跃的订阅，清除过期状态
-                UserDefaults.standard.removeObject(forKey: "HasExpiredSubscription")
-            } else if let expirationDate = latestExpirationDate,
-                      expirationDate <= Date() {
-                // 只有在确实过期的情况下才设置过期状态
-                UserDefaults.standard.set(true, forKey: "HasExpiredSubscription")
-            }
+        }
+        
+        // 合并收据中的产品到现有购买记录（而不是清空）
+        // 这样可以保留恢复购买时添加的产品，即使收据还没更新
+        purchasedProducts = purchasedProducts.union(receiptProducts)
+        
+        // 保存订阅过期时间（如果从收据中获取到了）
+        if let expirationDate = latestExpirationDate {
+            subscriptionExpirationDate = expirationDate
+        }
+        
+        // 更新过期状态记录
+        if hasActiveSubscription {
+            // 如果有活跃的订阅，清除过期状态
+            UserDefaults.standard.removeObject(forKey: "HasExpiredSubscription")
+        } else if let expirationDate = latestExpirationDate,
+                  expirationDate <= Date() {
+            // 只有在确实过期的情况下才设置过期状态
+            UserDefaults.standard.set(true, forKey: "HasExpiredSubscription")
         }
         
         savePurchasedProducts()
@@ -526,7 +563,19 @@ final class IAPManager: NSObject {
                 handlePurchaseResult(.failure(transaction.error))
                 
             case .restored:
+                let productId = transaction.payment.productIdentifier
+                let productName = getProductName(for: productId)
+                let transactionDate = transaction.transactionDate ?? Date()
+                let originalDate = transaction.original?.transactionDate
+                print("💲 恢复购买: 收到恢复的交易")
+                print("💲 恢复购买:   产品ID: \(productId)")
+                print("💲 恢复购买:   产品名称: \(productName)")
+                print("💲 恢复购买:   交易日期: \(formatDate(transactionDate))")
+                if let originalDate = originalDate {
+                    print("💲 恢复购买:   原始购买日期: \(formatDate(originalDate))")
+                }
                 handleRestoredTransaction(transaction)
+                queue.finishTransaction(transaction)
                 notifyStateChanged()
                 
             case .deferred:
@@ -543,27 +592,68 @@ final class IAPManager: NSObject {
     
     // 修改恢复购买的处理
     private func handleRestoredTransaction(_ transaction: SKPaymentTransaction) {
-        purchasedProducts.insert(transaction.payment.productIdentifier)
+        let productId = transaction.payment.productIdentifier
+        let productName = getProductName(for: productId)
+        let transactionDate = transaction.transactionDate ?? Date()
+        let originalTransaction = transaction.original
+        let originalDate = originalTransaction?.transactionDate
+        
+        print("💲 恢复购买: handleRestoredTransaction() 开始处理")
+        print("💲 恢复购买:   产品ID: \(productId)")
+        print("💲 恢复购买:   产品名称: \(productName)")
+        print("💲 恢复购买:   交易日期: \(formatDate(transactionDate))")
+        if let originalDate = originalDate {
+            print("💲 恢复购买:   原始购买日期: \(formatDate(originalDate))")
+        }
+        
+        // 判断产品类型
+        if productId == IAPProduct.lifetimeAccess.rawValue {
+            print("💲 恢复购买:   产品类型: 终身会员（一次性购买）")
+        } else if productId == IAPProduct.annualSubscription.rawValue {
+            print("💲 恢复购买:   产品类型: 年度订阅（自动续期）")
+            // 对于自动续期订阅，过期日期需要从收据中获取
+            if let expirationDate = subscriptionExpirationDate {
+                print("💲 恢复购买:   订阅过期日期: \(formatDate(expirationDate))")
+                let isActive = expirationDate > Date()
+                print("💲 恢复购买:   订阅状态: \(isActive ? "有效" : "已过期")")
+            } else {
+                print("💲 恢复购买:   订阅过期日期: 未设置（需要收据验证）")
+            }
+        } else if productId == IAPProduct.oneYear.rawValue {
+            print("💲 恢复购买:   产品类型: 一年会员（非续期订阅）")
+        }
+        
+        purchasedProducts.insert(productId)
+        print("💲 恢复购买:   已添加产品到 purchasedProducts，当前集合: \(purchasedProducts)")
         savePurchasedProducts()
         
         // 处理非续期订阅的恢复
-        if transaction.payment.productIdentifier == IAPProduct.oneYear.rawValue {
+        if productId == IAPProduct.oneYear.rawValue {
+            print("💲 恢复购买:   处理一年会员产品")
             // 检查原始购买日期
-            if let originalTransaction = transaction.original,
+            if let originalTransaction = originalTransaction,
                let purchaseDate = originalTransaction.transactionDate {
                 let expirationDate = Calendar.current.date(byAdding: .year, value: 1, to: purchaseDate) ?? Date()
+                print("💲 恢复购买:   一年会员 - 购买日期: \(formatDate(purchaseDate))")
+                print("💲 恢复购买:   一年会员 - 过期日期: \(formatDate(expirationDate))")
                 // 只有在未过期的情况下才恢复
                 if expirationDate > Date() {
                     UserDefaults.standard.set(expirationDate, forKey: oneYearExpirationKey)
+                    print("💲 恢复购买:   一年会员未过期，已设置过期时间")
                 } else {
                     // 如果已过期，从已购买列表中移除
                     purchasedProducts.remove(transaction.payment.productIdentifier)
+                    print("💲 恢复购买:   一年会员已过期，已从 purchasedProducts 移除")
                 }
+            } else {
+                print("💲 恢复购买:   一年会员 - 无法获取原始购买日期")
             }
         }
         
         savePurchasedProducts()
+        print("💲 恢复购买:   已保存 purchasedProducts 到 UserDefaults")
         notifyStateChanged()
+        print("💲 恢复购买:   已发送状态变更通知")
     }
 }
 
@@ -607,6 +697,13 @@ extension IAPManager: SKProductsRequestDelegate {
         
         productsRequestCompletion?.resume(returning: validProducts)
         productsRequestCompletion = nil
+        
+        // 发送产品加载完成通知，通知所有监听者（如 IAPPurchaseWindow）
+        NotificationCenter.default.post(
+            name: IAPManager.productsDidLoadNotification,
+            object: self,
+            userInfo: ["products": validProducts]
+        )
     }
     
     func request(_ request: SKRequest, didFailWithError error: Error) {
@@ -620,13 +717,50 @@ extension IAPManager: SKProductsRequestDelegate {
 extension IAPManager: SKPaymentTransactionObserver {
 
     func paymentQueue(_ queue: SKPaymentQueue, restoreCompletedTransactionsFailedWithError error: Error) {
+        print("💲 恢复购买: 恢复失败，错误: \(error.localizedDescription)")
         handlePurchaseResult(.failure(error))
     }
     
     func paymentQueueRestoreCompletedTransactionsFinished(_ queue: SKPaymentQueue) {
+        print("💲 恢复购买: paymentQueueRestoreCompletedTransactionsFinished() - 恢复完成")
+        print("💲 恢复购买:   交易数量: \(queue.transactions.count)")
+        
         if queue.transactions.isEmpty {
+            print("💲 恢复购买:   没有找到可恢复的交易")
             handlePurchaseResult(.failure(IAPError.unknown))
         } else {
+            print("💲 恢复购买:   成功恢复 \(queue.transactions.count) 个交易，详情如下：")
+            for (index, transaction) in queue.transactions.enumerated() {
+                let productId = transaction.payment.productIdentifier
+                let productName = getProductName(for: productId)
+                let transactionDate = transaction.transactionDate ?? Date()
+                let originalDate = transaction.original?.transactionDate
+                
+                print("💲 恢复购买:   交易 #\(index + 1):")
+                print("💲 恢复购买:     产品ID: \(productId)")
+                print("💲 恢复购买:     产品名称: \(productName)")
+                print("💲 恢复购买:     交易日期: \(formatDate(transactionDate))")
+                if let originalDate = originalDate {
+                    print("💲 恢复购买:     原始购买日期: \(formatDate(originalDate))")
+                }
+                
+                // 显示订阅相关信息
+                if productId == IAPProduct.annualSubscription.rawValue {
+                    if let expirationDate = subscriptionExpirationDate {
+                        print("💲 恢复购买:     订阅过期日期: \(formatDate(expirationDate))")
+                        let isActive = expirationDate > Date()
+                        print("💲 恢复购买:     订阅状态: \(isActive ? "有效" : "已过期")")
+                    } else {
+                        print("💲 恢复购买:     订阅过期日期: 未设置（需要收据验证）")
+                    }
+                } else if productId == IAPProduct.oneYear.rawValue {
+                    if let expirationDate = UserDefaults.standard.object(forKey: oneYearExpirationKey) as? Date {
+                        print("💲 恢复购买:     过期日期: \(formatDate(expirationDate))")
+                        let isActive = expirationDate > Date()
+                        print("💲 恢复购买:     状态: \(isActive ? "有效" : "已过期")")
+                    }
+                }
+            }
             handlePurchaseResult(.restored)
         }
     }
