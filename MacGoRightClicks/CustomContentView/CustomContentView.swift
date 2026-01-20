@@ -355,21 +355,17 @@ class CustomContentView: NSView {
     }
     
     private func showAppStoreReview() {
-        // 检查是否支持显示评价弹窗
-        if #available(macOS 10.14, *) {
-            // 使用系统原生的评价弹窗
-            SKStoreReviewController.requestReview()
-        } else {
-            // 对于不支持的系统版本，直接打开 App Store 页面
-            openAppStorePage()
-        }
+        // 打开 App Store 评价页面
+        openAppStorePage()
     }
     
     private func openAppStorePage() {
         // 打开 App Store 页面，让用户手动评价
-        if let url = URL(string: "https://apps.apple.com/app/id6743070094") {
-            NSWorkspace.shared.open(url)
+        let urlString = "https://apps.apple.com/app/id6743070094?action=write-review"
+        guard let writeReviewURL = URL(string: urlString) else {
+            return
         }
+        NSWorkspace.shared.open(writeReviewURL)
     }
     
     @objc private func handleMoreAppsClicked() {

@@ -245,12 +245,15 @@ struct IAPPurchaseView: View {
         freeFeatures.append(FeatureItem(name: NSLocalizedString("在iCloud、One Drive使用右键功能", comment: "Right-click features in iCloud, OneDrive"), isIncluded: false))
         #endif
         
+        // 获取货币符号，用于免费版价格显示
+        let currencySymbol = getCurrencySymbol()
+        
         let freeOption = PurchaseOption(
             id: "free",
             title: NSLocalizedString("免费版", comment: "Free version title"),
             description: NSLocalizedString("7天内免费使用所有Pro功能, 试用期后可使用基础功能", comment: "Free version description"),
             iconName: "IAPFree",
-            price: "¥0",
+            price: "\(currencySymbol)0",
             buttonText: NSLocalizedString("免费使用", comment: "Free use button"),
             features: freeFeatures,
             isMostPopular: false,
@@ -312,6 +315,44 @@ struct IAPPurchaseView: View {
         return [freeOption, annualOption, lifetimeOption]
     }
     
+    // MARK: - 获取货币符号
+    private func getCurrencySymbol() -> String {
+        // 优先从本地 products 中获取
+        if let skProduct = products.first {
+            let formatter = NumberFormatter()
+            formatter.numberStyle = .currency
+            formatter.locale = skProduct.priceLocale
+            // 使用 0 作为示例值来获取格式化后的字符串
+            if let formatted = formatter.string(from: NSDecimalNumber.zero) {
+                // 提取货币符号：找到第一个数字的位置，之前的所有字符就是货币符号
+                let numberStartPattern = #"\d"#
+                if let regex = try? NSRegularExpression(pattern: numberStartPattern),
+                   let match = regex.firstMatch(in: formatted, range: NSRange(location: 0, length: formatted.utf16.count)) {
+                    let currency = String(formatted.prefix(match.range.location))
+                    return currency.isEmpty ? "¥" : currency
+                }
+            }
+        }
+        
+        // 如果本地没有，尝试从 IAPManager 获取
+        if let skProduct = IAPManager.shared.product(for: .annualSubscription) ?? IAPManager.shared.product(for: .lifetimeAccess) {
+            let formatter = NumberFormatter()
+            formatter.numberStyle = .currency
+            formatter.locale = skProduct.priceLocale
+            if let formatted = formatter.string(from: NSDecimalNumber.zero) {
+                let numberStartPattern = #"\d"#
+                if let regex = try? NSRegularExpression(pattern: numberStartPattern),
+                   let match = regex.firstMatch(in: formatted, range: NSRange(location: 0, length: formatted.utf16.count)) {
+                    let currency = String(formatted.prefix(match.range.location))
+                    return currency.isEmpty ? "¥" : currency
+                }
+            }
+        }
+        
+        // 如果都获取不到，使用默认值
+        return "¥"
+    }
+    
     // MARK: - 获取产品价格
     private func getPriceForProduct(_ product: IAPProduct) -> String {
         // 优先使用本地 products 状态变量（从 IAPManager 加载的产品数据）
@@ -326,8 +367,10 @@ struct IAPPurchaseView: View {
             print("IAPPurchaseWindow: getPriceForProduct(\(product.rawValue)) = \(price) (来自 IAPManager)")
             return price
         }
-        print("IAPPurchaseWindow: getPriceForProduct(\(product.rawValue)) = ¥0 (未找到产品，本地 products 数量: \(products.count))")
-        return "¥0"
+        // 如果获取不到，使用动态货币符号
+        let currencySymbol = getCurrencySymbol()
+        print("IAPPurchaseWindow: getPriceForProduct(\(product.rawValue)) = \(currencySymbol)0 (未找到产品，本地 products 数量: \(products.count))")
+        return "\(currencySymbol)0"
     }
     
     // MARK: - 检查已有产品
@@ -742,32 +785,81 @@ struct PriceDisplayView: View {
     }
     
     private func parsePrice(_ price: String) -> (currency: String, integerPart: String, decimalPart: String) {
-        // 移除所有空格
-        let cleanPrice = price.replacingOccurrences(of: " ", with: "")
+        // 支持所有地区的千位分隔符格式：
+        // - 逗号：¥1,300（美国、日本等）
+        // - 点号：1.300,00 €（德国等，点号千位分隔符，逗号小数点）
+        // - 空格：1 300,00 €（法国等，空格千位分隔符，逗号小数点）
+        // - 无分隔符：¥1300
         
-        // 查找数字部分，包括小数点
-        let numberPattern = #"(\d+)(?:\.(\d+))?"#
-        let regex = try! NSRegularExpression(pattern: numberPattern)
-        let range = NSRange(location: 0, length: cleanPrice.utf16.count)
+        // 使用更通用的正则表达式匹配数字部分
+        // 匹配：数字 + 可选的分隔符（逗号、点号、空格）+ 可选的小数部分
+        // 模式：[\d,.\s]+ 匹配数字和常见分隔符
         
-        if let match = regex.firstMatch(in: cleanPrice, range: range) {
-            let integerPart = String(cleanPrice[Range(match.range(at: 1), in: cleanPrice)!])
-            
-            // 检查是否有小数部分
+        // 首先找到第一个数字的位置
+        let numberStartPattern = #"\d"#
+        let numberStartRegex = try! NSRegularExpression(pattern: numberStartPattern)
+        let range = NSRange(location: 0, length: price.utf16.count)
+        
+        guard let numberStartMatch = numberStartRegex.firstMatch(in: price, range: range) else {
+            // 没有找到数字，返回原始价格
+            return (currency: price, integerPart: "", decimalPart: "")
+        }
+        
+        let numberStartIndex = numberStartMatch.range.location
+        let currency = String(price.prefix(numberStartIndex))
+        let numberPart = String(price.dropFirst(numberStartIndex))
+        
+        // 现在解析数字部分
+        // 尝试匹配不同的格式
+        
+        // 模式1：逗号千位分隔符 + 点号小数点（如：1,300.00）
+        let commaDotPattern = #"^([\d,]+)(?:\.(\d+))?$"#
+        if let match = try? NSRegularExpression(pattern: commaDotPattern).firstMatch(in: numberPart, range: NSRange(location: 0, length: numberPart.utf16.count)) {
+            let integerPart = String(numberPart[Range(match.range(at: 1), in: numberPart)!])
             var decimalPart = ""
             if match.range(at: 2).location != NSNotFound {
-                decimalPart = "." + String(cleanPrice[Range(match.range(at: 2), in: cleanPrice)!])
+                decimalPart = "." + String(numberPart[Range(match.range(at: 2), in: numberPart)!])
             }
-            
-            // 提取货币符号（数字之前的所有字符）
-            let numberStartIndex = match.range.location
-            let currency = String(cleanPrice.prefix(numberStartIndex))
-            
             return (currency: currency, integerPart: integerPart, decimalPart: decimalPart)
         }
         
-        // 如果解析失败，返回原始价格作为整数部分
-        return (currency: "", integerPart: cleanPrice, decimalPart: "")
+        // 模式2：点号千位分隔符 + 逗号小数点（如：1.300,00）
+        let dotCommaPattern = #"^([\d.]+)(?:,(\d+))?$"#
+        if let match = try? NSRegularExpression(pattern: dotCommaPattern).firstMatch(in: numberPart, range: NSRange(location: 0, length: numberPart.utf16.count)) {
+            let integerPart = String(numberPart[Range(match.range(at: 1), in: numberPart)!])
+            var decimalPart = ""
+            if match.range(at: 2).location != NSNotFound {
+                decimalPart = "," + String(numberPart[Range(match.range(at: 2), in: numberPart)!])
+            }
+            return (currency: currency, integerPart: integerPart, decimalPart: decimalPart)
+        }
+        
+        // 模式3：空格千位分隔符 + 逗号或点号小数点（如：1 300,00 或 1 300.00）
+        let spacePattern = #"^([\d\s]+)(?:([,.])(\d+))?$"#
+        if let match = try? NSRegularExpression(pattern: spacePattern).firstMatch(in: numberPart, range: NSRange(location: 0, length: numberPart.utf16.count)) {
+            let integerPart = String(numberPart[Range(match.range(at: 1), in: numberPart)!])
+            var decimalPart = ""
+            if match.range(at: 2).location != NSNotFound && match.range(at: 3).location != NSNotFound {
+                let separator = String(numberPart[Range(match.range(at: 2), in: numberPart)!])
+                let decimals = String(numberPart[Range(match.range(at: 3), in: numberPart)!])
+                decimalPart = separator + decimals
+            }
+            return (currency: currency, integerPart: integerPart, decimalPart: decimalPart)
+        }
+        
+        // 模式4：简单数字格式（无千位分隔符，如：1300 或 1300.00）
+        let simplePattern = #"^(\d+)(?:\.(\d+))?$"#
+        if let match = try? NSRegularExpression(pattern: simplePattern).firstMatch(in: numberPart, range: NSRange(location: 0, length: numberPart.utf16.count)) {
+            let integerPart = String(numberPart[Range(match.range(at: 1), in: numberPart)!])
+            var decimalPart = ""
+            if match.range(at: 2).location != NSNotFound {
+                decimalPart = "." + String(numberPart[Range(match.range(at: 2), in: numberPart)!])
+            }
+            return (currency: currency, integerPart: integerPart, decimalPart: decimalPart)
+        }
+        
+        // 如果所有模式都不匹配，返回整个数字部分作为整数部分
+        return (currency: currency, integerPart: numberPart, decimalPart: "")
     }
 }
 
