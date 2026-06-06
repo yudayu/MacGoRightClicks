@@ -485,9 +485,8 @@ struct GeneralSettingsView: View {
     private func openFinderExtensionSettings() {
         let currentVersion = ProcessInfo.processInfo.operatingSystemVersion
         
-        // 仅在 macOS 15.0-15.1 需要通过命令行设置
-        if currentVersion.majorVersion == 15 && currentVersion.minorVersion < 2 {
-            // macOS 15.0-15.1，需要命令行启用
+        // macOS 14 和 15 需要通过命令行设置
+        if currentVersion.majorVersion == 14 || currentVersion.majorVersion == 15 {
             // 复制命令到剪贴板
             let pasteboard = NSPasteboard.general
             pasteboard.clearContents()

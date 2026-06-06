@@ -120,8 +120,13 @@ class EnableFinderSyncGuideViewModel: ObservableObject {
         ProcessInfo.processInfo.operatingSystemVersion
     }
     
+    var needsTerminalSetup: Bool {
+        let version = currentVersion
+        return version.majorVersion == 14 || version.majorVersion == 15
+    }
+    
     var descriptionText: String {
-        if currentVersion.majorVersion == 15 && currentVersion.minorVersion < 2 {
+        if needsTerminalSetup {
             return NSLocalizedString("您使用的系统需要命令来启动访达扩展，请按以下步骤操作：", comment: "Instruction text for enabling Finder extension")
         } else {
             return NSLocalizedString("要启用完整功能，请在系统设置中启用 Finder 扩展", comment: "Instruction for enabling Finder extension in system settings")
@@ -129,7 +134,7 @@ class EnableFinderSyncGuideViewModel: ObservableObject {
     }
     
     var stepsText: String {
-        if currentVersion.majorVersion == 15 && currentVersion.minorVersion < 2  {
+        if needsTerminalSetup {
             return NSLocalizedString("1、点下面\"立即设置\"按钮\n2、在自动弹出的终端窗口，按\"Command+V\"粘贴，然后按\"回车键\"就成功打开访达扩展了。", comment: "Steps for enabling Finder extension")
         } else {
             return NSLocalizedString("点击\"立即设置\"\n或打开Macgo右键，\"偏好设置\"→\"访达扩展\"", comment: "Steps for enabling Finder extension in system settings")
@@ -140,7 +145,7 @@ class EnableFinderSyncGuideViewModel: ObservableObject {
         self.onClose = onClose
         
         // 根据系统版本设置初始状态
-        if currentVersion.majorVersion == 15 && currentVersion.minorVersion < 2 {
+        if needsTerminalSetup {
             showCountdown = true
             isButtonEnabled = false
         } else {
@@ -150,7 +155,7 @@ class EnableFinderSyncGuideViewModel: ObservableObject {
     }
     
     func startCountdownIfNeeded() {
-        if currentVersion.majorVersion == 15 && currentVersion.minorVersion < 2 {
+        if needsTerminalSetup {
             startCountdown()
         }
     }
@@ -185,11 +190,8 @@ class EnableFinderSyncGuideViewModel: ObservableObject {
         countdownTimer = nil
         
         // 处理设置逻辑
-        let currentVersion = ProcessInfo.processInfo.operatingSystemVersion
-        
-        // 仅在 macOS 15.0-15.1 需要通过命令行设置
-        if currentVersion.majorVersion == 15 && currentVersion.minorVersion < 2 {
-            // macOS 15.0-15.1，需要命令行启用
+        // macOS 14 和 15 需要通过命令行设置
+        if needsTerminalSetup {
             // 复制命令到剪贴板
             let pasteboard = NSPasteboard.general
             pasteboard.clearContents()
