@@ -542,22 +542,49 @@ class FinderSyncHelper {
                             if let error = String(data: data, encoding: .utf8) {
                                 throw NSError(domain: "DeleteError",
                                             code: 1,
-                                            userInfo: [NSLocalizedDescriptionKey: "删除失败：\(error)"])
+                                            userInfo: [NSLocalizedDescriptionKey: error])
                             }
                         }
                     }
                 } catch {
                     NSLog("删除失败：\(error.localizedDescription)")
                     
-                    // 显示错误提示
-                    let errorAlert = NSAlert()
-                    errorAlert.messageText = "删除失败"
-                    errorAlert.informativeText = error.localizedDescription
-                    errorAlert.alertStyle = .critical
-                    errorAlert.runModal()
+                    showDeleteFailureAlert(detail: error.localizedDescription)
                 }
             }
         }
+    }
+
+    private static func showDeleteFailureAlert(detail: String) {
+        let maxDetailLength = 20_000
+        let displayDetail = detail.count > maxDetailLength
+            ? String(detail.prefix(maxDetailLength)) + "\n\n内容过长，已截断。"
+            : detail
+
+        let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 560, height: 280))
+        scrollView.hasVerticalScroller = true
+        scrollView.borderType = .bezelBorder
+        scrollView.autohidesScrollers = false
+
+        let textView = NSTextView(frame: scrollView.bounds)
+        textView.string = displayDetail
+        textView.isEditable = false
+        textView.isSelectable = true
+        textView.isHorizontallyResizable = false
+        textView.isVerticallyResizable = true
+        textView.autoresizingMask = [.width]
+        textView.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
+        textView.textContainerInset = NSSize(width: 8, height: 8)
+        textView.textContainer?.widthTracksTextView = true
+        scrollView.documentView = textView
+
+        let errorAlert = NSAlert()
+        errorAlert.messageText = "删除失败"
+        errorAlert.informativeText = "部分文件未能删除，详细错误如下："
+        errorAlert.alertStyle = .critical
+        errorAlert.accessoryView = scrollView
+        errorAlert.addButton(withTitle: "好")
+        errorAlert.runModal()
     }
     
     static func showCopyableAlert(messageText: String, informativeText: String) {
