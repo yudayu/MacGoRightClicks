@@ -9,7 +9,6 @@ import SwiftUI
 import Combine
 
 struct SUIRightClickOperationsModalView: View {
-    @State private var isEnabled = true
     @State private var showIcons = true
     @State private var mergeMenuItems = false
     @State private var menuItems: [MenuItem] = []
@@ -30,7 +29,7 @@ struct SUIRightClickOperationsModalView: View {
         ) {
             VStack(spacing: 0) {
                 // 表头
-                TableHeader(isEnabled: $isEnabled)
+                TableHeader()
                     .padding(.top, 16)
                 
                 // 菜单项列表（放在圆角矩形框中，带滚动）
@@ -121,9 +120,6 @@ struct SUIRightClickOperationsModalView: View {
             // 语言切换时重新加载菜单项以更新显示
             loadMenuItems()
         }
-        .onChange(of: isEnabled) { newValue in
-            toggleAllMenuItems(enabled: newValue)
-        }
         .onChange(of: showIcons) { newValue in
             saveIconSettings(enabled: newValue)
         }
@@ -158,9 +154,6 @@ struct SUIRightClickOperationsModalView: View {
             showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.menuItemIconEnable)
             mergeMenuItems = sharedDefaults.bool(forKey: UserDefaultsKeys.mergeMenuItems)
         }
-        
-        // 设置主开关状态
-        isEnabled = menuItems.allSatisfy { $0.isEnabled }
     }
     
     private func toggleAllMenuItems(enabled: Bool) {
@@ -231,8 +224,6 @@ struct SUIRightClickOperationsModalView: View {
 
 // MARK: - 表头
 struct TableHeader: View {
-    @Binding var isEnabled: Bool
-    
     var body: some View {
         HStack(spacing: 0) {
             // 启用列 - 文字左对齐

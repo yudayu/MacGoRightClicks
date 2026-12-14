@@ -9,7 +9,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SUIOpenWithModalView: View {
-    @State private var isEnabled = true
     @State private var openWithItems: [OpenWithItem] = []
     @State private var selectedItemId: UUID?
     @State private var isScanning = false

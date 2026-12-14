@@ -10,7 +10,6 @@ import AppKit
 import UniformTypeIdentifiers
 
 struct SUILaunchSwitchAppModalView: View {
-    @State private var isEnabled = true
     @State private var showIcons = true
     @State private var quickLaunchItems: [QuickLaunchItem] = []
     @State private var selectedRowIndex: Int? = nil
@@ -23,7 +22,6 @@ struct SUILaunchSwitchAppModalView: View {
             title: NSLocalizedString("启动/切换应用", comment: "Launch / Switch Apps"),
             description: NSLocalizedString("右键快速启动常用应用，自定义列表，高效便捷", comment: "Quickly launch/switch apps from context menu; customizable list"),
             icon: Image("launchApp"),
-            toggleBinding: $isEnabled,
             threeStateToggleState: calculateThreeStateToggleState(),
             onThreeStateToggle: { enabled in
                 toggleAllItems(enabled)
@@ -161,7 +159,6 @@ struct SUILaunchSwitchAppModalView: View {
         for index in quickLaunchItems.indices {
             quickLaunchItems[index].isEnabled = enabled
         }
-        isEnabled = enabled
     }
     
     private func loadSettings() {
@@ -171,9 +168,6 @@ struct SUILaunchSwitchAppModalView: View {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.quickLauchIconEnable)
         }
-        
-        // 计算启用状态
-        isEnabled = !quickLaunchItems.isEmpty && quickLaunchItems.allSatisfy { $0.isEnabled }
     }
     
     private func saveSettings() {
@@ -255,7 +249,6 @@ struct SUILaunchSwitchAppModalView: View {
     
     private func resetToDefaults() {
         quickLaunchItems = ContexMenuItems.defaultQuickLaunchItems()
-        isEnabled = true
     }
     
     private func deleteSelectedItem() {

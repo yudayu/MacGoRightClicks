@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct SUIQuickMoveCopyModalView: View {
-    @State private var isEnabled = true
     @State private var showIcons = true
     @State private var copyAndMoveItems: [CopyAndMoveItem] = []
     @State private var showAddMoveCopyDialog = false
@@ -109,9 +108,6 @@ struct SUIQuickMoveCopyModalView: View {
             loadCopyAndMoveItems()
             loadSettings()
         }
-        .onChange(of: isEnabled) { newValue in
-            toggleAllItems(enabled: newValue)
-        }
         .onChange(of: showIcons) { newValue in
             saveIconSettings(enabled: newValue)
         }
@@ -156,9 +152,6 @@ struct SUIQuickMoveCopyModalView: View {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.copyAndMoveIconEnable)
         }
-        
-        // 设置主开关状态 - 检查是否有任何项目被启用
-        isEnabled = copyAndMoveItems.contains { $0.isEnabled }
     }
     
     private func toggleAllItems(enabled: Bool) {

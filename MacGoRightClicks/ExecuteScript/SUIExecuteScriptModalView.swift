@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct SUIExecuteScriptModalView: View {
-    @State private var isEnabled = true
     @State private var executeScriptItems: [ExecuteScriptItem] = []
     @State private var selectedItemId: UUID?
     @State private var editingItemId: UUID? = nil  // 跟踪当前正在编辑的项目

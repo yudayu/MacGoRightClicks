@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct SUICreateBlankFileModalView: View {
-    @State private var isEnabled = true
     @State private var showIcons = true
     @State private var autoOpenAfterCreate = false
     @State private var newFileItems: [NewFileItem] = []
@@ -128,9 +127,6 @@ struct SUICreateBlankFileModalView: View {
             loadNewFileItems()
             loadSettings()
         }
-        .onChange(of: isEnabled) { newValue in
-            toggleAllItems(enabled: newValue)
-        }
         .onChange(of: showIcons) { newValue in
             saveIconSettings(enabled: newValue)
         }
@@ -175,9 +171,6 @@ struct SUICreateBlankFileModalView: View {
             showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.newFileIconEnable)
             autoOpenAfterCreate = sharedDefaults.bool(forKey: UserDefaultsKeys.newFileAutoOpenEnable)
         }
-        
-        // 设置主开关状态
-        isEnabled = newFileItems.allSatisfy { $0.isEnabled }
     }
     
     private func toggleAllItems(enabled: Bool) {

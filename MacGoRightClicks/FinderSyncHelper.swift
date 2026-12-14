@@ -555,7 +555,11 @@ class FinderSyncHelper {
         }
     }
 
-    private static func showDeleteFailureAlert(detail: String) {
+    private static func showDeleteFailureAlert(
+        title: String = "删除失败",
+        summary: String = "部分文件未能删除，详细错误如下：",
+        detail: String
+    ) {
         let maxDetailLength = 20_000
         let displayDetail = detail.count > maxDetailLength
             ? String(detail.prefix(maxDetailLength)) + "\n\n内容过长，已截断。"
@@ -579,8 +583,8 @@ class FinderSyncHelper {
         scrollView.documentView = textView
 
         let errorAlert = NSAlert()
-        errorAlert.messageText = "删除失败"
-        errorAlert.informativeText = "部分文件未能删除，详细错误如下："
+        errorAlert.messageText = title
+        errorAlert.informativeText = summary
         errorAlert.alertStyle = .critical
         errorAlert.accessoryView = scrollView
         errorAlert.addButton(withTitle: "好")
@@ -623,8 +627,21 @@ class FinderSyncHelper {
         let sharedDefaults = UserDefaults(suiteName: "group.32PM2B225A.MacGo.RightMenu")
         let actionType = sharedDefaults?.string(forKey: "PathNotFoundActionType") ?? "操作"
         let originalPath = sharedDefaults?.string(forKey: "PathNotFoundOriginalPath") ?? targetPath
+        let absolutePath = absolutePathForTildePath(originalPath)
         
         DispatchQueue.main.async {
+            if let trashedURL = resolvedTrashedURL(forOriginalPath: absolutePath, defaults: sharedDefaults) {
+                showTrashedFolderAlert(
+                    actionType: actionType,
+                    originalPath: originalPath,
+                    absolutePath: absolutePath,
+                    trashedURL: trashedURL
+                )
+                sharedDefaults?.removeObject(forKey: "PathNotFoundActionType")
+                sharedDefaults?.removeObject(forKey: "PathNotFoundOriginalPath")
+                return
+            }
+
             let alert = NSAlert()
             alert.messageText = NSLocalizedString("路径不存在", comment: "Path not found")
             
@@ -650,13 +667,86 @@ class FinderSyncHelper {
             
             if response == .alertFirstButtonReturn {
                 // 用户点击了"删除"按钮
-                deleteMenuItem(actionType: actionType, originalPath: originalPath, absolutePath: targetPath)
+                deleteMenuItem(actionType: actionType, originalPath: originalPath, absolutePath: absolutePath)
             }
             
             // 清理临时数据
             sharedDefaults?.removeObject(forKey: "PathNotFoundActionType")
             sharedDefaults?.removeObject(forKey: "PathNotFoundOriginalPath")
         }
+    }
+
+    private static func showTrashedFolderAlert(actionType: String, originalPath: String, absolutePath: String, trashedURL: URL) {
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("目录已移到废纸篓", comment: "Folder moved to Trash")
+        alert.informativeText = String(format: NSLocalizedString("此目录已被移到废纸篓：\n%@\n\n是否恢复到原位置？", comment: "Bookmarked folder moved to Trash, ask to restore"), absolutePath)
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: NSLocalizedString("恢复", comment: "Restore"))
+        alert.addButton(withTitle: NSLocalizedString("移除菜单项", comment: "Remove menu item"))
+        alert.addButton(withTitle: NSLocalizedString("取消", comment: "Cancel"))
+
+        NSApp.activate(ignoringOtherApps: true)
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
+            do {
+                try restoreFolderFromTrash(trashedURL: trashedURL, originalPath: absolutePath)
+            } catch {
+                showDeleteFailureAlert(
+                    title: NSLocalizedString("恢复失败", comment: "Restore failed"),
+                    summary: NSLocalizedString("目录未能恢复，详细错误如下：", comment: "Folder restore failed detail summary"),
+                    detail: error.localizedDescription
+                )
+            }
+        case .alertSecondButtonReturn:
+            deleteMenuItem(actionType: actionType, originalPath: originalPath, absolutePath: absolutePath)
+        default:
+            break
+        }
+    }
+
+    private static func resolvedTrashedURL(forOriginalPath originalPath: String, defaults: UserDefaults?) -> URL? {
+        let key = "MinimalBookmark_" + originalPath.replacingOccurrences(of: "/", with: "_")
+        guard let bookmarkData = defaults?.data(forKey: key) else { return nil }
+
+        do {
+            var isStale = false
+            let resolvedURL = try URL(
+                resolvingBookmarkData: bookmarkData,
+                options: .withoutUI,
+                relativeTo: nil,
+                bookmarkDataIsStale: &isStale
+            )
+            guard !isStale,
+                  resolvedURL.path != originalPath,
+                  FileManager.default.fileExists(atPath: resolvedURL.path),
+                  isTrashPath(resolvedURL.path) else {
+                return nil
+            }
+            return resolvedURL
+        } catch {
+            return nil
+        }
+    }
+
+    private static func restoreFolderFromTrash(trashedURL: URL, originalPath: String) throws {
+        let originalURL = URL(fileURLWithPath: originalPath)
+        let parentURL = originalURL.deletingLastPathComponent()
+        let fileManager = FileManager.default
+
+        guard fileManager.fileExists(atPath: parentURL.path) else {
+            throw NSError(domain: "RestoreTrashError", code: 1, userInfo: [NSLocalizedDescriptionKey: "原目录的父目录不存在：\(parentURL.path)"])
+        }
+        guard !fileManager.fileExists(atPath: originalURL.path) else {
+            throw NSError(domain: "RestoreTrashError", code: 2, userInfo: [NSLocalizedDescriptionKey: "原位置已存在同名项目：\(originalURL.path)"])
+        }
+
+        try fileManager.moveItem(at: trashedURL, to: originalURL)
+        try? AuthorizationManager.shared.saveAccess(for: originalURL)
+    }
+
+    private static func isTrashPath(_ path: String) -> Bool {
+        let homeTrash = NSHomeDirectory() + "/.Trash/"
+        return path.hasPrefix(homeTrash) || path.contains("/.Trashes/")
     }
     
     private static func deleteMenuItem(actionType: String, originalPath: String, absolutePath: String) {

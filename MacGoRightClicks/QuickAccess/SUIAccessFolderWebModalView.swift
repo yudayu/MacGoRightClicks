@@ -9,7 +9,6 @@ import SwiftUI
 import AppKit
 
 struct SUIAccessFolderWebModalView: View {
-    @State private var isEnabled = true
     @State private var showIcons = false
     @State private var quickAccessItems: [QuickAccessItem] = []
     @State private var selectedRowIndex: Int? = nil
@@ -24,7 +23,6 @@ struct SUIAccessFolderWebModalView: View {
             title: NSLocalizedString("访问文件夹/网页", comment: "Access Folders / Web"),
             description: NSLocalizedString("快速访问常用文件夹和网址，支持自定义配置，提升访问效率", comment: "Quickly access folders and URLs; customizable; improve efficiency"),
             icon: Image("quickAccessLink"),
-            toggleBinding: $isEnabled,
             threeStateToggleState: calculateThreeStateToggleState(),
             onThreeStateToggle: { newState in
                 toggleAllItems(newState)
@@ -237,7 +235,6 @@ struct SUIAccessFolderWebModalView: View {
         for index in quickAccessItems.indices {
             quickAccessItems[index].isEnabled = enabled
         }
-        isEnabled = enabled
     }
     
     private func loadSettings() {
@@ -247,9 +244,6 @@ struct SUIAccessFolderWebModalView: View {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.quickAccessIconEnable)
         }
-        
-        // 计算启用状态
-        isEnabled = !quickAccessItems.isEmpty && quickAccessItems.allSatisfy { $0.isEnabled }
     }
     
     private func saveSettings() {
@@ -383,7 +377,6 @@ struct SUIAccessFolderWebModalView: View {
     
     private func resetToDefaults() {
         quickAccessItems = ContexMenuItems.defaultQuickAccessItems()
-        isEnabled = true
     }
     
     private func deleteSelectedItem() {

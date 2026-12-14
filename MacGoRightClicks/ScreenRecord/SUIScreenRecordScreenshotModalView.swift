@@ -9,7 +9,6 @@ import SwiftUI
 import Combine
 
 struct SUIScreenRecordScreenshotModalView: View {
-    @State private var isEnabled = true
     @State private var showIcons = true
     @State private var screenCaptureItems: [ScreenCaptureItem] = []
     @State private var selectedItemID: UUID? = nil
@@ -139,9 +138,6 @@ struct SUIScreenRecordScreenshotModalView: View {
             // 语言切换时重新加载菜单项以更新显示
             loadScreenCaptureItems()
         }
-        .onChange(of: isEnabled) { newValue in
-            toggleAllItems(enabled: newValue)
-        }
         .onChange(of: showIcons) { newValue in
             saveIconSettings(enabled: newValue)
         }
@@ -170,9 +166,6 @@ struct SUIScreenRecordScreenshotModalView: View {
         if let sharedDefaults = UserDefaults(suiteName: UserDefaultsKeys.appGroup) {
             showIcons = sharedDefaults.bool(forKey: UserDefaultsKeys.screenCaptureIconEnable)
         }
-        
-        // 计算启用状态 - 根据子项目状态动态计算
-        isEnabled = !screenCaptureItems.isEmpty && screenCaptureItems.allSatisfy { $0.isEnabled }
     }
     
     private func toggleAllItems(enabled: Bool) {
